@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#E8DCC2"/>
+  <rect x="14" y="14" width="612" height="332" fill="none" stroke="#5A4226" stroke-width="3"/>
+  <text x="320" y="48" text-anchor="middle" fill="#3B2915" font-family="Georgia, serif" font-size="16" font-weight="bold">ARCHIVAL RECONSTRUCTION — MARCONI OPERATING DESK</text>
+  <!-- Desk silhouette -->
+  <rect x="90" y="220" width="460" height="18" fill="#6B4423" stroke="#3B2915" stroke-width="2"/>
+  <rect x="112" y="238" width="22" height="62" fill="#5A371A"/>
+  <rect x="506" y="238" width="22" height="62" fill="#5A371A"/>
+  <!-- Tuner & Induction Coil -->
+  <rect x="130" y="142" width="110" height="78" fill="#4B2E16" stroke="#3B2915" stroke-width="2"/>
+  <circle cx="162" cy="176" r="14" fill="#C8A252" stroke="#3B2915"/>
+  <circle cx="208" cy="176" r="14" fill="#C8A252" stroke="#3B2915"/>
+  <rect x="270" y="164" width="110" height="44" rx="8" fill="#9E562A" stroke="#3B2915" stroke-width="2"/>
+  <!-- Straight Key & Marconigram pad -->
+  <rect x="406" y="204" width="54" height="16" fill="#2A2622"/>
+  <line x1="414" y1="200" x2="452" y2="200" stroke="#C8A252" stroke-width="5"/>
+  <rect x="476" y="198" width="58" height="22" fill="#FAF4E4" stroke="#5A4226"/>
+  <text x="505" y="213" text-anchor="middle" fill="#3B2915" font-family="Georgia, serif" font-size="9">ICE MSG</text>
+  <text x="320" y="324" text-anchor="middle" fill="#5A4226" font-family="Georgia, serif" font-size="11" font-style="italic">Modern reconstruction after RMS Olympic sister-ship Marconi cabin &amp; 1912 testimony</text>
+</svg>

@@ -1,0 +1,136 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/exterior/titanic_exterior.glb" id="1_ext"]
+[ext_resource type="Script" path="res://scripts/world/deck_collider_builder.gd" id="2_col"]
+[ext_resource type="Script" path="res://scripts/world/zone_tracker.gd" id="3_zone"]
+[ext_resource type="PackedScene" path="res://assets/models/props/engine_telegraph.glb" id="4_tele"]
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/engine_telegraph.gd" id="5_tele_gd"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="6_hotspot"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="7_door"]
+[ext_resource type="PackedScene" path="res://assets/models/props/boat_deck_details.glb" id="8_details"]
+
+[sub_resource type="BoxShape3D" id="BoxShape_bridge_zone"]
+size = Vector3(23.0, 4.0, 4.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape_boat_zone"]
+size = Vector3(28.0, 4.5, 29.0)
+
+[node name="ShipRoot" type="Node3D"]
+
+[node name="ExteriorVisualSlot" type="Node3D" parent="."]
+
+[node name="TitanicExterior" parent="ExteriorVisualSlot" instance=ExtResource("1_ext")]
+
+[node name="BoatDeckDetails" parent="ExteriorVisualSlot" instance=ExtResource("8_details")]
+
+[node name="WalkableCollisionLayer" type="Node3D" parent="."]
+script = ExtResource("2_col")
+
+[node name="ZoneTrackers" type="Node3D" parent="."]
+
+[node name="BridgeZoneArea" type="Area3D" parent="ZoneTrackers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.8, -74.4)
+script = ExtResource("3_zone")
+zone_id = "bridge"
+audio_profile = "bridge_sheltered"
+
+[node name="BridgeZoneShape" type="CollisionShape3D" parent="ZoneTrackers/BridgeZoneArea"]
+shape = SubResource("BoxShape_bridge_zone")
+
+[node name="BoatDeckZoneArea" type="Area3D" parent="ZoneTrackers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.4, -57.5)
+script = ExtResource("3_zone")
+zone_id = "boat_deck"
+audio_profile = "exterior"
+
+[node name="BoatDeckZoneShape" type="CollisionShape3D" parent="ZoneTrackers/BoatDeckZoneArea"]
+shape = SubResource("BoxShape_boat_zone")
+
+[node name="OpenBridgeAssembly" type="Node3D" parent="."]
+
+[node name="BridgeEngineTelegraph" parent="OpenBridgeAssembly" instance=ExtResource("4_tele")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 18.43, -74.9)
+script = ExtResource("5_tele_gd")
+
+[node name="BridgeTelegraphHotspot" type="Node3D" parent="OpenBridgeAssembly"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.35, 19.45, -74.9)
+script = ExtResource("6_hotspot")
+fact_id = "bridge_engine_telegraphs"
+anchor_id = "bridge_engine_telegraph"
+interaction_radius = 6.0
+interior_target = false
+render_layer = 1
+
+[node name="ApproachMarker" type="Marker3D" parent="OpenBridgeAssembly/BridgeTelegraphHotspot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+
+[node name="FocusTarget" type="Marker3D" parent="OpenBridgeAssembly/BridgeTelegraphHotspot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="CameraPose" type="Marker3D" parent="OpenBridgeAssembly/BridgeTelegraphHotspot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0.35, 0.95)
+
+[node name="BoatDeckHotspots" type="Node3D" parent="."]
+
+[node name="WelinDavitsHotspot" type="Node3D" parent="BoatDeckHotspots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.65, 18.98, -62.4)
+script = ExtResource("6_hotspot")
+fact_id = "welin_davits_lifeboats"
+anchor_id = "boat_deck_welin_davits"
+interaction_radius = 7.2
+interior_target = false
+render_layer = 1
+
+[node name="ApproachMarker" type="Marker3D" parent="BoatDeckHotspots/WelinDavitsHotspot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.1, 0)
+
+[node name="FocusTarget" type="Marker3D" parent="BoatDeckHotspots/WelinDavitsHotspot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.7, 0.3)
+
+[node name="CameraPose" type="Marker3D" parent="BoatDeckHotspots/WelinDavitsHotspot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.45, 0.95, 2.3)
+
+[node name="InteriorDoorPortals" type="Node3D" parent="."]
+
+[node name="MarconiEntranceDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.74, 17.87, -52.0)
+script = ExtResource("7_door")
+portal_id = "marconi_boat_deck_door"
+destination_zone = "marconi_room"
+is_exit_door = false
+prompt_title = "Marconi Wireless Room"
+prompt_action = "Enter Marconi Room"
+interaction_radius = 5.0
+interior_target = false
+render_layer = 1
+
+[node name="NightLightingRig" type="Node3D" parent="."]
+
+[node name="BridgeLamp" type="OmniLight3D" parent="NightLightingRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 21.0, -74.6)
+light_color = Color(1, 0.80, 0.48, 1)
+light_energy = 3.2
+light_cull_mask = 1
+shadow_enabled = true
+omni_range = 14.0
+
+[node name="BridgeWingLampPort" type="OmniLight3D" parent="NightLightingRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 21.0, -74.6)
+light_color = Color(1, 0.80, 0.48, 1)
+light_energy = 2.4
+light_cull_mask = 1
+omni_range = 14.0
+
+[node name="BoatDeckLampFwd" type="OmniLight3D" parent="NightLightingRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 20.6, -63.0)
+light_color = Color(1, 0.80, 0.48, 1)
+light_energy = 2.6
+light_cull_mask = 1
+omni_range = 16.0
+
+[node name="MarconiDoorLamp" type="OmniLight3D" parent="NightLightingRig"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 20.3, -52.0)
+light_color = Color(1, 0.82, 0.50, 1)
+light_energy = 2.8
+light_cull_mask = 1
+omni_range = 14.0

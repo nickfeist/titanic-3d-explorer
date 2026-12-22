@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#E8DCC2"/>
+  <rect x="14" y="14" width="612" height="332" fill="none" stroke="#5A4226" stroke-width="3"/>
+  <text x="320" y="48" text-anchor="middle" fill="#3B2915" font-family="Georgia, serif" font-size="16" font-weight="bold">ARCHIVAL RECONSTRUCTION — WELIN QUADRANT DAVITS</text>
+  <!-- Deck line -->
+  <line x1="60" y1="274" x2="580" y2="274" stroke="#3B2915" stroke-width="4"/>
+  <!-- Two curved davit arms -->
+  <path d="M 150 274 L 150 132 Q 150 100 185 100" fill="none" stroke="#5A4226" stroke-width="9" stroke-linecap="round"/>
+  <path d="M 490 274 L 490 132 Q 490 100 455 100" fill="none" stroke="#5A4226" stroke-width="9" stroke-linecap="round"/>
+  <!-- Quadrant bases -->
+  <path d="M 122 274 A 34 34 0 0 1 178 274 Z" fill="#7D5E33" stroke="#3B2915" stroke-width="2"/>
+  <path d="M 462 274 A 34 34 0 0 1 518 274 Z" fill="#7D5E33" stroke="#3B2915" stroke-width="2"/>
+  <!-- Falls & Wooden Lifeboat -->
+  <line x1="185" y1="100" x2="185" y2="176" stroke="#5A4226" stroke-width="2"/>
+  <line x1="455" y1="100" x2="455" y2="176" stroke="#5A4226" stroke-width="2"/>
+  <path d="M 162 176 L 478 176 Q 458 232 320 232 Q 182 232 162 176 Z" fill="#FAF4E4" stroke="#3B2915" stroke-width="3"/>
+  <line x1="172" y1="192" x2="468" y2="192" stroke="#8C6B3F" stroke-width="2"/>
+  <text x="320" y="212" text-anchor="middle" fill="#3B2915" font-family="Georgia, serif" font-size="13" font-weight="bold">30 ft WOODEN LIFEBOAT (65 PERSONS)</text>
+  <text x="320" y="318" text-anchor="middle" fill="#5A4226" font-family="Georgia, serif" font-size="11" font-style="italic">Modern technical elevation after Harland &amp; Wolff Boat Deck davit arrangement (1912)</text>
+</svg>

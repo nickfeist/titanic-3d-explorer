@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="dialGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF6"/>
+      <stop offset="78%" stop-color="#F2E7CE"/>
+      <stop offset="100%" stop-color="#D8C7A0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#1C1915"/>
+  <circle cx="512" cy="512" r="496" fill="url(#dialGrad)" stroke="#8B6926" stroke-width="20"/>
+  <circle cx="512" cy="512" r="446" fill="none" stroke="#181614" stroke-width="6"/>
+  <circle cx="512" cy="512" r="306" fill="none" stroke="#181614" stroke-width="4"/>
+  <!-- Red Astern arc (right) & Black Ahead arc (left) -->
+  <path d="M 512 66 A 446 446 0 0 1 958 512" fill="none" stroke="#9B211B" stroke-width="34" opacity="0.20"/>
+  <path d="M 66 512 A 446 446 0 0 1 512 66" fill="none" stroke="#182738" stroke-width="34" opacity="0.16"/>
+  <!-- Sector Dividers -->
+  <g stroke="#1C1915" stroke-width="4">
+    <line x1="512" y1="66" x2="512" y2="206"/>
+    <line x1="512" y1="66" x2="512" y2="206" transform="rotate(-24 512 512)"/>
+    <line x1="512" y1="66" x2="512" y2="206" transform="rotate(-48 512 512)"/>
+    <line x1="512" y1="66" x2="512" y2="206" transform="rotate(-72 512 512)"/>
+    <line x1="512" y1="66" x2="512" y2="206" transform="rotate(-96 512 512)"/>
+    <line x1="512" y1="66" x2="512" y2="206" transform="rotate(24 512 512)"/>
+    <line x1="512" y1="66" x2="512" y2="206" transform="rotate(48 512 512)"/>
+    <line x1="512" y1="66" x2="512" y2="206" transform="rotate(72 512 512)"/>
+    <line x1="512" y1="66" x2="512" y2="206" transform="rotate(96 512 512)"/>
+  </g>
+  <!-- Labels around upper half -->
+  <text x="512" y="156" text-anchor="middle" fill="#181614" font-family="Georgia, serif" font-size="44" font-weight="bold">STOP</text>
+  <text x="355" y="190" text-anchor="middle" fill="#181614" font-family="Georgia, serif" font-size="36" font-weight="bold" transform="rotate(-24 355 190)">SLOW</text>
+  <text x="236" y="280" text-anchor="middle" fill="#181614" font-family="Georgia, serif" font-size="36" font-weight="bold" transform="rotate(-48 236 280)">HALF</text>
+  <text x="166" y="405" text-anchor="middle" fill="#181614" font-family="Georgia, serif" font-size="40" font-weight="bold" transform="rotate(-72 166 405)">FULL</text>
+
+  <text x="669" y="190" text-anchor="middle" fill="#8E1C16" font-family="Georgia, serif" font-size="36" font-weight="bold" transform="rotate(24 669 190)">SLOW</text>
+  <text x="788" y="280" text-anchor="middle" fill="#8E1C16" font-family="Georgia, serif" font-size="36" font-weight="bold" transform="rotate(48 788 280)">HALF</text>
+  <text x="858" y="405" text-anchor="middle" fill="#8E1C16" font-family="Georgia, serif" font-size="40" font-weight="bold" transform="rotate(72 858 405)">FULL</text>
+
+  <!-- Inner AHEAD / ASTERN arcs -->
+  <text x="292" y="546" text-anchor="middle" fill="#182738" font-family="Georgia, serif" font-size="42" font-weight="bold">AHEAD</text>
+  <text x="732" y="546" text-anchor="middle" fill="#8E1C16" font-family="Georgia, serif" font-size="42" font-weight="bold">ASTERN</text>
+
+  <!-- Maker Engraving -->
+  <text x="512" y="685" text-anchor="middle" fill="#2A241B" font-family="Georgia, serif" font-size="34" font-weight="bold">CHADBURN &amp; SON</text>
+  <text x="512" y="732" text-anchor="middle" fill="#5A4A32" font-family="Georgia, serif" font-size="26">PATENT TELEGRAPH • LIVERPOOL</text>
+  <text x="512" y="838" text-anchor="middle" fill="#2A241B" font-family="Georgia, serif" font-size="30" font-weight="bold">STAND BY</text>
+  <circle cx="512" cy="512" r="34" fill="#A68232" stroke="#1C1915" stroke-width="6"/>
+</svg>

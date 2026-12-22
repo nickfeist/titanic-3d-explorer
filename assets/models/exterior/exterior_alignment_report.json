@@ -1,0 +1,226 @@
+{
+  "source": "kantlex",
+  "hull_length_m": 269.073,
+  "hull_beam_m": 28.33,
+  "hull_min_godot": [
+    -14.165,
+    -10.54,
+    -134.53
+  ],
+  "hull_max_godot": [
+    14.165,
+    16.001,
+    134.543
+  ],
+  "all_min_godot": [
+    -14.205,
+    -10.54,
+    -134.53
+  ],
+  "all_max_godot": [
+    14.205,
+    52.923,
+    134.543
+  ],
+  "total_triangles": 742480,
+  "node_count": 13,
+  "nodes": [
+    "Anchors",
+    "BoatDeck",
+    "Bridge",
+    "Davits",
+    "DeckFittings",
+    "Deckhouses",
+    "Funnel4",
+    "Funnels",
+    "Hull",
+    "Lifeboats",
+    "Masts",
+    "SternGear",
+    "Superstructure"
+  ],
+  "per_node": {
+    "Anchors": {
+      "triangles": 8652,
+      "materials": [
+        "anchor_iron"
+      ]
+    },
+    "BoatDeck": {
+      "triangles": 1276,
+      "materials": [
+        "deck_planks",
+        "deck_edge",
+        "deck_beams",
+        "joint_brass",
+        "teak_margin"
+      ]
+    },
+    "Bridge": {
+      "triangles": 8944,
+      "materials": [
+        "teak.002",
+        "wheel_teak",
+        "brass.005",
+        "gauge_face.002",
+        "valve_red.002",
+        "lamp.003",
+        "chart_paper.001",
+        "bridge_white",
+        "nightglow_bridge_window"
+      ]
+    },
+    "Davits": {
+      "triangles": 99584,
+      "materials": [
+        "davit_paint",
+        "davit_steel",
+        "rope",
+        "davit_iron"
+      ]
+    },
+    "DeckFittings": {
+      "triangles": 139884,
+      "materials": [
+        "fitting_white",
+        "cowl_red",
+        "deck_iron",
+        "brass",
+        "teak",
+        "ensign_red",
+        "crane_buff",
+        "cab_glass",
+        "hatch_tarpaulin",
+        "chair_cushion",
+        "newspaper",
+        "deck_rug",
+        "straw_boater"
+      ]
+    },
+    "Deckhouses": {
+      "triangles": 10580,
+      "materials": [
+        "house_white",
+        "nightglow_house_window",
+        "teak.001",
+        "brass.003",
+        "gauge_face.001",
+        "valve_red.001",
+        "casing_white",
+        "casing_steel",
+        "fan_green",
+        "nightglow_skylight",
+        "lamp.002",
+        "brass.004"
+      ]
+    },
+    "Funnel4": {
+      "triangles": 10352,
+      "materials": [
+        "buff.003",
+        "funnel_black.003",
+        "soot.003"
+      ]
+    },
+    "Funnels": {
+      "triangles": 34992,
+      "materials": [
+        "buff",
+        "brass.006",
+        "steel",
+        "funnel_black",
+        "soot",
+        "buff.001",
+        "brass.007",
+        "steel.001",
+        "funnel_black.001",
+        "soot.001",
+        "buff.002",
+        "brass.008",
+        "steel.002",
+        "funnel_black.002",
+        "soot.002"
+      ]
+    },
+    "Hull": {
+      "triangles": 141680,
+      "materials": [
+        "hull_black",
+        "hull_red",
+        "gilt_line",
+        "name_yellow",
+        "porthole_rim",
+        "hawse_dark",
+        "hull_white",
+        "nightglow_porthole",
+        "porthole_glass",
+        "porthole_rim_white"
+      ]
+    },
+    "Lifeboats": {
+      "triangles": 218392,
+      "materials": [
+        "boat_white",
+        "boat_wood",
+        "boat_trim",
+        "canvas"
+      ]
+    },
+    "Masts": {
+      "triangles": 6440,
+      "materials": [
+        "nest_white",
+        "brass.009",
+        "deck_iron.004",
+        "mast_buff",
+        "nightglow_masthead"
+      ]
+    },
+    "SternGear": {
+      "triangles": 14316,
+      "materials": [
+        "bronze",
+        "bronze.001",
+        "bronze.002",
+        "antifouling_red",
+        "bronze.003"
+      ]
+    },
+    "Superstructure": {
+      "triangles": 47388,
+      "materials": [
+        "deck_planks",
+        "deck_edge",
+        "deck_beams",
+        "joint_brass",
+        "teak_margin",
+        "promenade_column",
+        "window_frame",
+        "window_glass",
+        "nightglow_window",
+        "super_white",
+        "super_inside",
+        "joint_leather"
+      ]
+    }
+  },
+  "boat_deck_top_y_by_z": {
+    "-75": 18.4342,
+    "-72": 18.3388,
+    "-68": 18.2202,
+    "-64": 18.1156,
+    "-60": 18.0202,
+    "-56": 17.9365,
+    "-52": 17.8668,
+    "-48": 17.8063,
+    "-44": 17.7575,
+    "-40": 17.7203,
+    "-30": 17.6784,
+    "-20": 17.6784,
+    "0": 17.6784,
+    "30": 17.6784,
+    "60": 17.711,
+    "74": 17.8435
+  },
+  "output_glb_bytes": 37575152
+}

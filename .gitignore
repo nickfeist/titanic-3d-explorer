@@ -1,0 +1,16 @@
+# Godot 4+ specific ignores
+.godot/
+
+# External third-party source downloads (kept outside Godot import tree)
+third_party_sources/
+
+# Packaged builds & local profiling outputs
+build/
+dist/
+
+# macOS & editor clutter
+.DS_Store
+*.blend1
+*.tmp
+__pycache__/
+*.pyc

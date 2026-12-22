@@ -1,0 +1,48 @@
+# Asset Attribution & Licensing Manifest
+
+All third-party 3D models, historical source texts, archival media, and audio assets used in **RMS Titanic 3D Explorer** are recorded here with pinned revisions, checksums, licenses, and modifications.
+
+---
+
+## 3D Models
+
+### 1. Exterior Ship Geometry (Active)
+- **Source**: [KantLex/3D-Titanic-Model](https://github.com/KantLex/3D-Titanic-Model)
+- **Pinned Commit**: `661b58512d0bacd36ba2c5cd9dd060f0f105cb0d`
+- **License**: MIT License (Copyright © 2026 KantLex)
+- **Input Checksums (SHA-256)**:
+  - `manifest.json`: `ca4979faeaf65cf1c2bdcad4fa4bdefa050cea9db2c86986eec879e8cfb3ff9a`
+  - `hull.glb`: `2fadae1f87e4ecdcb6c815fa237eb7782820366aedb1119ce6263e198ab8b79c`
+  - `structure.glb`: `12e10ce808d520670afa1ce23d944e878538723c9890d2b37f53e8968d10d310`
+  - `bridge.glb`: `84b604e2b0f51ebb1bac415c64b1a54f286f46bd63eedc4d9ae0381ac2cde572`
+  - `lifeboats.glb`: `710e4df991574049d74aaab6302cab22a80a11d83c9d538b58e364cb10966`
+  - `deckhouses.glb`: `a698272571e5da80349c0d3142c3a715b2fdac7eed867fbf266473e17615662b`
+- **Modifications**: Decompressed via Blender 5.3.1, rotated `+90°` around `+Z` and translated `-10.54 m` vertically to align with canonical Godot ship coordinates (`-Z` bow, `+X` starboard, `Y = 0` load waterline), joined into semantic mesh groups to minimize draw calls, lightly decimated dense lifeboat/fitting geometry, excluded concealed officers' interior clutter, and exported uncompressed to `assets/models/exterior/titanic_exterior.glb` via `tools/blender/align_exterior_model.py`.
+
+### 2. Evaluated Alternate Exterior (Reference / Swappable Pipeline)
+- **Source**: [j-about/Titanic-4D](https://github.com/j-about/Titanic-4D)
+- **Pinned Commit**: `ad778362dfe1ced6b4445bf96671c9a76a060f9d`
+- **License**: MIT License (Copyright © 2026 Jonathan About)
+- **Input Checksum (SHA-256)**:
+  - `public/models/ship-lod1.glb`: `781b3edc43bbeb1e562179f57b5d964204593c2e6e1b3e416ea831bdeb509392`
+- **Notes**: Evaluated in Milestone 1 and supported via `tools/blender/align_exterior_model.py --source titanic4d` (removing overlapping `stern-wreck` root and exporting uncompressed). Not selected as primary exterior due to missing lifeboats, portholes, railings, and eye-level deckhouse detail.
+
+### 3. Custom Interiors & Interactive Hero Props
+- **Source**: Original procedural Blender 5.3.1 scripts in this repository (`tools/blender/build_interiors.py`, `tools/blender/build_hero_props.py`).
+- **Assets**: `assets/models/interiors/marconi_room.glb`, `assets/models/props/engine_telegraph.glb`.
+- **License**: Project license (original work).
+
+---
+
+## Media & Schematic Diagrams
+
+- `assets/media/blueprints/telegraph_schematic.svg` — Original schematic diagram created for this project illustrating twin Engine Order Telegraph orders and Engine Room acknowledgment loop (modern educational diagram).
+- `assets/media/blueprints/welin_davit_schematic.svg` — Original schematic diagram created for this project illustrating Welin quadrant davit double-acting quadrant capacity vs. April 1912 stowed boat load (modern educational diagram).
+- `assets/media/blueprints/marconi_wireless_schematic.svg` — Original schematic diagram created for this project illustrating the 5 kW spark-gap transmitter, Silent Cabin acoustic enclosure, and April 14 ice-warning relay flow (modern educational diagram).
+- Archival 1912 photographs (`assets/media/archival/`): Milestone 1 uses clean bundled public-domain-style archival illustration cards / verified Wikimedia public-domain photos where downloaded (each entry explicitly labeled as archival 1912 photograph, *Olympic* sister-ship reference, or modern reconstruction in `data/facts.json` and `data/sources.json`).
+
+---
+
+## Audio Assets
+
+- All Milestone 1 audio files in `assets/audio/` (`ocean_wind_loop.wav`, `marconi_room_tone.wav`, `bridge_room_tone.wav`, `footstep_teak_*.wav`, `footstep_steel_*.wav`, `footstep_carpet_*.wav`, `telegraph_bell.wav`, `telegraph_reply.wav`, `door_wood_open.wav`, `ui_chime.wav`, `ui_click.wav`) are deterministically synthesized via `tools/audio/generate_sfx.py` (original project work, zero external licensing restrictions).

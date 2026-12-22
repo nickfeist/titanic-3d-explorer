@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#ECE0C2"/>
+  <rect x="16" y="16" width="768" height="468" fill="none" stroke="#3A2D1E" stroke-width="4"/>
+  <rect x="24" y="24" width="752" height="452" fill="none" stroke="#7A6242" stroke-width="1.5"/>
+  <!-- Lat/Long Grid -->
+  <g stroke="#B8A682" stroke-width="1">
+    <line x1="24" y1="120" x2="776" y2="120"/><line x1="24" y1="220" x2="776" y2="220"/>
+    <line x1="24" y1="320" x2="776" y2="320"/><line x1="24" y1="410" x2="776" y2="410"/>
+    <line x1="150" y1="24" x2="150" y2="476"/><line x1="300" y1="24" x2="300" y2="476"/>
+    <line x1="450" y1="24" x2="450" y2="476"/><line x1="600" y1="24" x2="600" y2="476"/>
+  </g>
+  <!-- Coast silhouettes (Newfoundland & Ireland/England) -->
+  <path d="M 24 80 L 140 80 L 175 135 L 155 185 L 95 210 L 65 260 L 24 270 Z" fill="#C9B792" stroke="#5A462C" stroke-width="2"/>
+  <path d="M 776 90 L 690 110 L 665 160 L 705 210 L 776 225 Z" fill="#C9B792" stroke="#5A462C" stroke-width="2"/>
+  <!-- Steamship Track Line -->
+  <path d="M 695 165 Q 520 200 325 258 L 110 305" fill="none" stroke="#1E3554" stroke-width="3.5" stroke-dasharray="10 6"/>
+  <!-- Ice Region -->
+  <ellipse cx="325" cy="245" rx="56" ry="34" fill="#6F96B8" opacity="0.28" stroke="#8C2318" stroke-width="2" stroke-dasharray="5 4"/>
+  <circle cx="325" cy="256" r="6" fill="#8C2318"/>
+  <text x="325" y="218" text-anchor="middle" fill="#8C2318" font-family="Georgia, serif" font-size="14" font-weight="bold">ICE WARNING ZONE (41°46'N 50°14'W)</text>
+  <!-- Compass Rose -->
+  <g transform="translate(650,370)" stroke="#3A2D1E" stroke-width="2">
+    <circle r="42" fill="none"/>
+    <polygon points="0,-38 8,0 0,38 -8,0" fill="#3A2D1E"/>
+    <polygon points="-38,0 0,-8 38,0 0,8" fill="#8C6B3F"/>
+    <text x="0" y="-48" text-anchor="middle" fill="#3A2D1E" font-family="Georgia, serif" font-size="14" font-weight="bold" stroke="none">N</text>
+  </g>
+  <text x="400" y="62" text-anchor="middle" fill="#2A1F12" font-family="Georgia, serif" font-size="24" font-weight="bold">NORTH ATLANTIC STEAMSHIP TRACK — APRIL 1912</text>
+  <text x="100" y="150" text-anchor="middle" fill="#3A2D1E" font-family="Georgia, serif" font-size="13">CAPE RACE</text>
+  <text x="725" y="160" text-anchor="middle" fill="#3A2D1E" font-family="Georgia, serif" font-size="13">QUEENSTOWN</text>
+</svg>

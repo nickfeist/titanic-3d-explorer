@@ -1,0 +1,535 @@
+"""
+Normalize and export an uncompressed, Godot 4.8-compatible RMS Titanic exterior GLB
+in the canonical ship coordinate frame:
+  - 1 unit = 1 meter
+  - Origin (0, 0, 0) = midship, centerline, load waterline (Y = 0)
+  - -Z = Forward (Bow), +Z = Aft (Stern)
+  - +X = Starboard, -X = Port
+  - +Y = Up
+
+Usage:
+  blender --background --factory-startup --python-exit-code 1 \
+      --python tools/blender/align_exterior_model.py -- [--source kantlex|titanic4d]
+"""
+
+import argparse
+import json
+import math
+import os
+import sys
+import bpy
+from mathutils import Matrix, Vector
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT_GLB = os.path.join(REPO_ROOT, "assets", "models", "exterior", "titanic_exterior.glb")
+OUT_REPORT = os.path.join(REPO_ROOT, "assets", "models", "exterior", "exterior_alignment_report.json")
+
+KANTLEX_DIR = os.path.join(REPO_ROOT, "third_party_sources", "3D-Titanic-Model", "public", "models")
+TITANIC4D_GLB = os.path.join(REPO_ROOT, "third_party_sources", "Titanic-4D", "public", "models", "ship-lod1.glb")
+
+KANTLEX_DRAFT = 10.54  # Load draught (34 ft 7 in) in KantLex dims.js
+TITANIC4D_DRAFT = 10.54
+
+
+def parse_args():
+    argv = sys.argv
+    if "--" in argv:
+        argv = argv[argv.index("--") + 1 :]
+    else:
+        argv = []
+    p = argparse.ArgumentParser()
+    p.add_argument("--source", choices=["kantlex", "titanic4d"], default="kantlex")
+    p.add_argument("--out", default=OUT_GLB)
+    p.add_argument("--report", default=OUT_REPORT)
+    return p.parse_args(argv)
+
+
+def clear_scene():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def mesh_objects(objs=None):
+    src = bpy.data.objects if objs is None else objs
+    return [o for o in src if o.type == "MESH" and o.data is not None and len(o.data.vertices) > 0]
+
+
+def bake_world_transforms_and_normalize(objs, rot_z_rad, translate_blender):
+    """Apply world matrix, then canonical rotation around Blender +Z and translation."""
+    # First clear parenting keeping world transforms
+    for o in objs:
+        if o.parent is not None:
+            mw = o.matrix_world.copy()
+            o.parent = None
+            o.matrix_world = mw
+
+    xform = Matrix.Translation(Vector(translate_blender)) @ Matrix.Rotation(rot_z_rad, 4, "Z")
+
+    for o in objs:
+        if o.type != "MESH" or o.data is None:
+            continue
+        # Ensure single-user mesh data before mutating vertices
+        if o.data.users > 1:
+            o.data = o.data.copy()
+        mat = xform @ o.matrix_world
+        o.data.transform(mat)
+        o.matrix_world = Matrix.Identity(4)
+        o.data.update()
+
+
+def join_objects(objs, target_name):
+    valid = [o for o in objs if o.type == "MESH" and o.data is not None and len(o.data.vertices) > 0]
+    if not valid:
+        return None
+    if len(valid) == 1:
+        valid[0].name = target_name
+        return valid[0]
+
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in valid:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = valid[0]
+    bpy.ops.object.join()
+    joined = bpy.context.view_layer.objects.active
+    joined.name = target_name
+    return joined
+
+
+def smooth_curved_object(obj, split_angle_deg: float = 38.0):
+    """Apply smooth shading with crisp hard-edge preservation via EdgeSplit."""
+    if obj is None or obj.type != "MESH" or obj.data is None or len(obj.data.polygons) == 0:
+        return
+    mesh = obj.data
+    mesh.polygons.foreach_set("use_smooth", [True] * len(mesh.polygons))
+    mod = obj.modifiers.new(name="EdgeSplit", type="EDGE_SPLIT")
+    mod.use_edge_angle = True
+    mod.split_angle = math.radians(split_angle_deg)
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    mesh.update()
+
+
+def clean_materials_for_godot():
+    """Ensure nightglow / porthole materials have clean predictable names for Godot Day/Night control."""
+    for mat in bpy.data.materials:
+        if mat is None:
+            continue
+        lname = mat.name.lower()
+        if mat.use_nodes and mat.node_tree:
+            bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if bsdf:
+                # Guarantee sane roughness bounds & zero unintended emission on daytime materials
+                if "nightglow" in lname or "lamp" in lname or "porthole_lit" in lname:
+                    # Keep warm glow color ready; Godot AtmosphereController will drive emission energy
+                    if "Emission Color" in bsdf.inputs:
+                        bsdf.inputs["Emission Color"].default_value = (1.0, 0.82, 0.52, 1.0)
+                    if "Emission Strength" in bsdf.inputs:
+                        bsdf.inputs["Emission Strength"].default_value = 0.0
+
+
+def _bbox_godot_single(obj):
+    mn = Vector((1e9, 1e9, 1e9))
+    mx = Vector((-1e9, -1e9, -1e9))
+    for v in obj.data.vertices:
+        gv = blender_to_godot_vec(obj.matrix_world @ v.co)
+        for i in range(3):
+            mn[i] = min(mn[i], gv[i])
+            mx[i] = max(mx[i], gv[i])
+    return mn, mx
+
+
+def _transform_boat_in_godot(obj, scale_xyz=(1.0, 1.0, 1.0), target_center_godot=None, shift_godot=(0.0, 0.0, 0.0)):
+    """Scale a boat around its own center and shift/place it cleanly in canonical Godot coordinates."""
+    mn, mx = _bbox_godot_single(obj)
+    cur_c = (mn + mx) * 0.5
+    dst_c = Vector(target_center_godot) if target_center_godot is not None else (cur_c + Vector(shift_godot))
+    sx, sy, sz = scale_xyz
+    # Convert Godot (gx, gy, gz) <-> Blender (bx = gx, by = -gz, bz = gy)
+    cur_b = Vector((cur_c.x, -cur_c.z, cur_c.y))
+    dst_b = Vector((dst_c.x, -dst_c.z, dst_c.y))
+    for v in obj.data.vertices:
+        p = v.co - cur_b
+        # Godot X -> Blender X, Godot Z -> Blender -Y, Godot Y -> Blender Z
+        p.x *= sx
+        p.y *= sz
+        p.z *= sy
+        v.co = p + dst_b
+    obj.data.update()
+
+
+def fix_lifeboat_placements(lifeboat_objs, house_objs):
+    """
+    Resolve overlaps in raw KantLex lifeboats.glb while improving 1912 accuracy:
+      - Standard boats #3-#16: fit cleanly inside their 8.5m davit bays with ~0.7m bow/stern clearance
+        and clear gym_house on starboard.
+      - Emergency cutters #1 & #2: swung slightly outboard (historically ready for sea rescue) and clear
+        of bridge_house & boat #3/#4.
+      - Collapsibles A & B: raised cleanly onto Officers' Quarters roof (Y = 21.12m).
+      - Collapsibles C & D: stowed cleanly inboard of swung-out cutters #1 & #2, clearing officers_house,
+        bridge_house, and the starboard/port Boat Deck walkways.
+    Asserts strictly zero >5 cm overlaps between all 20 boats and deckhouses.
+    """
+    for obj in lifeboat_objs:
+        lname = obj.name.lower()
+        mn, mx = _bbox_godot_single(obj)
+        cur_c = (mn + mx) * 0.5
+        size = mx - mn
+        side = 1.0 if cur_c.x >= 0.0 else -1.0
+
+        if lname in ("boat_1", "boat_2"):
+            # Emergency cutters: swung outboard at Z in [-71.6, -66.0], X outboard of collapsible C/D
+            target_z = -68.85
+            scale_z = 5.6 / max(size.z, 0.1)
+            target_x = side * 11.45
+            _transform_boat_in_godot(obj, (0.90, 0.96, scale_z), (target_x, cur_c.y + 0.08, target_z))
+        elif lname in ("boat_3", "boat_4", "boat_5", "boat_6", "boat_7", "boat_8"):
+            # Forward lifeboat group (#3/#4 @ -61.8, #5/#6 @ -53.3, #7/#8 @ -44.8)
+            scale_z = 7.55 / max(size.z, 0.1)
+            shift_x = side * (0.42 if lname in ("boat_7", "boat_8") else 0.12)
+            _transform_boat_in_godot(obj, (0.92, 1.0, scale_z), (cur_c.x + shift_x, cur_c.y, cur_c.z))
+        elif lname.startswith("boat_"):
+            # Aft lifeboat group (#9-#16): fit cleanly inside 8.5m bays with 0.9m clear gap
+            scale_z = 7.55 / max(size.z, 0.1)
+            _transform_boat_in_godot(obj, (0.94, 1.0, scale_z), cur_c)
+        elif lname in ("collapsible_a", "collapsible_b"):
+            # Rest squarely atop Officers' Quarters roof (top Y = 21.08m)
+            new_center_y = 21.12 + size.y * 0.5
+            _transform_boat_in_godot(obj, (0.94, 1.0, 0.88), (cur_c.x, new_center_y, cur_c.z))
+        elif lname in ("collapsible_c", "collapsible_d"):
+            # Stowed cleanly on Boat Deck inboard of swung-out cutters #1 & #2, clearing officers_house (6.62m)
+            scale_x = 1.72 / max(size.x, 0.1)
+            scale_z = 5.40 / max(size.z, 0.1)
+            target_x = side * 9.20  # Occupies [8.34, 10.06] -> 1.72m wide clear walkway from 6.62 to 8.34!
+            target_z = -68.90       # Occupies [-71.60, -66.20] -> clears bridge (-72.02) and boat_3 (-65.6)!
+            _transform_boat_in_godot(obj, (scale_x, 0.94, scale_z), (target_x, cur_c.y, target_z))
+
+    # Automated overlap audit across all 20 boats & adjacent deckhouses
+    boat_boxes = {o.name: _bbox_godot_single(o) for o in lifeboat_objs}
+    house_boxes = {}
+    for h in house_objs:
+        hl = h.name.lower()
+        if any(k in hl for k in ("officers_house", "bridge_house", "marconi_house", "gym_house")):
+            house_boxes[h.name] = _bbox_godot_single(h)
+
+    bnames = sorted(boat_boxes.keys())
+    overlaps = []
+    for i in range(len(bnames)):
+        for j in range(i + 1, len(bnames)):
+            a, b = bnames[i], bnames[j]
+            am, aM = boat_boxes[a]
+            bm, bM = boat_boxes[b]
+            ox = min(aM.x, bM.x) - max(am.x, bm.x)
+            oy = min(aM.y, bM.y) - max(am.y, bm.y)
+            oz = min(aM.z, bM.z) - max(am.z, bm.z)
+            if ox > 0.05 and oy > 0.05 and oz > 0.05:
+                overlaps.append(f"{a}<->{b} ({ox:.2f},{oy:.2f},{oz:.2f})")
+    for bn, (am, aM) in boat_boxes.items():
+        for hn, (bm, bM) in house_boxes.items():
+            ox = min(aM.x, bM.x) - max(am.x, bm.x)
+            oy = min(aM.y, bM.y) - max(am.y, bm.y)
+            oz = min(aM.z, bM.z) - max(am.z, bm.z)
+            if ox > 0.05 and oy > 0.05 and oz > 0.05:
+                overlaps.append(f"{bn}<->{hn} ({ox:.2f},{oy:.2f},{oz:.2f})")
+    if overlaps:
+        raise AssertionError(f"Lifeboat/house clipping detected after alignment: {overlaps}")
+    print(f"[align_exterior_model] Verified 0 overlaps across {len(boat_boxes)} lifeboats/collapsibles and deckhouses.")
+
+
+def build_kantlex():
+    if not os.path.isdir(KANTLEX_DIR):
+        raise FileNotFoundError(f"KantLex models directory not found: {KANTLEX_DIR}")
+
+    # Modular exterior groups (skip hidden below-deck cabin furniture & heavy internal blocks)
+    groups = {
+        "Hull": ["hull.glb"],
+        "Superstructure": ["structure.glb"],
+        "DeckFittings": ["deckFittings.glb"],
+        "Deckhouses": ["deckhouses.glb", "boatHouses.glb"],
+        "Bridge": ["bridge.glb"],
+        "Lifeboats": ["lifeboats.glb"],
+        "Anchors": ["anchors.glb"],
+        "Funnels": ["funnel1.glb", "funnel2.glb", "funnel3.glb", "funnel4.glb"],
+        "Masts": ["masts.glb"],
+        "SternGear": ["propellers.glb", "rudder.glb"],
+    }
+
+    # Objects inside deckhouses/structure that are concealed interior clutter or redundant for exterior
+    skip_substrings = [
+        "hull_lining",
+        "officers_furniture",
+        "officers_partitions",
+        "officers_ceilings",
+        "officers_floors",
+        "officers_lamps",
+        "gym_equipment",
+        "gym_floor",
+        "marconi_equipment",  # Marconi Room interior is a dedicated high-detail Godot scene
+        "casing2_floor",
+        "casing2_ceiling",
+        "casing2_fittings",
+        "casing2_lights",
+        "casing3_floor",
+        "casing3_ceiling",
+        "casing3_fittings",
+        "casing3_lights",
+        "casing4_floor",
+        "casing4_ceiling",
+        "casing4_fittings",
+        "casing4_lights",
+        "deck_orlop",
+        "deck_tanktop",
+        "deck_g_",
+        "deck_f_",
+        "deck_e_",
+        "deck_d_",
+    ]
+
+    clear_scene()
+    group_objs = {k: [] for k in groups}
+    porthole_lit_objs = []
+    boat_deck_objs = []
+    davit_objs = []
+    lifeboat_objs = []
+    funnel4_objs = []
+
+    for gname, files in groups.items():
+        for fn in files:
+            fp = os.path.join(KANTLEX_DIR, fn)
+            if not os.path.isfile(fp):
+                raise FileNotFoundError(f"Missing KantLex GLB: {fp}")
+            before = set(bpy.data.objects)
+            bpy.ops.import_scene.gltf(filepath=fp)
+            bpy.context.view_layer.update()
+            added = [o for o in bpy.data.objects if o not in before]
+            for o in added:
+                if o.type != "MESH":
+                    continue
+                lname = o.name.lower()
+                if any(s in lname for s in skip_substrings):
+                    bpy.data.objects.remove(o, do_unlink=True)
+                    continue
+                if "porthole_lit" in lname:
+                    porthole_lit_objs.append(o)
+                elif "deck_boat_plate" in lname:
+                    boat_deck_objs.append(o)
+                elif gname == "Lifeboats" and "davit" in lname:
+                    davit_objs.append(o)
+                elif gname == "Lifeboats":
+                    lifeboat_objs.append(o)
+                elif fn == "funnel4.glb":
+                    funnel4_objs.append(o)
+                else:
+                    group_objs[gname].append(o)
+
+    # Remove leftover empty parent nodes so transforms are baked cleanly
+    all_meshes = mesh_objects()
+    # Map glTF (+X bow, +Y up, +Z stbd) -> Blender imported (+X bow, -Y stbd, +Z up)
+    # Rotate +90 deg around +Z -> (+Y bow, +X stbd, +Z up) -> glTF export (-Z bow, +X stbd, +Y up)
+    bake_world_transforms_and_normalize(all_meshes, math.pi / 2.0, (0.0, 0.0, -KANTLEX_DRAFT))
+
+    # Delete all non-mesh empties left from glTF import
+    for o in list(bpy.data.objects):
+        if o.type != "MESH":
+            bpy.data.objects.remove(o, do_unlink=True)
+
+    # Ensure lit portholes share a clearly named emissive-ready material
+    if porthole_lit_objs:
+        lit_mat = bpy.data.materials.new(name="NightGlow_Porthole")
+        lit_mat.use_nodes = True
+        bsdf = lit_mat.node_tree.nodes.get("Principled BSDF")
+        if bsdf:
+            bsdf.inputs["Base Color"].default_value = (0.12, 0.14, 0.18, 1.0)
+            bsdf.inputs["Roughness"].default_value = 0.25
+            bsdf.inputs["Emission Color"].default_value = (1.0, 0.80, 0.45, 1.0)
+            bsdf.inputs["Emission Strength"].default_value = 0.0
+        for o in porthole_lit_objs:
+            o.data.materials.clear()
+            o.data.materials.append(lit_mat)
+
+    # Fix raw KantLex lifeboat/collapsible overlaps and assert zero clipping before joining
+    fix_lifeboat_placements(lifeboat_objs, group_objs["Deckhouses"] + group_objs["Bridge"])
+
+    # Join each semantic group into one clean Godot MeshInstance3D
+    final_nodes = {}
+    for gname, objs in group_objs.items():
+        if objs:
+            final_nodes[gname] = join_objects(objs, gname)
+
+    if porthole_lit_objs:
+        final_nodes["PortholesLit"] = join_objects(porthole_lit_objs, "PortholesLit")
+    if boat_deck_objs:
+        final_nodes["BoatDeck"] = join_objects(boat_deck_objs, "BoatDeck")
+    if davit_objs:
+        dv = join_objects(davit_objs, "Davits")
+        smooth_curved_object(dv, 42.0)
+        final_nodes["Davits"] = dv
+    if lifeboat_objs:
+        lb = join_objects(lifeboat_objs, "Lifeboats")
+        smooth_curved_object(lb, 42.0)
+        final_nodes["Lifeboats"] = lb
+    if funnel4_objs:
+        f4 = join_objects(funnel4_objs, "Funnel4")
+        smooth_curved_object(f4, 36.0)
+        final_nodes["Funnel4"] = f4
+
+    # Preserve full M6 fidelity on curved funnels, masts, hull, and deck fittings with smooth normals
+    for k in ("Funnels", "Masts", "DeckFittings", "Anchors", "SternGear"):
+        if k in final_nodes:
+            smooth_curved_object(final_nodes[k], 38.0)
+
+    clean_materials_for_godot()
+    return "kantlex"
+
+
+def build_titanic4d():
+    if not os.path.isfile(TITANIC4D_GLB):
+        raise FileNotFoundError(f"Titanic-4D GLB not found: {TITANIC4D_GLB}")
+    clear_scene()
+    bpy.ops.import_scene.gltf(filepath=TITANIC4D_GLB)
+    bpy.context.view_layer.update()
+
+    # Remove overlapping stern-wreck root
+    for o in list(bpy.data.objects):
+        if "stern-wreck" in o.name.lower():
+            bpy.data.objects.remove(o, do_unlink=True)
+
+    objs = mesh_objects()
+    # Compute X bounds in Blender (stem/stern) to recenter midship
+    xs = []
+    for o in objs:
+        for c in o.bound_box:
+            xs.append((o.matrix_world @ Vector(c)).x)
+    mid_x = 0.5 * (min(xs) + max(xs))
+    # Shift -mid_x along X BEFORE +90 deg Z rotation => shifts along Y after rotation.
+    # Easier: bake +90 deg first, then recenter Y!
+    bake_world_transforms_and_normalize(objs, math.pi / 2.0, (0.0, -mid_x, -TITANIC4D_DRAFT))
+    for o in list(bpy.data.objects):
+        if o.type != "MESH":
+            bpy.data.objects.remove(o, do_unlink=True)
+    clean_materials_for_godot()
+    return "titanic4d"
+
+
+def blender_to_godot_vec(v):
+    # Blender (x, y, z) with export_yup=True -> glTF/Godot (x, z, -y)
+    return Vector((v.x, v.z, -v.y))
+
+
+def measure_and_validate(source_name):
+    objs = mesh_objects()
+    if not objs:
+        raise RuntimeError("No mesh objects present after alignment!")
+
+    # Measure hull dimensions strictly from hull/superstructure (excluding masts/davits/props)
+    hull_objs = [o for o in objs if o.name.lower() in ("hull", "bow", "middle", "stern")]
+    if not hull_objs:
+        hull_objs = objs
+
+    def bbox_godot(target_objs):
+        mn = Vector((1e9, 1e9, 1e9))
+        mx = Vector((-1e9, -1e9, -1e9))
+        for o in target_objs:
+            for v in o.data.vertices:
+                gv = blender_to_godot_vec(o.matrix_world @ v.co)
+                for i in range(3):
+                    mn[i] = min(mn[i], gv[i])
+                    mx[i] = max(mx[i], gv[i])
+        return mn, mx
+
+    hull_mn, hull_mx = bbox_godot(hull_objs)
+    all_mn, all_mx = bbox_godot(objs)
+
+    hull_length = hull_mx.z - hull_mn.z
+    hull_beam = hull_mx.x - hull_mn.x
+
+    # Validate canonical dimensions
+    if not (268.6 <= hull_length <= 269.6):
+        raise AssertionError(f"Hull length {hull_length:.3f}m outside 269.1 ± 0.5m!")
+    if not (27.7 <= hull_beam <= 28.7):
+        raise AssertionError(f"Hull beam {hull_beam:.3f}m outside 28.2 ± 0.5m!")
+    if abs(hull_mn.z + hull_mx.z) > 1.0:
+        raise AssertionError(f"Hull not centered midship in Z: [{hull_mn.z:.2f}, {hull_mx.z:.2f}]")
+    if abs(hull_mn.y + KANTLEX_DRAFT) > 0.6:
+        raise AssertionError(f"Keel Y {hull_mn.y:.2f}m inconsistent with draft -{KANTLEX_DRAFT}m")
+
+    # Verify no stern-wreck node exists
+    node_names = sorted(o.name for o in objs)
+    for n in node_names:
+        if "wreck" in n.lower():
+            raise AssertionError(f"Unexpected wreck node still present: {n}")
+
+    # Sample Boat Deck top surface heights along Z for collider verification
+    boat_deck_samples = {}
+    bd = bpy.data.objects.get("BoatDeck") or bpy.data.objects.get("bow")
+    if bd:
+        verts_g = [blender_to_godot_vec(bd.matrix_world @ v.co) for v in bd.data.vertices]
+        for z_sample in [-75, -72, -68, -64, -60, -56, -52, -48, -44, -40, -30, -20, 0, 30, 60, 74]:
+            near = [v.y for v in verts_g if abs(v.z - z_sample) < 1.0 and 16.5 < v.y < 19.5]
+            if near:
+                boat_deck_samples[str(z_sample)] = round(max(near), 4)
+
+    total_tris = 0
+    per_node = {}
+    for o in objs:
+        o.data.calc_loop_triangles()
+        t = len(o.data.loop_triangles)
+        total_tris += t
+        per_node[o.name] = {
+            "triangles": t,
+            "materials": [m.name for m in o.data.materials if m],
+        }
+
+    report = {
+        "source": source_name,
+        "hull_length_m": round(hull_length, 3),
+        "hull_beam_m": round(hull_beam, 3),
+        "hull_min_godot": [round(v, 3) for v in hull_mn],
+        "hull_max_godot": [round(v, 3) for v in hull_mx],
+        "all_min_godot": [round(v, 3) for v in all_mn],
+        "all_max_godot": [round(v, 3) for v in all_mx],
+        "total_triangles": total_tris,
+        "node_count": len(node_names),
+        "nodes": node_names,
+        "per_node": per_node,
+        "boat_deck_top_y_by_z": boat_deck_samples,
+    }
+    return report
+
+
+def main():
+    args = parse_args()
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+
+    if args.source == "kantlex":
+        src = build_kantlex()
+    else:
+        src = build_titanic4d()
+
+    report = measure_and_validate(src)
+
+    bpy.ops.export_scene.gltf(
+        filepath=args.out,
+        export_format="GLB",
+        export_yup=True,
+        export_apply=True,
+        export_materials="EXPORT",
+        export_draco_mesh_compression_enable=False,
+    )
+
+    if not os.path.isfile(args.out) or os.path.getsize(args.out) < 10000:
+        raise RuntimeError(f"Export failed or produced tiny GLB: {args.out}")
+
+    report["output_glb_bytes"] = os.path.getsize(args.out)
+    with open(args.report, "w", encoding="utf-8") as f:
+        json.dump(report, f, indent=2)
+
+    print(
+        f"[align_exterior_model] OK source={src} len={report['hull_length_m']}m "
+        f"beam={report['hull_beam_m']}m nodes={report['node_count']} "
+        f"tris={report['total_triangles']} size={report['output_glb_bytes'] // 1024} KiB"
+    )
+
+
+if __name__ == "__main__":
+    main()

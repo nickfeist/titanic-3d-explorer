@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="12" y="12" width="616" height="336" fill="none" stroke="#C8A252" stroke-width="2"/>
+  <text x="320" y="40" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="17" font-weight="bold">MARCONI SUITE &amp; APRIL 14, 1912 ICE WARNINGS</text>
+  <!-- Suite Floorplan -->
+  <rect x="38" y="64" width="236" height="190" fill="#162B4A" stroke="#C8A252" stroke-width="2"/>
+  <rect x="46" y="72" width="84" height="92" fill="#243B5E" stroke="#C8A252" stroke-dasharray="4 3"/>
+  <text x="88" y="112" text-anchor="middle" fill="#F4ECD8" font-family="sans-serif" font-size="11" font-weight="bold">SILENT</text>
+  <text x="88" y="128" text-anchor="middle" fill="#F4ECD8" font-family="sans-serif" font-size="11" font-weight="bold">CABIN</text>
+  <text x="88" y="144" text-anchor="middle" fill="#9BB3D1" font-family="sans-serif" font-size="9">5 kW Spark-Gap</text>
+  <rect x="142" y="76" width="120" height="44" fill="#6E4726" stroke="#C8A252"/>
+  <text x="202" y="102" text-anchor="middle" fill="#F4ECD8" font-family="sans-serif" font-size="10">Operating Desk &amp; Key</text>
+  <rect x="132" y="246" width="54" height="12" fill="#C8A252"/>
+  <text x="159" y="238" text-anchor="middle" fill="#C8A252" font-family="sans-serif" font-size="10">Boat Deck Door</text>
+  <text x="156" y="276" text-anchor="middle" fill="#9BB3D1" font-family="sans-serif" font-size="11">Boat Deck — Aft of Officers' Quarters</text>
+  <!-- Ice Warning Timeline -->
+  <text x="455" y="78" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="13" font-weight="bold">Key April 14 Ice Messages</text>
+  <g font-family="sans-serif" font-size="11" fill="#F4ECD8">
+    <text x="304" y="106">09:00 · Caronia — Bergs, growlers &amp; field ice</text>
+    <text x="304" y="132">13:42 · Baltic — Greek steamer reports ice ahead</text>
+    <text x="304" y="158">13:45 · Amerika — Two large icebergs reported</text>
+    <text x="304" y="184">19:30 · Californian — Three large bergs sighted</text>
+    <text x="304" y="210" fill="#F2B8B5" font-weight="bold">21:40 · Mesaba — Heavy pack ice &amp; bergs in track</text>
+    <text x="304" y="236" fill="#9BB3D1">(Set aside during Cape Race traffic backlog)</text>
+    <text x="304" y="266" fill="#C8A252" font-weight="bold">23:40 · Collision with iceberg</text>
+  </g>
+  <text x="320" y="324" text-anchor="middle" fill="#9BB3D1" font-family="sans-serif" font-size="10">Source: British Wreck Commissioner's Inquiry (1912) &amp; Harold Bride Testimony (US Inquiry)</text>
+</svg>

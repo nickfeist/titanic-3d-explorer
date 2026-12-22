@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "milestone": 1,
+  "routes": [
+    {
+      "id": "follow_a_message",
+      "title": "Follow a Message",
+      "subtitle": "Bridge Telegraph → Boat Deck Davits → Marconi Wireless Room",
+      "description": "A short guided walk across the Boat Deck tracing how orders, warnings, and safety decisions moved between the Bridge and the Wireless Room.",
+      "stops": [
+        {
+          "fact_id": "bridge_engine_telegraphs",
+          "zone": "bridge",
+          "direction_hint": "Walk forward along the starboard Boat Deck onto the Bridge Wing to inspect the brass Engine Order Telegraph."
+        },
+        {
+          "fact_id": "welin_davits_lifeboats",
+          "zone": "boat_deck",
+          "direction_hint": "Step aft from the Bridge along the starboard railing toward Lifeboats #1 and #3 to examine the Welin quadrant davits."
+        },
+        {
+          "fact_id": "marconi_ice_warnings",
+          "zone": "marconi_room",
+          "direction_hint": "Continue aft past Officers' Quarters and open the brass-plaqued Marconi Wireless Room door to inspect the April 14 ice warnings."
+        }
+      ]
+    }
+  ]
+}

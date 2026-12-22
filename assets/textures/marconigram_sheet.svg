@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 360">
+  <rect width="512" height="360" fill="#F5ECD6"/>
+  <rect x="14" y="14" width="484" height="332" fill="none" stroke="#36465C" stroke-width="3"/>
+  <text x="256" y="48" text-anchor="middle" fill="#1D2C42" font-family="Georgia, serif" font-size="22" font-weight="bold">MARCONI INTERNATIONAL MARINE</text>
+  <text x="256" y="72" text-anchor="middle" fill="#36465C" font-family="Georgia, serif" font-size="14">COMMUNICATION CO., LTD. — S.S. TITANIC (MGY)</text>
+  <line x1="28" y1="86" x2="484" y2="86" stroke="#36465C" stroke-width="2"/>
+  <g font-family="Courier New, monospace" font-size="15" fill="#1C1A17">
+    <text x="32" y="118">FROM: S.S. MESABA        TIME: 9:40 PM</text>
+    <text x="32" y="146">TO:   CAPTAIN, TITANIC   DATE: APR 14 1912</text>
+    <line x1="28" y1="162" x2="484" y2="162" stroke="#8C7E66" stroke-width="1"/>
+    <text x="32" y="196" font-weight="bold">ICE REPORT IN LAT 42N TO 41.25N</text>
+    <text x="32" y="224" font-weight="bold">LONG 49W TO 50.30W. SAW MUCH HEAVY</text>
+    <text x="32" y="252" font-weight="bold">PACK ICE AND GREAT NUMBER LARGE</text>
+    <text x="32" y="280" font-weight="bold">ICEBERGS ALSO FIELD ICE. WEATHER GOOD.</text>
+  </g>
+</svg>

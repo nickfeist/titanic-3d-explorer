@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "milestone": 1,
+  "locations": [
+    {
+      "id": "boat_deck",
+      "name": "Boat Deck (Starboard)",
+      "deck": "Boat Deck",
+      "zone_type": "exterior",
+      "scene_path": "",
+      "ship_position": [8.1, 18.08, -62.5],
+      "spawn_position": [8.1, 18.08, -62.5],
+      "spawn_yaw_deg": 18.0,
+      "surface": "teak",
+      "nearest_landmark": "Starboard Lifeboats #1 & #3, looking forward to the Bridge",
+      "accessible_in_m1": true,
+      "description": "Open teak Boat Deck between Officers' Quarters and the starboard Welin davits."
+    },
+    {
+      "id": "bridge",
+      "name": "Navigating Bridge & Wheelhouse",
+      "deck": "Boat Deck",
+      "zone_type": "exterior",
+      "scene_path": "",
+      "ship_position": [4.6, 18.42, -74.3],
+      "spawn_position": [4.6, 18.42, -74.3],
+      "spawn_yaw_deg": 75.0,
+      "surface": "teak",
+      "nearest_landmark": "Starboard Bridge Wing & Engine Order Telegraph",
+      "accessible_in_m1": true,
+      "description": "Open-air navigating bridge and sheltered wheelhouse overlooking the bow."
+    },
+    {
+      "id": "marconi_room",
+      "name": "Marconi Wireless Room",
+      "deck": "Boat Deck (Officers' Quarters)",
+      "zone_type": "interior",
+      "scene_path": "res://scenes/interiors/marconi_room.tscn",
+      "ship_position": [0.0, 17.87, -52.0],
+      "spawn_position": [0.0, 0.05, 1.55],
+      "spawn_yaw_deg": 0.0,
+      "exit_return_position": [4.2, 17.88, -52.0],
+      "exit_return_yaw_deg": -90.0,
+      "portal_pair_id": "marconi_boat_deck_door",
+      "surface": "carpet",
+      "nearest_landmark": "Boat Deck Starboard Walkway, aft of Officers' Quarters",
+      "window_horizon_height": 17.8,
+      "window_facing_deg": 90.0,
+      "accessible_in_m1": true,
+      "description": "Compact Edwardian radio suite housing Titanic's 5 kW spark-gap transmitter and operator desk."
+    }
+  ]
+}
