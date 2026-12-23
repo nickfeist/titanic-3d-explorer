@@ -87,3 +87,7 @@ The library, its bookcase, carving and promenade are original procedural reconst
 ## Milestone 2C second-class stateroom
 
 The stateroom and its furniture are original procedural reconstructions built with Blender 5.3.1 in `build_second_class_stateroom.py`, which also bakes `second_class_stateroom_light.png`. Shapes follow the 1911 Bedford Lemere photograph of *Olympic* cabin E89 (Royal Museums Greenwich G10779, listed as public domain on Wikimedia Commons), which was consulted only and is not included. Cloth, carpet and wood reuse textures already credited here.
+
+## Milestone 2C third-class cabin
+
+The cabin, its berths and basin are original procedural reconstructions built with Blender 5.3.1 in `build_third_class_cabin.py`, which also bakes `third_class_cabin_light.png` and draws `third_class_cabin_cloth.png`. Shapes follow the Byron Company photograph of a third-class cabin on *Olympic* (Museum of the City of New York 93.1.1.14036, listed as public domain on Wikimedia Commons), which was consulted only and is not included. The blanket's stripes and White Star Line burgee are drawn for this project and copy no historical blanket.
