@@ -72,10 +72,10 @@ The orchestrator does this once, before any feature starts. If something has cha
 | [F08](milestone-2c/F08-library-furnishing.md) | Library furnishing | F07 | L | Merged |
 | [F09](milestone-2c/F09-stateroom.md) | Second-class stateroom | F02, F04 | M | Merged |
 | [F10](milestone-2c/F10-boiler-structure.md) | Boiler Room structure and firelight | F02, F04 | L | Merged |
-| [F11](milestone-2c/F11-boiler-machinery.md) | Boiler Room machinery and detail | F10 | L | In progress |
+| [F11](milestone-2c/F11-boiler-machinery.md) | Boiler Room machinery and detail | F10 | L | In review |
 | [F12](milestone-2c/F12-deck-map.md) | Deck map below the waterline | F04 | S | In progress |
 | [F13](milestone-2c/F13-sound.md) | Room sound and footsteps | Entry check | S | Merged |
-| [F14](milestone-2c/F14-stories.md) | One sourced story per room | F05, F08, F11 | M | Not started |
+| [F14](milestone-2c/F14-stories.md) | One sourced story per room | F05, F08, F11 | M | In progress |
 | [F15](milestone-2c/F15-integration.md) | Full verification and documentation | All others | L | Not started |
 
 ```mermaid
