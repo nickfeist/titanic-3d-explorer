@@ -6,6 +6,7 @@ Geometry is gathered into two meshes per room:
 Material "Room_X" on the shell becomes "RoomV_X" on detail parts, so
 MaterialEnhancer can choose the matching light source.
 """
+from contextlib import contextmanager
 import math
 import random
 
@@ -37,11 +38,36 @@ class Kit:
     def __init__(self, seed=1912):
         self.shell, self.detail, self.plain = {}, {}, {}
         self.bake_only = {}         # shapes the light, but is not exported
+        self.moving_parts = {}      # name: (pivot, [(material, first vertex, end)])
+        self._mover = self._place = None
         self.rng = random.Random(seed)
+
+    @contextmanager
+    def moving(self, name, pivot):
+        """Record everything built inside as one moving part, hinged at pivot.
+        It bakes with the room. Call interior_parts.split_moving after finish()."""
+        assert name not in self.moving_parts and self._mover is None, name
+        self._mover = self.moving_parts[name] = (V(pivot), [])
+        try:
+            yield
+        finally:
+            self._mover = None
+
+    @contextmanager
+    def placed(self, pos, yaw=0):
+        """Build inside at the origin, then turn yaw degrees about Y and move to pos.
+        Points that a part returns, such as lamp positions, are not converted."""
+        assert self._place is None, "placed() does not nest"
+        self._place = Matrix.Translation(V(pos)) @ Matrix.Rotation(math.radians(yaw), 4, "Y")
+        try:
+            yield
+        finally:
+            self._place = None
 
     # --- Shell: explicit facing, one lightmap island each ---
 
-    def poly(self, mat, pts, n, grain=None, scale=(2.3, 1.16), layer=None):
+    def poly(self, mat, pts, n, grain=None, scale=(2.3, 1.16), layer=None, jitter=True):
+        """jitter=False lines the pattern up between neighbouring polygons."""
         pts = [V(p) for p in pts]
         n = V(n).normalized()
         area = sum(((pts[i] - pts[0]).cross(pts[i + 1] - pts[0]) for i in range(1, len(pts) - 1)), Vector())
@@ -51,8 +77,8 @@ class Kit:
             grain = UP if abs(n.y) < .7 else V(1, 0, 0)
         g = (V(grain) - n * V(grain).dot(n)).normalized()
         side = n.cross(g)
-        jitter = (0, 0) if scale[0] == scale[1] else (self.rng.random(), self.rng.random())
-        uv = [(p.dot(g) / scale[0] + jitter[0], p.dot(side) / scale[1] + jitter[1]) for p in pts]
+        shift = (0, 0) if scale[0] == scale[1] or not jitter else (self.rng.random(), self.rng.random())
+        uv = [(p.dot(g) / scale[0] + shift[0], p.dot(side) / scale[1] + shift[1]) for p in pts]
         self._store(self.shell if layer is None else layer, mat, pts, [tuple(range(len(pts)))], [uv])
 
     def rect(self, mat, frame, u0, u1, v0, v1, d=0.0, **kw):
@@ -89,8 +115,16 @@ class Kit:
         self._store(layer, mat, verts, faces, uvs, soft)
 
     def _store(self, layer, mat, verts, faces, uvs, soft=False):
+        if self._place:
+            verts = [self._place @ p for p in verts]
+        if self._mover and layer is self.shell:
+            # The shell is one static mesh, so moving panels join the detail.
+            layer, mat = self.detail, mat.replace("Room_", "RoomV_")
         part = layer.setdefault(mat, ([], [], [], []))
         base = len(part[0])
+        if self._mover:
+            assert layer is self.detail, "Moving parts cannot hold glass or lamps"
+            self._mover[1].append((mat, base, base + len(verts)))
         part[0].extend(verts)
         part[1].extend(tuple(base + i for i in f) for f in faces)
         part[2].extend(uvs)
