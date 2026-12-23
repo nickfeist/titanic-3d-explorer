@@ -15,7 +15,7 @@ signal route_changed(route_id: String, stop_index: int)
 signal settings_changed()
 signal caption_posted(text: String, duration: float)
 
-var save_path: String = DEFAULT_SAVE_PATH
+var save_path: String = _starting_save_path()
 
 # Progress state
 var discovered_facts: Array[String] = []
@@ -29,6 +29,17 @@ var has_completed_welcome: bool = false
 
 # Comfort, accessibility & audio preferences (preserved across progress resets!)
 var settings: Dictionary = {}
+
+
+## Test and capture scripts, and any game run from a linked git worktree, get their own
+## file, named after the project folder. Packaged games and the main checkout keep the default.
+static func _starting_save_path() -> String:
+	var args := OS.get_cmdline_args()
+	var in_worktree := FileAccess.file_exists("res://.git") # A folder in the main checkout.
+	if OS.has_feature("template") or not (in_worktree or "--script" in args or "-s" in args):
+		return DEFAULT_SAVE_PATH
+	var folder := ProjectSettings.globalize_path("res://").md5_text().left(8)
+	return DEFAULT_SAVE_PATH.trim_suffix(".json") + "_%s.json" % folder
 
 
 func _ready() -> void:
