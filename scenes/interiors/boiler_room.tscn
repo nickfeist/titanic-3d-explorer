@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/interiors/spaces/boiler_room.tscn" id="boiler_room"]
+
+[node name="BoilerRoom" type="Node3D"]
+
+[node name="Boiler Room 6" parent="." instance=ExtResource("boiler_room")]

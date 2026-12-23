@@ -1,0 +1,314 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
+[ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
+
+[sub_resource type="StandardMaterial3D" id="mat_carpet"]
+resource_name = "Plain_Carpet"
+albedo_color = Color(0.3, 0.1, 0.1, 1)
+roughness = 0.95
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_white"]
+resource_name = "Plain_White"
+albedo_color = Color(0.86, 0.84, 0.78, 1)
+roughness = 0.6
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_dado"]
+resource_name = "Plain_Dado"
+albedo_color = Color(0.24, 0.1, 0.05, 1)
+roughness = 0.5
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_cloth"]
+resource_name = "Plain_Cloth"
+albedo_color = Color(0.3, 0.38, 0.3, 1)
+roughness = 0.9
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_teak"]
+resource_name = "Plain_Teak"
+albedo_color = Color(0.38, 0.22, 0.11, 1)
+roughness = 0.55
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_dark"]
+resource_name = "Plain_Dark"
+albedo_color = Color(0.1, 0.06, 0.04, 1)
+roughness = 0.6
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_lamp"]
+resource_name = "Lamp_Globe"
+albedo_color = Color(0.9, 0.85, 0.75, 1)
+
+[sub_resource type="SphereMesh" id="globe"]
+material = SubResource("mat_lamp")
+radius = 0.09
+height = 0.18
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="boxmesh_1"]
+material = SubResource("mat_carpet")
+size = Vector3(2.6, 0.2, 3)
+
+[sub_resource type="BoxMesh" id="boxmesh_2"]
+material = SubResource("mat_carpet")
+size = Vector3(2.4, 0.2, 0.8)
+
+[sub_resource type="BoxMesh" id="boxmesh_3"]
+material = SubResource("mat_white")
+size = Vector3(5.4, 0.2, 3.4)
+
+[sub_resource type="BoxMesh" id="boxmesh_4"]
+material = SubResource("mat_white")
+size = Vector3(0.2, 2.3, 3.4)
+
+[sub_resource type="BoxMesh" id="boxmesh_5"]
+material = SubResource("mat_white")
+size = Vector3(5, 2.3, 0.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_6"]
+material = SubResource("mat_white")
+size = Vector3(2.8, 2.3, 0.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_7"]
+material = SubResource("mat_white")
+size = Vector3(0.2, 2.3, 2.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_8"]
+material = SubResource("mat_white")
+size = Vector3(2.2, 2.3, 0.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_9"]
+material = SubResource("mat_white")
+size = Vector3(0.2, 2.3, 0.42)
+
+[sub_resource type="BoxMesh" id="boxmesh_10"]
+material = SubResource("mat_white")
+size = Vector3(0.2, 1.37, 0.36)
+
+[sub_resource type="BoxMesh" id="boxmesh_11"]
+material = SubResource("mat_white")
+size = Vector3(0.2, 0.57, 0.36)
+
+[sub_resource type="BoxMesh" id="boxmesh_12"]
+material = SubResource("mat_white")
+size = Vector3(2.6, 0.14, 0.1)
+
+[sub_resource type="BoxMesh" id="boxmesh_13"]
+material = SubResource("mat_dado")
+size = Vector3(1.9, 0.35, 0.75)
+
+[sub_resource type="BoxMesh" id="boxmesh_14"]
+material = SubResource("mat_dado")
+size = Vector3(1.9, 0.25, 0.75)
+
+[sub_resource type="BoxMesh" id="boxmesh_15"]
+material = SubResource("mat_dado")
+size = Vector3(0.06, 2, 0.75)
+
+[sub_resource type="BoxMesh" id="boxmesh_16"]
+material = SubResource("mat_cloth")
+size = Vector3(0.6, 0.45, 1.05)
+
+[sub_resource type="BoxMesh" id="boxmesh_17"]
+material = SubResource("mat_dado")
+size = Vector3(0.45, 1.2, 0.7)
+
+[sub_resource type="BoxMesh" id="boxmesh_19"]
+material = SubResource("mat_teak")
+size = Vector3(0.05, 2.03, 0.9)
+
+[sub_resource type="BoxMesh" id="boxmesh_20"]
+material = SubResource("mat_dark")
+size = Vector3(0.07, 2.13, 0.1)
+
+[sub_resource type="BoxMesh" id="boxmesh_21"]
+material = SubResource("mat_dark")
+size = Vector3(0.07, 0.08, 0.9)
+
+[node name="Stateroom" type="Node3D" groups=["room_space"]]
+
+[node name="RoomLighting" type="Node" parent="."]
+script = ExtResource("light")
+probe_centers = PackedVector3Array(0, 1.15, 0, 2.5, 1.15, -1.1)
+probe_sizes = PackedVector3Array(2.6, 2.3, 3, 2.4, 2.3, 0.8)
+ambient_day = 0.45
+ambient_night = 0.2
+live_sun = true
+sun_day = 1.9
+glow = {
+"Lamp_Globe": Vector2(1.3, 4.2)
+}
+
+[node name="Placeholder" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, -0.1, 0)
+layers = 2
+mesh = SubResource("boxmesh_1")
+
+[node name="AlleyFloor" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(2.5, -0.1, -1.1)
+layers = 2
+mesh = SubResource("boxmesh_2")
+
+[node name="Ceiling" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(1.2, 2.4, 0)
+layers = 2
+mesh = SubResource("boxmesh_3")
+
+[node name="InnerWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-1.4, 1.15, 0)
+layers = 2
+mesh = SubResource("boxmesh_4")
+
+[node name="ForwardWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(1.2, 1.15, -1.6)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="AftWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0.1, 1.15, 1.6)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="OuterWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(1.4, 1.15, 0.4)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="AlleyWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(2.6, 1.15, -0.6)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="HullWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(3.8, 1.15, -1.49)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="HullWall2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(3.8, 0.685, -1.1)
+layers = 2
+mesh = SubResource("boxmesh_10")
+
+[node name="HullWall3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(3.8, 2.015, -1.1)
+layers = 2
+mesh = SubResource("boxmesh_11")
+
+[node name="HullWall4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(3.8, 1.15, -0.71)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="Beam" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 2.23, -0.75)
+layers = 2
+mesh = SubResource("boxmesh_12")
+
+[node name="Beam2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 2.23, 0)
+layers = 2
+mesh = SubResource("boxmesh_12")
+
+[node name="Beam3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 2.23, 0.75)
+layers = 2
+mesh = SubResource("boxmesh_12")
+
+[node name="BerthLower" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0.35, 0.425, 1.125)
+layers = 2
+mesh = SubResource("boxmesh_13")
+
+[node name="BerthUpper" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0.35, 1.425, 1.125)
+layers = 2
+mesh = SubResource("boxmesh_14")
+
+[node name="BerthEnd" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-0.57, 1, 1.125)
+layers = 2
+mesh = SubResource("boxmesh_15")
+
+[node name="BerthEnd2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(1.27, 1, 1.125)
+layers = 2
+mesh = SubResource("boxmesh_15")
+
+[node name="Settee" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-1, 0.225, 0.175)
+layers = 2
+mesh = SubResource("boxmesh_16")
+
+[node name="Washstand" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(1.075, 0.6, -0.25)
+layers = 2
+mesh = SubResource("boxmesh_17")
+
+[node name="LampGlobe0" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 2.05, 0)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-1.275, 1.035, -1)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="DoorFrame" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-1.265, 1.065, -0.5)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="DoorFrame2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-1.265, 1.065, -1.5)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="DoorFrame3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-1.265, 2.09, -1)
+layers = 2
+mesh = SubResource("boxmesh_21")
+
+[node name="InteriorColliders" type="StaticBody3D" parent="."]
+script = ExtResource("col")
+boxes = PackedVector3Array(0, -0.1, 0, 2.6, 0.2, 3, 2.5, -0.1, -1.1, 2.4, 0.2, 0.8, 1.2, 2.4, 0, 5.4, 0.2, 3.4, -1.4, 1.15, 0, 0.2, 2.3, 3.4, 1.2, 1.15, -1.6, 5, 2.3, 0.2, 0.1, 1.15, 1.6, 2.8, 2.3, 0.2, 1.4, 1.15, 0.4, 0.2, 2.3, 2.2, 2.6, 1.15, -0.6, 2.2, 2.3, 0.2, 3.8, 1.15, -1.1, 0.2, 2.3, 1.2, 0.35, 1, 1.125, 1.9, 2, 0.75, -1, 0.225, 0.175, 0.6, 0.45, 1.05, 1.075, 0.6, -0.25, 0.45, 1.2, 0.7)
+surface = "carpet"
+
+[node name="InteriorLights" type="Node3D" parent="."]
+
+[node name="Lamp0" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0, 1.91, 0)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.6
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 4.5
+metadata/day_energy = 0.2
+metadata/night_energy = 0.6
+
+[node name="StateroomArrival" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.78, 0.05, -1.1)
+
+[node name="LibraryPassage" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.25, 0, -1)
+script = ExtResource("door")
+portal_id = "second_class_stateroom_to_library"
+is_room_passage = true
+target_marker = &"LibraryFromStateroom"
+arrival_caption = "Second-class stairs · up 2 decks to C-Deck"
+plaque_text = "C-DECK"
+prompt_title = "Second-Class Library"
+prompt_question = "Second-class stairs · up 2 decks to C-Deck"
+prompt_action = "Go up to the library"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2

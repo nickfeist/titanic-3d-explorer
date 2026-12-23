@@ -1,0 +1,1244 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
+[ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
+
+[sub_resource type="StandardMaterial3D" id="mat_carpet"]
+resource_name = "Plain_Carpet"
+albedo_color = Color(0.3, 0.1, 0.1, 1)
+roughness = 0.95
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_white"]
+resource_name = "Plain_White"
+albedo_color = Color(0.86, 0.84, 0.78, 1)
+roughness = 0.6
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_dado"]
+resource_name = "Plain_Dado"
+albedo_color = Color(0.24, 0.1, 0.05, 1)
+roughness = 0.5
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_cream"]
+resource_name = "Plain_Cream"
+albedo_color = Color(0.72, 0.6, 0.42, 1)
+roughness = 0.6
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_deck"]
+resource_name = "Plain_Deck"
+albedo_color = Color(0.5, 0.4, 0.28, 1)
+roughness = 0.8
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_teak"]
+resource_name = "Plain_Teak"
+albedo_color = Color(0.38, 0.22, 0.11, 1)
+roughness = 0.55
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_dark"]
+resource_name = "Plain_Dark"
+albedo_color = Color(0.1, 0.06, 0.04, 1)
+roughness = 0.6
+metallic = 0
+
+[sub_resource type="StandardMaterial3D" id="mat_lamp"]
+resource_name = "Lamp_Globe"
+albedo_color = Color(0.9, 0.85, 0.75, 1)
+
+[sub_resource type="SphereMesh" id="globe"]
+material = SubResource("mat_lamp")
+radius = 0.09
+height = 0.18
+radial_segments = 24
+rings = 12
+
+[sub_resource type="BoxMesh" id="boxmesh_1"]
+material = SubResource("mat_carpet")
+size = Vector3(17.7, 0.2, 12.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_2"]
+material = SubResource("mat_white")
+size = Vector3(27.8, 0.2, 12.6)
+
+[sub_resource type="BoxMesh" id="boxmesh_3"]
+material = SubResource("mat_dado")
+size = Vector3(0.12, 0.8, 0.6)
+
+[sub_resource type="BoxMesh" id="boxmesh_4"]
+material = SubResource("mat_cream")
+size = Vector3(0.12, 1.95, 0.6)
+
+[sub_resource type="BoxMesh" id="boxmesh_5"]
+material = SubResource("mat_dado")
+size = Vector3(0.12, 0.8, 0.8)
+
+[sub_resource type="BoxMesh" id="boxmesh_6"]
+material = SubResource("mat_cream")
+size = Vector3(0.12, 0.05, 0.8)
+
+[sub_resource type="BoxMesh" id="boxmesh_7"]
+material = SubResource("mat_cream")
+size = Vector3(0.12, 0.4, 0.8)
+
+[sub_resource type="BoxMesh" id="boxmesh_8"]
+material = SubResource("mat_dado")
+size = Vector3(0.12, 0.8, 0.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_9"]
+material = SubResource("mat_cream")
+size = Vector3(0.12, 1.95, 0.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_10"]
+material = SubResource("mat_dado")
+size = Vector3(0.12, 0.8, 1.05)
+
+[sub_resource type="BoxMesh" id="boxmesh_11"]
+material = SubResource("mat_cream")
+size = Vector3(0.12, 1.95, 1.05)
+
+[sub_resource type="BoxMesh" id="boxmesh_12"]
+material = SubResource("mat_dado")
+size = Vector3(0.12, 0.8, 0.85)
+
+[sub_resource type="BoxMesh" id="boxmesh_13"]
+material = SubResource("mat_cream")
+size = Vector3(0.12, 1.95, 0.85)
+
+[sub_resource type="BoxMesh" id="boxmesh_14"]
+material = SubResource("mat_dado")
+size = Vector3(1.72, 0.8, 0.12)
+
+[sub_resource type="BoxMesh" id="boxmesh_15"]
+material = SubResource("mat_cream")
+size = Vector3(1.72, 1.95, 0.12)
+
+[sub_resource type="BoxMesh" id="boxmesh_16"]
+material = SubResource("mat_deck")
+size = Vector3(4.85, 0.19, 12.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_17"]
+material = SubResource("mat_deck")
+size = Vector3(1.6, 0.01, 3.38)
+
+[sub_resource type="BoxMesh" id="boxmesh_18"]
+material = SubResource("mat_white")
+size = Vector3(0.2, 2.95, 0.3)
+
+[sub_resource type="BoxMesh" id="boxmesh_19"]
+material = SubResource("mat_white")
+size = Vector3(0.2, 1.1, 1.4)
+
+[sub_resource type="BoxMesh" id="boxmesh_20"]
+material = SubResource("mat_white")
+size = Vector3(0.2, 0.55, 1.4)
+
+[sub_resource type="BoxMesh" id="boxmesh_21"]
+material = SubResource("mat_white")
+size = Vector3(4.73, 2.95, 0.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_22"]
+material = SubResource("mat_dado")
+size = Vector3(17.94, 0.8, 0.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_23"]
+material = SubResource("mat_cream")
+size = Vector3(17.94, 1.95, 0.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_24"]
+material = SubResource("mat_white")
+size = Vector3(0.24, 0.22, 12.2)
+
+[sub_resource type="BoxMesh" id="boxmesh_25"]
+material = SubResource("mat_dado")
+size = Vector3(0.48, 0.9, 0.48)
+
+[sub_resource type="CylinderMesh" id="cylindermesh_26"]
+material = SubResource("mat_white")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 1.65
+radial_segments = 24
+rings = 1
+
+[sub_resource type="BoxMesh" id="boxmesh_27"]
+material = SubResource("mat_dado")
+size = Vector3(5.2, 1.9, 0.5)
+
+[sub_resource type="BoxMesh" id="boxmesh_28"]
+material = SubResource("mat_dado")
+size = Vector3(1.6, 0.4, 0.5)
+
+[sub_resource type="BoxMesh" id="boxmesh_30"]
+material = SubResource("mat_teak")
+size = Vector3(0.9, 2.03, 0.05)
+
+[sub_resource type="BoxMesh" id="boxmesh_31"]
+material = SubResource("mat_dark")
+size = Vector3(0.1, 2.13, 0.07)
+
+[sub_resource type="BoxMesh" id="boxmesh_32"]
+material = SubResource("mat_dark")
+size = Vector3(0.9, 0.08, 0.07)
+
+[node name="Library" type="Node3D" groups=["room_space"]]
+
+[node name="RoomLighting" type="Node" parent="."]
+script = ExtResource("light")
+probe_centers = PackedVector3Array(0, 1.37, -1.75, 0, 1.37, 4.35)
+probe_sizes = PackedVector3Array(17.7, 2.75, 8.7, 14.5, 2.75, 3.5)
+ambient_day = 0.55
+ambient_night = 0.35
+live_sun = true
+sun_day = 1.9
+glow = {
+"Lamp_Globe": Vector2(1.3, 4.2)
+}
+
+[node name="Placeholder" type="Node3D" parent="."]
+
+[node name="Carpet" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, -0.1, 0)
+layers = 2
+mesh = SubResource("boxmesh_1")
+
+[node name="Ceiling" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 2.85, 0)
+layers = 2
+mesh = SubResource("boxmesh_2")
+
+[node name="SideWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -5.8)
+layers = 2
+mesh = SubResource("boxmesh_3")
+
+[node name="SideWall2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 1.775, -5.8)
+layers = 2
+mesh = SubResource("boxmesh_4")
+
+[node name="SideWall3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.825, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall5" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 2.55, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall6" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -4.6)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="SideWall7" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 1.775, -4.6)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="SideWall8" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -4.1)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall9" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.825, -4.1)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall10" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 2.55, -4.1)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall11" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -3.175)
+layers = 2
+mesh = SubResource("boxmesh_10")
+
+[node name="SideWall12" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 1.775, -3.175)
+layers = 2
+mesh = SubResource("boxmesh_11")
+
+[node name="SideWall13" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -2.25)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall14" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.825, -2.25)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall15" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 2.55, -2.25)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall16" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -1.75)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="SideWall17" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 1.775, -1.75)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="SideWall18" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -1.25)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall19" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.825, -1.25)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall20" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 2.55, -1.25)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall21" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, -0.325)
+layers = 2
+mesh = SubResource("boxmesh_10")
+
+[node name="SideWall22" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 1.775, -0.325)
+layers = 2
+mesh = SubResource("boxmesh_11")
+
+[node name="SideWall23" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, 0.6)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall24" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.825, 0.6)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall25" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 2.55, 0.6)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall26" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, 1.1)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="SideWall27" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 1.775, 1.1)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="SideWall28" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, 1.6)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall29" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.825, 1.6)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall30" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 2.55, 1.6)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall31" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 0.4, 2.3)
+layers = 2
+mesh = SubResource("boxmesh_3")
+
+[node name="SideWall32" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.91, 1.775, 2.3)
+layers = 2
+mesh = SubResource("boxmesh_4")
+
+[node name="SideWallAft" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 0.4, 3.025)
+layers = 2
+mesh = SubResource("boxmesh_12")
+
+[node name="SideWallAft2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 1.775, 3.025)
+layers = 2
+mesh = SubResource("boxmesh_13")
+
+[node name="SideWallAft3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 0.4, 3.85)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWallAft4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 0.825, 3.85)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWallAft5" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 2.55, 3.85)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWallAft6" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 0.4, 4.35)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="SideWallAft7" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 1.775, 4.35)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="SideWallAft8" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 0.4, 4.85)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWallAft9" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 0.825, 4.85)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWallAft10" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 2.55, 4.85)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWallAft11" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 0.4, 5.675)
+layers = 2
+mesh = SubResource("boxmesh_12")
+
+[node name="SideWallAft12" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-7.31, 1.775, 5.675)
+layers = 2
+mesh = SubResource("boxmesh_13")
+
+[node name="StepWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.11, 0.4, 2.66)
+layers = 2
+mesh = SubResource("boxmesh_14")
+
+[node name="StepWall2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.11, 1.775, 2.66)
+layers = 2
+mesh = SubResource("boxmesh_15")
+
+[node name="PromenadeDeck" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-11.275, -0.105, 0)
+layers = 2
+mesh = SubResource("boxmesh_16")
+
+[node name="PromenadeDeckAft" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-8.05, 0.005, 4.41)
+layers = 2
+mesh = SubResource("boxmesh_17")
+
+[node name="PromenadeScreen" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 1.275, -5.95)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 0.35, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 2.475, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 1.275, -4.25)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen5" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 0.35, -3.4)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen6" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 2.475, -3.4)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen7" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 1.275, -2.55)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen8" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 0.35, -1.7)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen9" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 2.475, -1.7)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen10" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 1.275, -0.85)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen11" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 0.35, 0)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen12" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 2.475, 0)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen13" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 1.275, 0.85)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen14" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 0.35, 1.7)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen15" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 2.475, 1.7)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen16" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 1.275, 2.55)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen17" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 0.35, 3.4)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen18" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 2.475, 3.4)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen19" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 1.275, 4.25)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen20" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 0.35, 5.1)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen21" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 2.475, 5.1)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen22" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-13.8, 1.275, 5.95)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeEnd" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-11.335, 1.275, -6.2)
+layers = 2
+mesh = SubResource("boxmesh_21")
+
+[node name="PromenadeEnd2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-11.335, 1.275, 6.2)
+layers = 2
+mesh = SubResource("boxmesh_21")
+
+[node name="SideWall33" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -5.8)
+layers = 2
+mesh = SubResource("boxmesh_3")
+
+[node name="SideWall34" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 1.775, -5.8)
+layers = 2
+mesh = SubResource("boxmesh_4")
+
+[node name="SideWall35" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall36" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.825, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall37" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 2.55, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall38" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -4.6)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="SideWall39" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 1.775, -4.6)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="SideWall40" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -4.1)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall41" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.825, -4.1)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall42" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 2.55, -4.1)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall43" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -3.175)
+layers = 2
+mesh = SubResource("boxmesh_10")
+
+[node name="SideWall44" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 1.775, -3.175)
+layers = 2
+mesh = SubResource("boxmesh_11")
+
+[node name="SideWall45" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -2.25)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall46" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.825, -2.25)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall47" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 2.55, -2.25)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall48" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -1.75)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="SideWall49" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 1.775, -1.75)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="SideWall50" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -1.25)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall51" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.825, -1.25)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall52" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 2.55, -1.25)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall53" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, -0.325)
+layers = 2
+mesh = SubResource("boxmesh_10")
+
+[node name="SideWall54" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 1.775, -0.325)
+layers = 2
+mesh = SubResource("boxmesh_11")
+
+[node name="SideWall55" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, 0.6)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall56" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.825, 0.6)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall57" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 2.55, 0.6)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall58" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, 1.1)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="SideWall59" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 1.775, 1.1)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="SideWall60" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, 1.6)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWall61" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.825, 1.6)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWall62" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 2.55, 1.6)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWall63" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 0.4, 2.3)
+layers = 2
+mesh = SubResource("boxmesh_3")
+
+[node name="SideWall64" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.91, 1.775, 2.3)
+layers = 2
+mesh = SubResource("boxmesh_4")
+
+[node name="SideWallAft13" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 0.4, 3.025)
+layers = 2
+mesh = SubResource("boxmesh_12")
+
+[node name="SideWallAft14" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 1.775, 3.025)
+layers = 2
+mesh = SubResource("boxmesh_13")
+
+[node name="SideWallAft15" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 0.4, 3.85)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWallAft16" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 0.825, 3.85)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWallAft17" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 2.55, 3.85)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWallAft18" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 0.4, 4.35)
+layers = 2
+mesh = SubResource("boxmesh_8")
+
+[node name="SideWallAft19" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 1.775, 4.35)
+layers = 2
+mesh = SubResource("boxmesh_9")
+
+[node name="SideWallAft20" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 0.4, 4.85)
+layers = 2
+mesh = SubResource("boxmesh_5")
+
+[node name="SideWallAft21" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 0.825, 4.85)
+layers = 2
+mesh = SubResource("boxmesh_6")
+
+[node name="SideWallAft22" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 2.55, 4.85)
+layers = 2
+mesh = SubResource("boxmesh_7")
+
+[node name="SideWallAft23" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 0.4, 5.675)
+layers = 2
+mesh = SubResource("boxmesh_12")
+
+[node name="SideWallAft24" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(7.31, 1.775, 5.675)
+layers = 2
+mesh = SubResource("boxmesh_13")
+
+[node name="StepWall3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.11, 0.4, 2.66)
+layers = 2
+mesh = SubResource("boxmesh_14")
+
+[node name="StepWall4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.11, 1.775, 2.66)
+layers = 2
+mesh = SubResource("boxmesh_15")
+
+[node name="PromenadeDeck2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(11.275, -0.105, 0)
+layers = 2
+mesh = SubResource("boxmesh_16")
+
+[node name="PromenadeDeckAft2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(8.05, 0.005, 4.41)
+layers = 2
+mesh = SubResource("boxmesh_17")
+
+[node name="PromenadeScreen23" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 1.275, -5.95)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen24" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 0.35, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen25" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 2.475, -5.1)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen26" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 1.275, -4.25)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen27" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 0.35, -3.4)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen28" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 2.475, -3.4)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen29" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 1.275, -2.55)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen30" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 0.35, -1.7)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen31" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 2.475, -1.7)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen32" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 1.275, -0.85)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen33" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 0.35, 0)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen34" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 2.475, 0)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen35" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 1.275, 0.85)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen36" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 0.35, 1.7)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen37" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 2.475, 1.7)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen38" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 1.275, 2.55)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen39" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 0.35, 3.4)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen40" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 2.475, 3.4)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen41" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 1.275, 4.25)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeScreen42" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 0.35, 5.1)
+layers = 2
+mesh = SubResource("boxmesh_19")
+
+[node name="PromenadeScreen43" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 2.475, 5.1)
+layers = 2
+mesh = SubResource("boxmesh_20")
+
+[node name="PromenadeScreen44" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(13.8, 1.275, 5.95)
+layers = 2
+mesh = SubResource("boxmesh_18")
+
+[node name="PromenadeEnd3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(11.335, 1.275, -6.2)
+layers = 2
+mesh = SubResource("boxmesh_21")
+
+[node name="PromenadeEnd4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(11.335, 1.275, 6.2)
+layers = 2
+mesh = SubResource("boxmesh_21")
+
+[node name="EndWall" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 0.4, -6.2)
+layers = 2
+mesh = SubResource("boxmesh_22")
+
+[node name="EndWall2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 1.775, -6.2)
+layers = 2
+mesh = SubResource("boxmesh_23")
+
+[node name="EndWall3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 0.4, 6.2)
+layers = 2
+mesh = SubResource("boxmesh_22")
+
+[node name="EndWall4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 1.775, 6.2)
+layers = 2
+mesh = SubResource("boxmesh_23")
+
+[node name="Beam" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-3.6, 2.64, 0)
+layers = 2
+mesh = SubResource("boxmesh_24")
+
+[node name="Beam2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 2.64, 0)
+layers = 2
+mesh = SubResource("boxmesh_24")
+
+[node name="Beam3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(3.6, 2.64, 0)
+layers = 2
+mesh = SubResource("boxmesh_24")
+
+[node name="Pedestal" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-3.6, 0.45, -3.2)
+layers = 2
+mesh = SubResource("boxmesh_25")
+
+[node name="Column" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.725, -3.2)
+layers = 2
+mesh = SubResource("cylindermesh_26")
+
+[node name="Pedestal2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-3.6, 0.45, 0)
+layers = 2
+mesh = SubResource("boxmesh_25")
+
+[node name="Column2" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.725, 0)
+layers = 2
+mesh = SubResource("cylindermesh_26")
+
+[node name="Pedestal3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-3.6, 0.45, 3.2)
+layers = 2
+mesh = SubResource("boxmesh_25")
+
+[node name="Column3" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.725, 3.2)
+layers = 2
+mesh = SubResource("cylindermesh_26")
+
+[node name="Pedestal4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(3.6, 0.45, -3.2)
+layers = 2
+mesh = SubResource("boxmesh_25")
+
+[node name="Column4" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.725, -3.2)
+layers = 2
+mesh = SubResource("cylindermesh_26")
+
+[node name="Pedestal5" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(3.6, 0.45, 0)
+layers = 2
+mesh = SubResource("boxmesh_25")
+
+[node name="Column5" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.725, 0)
+layers = 2
+mesh = SubResource("cylindermesh_26")
+
+[node name="Pedestal6" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(3.6, 0.45, 3.2)
+layers = 2
+mesh = SubResource("boxmesh_25")
+
+[node name="Column6" type="MeshInstance3D" parent="Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.725, 3.2)
+layers = 2
+mesh = SubResource("cylindermesh_26")
+
+[node name="Bookcase" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 0.95, -5.85)
+layers = 2
+mesh = SubResource("boxmesh_27")
+
+[node name="BookcaseCentre" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 2.1, -5.85)
+layers = 2
+mesh = SubResource("boxmesh_28")
+
+[node name="LampGlobe0" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-6, 2.48, -2.6)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="LampGlobe1" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-6, 2.48, 2)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="LampGlobe2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-1.8, 2.48, -2.6)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="LampGlobe3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-1.8, 2.48, 2)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="LampGlobe4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(1.8, 2.48, -2.6)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="LampGlobe5" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(1.8, 2.48, 2)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="LampGlobe6" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(6, 2.48, -2.6)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="LampGlobe7" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(6, 2.48, 2)
+layers = 2
+cast_shadow = 0
+mesh = SubResource("globe")
+
+[node name="DoorLeaf" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(5.5, 1.035, -6.075)
+layers = 2
+mesh = SubResource("boxmesh_30")
+
+[node name="DoorFrame" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(5, 1.065, -6.065)
+layers = 2
+mesh = SubResource("boxmesh_31")
+
+[node name="DoorFrame2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(6, 1.065, -6.065)
+layers = 2
+mesh = SubResource("boxmesh_31")
+
+[node name="DoorFrame3" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(5.5, 2.09, -6.065)
+layers = 2
+mesh = SubResource("boxmesh_32")
+
+[node name="DoorLeaf2" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 1.035, 6.075)
+layers = 2
+mesh = SubResource("boxmesh_30")
+
+[node name="DoorFrame4" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0.5, 1.065, 6.065)
+layers = 2
+mesh = SubResource("boxmesh_31")
+
+[node name="DoorFrame5" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(-0.5, 1.065, 6.065)
+layers = 2
+mesh = SubResource("boxmesh_31")
+
+[node name="DoorFrame6" type="MeshInstance3D" parent="Placeholder"]
+position = Vector3(0, 2.09, 6.065)
+layers = 2
+mesh = SubResource("boxmesh_32")
+
+[node name="InteriorColliders" type="StaticBody3D" parent="."]
+script = ExtResource("col")
+boxes = PackedVector3Array(0, -0.1, 0, 17.7, 0.2, 12.2, 0, 2.85, 0, 27.8, 0.2, 12.6, -8.91, 1.375, -1.75, 0.12, 2.75, 8.7, -7.31, 1.375, 4.35, 0.12, 2.75, 3.5, -8.11, 1.375, 2.66, 1.72, 2.75, 0.12, 8.91, 1.375, -1.75, 0.12, 2.75, 8.7, 7.31, 1.375, 4.35, 0.12, 2.75, 3.5, 8.11, 1.375, 2.66, 1.72, 2.75, 0.12, 0, 1.375, -6.2, 17.94, 2.75, 0.2, 0, 1.375, 6.2, 17.94, 2.75, 0.2, -3.6, 1.375, -3.2, 0.48, 2.75, 0.48, -3.6, 1.375, 0, 0.48, 2.75, 0.48, -3.6, 1.375, 3.2, 0.48, 2.75, 0.48, 3.6, 1.375, -3.2, 0.48, 2.75, 0.48, 3.6, 1.375, 0, 0.48, 2.75, 0.48, 3.6, 1.375, 3.2, 0.48, 2.75, 0.48, 0, 0.95, -5.85, 5.2, 1.9, 0.5)
+surface = "carpet"
+
+[node name="InteriorLights" type="Node3D" parent="."]
+
+[node name="Lamp0" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-6, 2.34, -2.6)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.42
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5.5
+metadata/day_energy = 0.1
+metadata/night_energy = 0.42
+
+[node name="Lamp1" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-6, 2.34, 2)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.42
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5.5
+metadata/day_energy = 0.1
+metadata/night_energy = 0.42
+
+[node name="Lamp2" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-1.8, 2.34, -2.6)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.42
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5.5
+metadata/day_energy = 0.1
+metadata/night_energy = 0.42
+
+[node name="Lamp3" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-1.8, 2.34, 2)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.42
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5.5
+metadata/day_energy = 0.1
+metadata/night_energy = 0.42
+
+[node name="Lamp4" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(1.8, 2.34, -2.6)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.42
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5.5
+metadata/day_energy = 0.1
+metadata/night_energy = 0.42
+
+[node name="Lamp5" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(1.8, 2.34, 2)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.42
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5.5
+metadata/day_energy = 0.1
+metadata/night_energy = 0.42
+
+[node name="Lamp6" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(6, 2.34, -2.6)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.42
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5.5
+metadata/day_energy = 0.1
+metadata/night_energy = 0.42
+
+[node name="Lamp7" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(6, 2.34, 2)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.42
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5.5
+metadata/day_energy = 0.1
+metadata/night_energy = 0.42
+
+[node name="LibraryFromStateroom" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 4.7)
+
+[node name="LibraryExitDoor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -6.05)
+script = ExtResource("door")
+portal_id = "second_class_exit_door"
+destination_zone = "boat_deck"
+is_exit_door = true
+plaque_text = "BOAT DECK"
+prompt_title = "Boat Deck"
+prompt_question = "Second-class stairs · up 3 decks to the Boat Deck"
+prompt_action = "Go up to the Boat Deck"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2
+
+[node name="StateroomPassage" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 6.05)
+script = ExtResource("door")
+portal_id = "second_class_library_to_stateroom"
+is_room_passage = true
+target_marker = &"StateroomArrival"
+arrival_caption = "Second-class stairs · down 2 decks to E-Deck"
+plaque_text = "E-DECK"
+prompt_title = "Second-Class Stateroom"
+prompt_question = "Second-class stairs · down 2 decks to E-Deck"
+prompt_action = "Go down to the stateroom"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2

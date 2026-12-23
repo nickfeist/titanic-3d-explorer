@@ -5,7 +5,7 @@ extends SceneTree
 ## Run one part:    godot --headless --script res://tests/run.gd -- --part=walk
 ## Parts use separate save files, so tests/run_parallel.sh can run them side by side.
 
-const PARTS := ["core", "systems", "walk", "travel", "rooms"]
+const PARTS := ["core", "systems", "walk", "travel", "rooms", "m2c"]
 
 var _failures: Array[String] = []
 var _passed: int = 0
@@ -51,6 +51,8 @@ func _run_all() -> void:
 		await _in_main(_test_room_spaces)
 	if "rooms" in parts:
 		await _in_main(_test_rooms)
+	if "m2c" in parts:
+		await _in_main(_test_m2c)
 	for path in [route_save, route_save + ".bak"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -950,6 +952,207 @@ func _test_rooms(main_inst: Node) -> void:
 	var gap := _narrowest_way(imgr.active_interior_instance, -11.7, 11.2)
 	_assert(gap >= 0.9, "Café aisle is at least 0.9 m wide throughout (narrowest %.2f m)" % gap)
 	await imgr.exit_current_interior(false, true)
+
+
+func _test_m2c(main_inst: Node) -> void:
+	## Doors, passages and lighting of every 2C room, then each space's own file in
+	## tests/m2c/. A file with no LOCATION only has its check() called, on deck.
+	print("\n[m2c] Second class, third class and Boiler Room 6")
+	var imgr := main_inst.get_node("InteriorManager")
+	var player := main_inst.get_node("Player") as CharacterBody3D
+	var state := root.get_node("GameState")
+	var db := root.get_node("FactDatabase")
+	state.set_setting("reduced_motion", true, false)
+	var specs: Dictionary = {}
+	for file in DirAccess.get_files_at("res://tests/m2c"):
+		if file.ends_with(".gd"):
+			specs[file.get_basename()] = load("res://tests/m2c/" + file).new()
+	_assert(specs.has_all(["second_class_library", "second_class_stateroom", "third_class_general_room", "third_class_cabin", "boiler_room"]),
+		"Every space has a test file")
+
+	# One continuous tour from the Boat Deck: in by each deck door, through every
+	# passage and back, and out again. [room, deck portal, zone outside]
+	await imgr.travel_to_location("boat_deck", false, true)
+	for spec in [["second_class", "SecondClassDoor", "boat_deck"], ["third_class", "ThirdClassDoor", "stern"], ["boiler_room", "BoilerRoomDoor", "bow"]]:
+		await _tour_room(main_inst, spec[0], spec[1], spec[2])
+	state.set_night(true, false)
+	for id in ["third_class", "second_class", "boiler_room", "third_class", "boiler_room", "second_class"]:
+		var arrived: bool = await imgr.travel_to_location(id, false, true)
+		await _physics(8)
+		_assert(arrived and imgr.active_interior_id == id and player.is_on_floor()
+			and player.global_position.distance_to(db.vec3_from_array(db.get_location(id)["spawn_position"])) < 0.12, "Map travel straight to %s by night" % id)
+	await imgr.exit_current_interior(false, true)
+	state.set_night(false, false)
+
+	var sea_below := {}
+	for id: String in specs:
+		var spec: RefCounted = specs[id]
+		var consts: Dictionary = spec.get_script().get_script_constant_map()
+		print("  -- ", id)
+		if not consts.has("LOCATION"):
+			await spec.check(self, main_inst, null)
+			continue
+		_assert(await imgr.travel_to_location(consts["LOCATION"], false, true), "%s can be reached" % id)
+		if consts["ARRIVAL"] != &"":
+			_assert(await imgr.travel_within_interior(consts["ARRIVAL"], "", "", true), "%s has its arrival marker" % id)
+		var space: Node3D = imgr.active_space
+		_assert(space.name == consts["SPACE"] and space.scene_file_path == "res://scenes/interiors/spaces/%s.tscn" % id, "%s is its own scene" % id)
+		await _physics(8)
+		_assert(player.is_on_floor() and player._sample_floor_surface() == consts["SURFACE"], "%s floor sounds like %s" % [id, consts["SURFACE"]])
+		if space.get_parent().has_node("LocalOceanHorizon"):
+			sea_below[id] = player.head.global_position.y - space.get_parent().get_node("LocalOceanHorizon").global_position.y
+		var blocked: Array = consts["VIEWS"].filter(func(view: Array) -> bool: return not imgr._can_stand(space.to_global(view[1]), 2))
+		_assert(consts["VIEWS"].size() > 0 and blocked.is_empty(), "%s review cameras stand clear %s" % [id, blocked])
+		for route in consts["ROUTES"]:
+			for back in [false, true]:
+				var points: Array = route[1].duplicate()
+				if back:
+					points.reverse()
+				player.global_position = space.to_global(points[0])
+				await _physics(4)
+				var stuck: Array = []
+				for point: Vector3 in points.slice(1):
+					if not await _walk_to(player, space.to_global(point)):
+						stuck.append(space.to_local(player.global_position))
+						break
+				_assert(stuck.is_empty(), "%s: walked %s%s %s" % [id, route[0], ", and back" if back else "", stuck])
+		await spec.check(self, main_inst, space)
+		await imgr.exit_current_interior(false, true)
+	_assert(sea_below["third_class_cabin"] < 0.35 * sea_below["third_class_general_room"] and sea_below["second_class_stateroom"] < 0.5 * sea_below["second_class_library"],
+		"The sea is much closer from the cabins than from the rooms above %s" % [sea_below])
+	_check_settled(main_inst, "After every 2C space")
+
+
+func _tour_room(main_inst: Node, id: String, deck_door: String, outside: String) -> void:
+	var imgr := main_inst.get_node("InteriorManager")
+	var atmosphere := main_inst.get_node("AtmosphereController")
+	var cam_rig := main_inst.get_node("CameraRig")
+	var player := main_inst.get_node("Player") as CharacterBody3D
+	var state := root.get_node("GameState")
+	var db := root.get_node("FactDatabase")
+	var sun := main_inst.get_node("SunLight") as DirectionalLight3D
+	var loc: Dictionary = db.get_location(id)
+	var back: Vector3 = db.vec3_from_array(loc["exit_return_position"])
+	var way_in: Node3D = main_inst.get_node("ShipRoot/InteriorDoorPortals").get_node_or_null(deck_door)
+	_assert(way_in != null and way_in.destination_zone == id and way_in.portal_id == loc["portal_pair_id"], "%s has a door on deck" % id)
+
+	player.global_position = back
+	await _physics(6)
+	_assert(player.is_on_floor() and _flat_distance(player, way_in) < 2.0, "%s return point is on the deck by its door" % id)
+	_assert(await _use_door(main_inst, way_in), "%s deck door can be reached and used" % id)
+	await _physics(8)
+	var spawn: Vector3 = db.vec3_from_array(loc["spawn_position"])
+	_assert(imgr.active_interior_id == id and player.is_on_floor() and player.collision_mask == 2 and player.camera.cull_mask == 2
+		and state.current_zone_id == id and root.get_node("AudioManager").get_environment_profile() == id, "Inside %s: zone, sound, layers and floor" % id)
+	_assert(player.global_position.distance_to(spawn) < 0.12 and _faces(player, loc["spawn_yaw_deg"]), "%s arrival position and facing" % id)
+
+	var room: Node3D = imgr.active_interior_instance
+	var horizon := room.get_node_or_null("LocalOceanHorizon") as MeshInstance3D
+	_assert((horizon == null) == (not loc.has("window_horizon_height")) and (horizon == null or is_equal_approx(horizon.position.y, -loc["window_horizon_height"])),
+		"%s sea level matches its record" % id)
+	await _check_space_light(main_inst, "%s, %s" % [id, imgr.active_space.name])
+
+	# Every passage out of the first space, and the one that leads back.
+	var first: Node3D = imgr.active_space
+	var portals := room.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("door_portal"))
+	var captions: Array[String] = []
+	var heard := func(text: String, _seconds: float) -> void: captions.append(text)
+	state.caption_posted.connect(heard)
+	for passage: Node3D in portals.filter(func(n: Node) -> bool: return n.is_room_passage and first.is_ancestor_of(n)):
+		for leg in 2:
+			var from: Node3D = imgr.active_space
+			var door := passage
+			if leg == 1:
+				door = portals.filter(func(n: Node) -> bool: return n.is_room_passage and from.is_ancestor_of(n))[0]
+			var marker: Marker3D = room.find_child(door.target_marker, true, false)
+			captions.clear()
+			_assert(marker != null and await _use_door(main_inst, door), "%s: %s can be reached and used" % [id, door.name])
+			await _physics(8)
+			var to: Node3D = imgr.active_space
+			_assert(to != from and to.is_ancestor_of(marker) and to.visible and not from.visible, "%s: from %s to %s" % [id, from.name, to.name])
+			_assert(captions == [door.arrival_caption] and not door.arrival_caption.is_empty() and door.prompt_question == door.arrival_caption, "Caption: %s" % door.arrival_caption)
+			_assert(player.global_position.distance_to(marker.global_position) < 0.12 and _faces(player, marker.global_rotation_degrees.y)
+				and player.is_on_floor() and state.current_zone_id == id, "%s: standing at %s, facing its way" % [id, marker.name])
+			if leg == 0:
+				await _check_space_light(main_inst, "%s, %s" % [id, to.name])
+				var pose := player.global_transform
+				await cam_rig.enter_orbit(true)
+				await process_frame
+				var outside_ok: bool = sun.light_cull_mask == 1 and sun.layers == 1
+				await cam_rig.exit_orbit(true)
+				await process_frame
+				_assert(outside_ok and imgr.active_space == to and player.global_transform.is_equal_approx(pose), "%s: orbit from %s and back" % [id, to.name])
+		_assert(imgr.active_space == first, "%s: back where the passage began" % id)
+	state.caption_posted.disconnect(heard)
+
+	var exits := portals.filter(func(n: Node) -> bool: return n.is_exit_door)
+	_assert(exits.size() == 1 and exits[0].destination_zone == outside and first.is_ancestor_of(exits[0]), "%s has one way out, to %s" % [id, outside])
+	var titles := portals.filter(func(n: Node) -> bool: return "Marconi" in n.prompt_title or n.prompt_question.is_empty())
+	_assert(titles.is_empty(), "%s doors have their own prompts" % id)
+	_assert(await _use_door(main_inst, exits[0]), "%s exit can be reached and used" % id)
+	await _physics(8)
+	_assert(not imgr.is_indoors and state.current_zone_id == outside and player.is_on_floor() and player.collision_mask == 1
+		and player.global_position.distance_to(back) < 0.12 and _faces(player, loc["exit_return_yaw_deg"]), "Left %s: position, facing, zone, layers and floor" % id)
+	_assert(atmosphere._probes.size() == 3 and atmosphere._room == null and not is_instance_valid(room) and sun.layers == 1, "%s released" % id)
+
+
+## Walks up to a door, looks at it and presses the real interact key's handler.
+func _use_door(main_inst: Node, door: Node3D) -> bool:
+	var imgr := main_inst.get_node("InteriorManager")
+	var player := main_inst.get_node("Player") as CharacterBody3D
+	if not await _walk_to(player, door.global_position, 0.95):
+		return false
+	var aim: Vector3 = door.get_approach_position() - player.head.global_position
+	player.set_look_angles(atan2(-aim.x, -aim.z), atan2(aim.y, Vector2(aim.x, aim.z).length()))
+	await _physics(8)
+	if player.get_selected_target() != door:
+		return false
+	var done := []
+	imgr.transfer_finished.connect(func(_zone: String, ok: bool) -> void: done.append(ok), CONNECT_ONE_SHOT)
+	main_inst._on_interact_requested()
+	var deadline := Time.get_ticks_msec() + 30000
+	while done.is_empty() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	return done == [true]
+
+
+## Walks in a straight line. Returns whether the player got within `reach` of the point.
+func _walk_to(player: CharacterBody3D, point: Vector3, reach := 0.15) -> bool:
+	var left := func() -> float: return Vector2(point.x - player.global_position.x, point.z - player.global_position.z).length()
+	var frames := int(left.call() / 4.4 * 60.0 * 1.5) + 20
+	player.velocity = Vector3.ZERO
+	Input.action_press("move_forward")
+	while left.call() > reach and frames > 0:
+		var way := point - player.global_position
+		player.set_look_angles(atan2(-way.x, -way.z), 0.0)
+		await physics_frame
+		frames -= 1
+	Input.action_release("move_forward")
+	player.velocity = Vector3.ZERO
+	var arrived: bool = left.call() <= reach
+	await _physics(2)
+	return arrived and player.is_on_floor()
+
+
+func _faces(player: Node3D, yaw_deg: float) -> bool:
+	return absf(angle_difference(player.rotation.y, deg_to_rad(yaw_deg))) < 0.01
+
+
+## The active space must be lit by its own node, by night and by day.
+func _check_space_light(main_inst: Node, label: String) -> void:
+	var space: Node3D = main_inst.get_node("InteriorManager").active_space
+	var atmosphere := main_inst.get_node("AtmosphereController")
+	var sun := main_inst.get_node("SunLight") as DirectionalLight3D
+	var lighting: RoomLighting = space.get_node("RoomLighting")
+	var ok := true
+	for night in [true, false]:
+		root.get_node("GameState").set_night(night, false)
+		await process_frame
+		ok = ok and atmosphere._room == lighting and is_equal_approx(atmosphere._env.ambient_light_energy, lighting.ambient(float(night)))
+		ok = ok and sun.light_cull_mask == 2 and sun.layers == (2 if lighting.live_sun else 1)
+		ok = ok and lighting._glowing.size() == lighting.glow.size()
+	var own_probes: Array = atmosphere._probes.filter(func(p: Node) -> bool: return space.is_ancestor_of(p))
+	_assert(ok and own_probes.size() == lighting.probe_centers.size() and own_probes.size() > 0, "%s: own lamps, sun, ambient light and probes" % label)
 
 
 func _check_deck_view(room: Node3D, ship: Node3D) -> void:
