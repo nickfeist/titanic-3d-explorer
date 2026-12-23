@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/third_class_cabin.glb" id="glb"]
 [ext_resource type="Texture2D" path="res://assets/textures/third_class_cabin_light.png" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/life/third_class_cabin.tscn" id="life_third_class_cabin"]
 
 [node name="Cabin" type="Node3D" groups=["room_space"]]
 
@@ -57,3 +58,5 @@ prompt_action = "Go up to the General Room"
 interaction_radius = 4.2
 interior_target = true
 render_layer = 2
+
+[node name="Life" parent="." instance=ExtResource("life_third_class_cabin")]

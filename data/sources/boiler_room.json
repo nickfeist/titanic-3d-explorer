@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "set": "boiler_room",
+  "sources": [
+    {
+      "id": "shipbuilder_1911_machinery",
+      "title": "The White Star Liners Olympic and Titanic: Propelling Machinery",
+      "author": "The Shipbuilder, special number (GG Archives)",
+      "year": 1911,
+      "url": "https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-04-PropellingMachinery.html",
+      "reference": "Gives four double-ended boilers in Boiler Room 6 and five in each of rooms 2 to 5"
+    },
+    {
+      "id": "bot_inq_machinery",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Machinery",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php",
+      "reference": "24 double-ended boilers with six furnaces each, in six compartments with the single-ended ones"
+    },
+    {
+      "id": "bot_inq_barrett",
+      "title": "Testimony of Frederick Barrett (Leading Fireman)",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq03Barrett01.php",
+      "reference": "Day 3, questions 1844 to 1867: the men on a watch, the red light and the dampers"
+    },
+    {
+      "id": "us_inq_ismay_coal",
+      "title": "Testimony of J. Bruce Ismay",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq11Ismay06.php",
+      "reference": "Day 11: coal aboard at Southampton and daily consumption"
+    },
+    {
+      "id": "bot_inq_ismay_coal",
+      "title": "Testimony of J. Bruce Ismay",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq16Ismay02.php",
+      "reference": "Day 16: the coal strike and saving coal"
+    }
+  ]
+}

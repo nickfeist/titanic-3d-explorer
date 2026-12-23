@@ -9,6 +9,9 @@ const WALK_SPEED := 4.4
 const BRISK_SPEED := 7.4
 const GRAVITY := 18.0
 const EYE_HEIGHT := 1.60
+## Arrow keys turn slowly at first, for aiming, and reach full speed after this long.
+const LOOK_RAMP := 0.35
+const LOOK_START := 0.3
 const FOOTSTEP_INTERVAL_WALK := 0.50
 const FOOTSTEP_INTERVAL_BRISK := 0.34
 
@@ -20,6 +23,7 @@ var is_interior_mode: bool = false
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
+var _look_held := 0.0
 var _eye_step := Vector3.ZERO
 var _bob_time: float = 0.0
 var _bob_amplitude := 0.0
@@ -65,7 +69,7 @@ func set_controls_locked(locked: bool) -> void:
 func cancel_held_inputs() -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
-	for act in ["move_forward", "move_back", "move_left", "move_right", "sprint"]:
+	for act in ["move_forward", "move_back", "move_left", "move_right", "sprint", "look_left", "look_right", "look_up", "look_down"]:
 		if InputMap.has_action(act):
 			Input.action_release(act)
 
@@ -82,12 +86,22 @@ func apply_mouse_look(relative: Vector2) -> void:
 	if controls_locked:
 		return
 	var sens := float(GameState.get_setting("mouse_sensitivity", 0.0024))
+	_turn(relative * sens)
+
+
+func _turn(by: Vector2) -> void:
 	var invert := -1.0 if bool(GameState.get_setting("invert_y", false)) else 1.0
-	_yaw -= relative.x * sens
-	_pitch = clampf(_pitch - relative.y * sens * invert, deg_to_rad(-78.0), deg_to_rad(78.0))
-	rotation.y = _yaw
-	if head != null:
-		head.rotation.x = _pitch
+	set_look_angles(_yaw - by.x, _pitch - by.y * invert)
+
+
+func _look_with_keys(delta: float) -> void:
+	var way := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if controls_locked or way == Vector2.ZERO:
+		_look_held = 0.0
+		return
+	_look_held = minf(_look_held + delta, LOOK_RAMP)
+	var speed := deg_to_rad(float(GameState.get_setting("keyboard_look_speed", 90.0)))
+	_turn(way * Vector2(1.0, 0.65) * speed * delta * lerpf(LOOK_START, 1.0, _look_held / LOOK_RAMP))
 
 
 func get_selected_target() -> Node:
@@ -99,7 +113,8 @@ func get_heading_degrees() -> float:
 	return fposmod(-rad_to_deg(_yaw), 360.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_look_with_keys(delta)
 	# Interpolate only translation, including head bob. Mouse look stays immediate.
 	if _eye_step == Vector3.ZERO and camera.position == Vector3.ZERO:
 		return

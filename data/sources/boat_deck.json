@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "set": "boat_deck",
+  "sources": [
+    {
+      "id": "bot_inq_boats",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Life-Saving Appliances (Welin Davits & Boats)",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepBoats.php",
+      "reference": "British Inquiry Report, Lifeboats: 16 wooden boats + 4 Engelhardt collapsibles (1,178 capacity)"
+    }
+  ]
+}

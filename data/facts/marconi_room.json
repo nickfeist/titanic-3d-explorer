@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "set": "marconi_room",
+  "facts": [
+    {
+      "id": "marconi_ice_warnings",
+      "title": "Spark-Gap Radio & 1912 Ice Warnings",
+      "zone": "marconi_room",
+      "category": "communication",
+      "anchor_id": "marconi_ice_desk",
+      "prompt_question": "Why did ice warnings sit beside passenger telegrams?",
+      "prompt_action": "Inspect wireless desk",
+      "headline_stat": "5 kW spark-gap set • 6 ice warnings received on April 14",
+      "summary": "Inside this compact Boat Deck suite, two Marconi company employees juggled commercial passenger telegrams alongside urgent North Atlantic ice reports.",
+      "body": "Titanic carried one of the most powerful shipboard radio installations of 1912: a 5-kilowatt rotary spark-gap transmitter housed inside the soundproofed 'Silent Cabin' beside the operating desk. Senior operator Jack Phillips and Junior operator Harold Bride were employed by the Marconi International Marine Communication Company—not White Star Line—and their primary commercial duty was clearing paid passenger messages to Cape Race, Newfoundland.\n\nThroughout Sunday, April 14, Titanic received at least six wireless ice warnings from vessels including Caronia, Noordam, Baltic, Amerika, Californian, and Mesaba. Several reached Captain Smith on the Bridge, while late-evening warnings—notably Mesaba's 9:40 p.m. report of heavy pack ice and large bergs directly ahead—were set down on the desk while Phillips fought through a backlog of commercial traffic after a Saturday equipment breakdown.",
+      "did_you_know": "Titanic's aerial wires stretched over 200 feet between the foremast and mainmast, achieving a daytime range of about 350 miles and nighttime skip reception exceeding 1,000 miles.",
+      "source_ids": [
+        "bot_inq_ice_messages",
+        "us_inq_bride"
+      ],
+      "evidence": "documented",
+      "evidence_note": "Equipment specifications and received ice messages are documented in the British and US Inquiries; historians continue to examine exactly how each late-evening message was prioritized in the cabin.",
+      "archival_image": "res://assets/media/archival/marconi_cabin_plate.png",
+      "archival_caption": "Archival reconstruction plate (based on RMS Olympic's near-identical Marconi Room and Harold Bride's 1912 testimony).",
+      "archival_alt": "Sepia archival drawing of the Marconi Wireless Room operating desk, copper induction coil, straight Morse key, and Silent Cabin partition.",
+      "blueprint_diagram": "res://assets/media/blueprints/marconi_wireless_schematic.png",
+      "blueprint_alt": "Schematic showing Titanic's Boat Deck Marconi suite, Silent Cabin spark-gap transmitter, mast aerial lead-in, and April 14 ice-warning timeline.",
+      "interaction_id": ""
+    }
+  ]
+}

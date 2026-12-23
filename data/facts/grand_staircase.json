@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "set": "grand_staircase",
+  "facts": [
+    {
+      "id": "staircase_clock",
+      "title": "The Clock That May Not Have Been There",
+      "zone": "grand_staircase",
+      "category": "design",
+      "anchor_id": "staircase_clock_panel",
+      "prompt_question": "Was this clock installed when Titanic sailed?",
+      "prompt_action": "Inspect clock panel",
+      "headline_stat": "Carved oak panel • Two figures • One open question",
+      "summary": "The carved panel on the upper landing is known as “Honour and Glory Crowning Time”. Whether Titanic's own clock was in place on sailing day is still argued.",
+      "body": "First-class passengers coming up from A-Deck faced this panel on the half-landing: two carved figures on either side of a round clock. The arrangement is well recorded aboard Olympic, Titanic's sister ship, which was photographed in 1911. This reconstruction is based on those pictures.\n\nTitanic's own clock is less certain. Later accounts credit the carver, Charles Wilson, with recalling that the clock itself was not ready, and that a mirror was put in its place. Other writers think it was fitted before the ship left Southampton. The sources consulted here cite no document that settles the question.",
+      "did_you_know": "The clock you see here changes with the lighting. It shows late afternoon by day and 10:20 pm on the night of April 14.",
+      "source_ids": [
+        "et_clock_debate",
+        "olympic_staircase_1911"
+      ],
+      "evidence": "disputed",
+      "evidence_note": "The panel's design is reconstructed from photographs of Olympic. The mirror account is a recollection reported second-hand, so the clock's presence aboard Titanic is disputed.",
+      "archival_image": "res://assets/media/archival/staircase_clock_plate.png",
+      "archival_caption": "Modern drawing after 1911 photographs of the staircase aboard Olympic. It is not a photograph of Titanic.",
+      "archival_alt": "Drawing of an arched oak panel with a round clock between two robed, winged figures.",
+      "blueprint_diagram": "res://assets/media/blueprints/staircase_section.png",
+      "blueprint_alt": "Simplified section of the staircase. Eleven steps climb forward from A-Deck to the clock landing, then six turn back aft to the Boat Deck under a glass dome.",
+      "interaction_id": ""
+    }
+  ]
+}

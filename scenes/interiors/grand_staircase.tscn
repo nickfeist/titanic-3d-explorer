@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/grand_staircase_light.png" id="8_map"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/staircase_deck_view.glb" id="9_view"]
 [ext_resource type="Script" path="res://scripts/world/deck_view.gd" id="10_view"]
+[ext_resource type="PackedScene" path="res://scenes/stories/grand_staircase.tscn" id="stories_grand_staircase"]
+[ext_resource type="PackedScene" path="res://scenes/life/grand_staircase.tscn" id="life_grand_staircase"]
 
 [sub_resource type="StandardMaterial3D" id="Blued"]
 albedo_color = Color(0.02, 0.02, 0.03, 1)
@@ -195,3 +197,7 @@ position = Vector3(0, 0.3, -0.1)
 
 [node name="CameraPose" type="Marker3D" parent="StaircaseClockHotspot"]
 position = Vector3(0.55, 0.35, 2.1)
+
+[node name="Stories" parent="." instance=ExtResource("stories_grand_staircase")]
+
+[node name="Life" parent="." instance=ExtResource("life_grand_staircase")]

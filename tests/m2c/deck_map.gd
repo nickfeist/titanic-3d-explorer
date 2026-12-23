@@ -114,13 +114,9 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 		suite.root.push_input(click, true)
 		var spawn: Vector3 = db.vec3_from_array(loc["spawn_position"])
 		var room_id: String = id if loc["zone_type"] == "interior" else ""
-		var there := false
-		for _i in 600:
-			there = not dmap.visible and not imgr.is_transferring and state.current_zone_id == id and imgr.active_interior_id == room_id \
-				and main.player.global_position.distance_to(spawn) < 0.2
-			if there:
-				break
-			await suite.physics_frame
+		var there: bool = await suite._until(func() -> bool:
+			return not dmap.visible and not imgr.is_transferring and state.current_zone_id == id and imgr.active_interior_id == room_id \
+				and main.player.global_position.distance_to(spawn) < 0.2)
 		suite._assert(there, "Clicking the %s pin travels there" % id)
 		await _open(suite, main)
 		suite._assert(canvas.current_zone_id == id and canvas.here_spot == Vector2.INF and str(loc["name"]) in dmap._status_label.text, "Map marks %s from inside it" % id)

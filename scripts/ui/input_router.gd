@@ -23,6 +23,7 @@ var _interior_manager: Node
 
 var _panel_stack: Array[Control] = []
 var _active_interaction: Node = null
+var _interaction_panel: Control = null
 var _consume_release_guard: bool = false
 
 
@@ -35,8 +36,9 @@ func _ready() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		if _player != null and _player.has_method("cancel_held_inputs"):
-			_player.cancel_held_inputs()
+		for holder: Node in [_player, _active_interaction]:
+			if holder != null and holder.has_method("cancel_held_inputs"):
+				holder.cancel_held_inputs()
 		if DisplayServer.get_name() != "headless":
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -70,8 +72,9 @@ func get_top_panel() -> Control:
 	return _panel_stack[-1] if not _panel_stack.is_empty() else null
 
 
-func set_active_interaction(node: Node) -> void:
+func set_active_interaction(node: Node, panel: Control = null) -> void:
 	_active_interaction = node
+	_interaction_panel = panel
 	_sync_mouse_and_player_lock()
 
 
@@ -84,6 +87,20 @@ func capture_mouse_for_walk() -> void:
 		return
 	if not has_open_panel() and _active_interaction == null and _is_first_person():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Gives movement and the mouse back to whichever view has them now.
+func sync_controls() -> void:
+	_sync_mouse_and_player_lock()
+
+
+## Puts the keyboard back in a panel that has lost it, for example after a button hid itself.
+func _recover_focus(event: InputEvent, panel: Control) -> void:
+	if panel == null or not event.is_action_pressed("ui_focus_next") and not event.is_action_pressed("ui_focus_prev"):
+		return
+	if not PanelFocus.is_in(panel):
+		PanelFocus.give(panel, PanelFocus.first_in(panel))
+		get_viewport().set_input_as_handled()
 
 
 func _sync_mouse_and_player_lock() -> void:
@@ -147,6 +164,8 @@ func _input(event: InputEvent) -> void:
 		elif event.is_action_pressed("toggle_log"):
 			get_viewport().set_input_as_handled()
 			toggle_log_requested.emit()
+		else:
+			_recover_focus(event, get_top_panel())
 		return
 
 	# Priority 3: Active 3D prop interaction (e.g., Engine Order Telegraph)
@@ -154,6 +173,8 @@ func _input(event: InputEvent) -> void:
 		if _active_interaction.has_method("handle_interaction_input"):
 			if bool(_active_interaction.handle_interaction_input(event)):
 				get_viewport().set_input_as_handled()
+				return
+		_recover_focus(event, _interaction_panel)
 		return
 
 	# Global exploration shortcuts (Walk or Orbit)
