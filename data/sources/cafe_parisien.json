@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "set": "cafe_parisien",
+  "sources": [
+    {
+      "id": "bot_inq_accommodation",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Decks and Accommodation",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php",
+      "reference": "Places the first-class restaurant and its pantry aft on B deck. It does not name the café"
+    },
+    {
+      "id": "titanicpages_cafe",
+      "title": "Café Parisien",
+      "author": "Titanic Pages",
+      "year": null,
+      "url": "https://www.titanicpages.com/cafeparisien",
+      "reference": "Secondary account that quotes the 1912 Shipbuilder description"
+    },
+    {
+      "id": "welch_cafe_1912",
+      "title": "Titanic café Parisien",
+      "author": "Robert Welch, 1912 (National Museums NI H1733, via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:Titanic_cafe_parisien.jpg",
+      "reference": "Photograph of the room aboard Titanic"
+    }
+  ]
+}

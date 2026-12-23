@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "set": "marconi_room",
+  "sources": [
+    {
+      "id": "bot_inq_ice_messages",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Ice Messages Received",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepIce.php",
+      "reference": "British Inquiry Report, Wireless Ice Warnings (Caronia, Noordam, Baltic, Amerika, Californian, Mesaba)"
+    },
+    {
+      "id": "us_inq_bride",
+      "title": "Testimony of Harold S. Bride (Junior Marconi Operator)",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php",
+      "reference": "Day 2 Testimony — Marconi Room Operation, 5 kW Spark-Gap Set & Ice Warnings"
+    }
+  ]
+}

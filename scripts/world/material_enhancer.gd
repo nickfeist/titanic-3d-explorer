@@ -107,6 +107,10 @@ const ROOM_FINISHES := {
 }
 
 
+## Nodes in this group, and everything under them, keep the materials they were made with.
+const OWN_MATERIALS := &"own_materials"
+
+
 static func enhance_exterior(root_node: Node) -> void:
 	_walk_and_enhance(root_node, true, {})
 
@@ -116,6 +120,8 @@ static func enhance_interior_or_prop(root_node: Node) -> void:
 
 
 static func _walk_and_enhance(node: Node, is_exterior: bool, finishes: Dictionary) -> void:
+	if node.is_in_group(OWN_MATERIALS):
+		return
 	if node is MeshInstance3D:
 		var mi := node as MeshInstance3D
 		if mi.mesh != null:
@@ -292,8 +298,16 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 ## The texture files that a room's finishes will ask for.
 static func finish_textures(room: Node) -> Array[String]:
 	var paths: Array[String] = []
-	for part: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
-		for i in part.mesh.get_surface_count() if part.mesh != null else 0:
+	_collect_finish_textures(room, paths)
+	return paths
+
+
+static func _collect_finish_textures(node: Node, paths: Array[String]) -> void:
+	if node.is_in_group(OWN_MATERIALS):
+		return
+	var part := node as MeshInstance3D
+	if part != null and part.mesh != null:
+		for i in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(i)
 			if source == null or not source.resource_name.begins_with("Room"):
 				continue
@@ -301,7 +315,8 @@ static func finish_textures(room: Node) -> Array[String]:
 			for slot in ["diffuse", "relief"]:
 				if spec.has(slot) and not spec[slot] in paths:
 					paths.append(spec[slot])
-	return paths
+	for child in node.get_children():
+		_collect_finish_textures(child, paths)
 
 
 static func _room_finish(key: String) -> ShaderMaterial:

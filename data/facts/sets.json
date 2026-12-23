@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "sets": [
+    { "id": "bow", "zone": "bow" },
+    { "id": "crows_nest", "zone": "crows_nest" },
+    { "id": "bridge", "zone": "bridge" },
+    { "id": "promenade", "zone": "promenade" },
+    { "id": "boat_deck", "zone": "boat_deck" },
+    { "id": "fourth_funnel", "zone": "boat_deck" },
+    { "id": "stern", "zone": "stern" },
+    { "id": "marconi_room", "zone": "marconi_room" },
+    { "id": "grand_staircase", "zone": "grand_staircase" },
+    { "id": "cafe_parisien", "zone": "cafe_parisien" },
+    { "id": "second_class", "zone": "second_class" },
+    { "id": "third_class", "zone": "third_class" },
+    { "id": "boiler_room", "zone": "boiler_room" }
+  ]
+}

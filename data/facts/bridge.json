@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "set": "bridge",
+  "facts": [
+    {
+      "id": "bridge_engine_telegraphs",
+      "title": "Engine Order Telegraphs",
+      "zone": "bridge",
+      "category": "command",
+      "anchor_id": "bridge_engine_telegraph",
+      "prompt_question": "Where does this order go?",
+      "prompt_action": "Move lever",
+      "headline_stat": "Bridge → Engine Room • Double-ring brass reply loop",
+      "summary": "The bridge telegraph did not control the engines directly—it signaled engineers six decks below, who then rang back to confirm the order.",
+      "body": "Standing on the navigating bridge, Titanic's officers communicated speed orders through twin Chadburn brass engine order telegraphs (one for port and starboard reciprocating engines, plus a dedicated emergency telegraph). Moving the handle on the bridge rang a loud brass gong down in the engine room and swung a pointer to the requested speed. Engineers then turned their own reply lever to match, ringing the bridge dial's red reply pointer into alignment so the Officer of the Watch knew the order was received and underway.\n\nOn the night of April 14, 1912, First Officer William Murdoch's exact telegraph sequence after the iceberg sighting remains closely studied: witnesses differed on whether he ordered 'Stop' followed by 'Full Astern', or 'Full Astern' directly, while stokers in Boiler Room #6 simultaneously saw the red 'STOP' indicator lamps flash.",
+      "did_you_know": "Titanic's 46,000-horsepower engines could not stop the 52,310-ton liner instantaneously—even with engines reversed, stopping distance from 21.5 knots was roughly half a mile.",
+      "source_ids": [
+        "bot_inq_structure",
+        "us_inq_barrett_bell"
+      ],
+      "evidence": "documented",
+      "evidence_note": "Telegraph mechanism and reply loop are documented in British Inquiry records; the exact timing between 'Stop' and 'Full Astern' on April 14 has competing witness accounts.",
+      "archival_image": "res://assets/media/archival/bridge_telegraph_plate.png",
+      "archival_caption": "Archival technical plate (modern reconstruction after 1912 Chadburn & Olympic-class bridge plans) showing Bridge dial and Engine Room reply needle.",
+      "archival_alt": "Sepia archival diagram of an Edwardian Chadburn brass engine order telegraph face with Ahead, Stop, and Astern markings.",
+      "blueprint_diagram": "res://assets/media/blueprints/telegraph_schematic.png",
+      "blueprint_alt": "Schematic cross-section showing mechanical chain-and-wire linkage from Titanic's Navigating Bridge down six decks to the Engine Room.",
+      "interaction_id": "engine_telegraph"
+    }
+  ]
+}

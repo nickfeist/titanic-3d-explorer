@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/third_class_general_room.glb" id="glb"]
 [ext_resource type="Texture2D" path="res://assets/textures/third_class_general_room_light.png" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/stories/third_class.tscn" id="stories_third_class"]
+[ext_resource type="PackedScene" path="res://scenes/life/third_class_general_room.tscn" id="life_third_class_general_room"]
 
 [sub_resource type="StandardMaterial3D" id="Blued"]
 albedo_color = Color(0.02, 0.02, 0.03, 1)
@@ -237,3 +239,7 @@ position = Vector3(-0.52, -0.38, 0.27)
 
 [node name="CameraPose" type="Marker3D" parent="PianoHotspot"]
 position = Vector3(0.15, 0.26, 1.77)
+
+[node name="Stories" parent="." instance=ExtResource("stories_third_class")]
+
+[node name="Life" parent="." instance=ExtResource("life_third_class_general_room")]

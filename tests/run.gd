@@ -6,15 +6,32 @@ extends SceneTree
 ## Run one set:     godot --headless --script res://tests/run.gd -- --part=m3 --only=boiler_room
 ## Parts and worktrees use separate save files, so tests/run_parallel.sh can run the parts
 ## side by side, and two worktrees can run at once.
-## "journeys" walks the whole ship and makes over 200 trips. It takes about 4 minutes in
-## real time, or half a minute with --fixed-fps 60 before --script.
+## Put --fixed-fps 60 before --script, as run_parallel.sh does, to run faster than real time.
+## Walks and timers then follow game time, but loading does not, so wait for anything that
+## loads with _until(), never for a number of frames. Sound does not either: a file in
+## tests/m3/ that measures it needs "const REAL_TIME := true", and fails with a fixed step.
 
 const PARTS := ["core", "systems", "walk", "travel", "rooms", "m2c", "m3", "journeys"]
+## "journeys" walks the whole ship and makes over 200 trips. Each piece can run by itself.
+const JOURNEYS := ["journey_doors", "journey_rooms", "journey_failures", "journey_reopening", "journey_visits"]
 
+var _script_errors := ScriptErrors.new()
 var _failures: Array[String] = []
 var _passed: int = 0
 ## The one file in tests/m3/ to run, or empty for all of them.
 var _only := ""
+
+
+## Counts script errors, which would otherwise end a check early without failing it.
+class ScriptErrors extends Logger:
+	var seen: Array[String] = []
+	var _lock := Mutex.new()
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _notify: bool, type: int, _traces: Array[ScriptBacktrace]) -> void:
+		if type == ERROR_TYPE_SCRIPT:
+			_lock.lock()
+			seen.append("Script error: %s (%s:%d)" % [rationale if rationale else code, file, line])
+			_lock.unlock()
 
 
 func _assert(cond: bool, msg: String) -> void:
@@ -38,15 +55,18 @@ func _run_all() -> void:
 			parts = [arg.trim_prefix("--part=")]
 		elif arg.begins_with("--only="):
 			_only = arg.trim_prefix("--only=")
-	if parts.size() == 1 and parts[0] not in PARTS:
-		printerr("Unknown test part '%s'. Use one of %s" % [parts[0], PARTS])
+	if parts.size() == 1 and parts[0] not in PARTS + JOURNEYS:
+		printerr("Unknown test part '%s'. Use one of %s" % [parts[0], PARTS + JOURNEYS])
 		quit(2)
 		return
 	if _only and (parts != ["m3"] or _only not in _m3_files()):
 		printerr("--only needs --part=m3 and one of the files in tests/m3/: %s" % [_m3_files()])
 		quit(2)
 		return
-	var tag := "all" if parts.size() > 1 else str(parts[0])
+	if "journeys" in parts:
+		parts.append_array(JOURNEYS)
+	OS.add_logger(_script_errors)
+	var tag := "all" if parts.size() > 1 else str(parts[0]) + _only
 	# The path that GameState gives a script run already differs in every worktree.
 	var route_save: String = root.get_node("GameState").save_path.trim_suffix(".json") + "_test_%s.json" % tag
 	root.get_node("GameState").save_path = route_save
@@ -69,16 +89,22 @@ func _run_all() -> void:
 		await _in_main(_test_m2c)
 	if "m3" in parts:
 		await _test_m3()
-	if "journeys" in parts:
+	if "journey_doors" in parts:
 		await _in_main(_test_doors_on_foot)
+	if "journey_rooms" in parts:
 		await _in_main(_test_room_to_room)
+	if "journey_failures" in parts:
 		await _in_main(_test_failures_in_new_rooms)
+	if "journey_reopening" in parts:
 		await _test_reopening()
+	if "journey_visits" in parts:
 		await _in_main(_test_repeated_visits)
 	for path in [route_save, route_save + ".bak", route_save + ".tmp"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
+	OS.remove_logger(_script_errors)
+	_failures.append_array(_script_errors.seen)
 	print("\n=== Summary: %d passed, %d failed ===" % [_passed, _failures.size()])
 	if _failures.is_empty():
 		print("ALL HEADLESS CHECKS PASSED.")
@@ -1108,6 +1134,9 @@ func _test_m3() -> void:
 func _test_m3_file(main_inst: Node, id: String, spec: Object) -> void:
 	var imgr := main_inst.get_node("InteriorManager")
 	var consts: Dictionary = spec.get_script().get_script_constant_map()
+	if consts.get("REAL_TIME", false) and "--fixed-fps" in OS.get_cmdline_args():
+		_assert(false, "%s measures real time, so run it without --fixed-fps" % id)
+		return
 	root.get_node("GameState").set_setting("reduced_motion", true, false)
 	if not consts.has("LOCATION"):
 		await spec.check(self, main_inst, null)
@@ -1561,9 +1590,7 @@ func _use_door(main_inst: Node, door: Node3D) -> bool:
 	var done := []
 	imgr.transfer_finished.connect(func(_zone: String, ok: bool) -> void: done.append(ok), CONNECT_ONE_SHOT)
 	main_inst._on_interact_requested()
-	var deadline := Time.get_ticks_msec() + 30000
-	while done.is_empty() and Time.get_ticks_msec() < deadline:
-		await process_frame
+	await _until(func() -> bool: return not done.is_empty())
 	return done == [true]
 
 
@@ -1657,6 +1684,17 @@ func _room_matches(lighting: Node, sea: ShaderMaterial, atmosphere: Node, t: flo
 		if not is_equal_approx(entry[0].emission_energy_multiplier, entry[1].y if t > 0.5 else entry[1].x):
 			return false
 	return sea.get_shader_parameter("night_mix") == t and atmosphere._sky_mat.get_shader_parameter("night_mix") == t
+
+
+## Waits until `condition` is true, however long loading takes. Returns false after 30 seconds
+## of real time.
+func _until(condition: Callable) -> bool:
+	var deadline := Time.get_ticks_msec() + 30000
+	while not condition.call():
+		if Time.get_ticks_msec() > deadline:
+			return false
+		await physics_frame
+	return true
 
 
 func _physics(frames: int) -> void:
