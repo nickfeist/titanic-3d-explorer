@@ -62,8 +62,8 @@ The orchestrator does this once, before any feature starts. If something has cha
 
 | ID | Feature | Needs | Size | Status |
 | --- | --- | --- | --- | --- |
-| [F01](milestone-2c/F01-room-travel.md) | Safe room travel and multi-space rooms | Entry check | L | Not started |
-| [F02](milestone-2c/F02-interior-parts.md) | Shared interior parts and finishes | Entry check | L | Not started |
+| [F01](milestone-2c/F01-room-travel.md) | Safe room travel and multi-space rooms | Entry check | L | In progress |
+| [F02](milestone-2c/F02-interior-parts.md) | Shared interior parts and finishes | Entry check | L | In progress |
 | [F03](milestone-2c/F03-deck-entrances.md) | Deck entrances | Entry check | M | Not started |
 | [F04](milestone-2c/F04-walkable-skeleton.md) | Walkable skeleton of every room | F01 | L | Not started |
 | [F05](milestone-2c/F05-general-room.md) | Third-class General Room | F02, F04 | L | Not started |
