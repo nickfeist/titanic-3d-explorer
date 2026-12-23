@@ -127,7 +127,7 @@ A passage points to a `Marker3D` by name, never to coordinates. The space that c
 
 ### Moving parts reserved for Milestone 3
 
-Export these as separate, correctly pivoted nodes: `WashbasinFold`, `PianoLid`, `PianoKeys`, `WatertightDoorLeaf`, `WatertightDoorLever`, `WatertightDoorClutch`. 2C does not animate them.
+Export these as separate, correctly pivoted nodes: `WashbasinFold`, `PianoLid`, `PianoKeys`, `WatertightDoorLeaf`, `WatertightDoorLever`, `WatertightDoorClutch`. 2C does not animate them. To close `WashbasinFold`, turn it −90° about +Z. F09 tests this. F02's handoff note gives the opposite sign and is wrong.
 
 ### Performance budget per room
 
@@ -178,6 +178,7 @@ Most interior photographs show *Olympic*. Say so in captions and evidence notes.
 | Large bookcase on the **forward** wall | Documented [S1], [S5] |
 | Large paired side windows with silk curtains | Documented [S1] |
 | Fluted white columns on mahogany pedestals, beamed white ceiling, small globe lamps, tub chairs, writing tables with shaded lamps | Documented on *Olympic* [S5], [S6] |
+| Fluted white columns, armchairs, lounges and small tables, writing desks round the walls, glass-cased shelves | Documented on *Titanic* itself, in Lawrence Beesley's 1912 book [S13]. He calls the finish mahogany. The bookcase in this project has no glass |
 | Room steps in on both sides near its aft end | Scaled from the C-Deck plan |
 | Windows open onto an enclosed promenade, not directly onto the sea | Documented [S1] and on the plan |
 
@@ -278,7 +279,7 @@ No outside models are needed. Any texture or reference image added later needs a
 - **[S2]** British Inquiry, [testimony of Frederick Barrett](https://www.titanicinquiry.org/BOTInq/BOTInq03Barrett01.php)
 - **[S3]** British Inquiry report, [machinery](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php)
 - **[S4]** British Inquiry report, [accommodation](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) and [decks and bulkheads](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepTitanic.php)
-- **[S5]** Royal Museums Greenwich, [*Olympic* second-class library](https://www.rmg.co.uk/collections/objects/rmgc-object-20501)
+- **[S5]** Royal Museums Greenwich, [*Olympic* second-class library](https://www.rmg.co.uk/collections/objects/rmgc-object-20501), photograph G10777. The museum dates it 1914, not 1911
 - **[S6]** Wikimedia Commons, [second-class library photograph](https://commons.wikimedia.org/wiki/File:Titanic_%26_Olympic_2nd_Class_Library.jpg), listed as public domain
 - **[S7]** Wikimedia Commons, [*Olympic* cabin E-89](https://commons.wikimedia.org/wiki/File:2nd_Class_Cabin_E-89_of_the_Olympic.jpg), listed as public domain
 - **[S8]** Wikipedia, [second- and third-class facilities](https://en.wikipedia.org/wiki/Second-_and_third-class_facilities_on_the_Titanic) (secondary)
@@ -286,3 +287,4 @@ No outside models are needed. Any texture or reference image added later needs a
 - **[S10]** British Inquiry report, [structure and watertight doors](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepStructure.php)
 - **[S11]** British Inquiry report, [electrical installation](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php)
 - **[S12]** British Inquiry, [testimony of Charles Hendrickson](https://www.titanicinquiry.org/BOTInq/BOTInq05Hendrickson01.php)
+- **[S13]** Lawrence Beesley, [*The Loss of the SS. Titanic: Its Story and Its Lessons*](https://www.gutenberg.org/files/6675/6675-h/6675-h.htm), 1912
