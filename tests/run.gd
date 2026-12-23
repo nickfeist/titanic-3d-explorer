@@ -47,6 +47,8 @@ func _run_all() -> void:
 		await _in_main(_test_walk)
 	if "travel" in parts:
 		await _in_main(_test_travel_and_ui)
+		await _in_main(_test_safe_transfers)
+		await _in_main(_test_room_spaces)
 	if "rooms" in parts:
 		await _in_main(_test_rooms)
 	for path in [route_save, route_save + ".bak"]:
@@ -534,6 +536,301 @@ func _test_travel_and_ui(main_inst: Node) -> void:
 	_assert(irouter.has_open_panel() and dmap.visible, "Deck Map opens cleanly")
 	dmap.close_map()
 	_assert(not irouter.has_open_panel(), "Panel stack empty after closing all overlays")
+
+
+func _test_safe_transfers(main_inst: Node) -> void:
+	print("\n[travel] Recovery from blocked, missing and broken destinations")
+	var imgr := main_inst.get_node("InteriorManager")
+	var player := main_inst.get_node("Player") as CharacterBody3D
+	var state := root.get_node("GameState")
+	var db := root.get_node("FactDatabase")
+	state.set_setting("reduced_motion", true, false)
+
+	# Every authored arrival point must be usable, give or take a few centimetres.
+	var moved: Array[String] = []
+	for loc: Dictionary in db.get_all_locations():
+		var spawn: Vector3 = db.vec3_from_array(loc["spawn_position"])
+		if not await imgr.travel_to_location(loc["id"], false, true) or player.global_position.distance_to(spawn) > 0.15:
+			moved.append(loc["id"])
+		if imgr.is_indoors:
+			var back: Vector3 = db.vec3_from_array(loc["exit_return_position"])
+			if not await imgr.exit_current_interior(false, true) or player.global_position.distance_to(back) > 0.15:
+				moved.append(loc["id"] + " exit")
+	for portal in main_inst.get_node("ShipRoot").find_children("*", "Node3D", true, false):
+		if portal.is_in_group("door_portal") and portal.get("is_exterior_shortcut"):
+			var target: Vector3 = portal.get("target_position")
+			if not await imgr.travel_to_exterior_point(portal.get("destination_zone"), target, 0.0, false, true) or player.global_position.distance_to(target) > 0.15:
+				moved.append(portal.name)
+	_assert(moved.is_empty(), "Every authored arrival point is clear %s" % [moved])
+
+	# An obstacle on the arrival point, outdoors.
+	var deck: Vector3 = db.vec3_from_array(db.get_location("boat_deck")["spawn_position"])
+	var crate := _obstacle(main_inst, deck + Vector3(0, 1, 0), Vector3(0.6, 2, 0.6), 1)
+	await _physics(2)
+	_assert(await imgr.travel_to_location("boat_deck", false, true), "Map travel recovers from a blocked deck arrival")
+	var off := player.global_position.distance_to(deck)
+	_assert(off > 0.39 and off < 1.21, "Recovery lands close by (%.2f m)" % off)
+	await _physics(6)
+	_assert(player.is_on_floor(), "Recovered visitor stands on the deck")
+	db.get_location("boat_deck")["fallback_spawns"] = [[8.1, 18.0, -60.0]]
+	await imgr.travel_to_location("boat_deck", false, true)
+	_assert(player.global_position.is_equal_approx(Vector3(8.1, 18.0, -60.0)), "Listed fallback is tried before the ring")
+	db.get_location("boat_deck").erase("fallback_spawns")
+	crate.free()
+
+	# A crate against a partition: both sides have floor, but only one is right.
+	var stand := Vector3(0, 100, 0)
+	_obstacle(main_inst, stand + Vector3(0, -0.1, 0), Vector3(10, 0.2, 10), 1)
+	var partition := _obstacle(main_inst, stand + Vector3(0, 1.5, -0.45), Vector3(10, 3, 0.1), 1)
+	crate = _obstacle(main_inst, stand + Vector3(0, 1, 0), Vector3(0.7, 2, 0.7), 1)
+	await _physics(2)
+	var sides_ok := true
+	for yaw in range(0, 360, 45):
+		var ok: bool = await imgr.travel_to_exterior_point("boat_deck", stand + Vector3(0, 0.02, 0), yaw, false, true)
+		sides_ok = sides_ok and ok and player.global_position.z > -0.05 and player.global_position.distance_to(stand) > 0.3
+	_assert(sides_ok, "Recovery never crosses a wall, whichever way the visitor faces")
+	crate.free()
+	for angle in [0.0, 22.5, 45.0]:
+		partition.position = stand + Vector3(0, 1.5, 0)
+		partition.rotation_degrees.y = angle
+		await _physics(2)
+		_assert(not await imgr.travel_to_exterior_point("boat_deck", stand + Vector3(0, 0.02, 0), 0.0, false, true),
+			"An arrival point inside a wall at %.1f degrees is refused, not guessed" % angle)
+
+	# Failures, first from the deck and then from inside a room.
+	var broken := "user://f01_broken_room.tscn"
+	var file := FileAccess.open(broken, FileAccess.WRITE)
+	file.store_string("[gd_scene format=3]\n[node name=")
+	file.close()
+	_add_place("f01_blocked", "res://tests/fixtures/f01_blocked_room.tscn")
+	_add_place("f01_missing", "res://tests/fixtures/f01_no_such_room.tscn")
+	_add_place("f01_broken", broken)
+	_add_place("f01_not_a_room", "res://tests/fixtures/f01_not_a_room.tscn")
+	var messages: Array[String] = []
+	imgr.transfer_failed.connect(func(text: String) -> void: messages.append(text))
+	for start in ["boat_deck", "cafe_parisien"]:
+		_assert(await imgr.travel_to_location(start, false, true), "Starting from %s" % start)
+		await _physics(8)
+		for bad in ["f01_blocked", "f01_missing", "f01_broken", "f01_not_a_room", "f01_unknown"]:
+			for instant in [true, false]:
+				var before := _place_snapshot(main_inst)
+				messages.clear()
+				var ok: bool = await imgr.travel_to_location(bad, false, instant)
+				_assert(not ok and messages.size() == 1, "%s from %s fails with one message%s" % [bad, start, "" if instant else " (threaded)"])
+				var after := _place_snapshot(main_inst)
+				_assert(before == after, "%s from %s puts everything back %s" % [bad, start, _differences(before, after)])
+				_check_settled(main_inst, "%s from %s" % [bad, start])
+		await _physics(6)
+		_assert(player.is_on_floor(), "Still standing in %s after five failures" % start)
+
+	# The way out of a room is blocked as well, then cleared.
+	var lid := _obstacle(main_inst, Vector3(10.6, 15.8, 18.26), Vector3(6, 4, 6), 1)
+	await _physics(2)
+	var inside := _place_snapshot(main_inst)
+	_assert(not await imgr.exit_current_interior(false, true) and inside == _place_snapshot(main_inst), "Blocked exit leaves the visitor in the room")
+	lid.free()
+	await _physics(2)
+	_assert(await imgr.exit_current_interior(false, true) and not imgr.is_indoors, "Exit works once it is clear")
+	_check_settled(main_inst, "Leaving after a blocked exit")
+
+	# Pressing a door again and again during a fade must do nothing.
+	state.set_setting("reduced_motion", false, false)
+	var starts := [0]
+	imgr.transfer_started.connect(func(_zone: String) -> void: starts[0] += 1)
+	var door := main_inst.find_child("CafeParisienDoor", true, false)
+	player._selected_target = door
+	main_inst._on_interact_requested()
+	_assert(imgr.is_transferring and player.controls_locked, "Door press starts a transfer and locks the controls")
+	var refused := true
+	while imgr.is_transferring:
+		player._selected_target = door
+		main_inst._on_interact_requested()
+		refused = refused and not await imgr.travel_to_location("marconi_room", false, true)
+		refused = refused and not await imgr.travel_to_exterior_point("bow", deck, 0.0, false, true)
+		await process_frame
+	_assert(refused and starts[0] == 1 and imgr.active_interior_id == "cafe_parisien", "Repeated door presses are ignored")
+	_check_settled(main_inst, "After repeated presses")
+	await imgr.exit_current_interior(false, true)
+	_check_settled(main_inst, "Back on deck")
+
+	for id in ["f01_blocked", "f01_missing", "f01_broken", "f01_not_a_room"]:
+		db.locations_by_id.erase(id)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(broken))
+
+
+func _test_room_spaces(main_inst: Node) -> void:
+	print("\n[travel] One room with two spaces and no sea")
+	var imgr := main_inst.get_node("InteriorManager")
+	var atmosphere := main_inst.get_node("AtmosphereController")
+	var cam_rig := main_inst.get_node("CameraRig")
+	var player := main_inst.get_node("Player") as CharacterBody3D
+	var state := root.get_node("GameState")
+	var sun := main_inst.get_node("SunLight") as DirectionalLight3D
+	state.set_setting("reduced_motion", true, false)
+	_add_place("f01_two_spaces", "res://tests/fixtures/f01_two_spaces.tscn")
+	_assert(await imgr.travel_to_location("f01_two_spaces", false, true), "Entered a room without a sea")
+	var room: Node3D = imgr.active_interior_instance
+	var upper := room.get_node("Upper") as Node3D
+	var lower := room.get_node("Lower") as Node3D
+	var upper_paint: ShaderMaterial = upper.get_node("Floor").get_active_material(0)
+	var lower_paint: ShaderMaterial = lower.get_node("Floor").get_active_material(0)
+	_assert(imgr.active_space == upper and upper.visible and not lower.visible, "Arrived in the first space, the other hidden")
+	_assert(upper_paint != lower_paint and upper_paint.get_shader_parameter("transfer") == upper.get_node("RoomLighting").transfer
+		and lower_paint.get_shader_parameter("transfer") == lower.get_node("RoomLighting").transfer, "Each space keeps its own light map")
+	_assert(atmosphere._probes.size() == 6, "Both spaces have their probes")
+	_assert(_space_is_lit(atmosphere, sun, upper, 0.0) and sun.layers == 2 and is_equal_approx(sun.light_energy, 1.9), "Upper space lit by day with its own sun")
+	state.set_night(true, false)
+	_assert(_space_is_lit(atmosphere, sun, upper, 1.0) and is_equal_approx(upper.get_node("Lamp").light_energy, 1.0), "Upper space follows night")
+
+	# Through the passage by its own door, in reduced motion.
+	var captions: Array[String] = []
+	var heard := func(text: String, _seconds: float) -> void: captions.append(text)
+	state.caption_posted.connect(heard)
+	player._selected_target = upper.get_node("ToLower")
+	_assert(player._selected_target.get_prompt_data()["type"] == "passage", "Passage prompt has its own type")
+	main_inst._on_interact_requested()
+	_assert(not imgr.is_transferring and imgr.active_space == lower, "Reduced motion skips the fade between spaces")
+	_assert(lower.visible and not upper.visible and imgr.active_interior_instance == room, "Only the lower space is shown, in the same room")
+	_assert(captions == ["Down to the lower space"], "Passage shows its caption")
+	_assert(player.global_position.is_equal_approx(Vector3(10, -5.95, 1)) and absf(player.rotation.y) < 0.001, "Placed on the marker, facing its -Z")
+	_assert(_space_is_lit(atmosphere, sun, lower, 1.0) and sun.layers == 1, "Lower space has its own night light and no sun")
+	state.set_night(false, false)
+	_assert(_space_is_lit(atmosphere, sun, lower, 0.0), "Lower space has its own daylight")
+	await _physics(8)
+	_assert(player.is_on_floor() and player._sample_floor_surface() == "steel", "Convex hull floor holds the visitor and names its surface")
+
+	# Orbit and return to the same space.
+	var pose := player.global_transform
+	await cam_rig.enter_orbit(true)
+	await process_frame
+	_assert(sun.light_cull_mask == 1 and is_equal_approx(sun.light_energy, 2.65), "Orbit from a space lights the ship")
+	_assert(not await imgr.travel_within_interior(&"FromLower", "", "", true), "No passage while looking from outside")
+	await cam_rig.exit_orbit(true)
+	await process_frame
+	_assert(imgr.active_space == lower and lower.is_visible_in_tree() and not upper.visible and player.global_transform.is_equal_approx(pose)
+		and _space_is_lit(atmosphere, sun, lower, 0.0), "Orbit returns to the same space")
+
+	# Back again with a fade and repeated presses, then walls and unknown markers.
+	state.set_setting("reduced_motion", false, false)
+	player._selected_target = lower.get_node("ToUpper")
+	main_inst._on_interact_requested()
+	_assert(imgr.is_transferring and player.controls_locked, "Passage locks the controls during its fade")
+	var refused := true
+	while imgr.is_transferring:
+		refused = refused and not await imgr.travel_within_interior(&"LowerArrival", "", "", true)
+		await process_frame
+	_assert(refused and imgr.active_space == upper and upper.visible and not lower.visible, "Came back up, ignoring repeated presses")
+	_assert(is_equal_approx(rad_to_deg(player.rotation.y), rad_to_deg((upper.get_node("FromLower") as Node3D).global_rotation.y)), "Turned to face the marker's way")
+	_assert(_space_is_lit(atmosphere, sun, upper, 0.0) and sun.layers == 2, "Upper space lit again")
+	_check_settled(main_inst, "After the passages", 6)
+
+	var lid := _obstacle(lower, Vector3(0, 1, 0), Vector3(8, 4, 8), 2)
+	await _physics(2)
+	for marker: StringName in [&"LowerArrival", &"NoSuchMarker"]:
+		var before := _place_snapshot(main_inst)
+		_assert(not await imgr.travel_within_interior(marker, "", "", true) and before == _place_snapshot(main_inst)
+			and imgr.active_space == upper, "Passage to a %s marker changes nothing" % ["blocked" if marker == &"LowerArrival" else "missing"])
+	lid.free()
+
+	# A failed trip elsewhere must bring back the space, not just the room.
+	await imgr.travel_within_interior(&"LowerArrival", "", "", true)
+	_add_place("f01_blocked", "res://tests/fixtures/f01_blocked_room.tscn")
+	var held := _place_snapshot(main_inst)
+	_assert(not await imgr.travel_to_location("f01_blocked", false, true) and held == _place_snapshot(main_inst)
+		and imgr.active_space == lower and lower.is_visible_in_tree() and not upper.visible
+		and _space_is_lit(atmosphere, sun, lower, 0.0), "Rolled back into the same space")
+
+	_assert(await imgr.exit_current_interior(false, true), "Left the two-space room")
+	await _physics(4)
+	_assert(imgr.active_space == null and atmosphere._room == null and atmosphere._room_shell.is_empty() and not is_instance_valid(room), "Two-space room released")
+	_assert(not await imgr.travel_within_interior(&"LowerArrival"), "No passages on deck")
+	_check_settled(main_inst, "After the two-space room")
+	state.caption_posted.disconnect(heard)
+	for id in ["f01_two_spaces", "f01_blocked"]:
+		root.get_node("FactDatabase").locations_by_id.erase(id)
+
+	# Bad fallback lists are reported.
+	var db := root.get_node("FactDatabase")
+	for bad: Variant in ["here", [[1, 2]], [[1, 2, "x"]]]:
+		db.get_location("bow")["fallback_spawns"] = bad
+		_assert(db.validate_all().size() == 1, "Bad fallback_spawns %s reported" % [bad])
+	db.get_location("bow")["fallback_spawns"] = [[1.0, 2, 3.0]]
+	_assert(db.validate_all().is_empty() and db.get_fallback_spawns(db.get_location("bow")) == PackedVector3Array([Vector3(1, 2, 3)]), "Good fallback_spawns accepted")
+	db.get_location("bow").erase("fallback_spawns")
+
+
+func _space_is_lit(atmosphere: Node, sun: DirectionalLight3D, space: Node3D, t: float) -> bool:
+	var lighting: RoomLighting = space.get_node("RoomLighting")
+	for shell in lighting.shells:
+		if shell.get_shader_parameter("night_mix") != t:
+			return false
+	return (atmosphere._room == lighting and atmosphere._room_shell == lighting.shells and lighting.shells.size() == 1
+		and is_equal_approx(atmosphere._env.ambient_light_energy, lighting.ambient(t))
+		and is_equal_approx(sun.light_energy, lerpf(lighting.sun_day, 0.0, t)) and sun.light_cull_mask == 2)
+
+
+## Registers a test room. Its spawn is at the origin and it exits to the Boat Deck.
+func _add_place(id: String, path: String) -> void:
+	root.get_node("FactDatabase").locations_by_id[id] = {
+		"id": id, "name": id, "zone_type": "interior", "scene_path": path, "spawn_position": [0.0, 0.05, 0.0],
+		"exit_return_position": [8.1, 18.08, -62.5], "exit_return_zone": "boat_deck",
+	}
+
+
+func _obstacle(parent: Node, at: Vector3, size: Vector3, layer: int) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = layer
+	var col := CollisionShape3D.new()
+	col.shape = BoxShape3D.new()
+	col.shape.size = size
+	body.add_child(col)
+	body.position = at
+	parent.add_child(body)
+	return body
+
+
+## Everything a failed transfer has to leave as it was.
+func _place_snapshot(main_inst: Node) -> Dictionary:
+	var imgr := main_inst.get_node("InteriorManager")
+	var atmosphere := main_inst.get_node("AtmosphereController")
+	var player := main_inst.get_node("Player") as CharacterBody3D
+	var sun := main_inst.get_node("SunLight") as DirectionalLight3D
+	var rooms := main_inst.get_node("InteriorRoot")
+	return {
+		"room": imgr.active_interior_instance, "room id": imgr.active_interior_id, "indoors": imgr.is_indoors, "space": imgr.active_space,
+		"in tree": rooms.get_children(), "rooms shown": rooms.visible, "ship shown": main_inst.get_node("ShipRoot").visible,
+		"pose": player.global_transform, "pitch": player.head.rotation.x, "physics": [player.collision_layer, player.collision_mask, player.is_interior_mode],
+		"camera": player.camera.cull_mask, "sun": [sun.light_cull_mask, sun.layers, sun.light_energy, sun.shadow_enabled],
+		"ambient": atmosphere._env.ambient_light_energy, "lighting": atmosphere._room, "shells": atmosphere._room_shell.duplicate(),
+		"probes": atmosphere._probes.duplicate(), "sea": atmosphere._room_horizon,
+		"zone": root.get_node("GameState").current_zone_id, "safe spot": root.get_node("GameState").last_safe_waypoint,
+		"sound": root.get_node("AudioManager").get_environment_profile(),
+	}
+
+
+func _differences(before: Dictionary, after: Dictionary) -> Array:
+	return before.keys().filter(func(key: String) -> bool: return before[key] != after[key])
+
+
+func _check_settled(main_inst: Node, label: String, probes: int = -1) -> void:
+	var imgr := main_inst.get_node("InteriorManager")
+	var player := main_inst.get_node("Player")
+	var count: int = main_inst.get_node("AtmosphereController")._probes.size()
+	var want := probes
+	if want < 0:
+		want = 3 + (imgr.active_interior_instance.get_node("RoomLighting").probe_centers.size() if imgr.is_indoors else 0)
+	var problems: Array[String] = []
+	if main_inst.get_node("InteriorRoot").get_child_count() != (1 if imgr.is_indoors else 0):
+		problems.append("rooms")
+	if main_inst.get_node("CameraRig").get_active_camera_count() != 1:
+		problems.append("cameras")
+	if player.controls_locked or imgr.is_transferring:
+		problems.append("locked")
+	if count != want:
+		problems.append("%d probes" % count)
+	if main_inst.get_node("UILayer/FadeRect").color.a != 0.0:
+		problems.append("covered")
+	_assert(problems.is_empty(), "%s: one room, one camera, controls and probes in order %s" % [label, problems])
 
 
 func _test_rooms(main_inst: Node) -> void:

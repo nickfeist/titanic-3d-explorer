@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="1_light"]
+[ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="2_col"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="3_door"]
+
+[sub_resource type="GradientTexture2D" id="map_a"]
+width = 4
+height = 4
+
+[sub_resource type="GradientTexture2D" id="map_b"]
+width = 8
+height = 8
+
+[sub_resource type="StandardMaterial3D" id="white"]
+resource_name = "Room_White"
+
+[sub_resource type="BoxMesh" id="floor_mesh"]
+material = SubResource("white")
+size = Vector3(6, 0.1, 6)
+
+[node name="TwoSpaces" type="Node3D"]
+
+[node name="Upper" type="Node3D" parent="." groups=["room_space"]]
+
+[node name="RoomLighting" type="Node" parent="Upper"]
+script = ExtResource("1_light")
+probe_centers = PackedVector3Array(0, 1.4, 0)
+probe_sizes = PackedVector3Array(6, 2.8, 6)
+ambient_day = 0.6
+ambient_night = 0.3
+live_sun = true
+sun_day = 1.9
+transfer = SubResource("map_a")
+
+[node name="Floor" type="MeshInstance3D" parent="Upper"]
+position = Vector3(0, -0.05, 0)
+mesh = SubResource("floor_mesh")
+
+[node name="Colliders" type="StaticBody3D" parent="Upper"]
+script = ExtResource("2_col")
+boxes = PackedVector3Array(0, -0.1, 0, 6, 0.2, 6)
+surface = "carpet"
+
+[node name="Lamp" type="OmniLight3D" parent="Upper"]
+position = Vector3(0, 2.4, 0)
+metadata/day_energy = 0.2
+metadata/night_energy = 1.0
+
+[node name="FromLower" type="Marker3D" parent="Upper"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.5, 0.05, 0)
+
+[node name="ToLower" type="Node3D" parent="Upper"]
+position = Vector3(2.8, 0, 0)
+script = ExtResource("3_door")
+portal_id = "f01_to_lower"
+is_room_passage = true
+target_marker = &"LowerArrival"
+arrival_caption = "Down to the lower space"
+interior_target = true
+render_layer = 2
+
+[node name="ExitDoor" type="Node3D" parent="Upper"]
+position = Vector3(0, 0, 2.8)
+script = ExtResource("3_door")
+portal_id = "f01_exit"
+destination_zone = "boat_deck"
+is_exit_door = true
+interior_target = true
+render_layer = 2
+
+[node name="Lower" type="Node3D" parent="." groups=["room_space"]]
+position = Vector3(10, -6, 0)
+
+[node name="RoomLighting" type="Node" parent="Lower"]
+script = ExtResource("1_light")
+probe_centers = PackedVector3Array(-1.5, 1.4, 0, 1.5, 1.4, 0)
+probe_sizes = PackedVector3Array(3, 2.8, 6, 3, 2.8, 6)
+ambient_day = 0.2
+ambient_night = 0.1
+transfer = SubResource("map_b")
+
+[node name="Floor" type="MeshInstance3D" parent="Lower"]
+position = Vector3(0, -0.05, 0)
+mesh = SubResource("floor_mesh")
+
+[node name="Colliders" type="StaticBody3D" parent="Lower"]
+script = ExtResource("2_col")
+hulls = Array[PackedVector3Array]([PackedVector3Array(-3, 0, -3, 3, 0, -3, 3, 0, 3, -3, 0, 3, -3, -0.2, -3, 3, -0.2, -3, 3, -0.2, 3, -3, -0.2, 3)])
+surface = "steel"
+
+[node name="LowerArrival" type="Marker3D" parent="Lower"]
+position = Vector3(0, 0.05, 1)
+
+[node name="ToUpper" type="Node3D" parent="Lower"]
+position = Vector3(0, 0, -2.8)
+script = ExtResource("3_door")
+portal_id = "f01_to_upper"
+is_room_passage = true
+target_marker = &"FromLower"
+arrival_caption = "Back up to the upper space"
+interior_target = true
+render_layer = 2
