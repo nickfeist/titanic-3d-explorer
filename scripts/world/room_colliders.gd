@@ -5,9 +5,9 @@ extends StaticBody3D
 ## Stairs use smooth ramps under the treads, as the exterior stairs do.
 
 ## Pairs of vectors: centre, size.
-@export var boxes: PackedVector3Array = []
+@export var boxes := PackedVector3Array()
 ## Groups of four vectors: the ramp's top corners, in order round the edge.
-@export var ramps: PackedVector3Array = []
+@export var ramps := PackedVector3Array()
 ## Convex shapes, each a list of its corner points, for anything a box cannot follow.
 @export var hulls: Array[PackedVector3Array] = []
 @export var surface: String = "marble"
