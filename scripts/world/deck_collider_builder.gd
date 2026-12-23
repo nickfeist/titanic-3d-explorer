@@ -236,7 +236,7 @@ func _build_a_deck_promenade() -> void:
 	_add_blocker("ADeckForwardScreenWall", Vector3(0.0, 17.0, -77.48), Vector3(22.8, 2.8, 0.24), "steel")
 
 	# Inner A-Deck deckhouse walls matching superA_walls exact X-steps
-	_add_blocker("ADeckHouseFwd", Vector3(0.0, 16.5, -59.05), Vector3(19.12, 2.8, 35.95), "steel")
+	_add_blocker("ADeckHouseFwd", Vector3(0.0, 16.35, -59.05), Vector3(19.12, 2.5, 35.95), "steel")
 	_add_blocker("ADeckHouseMid", Vector3(0.0, 16.2, 4.58), Vector3(18.30, 2.8, 91.40), "steel")
 	_add_blocker("ADeckHouseAft", Vector3(0.0, 16.2, 57.82), Vector3(23.30, 2.8, 15.15), "steel")
 
@@ -300,8 +300,8 @@ func _build_forecastle_and_fwd_well() -> void:
 	_add_blocker("FwdHatch1", Vector3(0.0, 10.80, -89.50), Vector3(4.95, 0.96, 4.10), "steel")
 	_add_blocker("FwdHatch2", Vector3(0.0, 10.60, -82.78), Vector3(4.95, 0.96, 3.65), "steel")
 	for s in [-1, 1]:
-		_add_blocker("FwdCraneBaseA_%d" % s, Vector3(s * 4.9, 11.8, -91.5), Vector3(1.8, 2.6, 1.8), "steel")
-		_add_blocker("FwdCraneBaseB_%d" % s, Vector3(s * 4.9, 11.5, -85.0), Vector3(1.8, 2.6, 1.8), "steel")
+		_add_blocker("FwdCraneBaseA_%d" % s, Vector3(s * 5.2, 11.9, -94.03), Vector3(1.1, 2.6, 1.1), "steel")
+		_add_blocker("FwdCraneBaseB_%d" % s, Vector3(s * 5.2, 11.4, -82.03), Vector3(0.8, 2.6, 0.8), "steel")
 	_add_blocker("ForemastShaft", Vector3(0.0, 12.5, -90.48), Vector3(1.10, 4.2, 1.10), "steel")
 
 
@@ -326,8 +326,8 @@ func _build_aft_well_and_poop_deck() -> void:
 	_add_blocker("AftHatch1", Vector3(0.0, 10.2, 93.47), Vector3(4.95, 1.0, 4.15), "steel")
 	_add_blocker("AftHatch2", Vector3(0.0, 10.35, 98.97), Vector3(4.95, 1.0, 3.15), "steel")
 	for s in [-1, 1]:
-		_add_blocker("AftCraneBaseA_%d" % s, Vector3(s * 4.9, 11.1, 91.4), Vector3(1.8, 2.6, 1.8), "steel")
-		_add_blocker("AftCraneBaseB_%d" % s, Vector3(s * 4.9, 11.3, 98.1), Vector3(1.8, 2.6, 1.8), "steel")
+		_add_blocker("AftCraneBaseA_%d" % s, Vector3(s * 5.2, 10.9, 88.47), Vector3(0.9, 2.6, 0.9), "steel")
+		_add_blocker("AftCraneBaseB_%d" % s, Vector3(s * 5.2, 11.2, 100.97), Vector3(1.1, 2.6, 1.1), "steel")
 	_add_blocker("MainmastShaft", Vector3(0.0, 11.8, 95.52), Vector3(1.10, 4.2, 1.10), "steel")
 
 	# 2. Poop Deck floor (B-Deck Aft, Z = 102.53 .. 134.30)
@@ -381,7 +381,7 @@ func _build_all_exterior_stairs() -> void:
 		_add_stair_ramp_z("Stair_Forecastle_%s" % tag, s * 7.40, 1.50, -96.55, 13.64, -91.68, 10.55, "teak")
 
 		# Run 2: Forward Well Deck <-> Forward A-Deck Brow (U-Switchback)
-		_add_stair_ramp_z("Stair_FwdWell_Lower_%s" % tag, float(s) * 9.50, 1.30, -81.50, 10.16, -85.25, 12.95, "steel")
+		_add_stair_ramp_z("Stair_FwdWell_Lower_%s" % tag, float(s) * 9.50, 1.30, -81.50, 10.16, -85.25, 12.95, "steel", 0.25)
 		_add_stair_ramp_z("Stair_FwdWell_Upper_%s" % tag, float(s) * 7.75, 1.30, -85.25, 12.95, -80.65, 15.72, "steel")
 		var fl_cx: float = float(s) * 8.625
 		_add_flat_deck("Landing_FwdWell_%s" % tag, Vector3(fl_cx, 12.95, -85.85), Vector2(3.35, 1.35), "steel")
@@ -394,7 +394,7 @@ func _build_all_exterior_stairs() -> void:
 
 		# Run 4: Aft A-Deck Terrace <-> Aft Well Deck (U-Switchback)
 		_add_stair_ramp_z("Stair_AftWell_Upper_%s" % tag, float(s) * 9.00, 1.40, 86.75, 15.15, 91.25, 12.40, "steel")
-		_add_stair_ramp_z("Stair_AftWell_Lower_%s" % tag, float(s) * 11.30, 1.40, 91.25, 12.40, 87.30, 9.64, "steel")
+		_add_stair_ramp_z("Stair_AftWell_Lower_%s" % tag, float(s) * 11.30, 1.40, 91.25, 12.40, 87.50, 9.64, "steel", 0.30)
 		var al_cx: float = float(s) * 10.175
 		_add_flat_deck("Landing_AftWell_%s" % tag, Vector3(al_cx, 12.40, 91.90), Vector2(3.95, 1.45), "steel")
 		_add_blocker("Landing_AftWell_Back_%s" % tag, Vector3(al_cx, 13.35, 92.62), Vector3(4.0, 1.9, 0.2), "steel")
@@ -418,24 +418,24 @@ func _build_sheer_floor(node_name: String, sheer: Array[Vector2], half_widths: A
 	body.set_meta("surface", surface)
 	add_child(body)
 
+	# Long thin triangles let a walking visitor sink into the deck for a frame, so
+	# cut the floor into pieces about 5 m each way. The surface is the same.
 	var faces := PackedVector3Array()
 	for i in range(sheer.size() - 1):
-		var z0 := sheer[i].x
-		var y0 := sheer[i].y
-		var hw0 := half_widths[i]
-		var z1 := sheer[i + 1].x
-		var y1 := sheer[i + 1].y
-		var hw1 := half_widths[i + 1]
-		var p00 := Vector3(-hw0, y0, z0)
-		var p10 := Vector3(hw0, y0, z0)
-		var p01 := Vector3(-hw1, y1, z1)
-		var p11 := Vector3(hw1, y1, z1)
-		faces.append(p00)
-		faces.append(p10)
-		faces.append(p11)
-		faces.append(p00)
-		faces.append(p11)
-		faces.append(p01)
+		var rows := ceili((sheer[i + 1].x - sheer[i].x) / 5.0)
+		var cells := maxi(1, roundi((half_widths[i] + half_widths[i + 1]) / 5.0))
+		for r in rows:
+			var ends: Array[Vector3] = [] # Half width, height and Z at each end of this row
+			for t: float in [float(r) / rows, float(r + 1) / rows]:
+				ends.append(Vector3(half_widths[i], sheer[i].y, sheer[i].x).lerp(Vector3(half_widths[i + 1], sheer[i + 1].y, sheer[i + 1].x), t))
+			for c in cells:
+				var a := lerpf(-1.0, 1.0, float(c) / cells)
+				var b := lerpf(-1.0, 1.0, float(c + 1) / cells)
+				var p00 := Vector3(a * ends[0].x, ends[0].y, ends[0].z)
+				var p10 := Vector3(b * ends[0].x, ends[0].y, ends[0].z)
+				var p01 := Vector3(a * ends[1].x, ends[1].y, ends[1].z)
+				var p11 := Vector3(b * ends[1].x, ends[1].y, ends[1].z)
+				faces.append_array([p00, p10, p11, p00, p11, p01])
 
 	var shape := ConcavePolygonShape3D.new()
 	shape.set_faces(faces)
@@ -454,7 +454,9 @@ func _add_flat_deck(node_name: String, top_center: Vector3, size_xz: Vector2, su
 	)
 
 
-func _add_stair_ramp_z(node_name: String, x_center: float, width: float, z0: float, y0: float, z1: float, y1: float, surface: String) -> void:
+func _add_stair_ramp_z(node_name: String, x_center: float, width: float, z0: float, y0: float, z1: float, y1: float, surface: String, open_foot := 0.0) -> void:
+	## `open_foot` shortens the handrail blockers at the lower end. The two switchbacks
+	## end close to a bulkhead, and would otherwise leave no way off the bottom step.
 	var body := StaticBody3D.new()
 	body.name = node_name
 	body.collision_layer = 1
@@ -500,8 +502,8 @@ func _add_stair_ramp_z(node_name: String, x_center: float, width: float, z0: flo
 	body.add_child(col)
 
 	# Flanking handrail blockers keeping the explorer safely on the stairs
-	var r_za := minf(z0, z1)
-	var r_zb := maxf(z0, z1)
+	var r_za := minf(z_hi, z_lo - dir_to_lo * open_foot)
+	var r_zb := maxf(z_hi, z_lo - dir_to_lo * open_foot)
 	var mid_z := 0.5 * (r_za + r_zb)
 	var mid_y := 0.5 * (y0 + y1) + 0.95
 	var span_z := absf(r_zb - r_za)

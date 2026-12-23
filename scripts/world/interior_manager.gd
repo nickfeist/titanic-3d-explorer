@@ -103,7 +103,23 @@ func _load_room(path: String, instant: bool) -> Node3D:
 	if inst != null and not (inst is Node3D):
 		inst.free()
 		return null
+	if inst != null and not instant:
+		await _load_finishes(inst)
 	return inst as Node3D
+
+
+## The finishes' textures are not part of the room file. Loading them on the main thread
+## would stop the picture for about a tenth of a second. The room holds them until its
+## materials do.
+func _load_finishes(room: Node) -> void:
+	var waiting := MaterialEnhancer.finish_textures(room).filter(
+		func(path: String) -> bool: return ResourceLoader.load_threaded_request(path) == OK)
+	var textures := []
+	for path: String in waiting:
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		textures.append(ResourceLoader.load_threaded_get(path))
+	room.set_meta("finish_textures", textures)
 
 
 func exit_current_interior(play_door_sfx: bool = true, instant: bool = false) -> bool:

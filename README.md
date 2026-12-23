@@ -6,6 +6,8 @@ See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the full desi
 
 For coding agents, start with [AGENTS.md](AGENTS.md), [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md), and [docs/INTERIOR_AND_DATA_CONTRACT.md](docs/INTERIOR_AND_DATA_CONTRACT.md).
 
+See the [Milestone 2C measurements](docs/milestone-2c/handoffs/F15.md) for the newest rooms, and what in them is [documented, estimated or reconstructed](docs/milestone-2c/ESTIMATES.md).
+
 See the [Milestone 1.5 benchmark](docs/M15_VISUAL_BENCHMARK.md) and open the [day/night gallery](docs/m15/index.html) locally to compare the Marconi lighting.
 
 ## Quick Start (macOS)
@@ -32,6 +34,12 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_interiors.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_grand_staircase.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_cafe_parisien.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_interior_textures.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_second_class_library.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_second_class_stateroom.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_general_room.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_cabin.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_boiler_room.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
 
 # 2. Rebuild exterior detail and texture bakes (requires the aligned KantLex GLB)
@@ -56,9 +64,10 @@ godot --script res://tests/capture_m1_review.gd
 godot --script res://tests/capture_m15.gd -- --motion
 godot --script res://tests/capture_m2a.gd
 godot --script res://tests/capture_m2b.gd
+godot --script res://tests/capture_m2c.gd
 
 # 6. Export standalone macOS .app (requires Godot 4.8.stable export templates installed)
 godot --headless --export-release "macOS" build/RMS_Titanic_3D_Explorer.app
 ```
 
-The sky and wood maps are bundled locally and credited in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md). Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. The Grand Staircase and Café Parisien are open. The second-class, third-class and boiler rooms follow in Milestone 2C.
+The sky and wood maps are bundled locally and credited in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md). Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. All seven interiors are open: the Bridge, Marconi Room, Grand Staircase, Café Parisien, second-class library and stateroom, third-class General Room and cabin, and Boiler Room 6.

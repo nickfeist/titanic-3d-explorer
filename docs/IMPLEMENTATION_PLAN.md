@@ -147,7 +147,7 @@ titanic-3d-explorer/
 7. **Marconi Wireless Room (`marconi_room`)** *(Interior — Command/Comms)*: Spark-gap transmitter, silent cabin acoustic booth, brass Morse straight key, Marconi logbook & ice-warning telegram stack.
 8. **Grand Staircase (`grand_staircase`)** *(Interior — 1st Class)*: Signature wrought-iron & glass dome, carved English oak balustrades, *"Honour and Glory Crowning Time"* clock centerpiece, bronze cherub lamp.
 9. **Café Parisien (`cafe_parisien`)** *(Interior — 1st Class)*: Sunlit French sidewalk-café aesthetic on B-Deck with wicker chairs, climbing ivy trellises, large ocean-view windows, and period menu artifacts.
-10. **Second-Class Library & Stateroom (`second_class`)**. Visit the C-Deck library with mahogany paneling, bookcases and writing tables. House the library and representative two-berth stateroom (with fold-down washbasin) inside the same enclosed scene separated by an opaque partition and a short labeled shortcut door indicating the deck change.
+10. **Second-Class Library & Stateroom (`second_class`)**. Visit the C-Deck library with sycamore panelling above a mahogany dado, a large bookcase and writing tables. House the library and representative two-berth stateroom (with fold-down washbasin) inside the same enclosed scene separated by an opaque partition and a short labeled shortcut door indicating the deck change.
 11. **Third-Class General Room & Emigrant Cabin (`third_class`)**. Explore the aft General Room, piano and multilingual notices. House the General Room and representative four-berth cabin inside the same enclosed scene separated by an opaque partition and a short labeled shortcut door, showing the descent on the map. Verify each deck against [accommodation records](https://titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) and deck plans before placing markers.
 12. **Boiler Room #6 (`boiler_room`)**. Explore the boilers, glowing grates, coal bunkers, gauges and a vertically sliding watertight door.
 
@@ -196,7 +196,7 @@ The passenger-class comparison ledger belongs in the Captain’s Log, linked fro
 ### Audio Architecture (`audio_manager.gd`)
 - **Godot audio buses.** Route `OceanWind` through its own filtered bus into `Ambient`. Send room tone directly to `Ambient`. Route `Ambient`, `SFX` and `UI` to `Master`.
 - **Dynamic Indoor Muffling**: Entering an enclosed interior smoothly automates an `AudioEffectLowPassFilter` (e.g., `18000 Hz → 900 Hz`) and volume dip on the `OceanWind` loop while fading in room-specific tone (warm hushed reverberance in the Grand Staircase, faint electrical hum in Marconi Room, low furnace/boiler rumble in Boiler Room #6).
-- **Surface-Aware Footsteps**: Raycast checks collider metadata (`surface = "teak" | "steel" | "marble" | "carpet"`) to trigger matching step SFX.
+- **Surface-Aware Footsteps**: Raycast checks collider metadata (`surface = "teak" | "steel" | "marble" | "carpet" | "linoleum"`) to trigger matching step SFX.
 - **Asset Sourcing**: Clean procedural Python synthesizer (`tools/audio/generate_sfx.py`) for deterministic tones (Morse spark buzz, brass telegraph chime, bell harmonics, furnace rumble, ocean surf noise shaping) supplemented by CC0 audio files where realistic foley shines, all tracked in `assets/ATTRIBUTION.md`.
 
 ---
@@ -262,7 +262,9 @@ Keep navy (`#0E1726`), parchment (`#F4ECD8`), brass (`#C8A252`) and serif headin
 
 **Milestone 2A complete.** Full 269m bow-to-stern exterior exploration, A-Deck Promenade, Well Decks, Crow's Nest ascent/descent, and all six exterior stair runs passed the expanded 179-check verification suite and matched Day/Night visual review (incorporating all Milestone 1.5 materials and fittings; see [Milestone 1.5 benchmark](M15_VISUAL_BENCHMARK.md) and [matched captures](m15/index.html)).
 
-**Milestone 2B complete.** The Grand Staircase (Boat Deck and A-Deck) and Café Parisien are reachable on foot and by map. The suite now runs 248 checks, and both rooms hold more than 105 FPS on the target Mac. See the [room benchmark](M2B_ROOMS_BENCHMARK.md). The flight to B-Deck is roped off, and the remaining staircase and café stories belong to Milestone 3. Milestone 2C is next.
+**Milestone 2B complete.** The Grand Staircase (Boat Deck and A-Deck) and Café Parisien are reachable on foot and by map. The suite now runs 248 checks, and both rooms hold more than 105 FPS on the target Mac. See the [room benchmark](M2B_ROOMS_BENCHMARK.md). The flight to B-Deck is roped off, and the remaining staircase and café stories belong to Milestone 3.
+
+**Milestone 2C built and verified, awaiting the user's acceptance of how the rooms look.** The second-class library and stateroom, third-class General Room and cabin, and Boiler Room 6 are reachable on foot and by map, which completes all seven interiors. The suite now runs 795 checks. See the [measurements and open points](milestone-2c/handoffs/F15.md) and the [estimates and reconstructions](milestone-2c/ESTIMATES.md). The sound has been measured but not yet judged by ear.
 
 | Milestone | Focus | What visitors can experience |
 | --- | --- | --- |
@@ -270,7 +272,7 @@ Keep navy (`#0E1726`), parchment (`#F4ECD8`), brass (`#C8A252`) and serif headin
 | 1.5 | Visual benchmark | Inspect the existing route at arm’s length in daylight and at night. |
 | **2A** | **Full exterior (complete)** | **Walk bow to stern, explore A Deck and reach the Crow’s Nest.** |
 | **2B** | **First class (complete)** | **Visit the Grand Staircase and Café Parisien.** |
-| 2C | Passenger and engineering spaces | Explore second and third class and Boiler Room #6, completing all seven interiors. |
+| **2C** | **Passenger and engineering spaces (built, awaiting acceptance)** | **Explore second and third class and Boiler Room #6, completing all seven interiors.** |
 | 3 | Life aboard and historical storytelling | Encounter passengers and crew, try seven interactions and discover 28 stories. |
 | 4 | Cinematic polish, optimisation and release | Explore the complete ship at a sustained 60 FPS on the target Mac. |
 
@@ -302,7 +304,7 @@ Use the [existing visual upgrade and performance measurements](M1_PERF_BASELINE.
 - Apply that standard to Café Parisien, including woven wicker, ivy trellises, table settings and ocean views. Adapt verified geometry where suitable and build missing pieces with the shared room kit (`interior_kit.py`, `interior_light.py`) and `build_hero_props.py`.
 - **Pass when** both spaces are reachable on foot and by map. Test both door pairs in both directions, inspect the staircase from each landing and verify that the dome, café windows and ocean follow day/night changes, including after orbit.
 
-### Milestone 2C — Complete the passenger and engineering spaces
+### Milestone 2C — Complete the passenger and engineering spaces (built, awaiting acceptance)
 
 - Build the second-class library and stateroom, third-class General Room and cabin, and Boiler Room #6. Distinguish the spaces through construction, furniture, lighting and sound. Label shortcuts between rooms on different decks.
 - **Pass when** all seven interiors are reachable by map and on the intended walking routes. Test all six door pairs in both directions, the seamless Bridge, fast travel between rooms, failed loads, window views and recovery from a blocked spawn.

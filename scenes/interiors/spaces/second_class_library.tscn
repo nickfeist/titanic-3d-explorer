@@ -22,6 +22,7 @@ glow = {
 "Lamp_Globe": Vector2(1.3, 4.2),
 "Stair_Glass": Vector2(0.3, 0.5)
 }
+local_reflections = true
 
 [node name="LibraryMesh" parent="." instance=ExtResource("mesh")]
 

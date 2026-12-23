@@ -25,14 +25,15 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | --- | --- |
 | `scenes/main.tscn` + `scripts/main.gd` | Root coordinator linking `ShipRoot`, `InteriorRoot`, `Player`, `OrbitRig`, `AtmosphereController`, `InteriorManager`, `CameraRig`, `InputRouter`, and UI overlays |
 | `scenes/ship/ship_exterior.tscn` | `ExteriorVisualSlot` (swappable GLBs), `WalkableCollisionLayer`, `ZoneTrackers`, `InteriorDoorPortals`, `NightLightingRig`, and exterior hotspots/telegraph |
-| `scenes/interiors/marconi_room.tscn` | Template for enclosed interiors (layer 2 isolation, local ocean horizon, exit door, hotspot) |
+| `scenes/interiors/marconi_room.tscn` | The oldest enclosed interior for enclosed interiors (layer 2 isolation, local ocean horizon, exit door, hotspot) |
 | `scripts/world/deck_collider_builder.gd` | Procedural sheer-matched colliders, perimeter/transverse rails, deckhouse blockers, Crow's Nest, Docking Bridge, and all 6 exterior stair runs |
 | `scenes/interiors/grand_staircase.tscn`, `cafe_parisien.tscn` | Rooms built with the shared kit. Copy these, not Marconi, for new rooms |
+| `scenes/interiors/second_class.tscn`, `third_class.tscn`, `boiler_room.tscn` | Milestone 2C rooms. Each holds one or two spaces from `scenes/interiors/spaces/`. Copy `third_class.tscn` for a room with two spaces |
 | `scripts/world/room_lighting.gd` | Per-room probes, ambient, baked map, glowing materials and sun, driven by `AtmosphereController` |
 | `scripts/world/room_colliders.gd` | Builds a room's box and ramp colliders on physics layer 2 |
 | `assets/materials/room_surface.gdshaderinc` | Shared interior shader: blends the baked daylight and lamplight |
 | `scripts/world/deck_view.gd` | The real deck outside the staircase windows, using the ship's own materials (`tools/blender/build_deck_view.py` cuts it) |
-| `scripts/world/interior_manager.gd` | Exterior ↔ interior door transfers, exterior shortcuts (e.g., Foremast Ladder, A-Deck screen doors), fast-travel, and render/physics/sun layer switching |
+| `scripts/world/interior_manager.gd` | Exterior ↔ interior door transfers, passages between the spaces of one room, exterior shortcuts (e.g., Foremast Ladder, A-Deck screen doors), fast-travel, and render/physics/sun layer switching |
 | `scripts/world/atmosphere_controller.gd` | Day ↔ April 14, 1912 night blend, sky/ocean/fog, `ReflectionProbe` lifecycle, and procedural exterior lamp pools |
 | `scripts/world/material_enhancer.gd` | Runtime material overrides (never mutates imported GLBs). Only `deck_planks` uses `assets/materials/deck.gdshader` |
 | `scripts/world/zone_tracker.gd` | `Area3D` zone triggers updating `GameState` zone and `AudioManager` acoustic profile |
@@ -46,9 +47,11 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/autoload/fact_database.gd` | Loads & validates `data/{facts,locations,routes,sources}.json` |
 | `scripts/autoload/game_state.gd` | Versioned atomic saves (`user://titanic_explorer_save.json`), settings, night state, active route |
 | `scripts/autoload/audio_manager.gd` | Buses, indoor low-pass filtering on `OceanWind`, room tone crossfades, surface footsteps |
-| `tools/blender/*.py` | Repeatable Blender 5.3.1 asset builders and texture bakers (`fittings.py` holds shared close-range parts, `interior_kit.py` and `interior_light.py` build and light rooms) |
-| `tests/run.gd` | Automated headless verification suite (alignment, data, save recovery, colliders, stairs, portals, UI, day/night) |
-| `tests/capture_*.gd` | Rendered viewport screenshot capture scripts (`capture_m1_review.gd`, `capture_m15.gd`, `capture_m2a.gd`, `capture_m2b.gd`) |
+| `tools/blender/*.py` | Repeatable Blender 5.3.1 asset builders and texture bakers (`fittings.py` holds shared close-range parts, `interior_kit.py` and `interior_light.py` build and light rooms, `interior_parts.py`, `parts_library.py` and `parts_boiler_room.py` hold furniture and machinery) |
+| `tests/run.gd` | Automated headless verification suite (alignment, data, save recovery, colliders, stairs, portals, UI, day/night, whole journeys) |
+| `tests/m2c/*.gd` | Checks, walking routes and camera views for each 2C space, used by the suite, the captures and the benchmark |
+| `tests/benchmark_*.gd` + `tests/export_benchmark.py` | Packaged release benchmarks (`benchmark_m2c.gd`) and a check of the packaged contents (`benchmark_contents.gd`) |
+| `tests/capture_*.gd` | Rendered viewport screenshot capture scripts (`capture_m1_review.gd`, `capture_m15.gd`, `capture_m2a.gd`, `capture_m2b.gd`, `capture_m2c.gd`) |
 
 ## Layer Isolation Contract
 
@@ -69,6 +72,12 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_interiors.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_grand_staircase.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_cafe_parisien.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_interior_textures.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_second_class_library.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_second_class_stateroom.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_general_room.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_cabin.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_boiler_room.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_ship_detail.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_deck_view.py
@@ -81,6 +90,7 @@ python3 tools/audio/generate_sfx.py
 # Rendered visual review captures (requires macOS GUI / Metal WindowServer access)
 godot --script res://tests/capture_m2a.gd
 godot --script res://tests/capture_m2b.gd -- --only=cafe_parisien   # or deck, grand_staircase, panels
+godot --script res://tests/capture_m2c.gd -- --only=third_class_cabin   # or any space ID, deck, panels
 godot --script res://tests/capture_m15.gd -- --motion
 ```
 
@@ -91,7 +101,7 @@ godot --script res://tests/capture_m15.gd -- --motion
 3. **Bake sync triggers:**
    - Rebuild `assets/textures/boat_deck_ao.png` (`bake_deck_ao.py`) after changing forward Boat Deck geometry, platforms, benches, or telegraph placement (covers `X ±14.4 m`, `Z −77..-41 m`).
    - Rebuild `assets/textures/marconi_bounce.png` (`bake_room.py`) after changing Marconi Room geometry, glazing, furniture, or light positions (`5.4 × 4.6 × 2.85 m` shell; projections must stay in sync with `assets/materials/marconi_shell.gdshader`).
-   - Rerun a room's own builder (`build_grand_staircase.py`, `build_cafe_parisien.py`) after changing its geometry, furniture or lamps. It writes the GLB and `<room>_light.png` together. `cherub.py` sculpts the staircase statue and is run by its builder. `-- --quick` makes a noisy preview; never commit one.
+   - Rerun a room's own builder (`build_grand_staircase.py`, `build_cafe_parisien.py`, or `build_<space_id>.py` for a 2C space) after changing its geometry, furniture or lamps. It writes the GLB and its `*_light.png` together. `cherub.py` sculpts the staircase statue and is run by its builder. `-- --quick` makes a noisy preview; never commit one.
    - Rerun `build_deck_view.py` after rebuilding the exterior, `boat_deck_details` or `ship_detail`, or the staircase windows will show the old deck.
 4. **Expected errors in `tests/run.gd`:** The save-corruption recovery tests intentionally emit `ERROR: Parse JSON failed` and `WARNING: GameState: Primary save unreadable, falling back to backup`. Judge pass/fail by the final summary line and exit code (`0`), not those expected lines.
 5. **Rendered captures require GUI access:** `tests/capture_*.gd` fail if run headless or in a restricted environment without macOS WindowServer/Metal XPC (`com.apple.hiservices-xpcservice`).
