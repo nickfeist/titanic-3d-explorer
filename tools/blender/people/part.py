@@ -132,11 +132,11 @@ class Part:
         count = np.zeros(len(self.co))
         edge_set = {tuple(e) for e in rim}
         flip = {}
-        for f in self.faces:
+        for row, f in enumerate(self.faces):
             for i in range(len(f)):
                 a, b = f[i - 1], f[i]
                 if tuple(sorted((a, b))) in edge_set:
-                    flip[(a, b)] = True
+                    flip[(a, b)] = self._beyond(row, i, depth * 1.2) if self.uv is not None else None
                     centre = self.co[list(f)].mean(0)
                     for v in (a, b):
                         inward[v] += centre - self.co[v]
@@ -147,10 +147,38 @@ class Part:
         self.co = np.vstack([self.co, self.co[ids] - normal[ids] * depth + step * depth * .6])
         for b in self.weights:
             self.weights[b] = np.r_[self.weights[b], self.weights[b][ids]]
-        start = len(self.faces)
         self.faces += [(b, a, at[a], at[b]) for a, b in flip]
         if self.uv is not None:
-            self.uv += [[(0, 0)] * 4 for _ in range(len(self.faces) - start)]
+            self.uv += list(flip.values())
+        return self
+
+    def _beyond(self, row, i, depth):
+        """Texture corners for a face folded back from edge i-1, i of a face, laid just outside it."""
+        c = np.array(self.uv[row], float)
+        a, b = c[i - 1], c[i]
+        e = b - a
+        out = np.array([e[1], -e[0]]) / max(np.linalg.norm(e), 1e-9)
+        if np.dot(c.mean(0) - a, out) > 0:
+            out = -out
+        return [tuple(b), tuple(a), tuple(a + out * depth), tuple(b + out * depth)]
+
+    def outward(self):
+        """Make every closed piece face outwards."""
+        me = self.mesh()
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.faces.ensure_lookup_table()
+        for i, f in enumerate(bm.faces):
+            now = tuple(v.index for v in f.verts)
+            old = self.faces[i]
+            k = old.index(now[0])
+            if old[(k + 1) % len(old)] != now[1]:
+                self.faces[i] = old[::-1]
+                if self.uv is not None:
+                    self.uv[i] = self.uv[i][::-1]
+        bm.free()
+        bpy.data.meshes.remove(me)
         return self
 
     # --- Blender ---
@@ -219,21 +247,26 @@ def join(name, parts):
 def loft(name, rings, close_start=False, close_end=False):
     """Quads through rings of points. Every ring has the same count and runs anticlockwise from above."""
     n = len(rings[0])
-    co = np.vstack(rings)
-    faces = []
+    co = list(np.vstack(rings))
+    around = np.mean([np.linalg.norm(np.roll(r, -1, 0) - r, axis=1).sum() for r in rings]) / n
+    along = np.r_[0, np.cumsum([np.linalg.norm(b - a, axis=1).mean() for a, b in zip(rings, rings[1:])])]
+    faces, uv = [], []
     for r in range(len(rings) - 1):
         for i in range(n):
             j = (i + 1) % n
             faces.append((r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i))
-    co = list(co)
-    if close_start:
-        co.append(np.mean(rings[0], 0))
-        faces += [(len(co) - 1, (i + 1) % n, i) for i in range(n)]
-    if close_end:
-        co.append(np.mean(rings[-1], 0))
-        k = (len(rings) - 1) * n
-        faces += [(len(co) - 1, k + i, k + (i + 1) % n) for i in range(n)]
-    return Part(name, co, faces)
+            u0, u1, v0, v1 = i * around, (i + 1) * around, along[r], along[r + 1]
+            uv.append([(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+    for close, ring, k, v, out in ((close_start, rings[0], 0, along[0], -1), (close_end, rings[-1], (len(rings) - 1) * n, along[-1], 1)):
+        if close:
+            tip = v + out * np.linalg.norm(ring - np.mean(ring, 0), axis=1).mean()
+            co.append(np.mean(ring, 0))
+            for i in range(n):
+                j = (i + 1) % n
+                u0, u1 = i * around, (i + 1) * around
+                faces.append((len(co) - 1, k + j, k + i) if out < 0 else (len(co) - 1, k + i, k + j))
+                uv.append([((u0 + u1) / 2, tip)] + ([(u1, v), (u0, v)] if out < 0 else [(u0, v), (u1, v)]))
+    return Part(name, co, faces, uv)
 
 
 def borrow_weights(part, source, smooth=4, near=6, bones=None):
