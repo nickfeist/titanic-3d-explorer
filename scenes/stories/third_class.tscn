@@ -1,3 +1,37 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/piano.gd" id="piano"]
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/piano_overlay.gd" id="piano_overlay"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
 [node name="ThirdClassStories" type="Node3D"]
+
+[node name="Piano" type="Node3D" parent="." groups=["own_materials"]]
+position = Vector3(0.48, 0.668, -5.055)
+script = ExtResource("piano")
+interaction_id = "piano"
+fact_id = "third_class_piano"
+overlay_script = ExtResource("piano_overlay")
+
+[node name="CameraPose" type="Marker3D" parent="Piano"]
+position = Vector3(0.0, 0.74, 0.82)
+
+[node name="FocusTarget" type="Marker3D" parent="Piano"]
+position = Vector3(0.0, -0.14, 0.2)
+
+[node name="third_class_gates_marker" type="Node3D" parent="."]
+position = Vector3(-5.35, 1.36, -5.2)
+script = ExtResource("hotspot")
+fact_id = "third_class_gates"
+anchor_id = "third_class_gates_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="third_class_gates_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="third_class_gates_marker"]
+position = Vector3(1.05, -0.2, -0.24)
+
+[node name="CameraPose" type="Marker3D" parent="third_class_gates_marker"]
+position = Vector3(1.3, 0.24, 2.3)
