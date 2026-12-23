@@ -74,6 +74,12 @@ static func check_marker(suite: SceneTree, main: Node, space: Node3D, marker: St
 		await suite._physics(8)
 		suite._assert(player.is_on_floor() and player.get_selected_target() == hotspot, "%s can be aimed at on foot, visit %d" % [marker, visit + 1])
 		main._on_interact_requested()
+		# E starts a story's activity, if it has one. Its story is behind "Read more".
+		if str(fact.get("interaction_id", "")) != "":
+			var activity: MiniInteraction = main._active_interaction
+			suite._assert(activity != null and activity.interaction_id == fact["interaction_id"], "%s starts its activity, visit %d" % [marker, visit + 1])
+			if activity != null:
+				activity.end_interaction(true)
 		suite._assert(panel.visible and panel._current_fact_id == id and rig.get_mode_name() == "inspect" and rig.get_active_camera_count() == 1, "%s opens its story, visit %d" % [marker, visit + 1])
 		counts.append(state.get_discovery_count() - before)
 		if visit == 1:
