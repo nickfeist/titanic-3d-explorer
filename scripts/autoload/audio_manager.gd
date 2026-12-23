@@ -7,9 +7,15 @@ const BUS_AMBIENT := "Ambient"
 const BUS_OCEAN := "OceanWind"
 const BUS_SFX := "SFX"
 const BUS_UI := "UI"
+const LOOPS: Array[String] = [
+	"ocean_wind", "bridge_tone", "marconi_tone", "staircase_tone", "cafe_tone",
+	"second_class_tone", "third_class_tone", "boiler_room_tone",
+]
+const SILENT_DB := -60.0
 
 var _ocean_player: AudioStreamPlayer
 var _room_tone_player: AudioStreamPlayer
+var _room_tone_fading: AudioStreamPlayer  # the previous room's tone, on its way out
 var _sfx_player: AudioStreamPlayer
 var _sfx_player_alt: AudioStreamPlayer
 var _ui_player: AudioStreamPlayer
@@ -78,6 +84,11 @@ func _preload_streams() -> void:
 		"step_marble_2": "res://assets/audio/footstep_marble_2.wav",
 		"step_carpet_1": "res://assets/audio/footstep_carpet_1.wav",
 		"step_carpet_2": "res://assets/audio/footstep_carpet_2.wav",
+		"step_linoleum_1": "res://assets/audio/footstep_linoleum_1.wav",
+		"step_linoleum_2": "res://assets/audio/footstep_linoleum_2.wav",
+		"second_class_tone": "res://assets/audio/second_class_tone.wav",
+		"third_class_tone": "res://assets/audio/third_class_tone.wav",
+		"boiler_room_tone": "res://assets/audio/boiler_room_tone.wav",
 		"telegraph_bell": "res://assets/audio/telegraph_bell.wav",
 		"telegraph_reply": "res://assets/audio/telegraph_reply.wav",
 		"door_wood": "res://assets/audio/door_wood_open.wav",
@@ -89,7 +100,8 @@ func _preload_streams() -> void:
 		var p: String = paths[k]
 		if ResourceLoader.exists(p):
 			var st := ResourceLoader.load(p)
-			if st is AudioStreamWAV and k in ["ocean_wind", "bridge_tone", "marconi_tone", "staircase_tone", "cafe_tone"]:
+			# The newer loops carry their own loop points; the rest repeat from end to end
+			if st is AudioStreamWAV and k in LOOPS and st.loop_mode == AudioStreamWAV.LOOP_DISABLED:
 				st.loop_mode = AudioStreamWAV.LOOP_FORWARD
 				st.loop_begin = 0
 				st.loop_end = int(st.get_length() * float(st.mix_rate))
@@ -107,6 +119,12 @@ func _setup_players() -> void:
 	_room_tone_player.bus = BUS_AMBIENT
 	_room_tone_player.volume_db = -40.0
 	add_child(_room_tone_player)
+
+	_room_tone_fading = AudioStreamPlayer.new()
+	_room_tone_fading.name = "RoomToneFadingPlayer"
+	_room_tone_fading.bus = BUS_AMBIENT
+	_room_tone_fading.volume_db = SILENT_DB
+	add_child(_room_tone_fading)
 
 	_sfx_player = AudioStreamPlayer.new()
 	_sfx_player.name = "SFXPlayer"
@@ -137,6 +155,10 @@ func _process(delta: float) -> void:
 		_ocean_player.volume_db = lerpf(_ocean_player.volume_db, _target_ocean_db, rate)
 	if _room_tone_player != null:
 		_room_tone_player.volume_db = lerpf(_room_tone_player.volume_db, _target_room_db, rate)
+	if _room_tone_fading != null and _room_tone_fading.playing:
+		_room_tone_fading.volume_db = lerpf(_room_tone_fading.volume_db, SILENT_DB, rate)
+		if _room_tone_fading.volume_db < SILENT_DB + 1.0:
+			_room_tone_fading.stop()
 
 
 func _apply_volumes() -> void:
@@ -157,7 +179,7 @@ func _set_bus_linear(bus_name: String, linear_val: float) -> void:
 
 func set_environment_profile(profile: String, immediate: bool = false) -> void:
 	## Profiles: "exterior", "bridge_sheltered", "promenade_enclosed", "crows_nest_exposed", "marconi_room",
-	## "grand_staircase", "cafe_parisien"
+	## "grand_staircase", "cafe_parisien", "second_class", "third_class", "boiler_room"
 	_current_room_profile = profile
 	match profile:
 		"marconi_room":
@@ -175,6 +197,21 @@ func set_environment_profile(profile: String, immediate: bool = false) -> void:
 			_target_ocean_db = -17.0
 			_target_room_db = -15.0
 			_switch_room_tone("cafe_tone")
+		"second_class":
+			_target_cutoff_hz = 380.0
+			_target_ocean_db = -27.0
+			_target_room_db = -16.0
+			_switch_room_tone("second_class_tone")
+		"third_class":
+			_target_cutoff_hz = 560.0
+			_target_ocean_db = -21.0
+			_target_room_db = -14.0
+			_switch_room_tone("third_class_tone")
+		"boiler_room":
+			_target_cutoff_hz = 180.0
+			_target_ocean_db = -46.0
+			_target_room_db = -15.0
+			_switch_room_tone("boiler_room_tone")
 		"bridge_sheltered":
 			_target_cutoff_hz = 4800.0
 			_target_ocean_db = -13.0
@@ -200,6 +237,8 @@ func set_environment_profile(profile: String, immediate: bool = false) -> void:
 			_ocean_player.volume_db = _target_ocean_db
 		if _room_tone_player != null:
 			_room_tone_player.volume_db = _target_room_db
+		if _room_tone_fading != null:
+			_room_tone_fading.stop()
 
 
 func get_environment_profile() -> String:
@@ -210,6 +249,13 @@ func _switch_room_tone(stream_key: String) -> void:
 	if not _streams.has(stream_key) or _room_tone_player == null:
 		return
 	if _room_tone_player.stream != _streams[stream_key]:
+		# Swap players, so the old room fades out under the new one instead of being cut off
+		var previous := _room_tone_player
+		_room_tone_player = _room_tone_fading
+		_room_tone_fading = previous
+		if _room_tone_player.stream == _streams[stream_key] and _room_tone_player.playing:
+			return
+		_room_tone_player.volume_db = SILENT_DB
 		_room_tone_player.stream = _streams[stream_key]
 		_room_tone_player.play()
 	elif not _room_tone_player.playing:
@@ -227,6 +273,8 @@ func play_footstep(surface: String = "teak") -> void:
 			key = "step_marble" + suffix
 		"carpet":
 			key = "step_carpet" + suffix
+		"linoleum":
+			key = "step_linoleum" + suffix
 	if _streams.has(key):
 		_sfx_player_alt.stream = _streams[key]
 		_sfx_player_alt.pitch_scale = randf_range(0.94, 1.06)
