@@ -21,6 +21,7 @@ const ROOM_FINISHES := {
 	"Iron": {"tint": Vector3(0.035, 0.036, 0.04), "roughness": 0.42, "metallic": 0.35},
 	"Gilt": {"tint": Vector3(0.93, 0.66, 0.27), "roughness": 0.34, "metallic": 0.92},
 	"Brass": {"tint": Vector3(0.86, 0.63, 0.30), "roughness": 0.26, "metallic": 0.95},
+	"DullBrass": {"tint": Vector3(0.60, 0.42, 0.19), "roughness": 0.30, "metallic": 0.95}, # Among bright paint
 	"Bronze": {"tint": Vector3(0.34, 0.215, 0.115), "roughness": 0.36, "metallic": 0.8},
 	"Velvet": {"tint": Vector3(0.055, 0.125, 0.075), "roughness": 0.9, "sheen": 0.55, "relief": LINEN, "relief_depth": 0.3, "repeat": 5.0},
 	"Leaf": {"tint": Vector3(0.075, 0.17, 0.05), "roughness": 0.5, "two_sided": true},

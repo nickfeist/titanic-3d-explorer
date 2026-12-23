@@ -22,7 +22,7 @@
     52.923,
     134.543
   ],
-  "total_triangles": 748240,
+  "total_triangles": 748244,
   "node_count": 13,
   "nodes": [
     "Anchors",
@@ -98,7 +98,7 @@
       ]
     },
     "Deckhouses": {
-      "triangles": 16340,
+      "triangles": 16344,
       "materials": [
         "house_white",
         "nightglow_house_window",
@@ -266,5 +266,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 37809116
+  "output_glb_bytes": 37809396
 }

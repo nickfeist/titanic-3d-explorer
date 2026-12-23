@@ -508,19 +508,20 @@ def exterior_stairs_and_decks():
         stair_flight(s * 7.40, 1.50, -96.43, 13.64, -91.80, 10.55, steps=14)
 
         # Run 2: Forward Well Deck <-> Forward A-Deck Brow (open-sky U-switchback)
-        stair_flight(s * 9.50, 1.30, -81.60, 10.16, -85.20, 12.95, steps=12)
-        stair_flight(s * 7.75, 1.30, -85.20, 12.95, -80.77, 15.72, steps=13)
-        lx0, lx1 = (7.00, 10.25) if s > 0 else (-10.25, -7.00)
-        stair_landing(lx0, lx1, -86.50, -85.20, 12.95, 10.28, open_edges=('south',))
+        # On both switchbacks the lower flight is the shorter, so its foot is 2 m from the bulkhead.
+        stair_flight(s * 9.42, 1.30, -82.75, 10.20, -85.50, 12.25, steps=10)
+        stair_flight(s * 7.75, 1.30, -85.50, 12.25, -80.77, 15.72, steps=16)
+        lx0, lx1 = (7.00, 10.10) if s > 0 else (-10.10, -7.00)
+        stair_landing(lx0, lx1, -86.80, -85.50, 12.25, 10.33, open_edges=('south',))
 
         # Run 3: Boat Deck Aft <-> Aft A-Deck Terrace
         stair_flight(s * 6.80, 1.70, 75.77, 17.86, 80.20, 15.04, steps=13)
 
         # Run 4: Aft A-Deck Terrace <-> Aft Well Deck (open-sky U-switchback)
-        stair_flight(s * 9.00, 1.40, 86.87, 15.15, 91.20, 12.40, steps=13)
-        stair_flight(s * 11.30, 1.40, 91.20, 12.40, 87.40, 9.64, steps=12)
+        stair_flight(s * 9.00, 1.40, 86.87, 15.15, 91.55, 11.70, steps=16)
+        stair_flight(s * 11.30, 1.40, 91.55, 11.70, 88.77, 9.66, steps=10)
         ax0, ax1 = (8.25, 12.10) if s > 0 else (-12.10, -8.25)
-        stair_landing(ax0, ax1, 91.20, 92.60, 12.40, 9.72, open_edges=('north',))
+        stair_landing(ax0, ax1, 91.55, 92.95, 11.70, 9.73, open_edges=('north',))
 
         # Run 5: Aft Well Deck <-> Poop Deck
         stair_flight(s * 9.60, 1.50, 98.00, 9.85, 102.53, 12.81, steps=14)

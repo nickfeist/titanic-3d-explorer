@@ -411,9 +411,9 @@ func _test_walk(main_inst: Node) -> void:
 		["Forward Well Deck", Vector3(7.4, 10.62, -90.5)],
 		["Foremast Access Platform", Vector3(1.66, 11.48, -90.5)],
 		["Crow's Nest Floor", Vector3(0.0, 28.52, -90.52)],
-		["Fwd Well Switchback Lower", Vector3(9.5, 11.65, -83.4)],
-		["Fwd Well Switchback Landing", Vector3(8.6, 13.02, -85.85)],
-		["Fwd Well Switchback Upper", Vector3(7.75, 14.40, -83.0)],
+		["Fwd Well Switchback Lower", Vector3(9.42, 11.39, -84.2)],
+		["Fwd Well Switchback Landing", Vector3(8.6, 12.32, -86.15)],
+		["Fwd Well Switchback Upper", Vector3(7.75, 14.16, -83.0)],
 		["Forward A-Deck Brow", Vector3(5.0, 15.72, -79.2)],
 		["A-Deck Enclosed Promenade", Vector3(10.8, 15.35, -66.0)],
 		["A-Deck Open Promenade", Vector3(11.8, 14.84, 10.0)],
@@ -425,9 +425,9 @@ func _test_walk(main_inst: Node) -> void:
 		["Boat Deck Marconi", Vector3(4.2, 17.92, -52.0)],
 		["Boat Deck Midship", Vector3(8.5, 17.74, 0.0)],
 		["Boat Deck Aft", Vector3(6.8, 17.92, 72.0)],
-		["Aft Well Switchback Upper", Vector3(9.0, 13.85, 89.0)],
-		["Aft Well Switchback Landing", Vector3(10.1, 12.46, 91.9)],
-		["Aft Well Switchback Lower", Vector3(11.3, 11.12, 89.3)],
+		["Aft Well Switchback Upper", Vector3(9.0, 13.75, 89.0)],
+		["Aft Well Switchback Landing", Vector3(10.1, 11.76, 92.25)],
+		["Aft Well Switchback Lower", Vector3(11.3, 10.95, 90.4)],
 		["Aft Well Deck", Vector3(9.6, 9.86, 95.0)],
 		["Poop Deck Stair", Vector3(9.6, 11.40, 100.3)],
 		["Poop Deck", Vector3(4.5, 13.18, 113.5)],
@@ -1161,8 +1161,8 @@ func _test_doors_on_foot(main_inst: Node) -> void:
 	# Down two flights to the aft well deck, on each side of the ship.
 	for side: float in [1.0, -1.0]:
 		var label := "starboard" if side > 0.0 else "port"
-		var down := [Vector2(6.8 * side, 74.4), Vector2(6.8 * side, 81.5), Vector2(9 * side, 85.8), Vector2(9 * side, 91.9),
-			Vector2(11.3 * side, 91.9), Vector2(11.3 * side, 87.2), Vector2(9.6 * side, 87.35), Vector2(8 * side, 95)]
+		var down := [Vector2(6.8 * side, 74.4), Vector2(6.8 * side, 81.5), Vector2(9 * side, 85.8), Vector2(9 * side, 92.25),
+			Vector2(11.3 * side, 92.25), Vector2(11.3 * side, 87.8), Vector2(7.4 * side, 87.8), Vector2(7.4 * side, 95)]
 		if side < 0.0:
 			await _walk_along(player, [Vector2(6.8, 72.6), Vector2(-6.8, 72.6)])
 		_assert(await _walk_along(player, down) and state.current_zone_id == "stern" and player.global_position.y < 9.9, "Walked down to the aft well deck, %s" % label)
@@ -1175,17 +1175,17 @@ func _test_doors_on_foot(main_inst: Node) -> void:
 		_assert(await _walk_along(player, [Vector2(3.6, 99), Vector2(6, 97.5)] + up) and player.global_position.y > 17.6, "Walked back up to the Boat Deck, %s" % label)
 
 	# Forward along A-Deck: the café, the glass screen, the brow and the forward well deck.
-	_assert(await _walk_along(player, [Vector2(-9.6, 87.35), Vector2(-11.3, 87.3), Vector2(-11.3, 91.9), Vector2(-9, 91.9), Vector2(-9, 85.8),
+	_assert(await _walk_along(player, [Vector2(-7.4, 87.8), Vector2(-11.3, 87.8), Vector2(-11.3, 92.25), Vector2(-9, 92.25), Vector2(-9, 85.8),
 		Vector2(0, 84), Vector2(12.7, 80), Vector2(12.7, 20), Vector2(10.6, 18.26)]), "Walked up to A-Deck and forward to the café")
 	_assert(await _there_and_back(main_inst, "CafeParisienDoor", "cafe_parisien", "promenade"), "Café by its door and back")
 	_assert(await _walk_along(player, [Vector2(11.6, 10), Vector2(11.6, -60), Vector2(10.25, -75.8)]), "Walked forward along A-Deck")
 	_assert(await _use_door(main_inst, portals.get_node("ADeckScreenPortal_Stbd_In")), "Through the glass screen to the brow")
-	var ladder := [Vector2(7.75, -79.5), Vector2(7.75, -85.8), Vector2(9.5, -85.8), Vector2(9.5, -81.3), Vector2(7, -81.3), Vector2(6.4, -90), Vector2(4.4, -92), Vector2(3.6, -94.4)]
+	var ladder := [Vector2(7.75, -79.5), Vector2(7.75, -86.15), Vector2(9.42, -86.15), Vector2(9.42, -81.8), Vector2(7, -81.8), Vector2(6.4, -90), Vector2(4.4, -92), Vector2(3.6, -94.4)]
 	_assert(await _walk_along(player, ladder) and state.current_zone_id == "bow", "Walked down to the forward well deck")
 	_assert(await _there_and_back(main_inst, "BoilerRoomDoor", "boiler_room", "bow"), "Boiler Room by its door and back")
 	ladder.reverse()
 	_assert(await _walk_along(player, ladder) and player.global_position.y > 15.5, "Walked back up to the brow")
-	_assert(await _walk_along(player, [Vector2(-7.75, -79.5), Vector2(-7.75, -85.8), Vector2(-9.5, -85.8), Vector2(-9.5, -81.3), Vector2(-7, -81.3), Vector2(-6.4, -90)]),
+	_assert(await _walk_along(player, [Vector2(-7.75, -79.5), Vector2(-7.75, -86.15), Vector2(-9.42, -86.15), Vector2(-9.42, -81.8), Vector2(-7, -81.8), Vector2(-6.4, -90)]),
 		"Walked down the port stairs too")
 	# Each crane on the well decks stops a visitor where it is drawn, and nowhere else.
 	var bumps: Array[String] = []

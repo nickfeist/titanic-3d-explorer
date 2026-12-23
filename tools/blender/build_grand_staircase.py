@@ -401,15 +401,15 @@ def boat_deck_walls():
         # u runs aft from the forward wall. Bays match the windows of the entrance house.
         f = Frame((s * HALF_W, 0, FWD), (0, 0, 1), (-s, 0, 0))
         length = AFT_B - FWD
-        first = -3.55 - FWD
-        door_u = -.45 - FWD
+        first = -3.1 - FWD
+        door_u = -FWD
         bays = [first + pitch * i for i in range(5)]
         lights = [u for i, u in enumerate(bays) if not (s == 1 and i == 2)]
         wall_with_windows(k, f, length, BOAT, top, lights, 3.72, 4.98, .9, mat=OAK)
         for u in lights:
             window(k, f, u, 3.72, 4.98, .9, mat=OAK)
             k.panel(f, max(.04, u - .6), u + .6, BOAT + .24, 3.58)
-        for u in [first + pitch * (i + .5) for i in range(5)]:
+        for u in [first + pitch * (i + .5) for i in range(4)]:
             pilaster(k, f, u, BOAT, top - .16, mat=OAK)
         segs = [(0, length)] if s == -1 else [(0, door_u - .72), (door_u + .72, length)]
         for a, b in segs:
@@ -694,7 +694,7 @@ def shadow_shell():
         x = s * (HALF_W + .22)
         k.box(m, (x, (y0 + 3.72) / 2, 0), (t, 3.72 - y0, 8.4), 0, layer=k.plain)
         k.box(m, (x, (4.98 + y1) / 2, 0), (t, y1 - 4.98, 8.4), 0, layer=k.plain)
-        centres = [-3.55 + w * i for i in range(5) if not (s == 1 and i == 2)]
+        centres = [-3.1 + w * i for i in range(5) if not (s == 1 and i == 2)]
         prev = -4.2
         for c in centres:
             k.box(m, (x, 4.35, (prev + c - .45) / 2), (t, 1.3, c - .45 - prev), 0, layer=k.plain)
