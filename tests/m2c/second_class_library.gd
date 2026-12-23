@@ -19,9 +19,17 @@ const VIEWS := [
 	["olympic_photograph", Vector3(7.4, 0.05, 1.2), 82, -1],
 	["window_close", Vector3(7.7, 0.05, -1.75), -90, -6],
 	["aft_window", Vector3(5.9, 0.05, 4.9), -115, -3],
-	["ceiling", Vector3(1.5, 0.05, 2.2), 25, 24],
-	["dado_close", Vector3(8.1, 0.05, -0.3), -90, -22],
+	["ceiling", Vector3(0.3, 0.05, 2.2), 15, 24],
+	["dado_close", Vector3(8.1, 0.05, 0.8), -90, -22],
 	["bookcase_close", Vector3(0.6, 0.05, -4.6), 12, -6],
+	["books_near", Vector3(0.45, 0.05, -5.05), 0, -4],
+	["chair_near", Vector3(2.95, 0.05, -1.95), 57, -46],
+	["chair_front", Vector3(-0.55, 0.05, -2.95), 90, -38],
+	["writing_near", Vector3(8.15, 0.05, -2.2), -14, -44],
+	["armchair_near", Vector3(2.2, 0.05, -0.35), 126, -40],
+	["curtain_near", Vector3(7.95, 0.05, -1.75), -90, -4],
+	["settee", Vector3(3.3, 0.05, 4.5), -70, -14],
+	["table_group", Vector3(-0.55, 0.05, -4.3), 135, -22],
 ]
 ## [name, points]. The player capsule walks each one in both directions.
 const ROUTES := [
@@ -36,15 +44,16 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 	var sea: Node3D = main.interior_manager.active_interior_instance.get_node("LocalOceanHorizon")
 	suite._assert(absf(space.global_position.y - sea.global_position.y - 9.5) < 0.01, "Library floor is 9.5 m above the sea")
 
-	# Half of the room budget is for the empty room. F08 may raise this to the full 742,279.
+	# The room budget is 742,279 triangles, and the stateroom shares it.
 	var triangles := 0
 	var finishes := {}
 	for mi: MeshInstance3D in space.get_node("LibraryMesh").find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():
 			triangles += mi.mesh.surface_get_array_index_len(i) / 3
 			finishes[mi.mesh.surface_get_material(i).resource_name] = true
-	suite._assert(triangles > 100000 and triangles <= 371139, "Empty library keeps to half the triangle budget (%d)" % triangles)
+	suite._assert(triangles > 100000 and triangles <= 742279, "Library keeps to the room triangle budget (%d)" % triangles)
 	suite._assert(["Room_Sycamore", "Room_Mahogany", "Room_White", "Room_Wilton"].all(func(n: String) -> bool: return finishes.has(n)), "Library has sycamore, mahogany, white and carpet finishes")
+	suite._assert(["RoomV_Diaper", "RoomV_CurtainSilk", "RoomV_Books", "RoomV_ShadeSilk"].all(func(n: String) -> bool: return finishes.has(n)), "Library has its upholstery, curtains, books and lampshades")
 	suite._assert(space.get_node("RoomLighting").transfer != null, "Library uses its baked light")
 
 	# Colliders follow what is drawn, to within a few centimetres.
@@ -62,6 +71,40 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 	suite._assert(good, "Six pedestals and columns are solid at the right size")
 	suite._assert(absf(hit.call(Vector3(1.8, 0.5, -4), Vector3(1.8, 0.5, -6.2)).z + 5.62) < 0.03 \
 			and absf(hit.call(Vector3(1.8, 1.5, -4), Vector3(1.8, 1.5, -6.2)).z + 5.78) < 0.03, "Bookcase is solid, with its shelves set back above the cupboards")
+
+	# The routes stay 1.2 m wide between the furniture, and every seat and table is solid.
+	var boxes: PackedVector3Array = space.get_node("InteriorColliders").boxes
+	var pieces := 0
+	var narrow := INF
+	for b in range(0, boxes.size(), 2):
+		var at := boxes[b]
+		var half := boxes[b + 1] * 0.5
+		# Walls, floor and ceiling are longer than any piece of furniture.
+		if maxf(half.x, half.z) > 3.0 or at.y > 1.3:
+			continue
+		pieces += 1
+		for route: Array in ROUTES:
+			for n in route[1].size() - 1:
+				var a: Vector3 = route[1][n]
+				var c: Vector3 = route[1][n + 1]
+				for step in 101:
+					var p := a.lerp(c, step / 100.0)
+					narrow = minf(narrow, Vector2(maxf(absf(p.x - at.x) - half.x, 0), maxf(absf(p.z - at.z) - half.z, 0)).length())
+	suite._assert(pieces >= 70 and narrow >= 0.6, "Both routes are 1.2 m wide past %d solid pieces (nearest %.2f m)" % [pieces, narrow])
+	suite._assert(absf(hit.call(Vector3(-1.98, 1.4, -2.95), Vector3(-1.98, 0.1, -2.95)).y - 0.70) < 0.02 \
+			and absf(hit.call(Vector3(8.4, 1.4, -3.175), Vector3(8.4, 0.1, -3.175)).y - 0.75) < 0.02 \
+			and absf(hit.call(Vector3(-3.67, 1.4, 5.65), Vector3(-3.67, 0.1, 5.65)).y - 1.08) < 0.02, "A reading table, a writing table and a settee are solid at the right height")
+
+	# Every window can be approached from the loop, to within arm's length of the sill.
+	var reached := 0
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-4.6, -1.75, 1.1, 4.35]:
+			var wall := 8.85 if z < 2.6 else 7.25
+			main.player.global_position = space.to_global(Vector3(side * 5.8, 0.05, z))
+			await suite._walk_to(main.player, space.to_global(Vector3(side * (wall - 0.5), 0.05, z)))
+			if wall - absf(space.to_local(main.player.global_position).x) < 0.7:
+				reached += 1
+	suite._assert(reached == 8, "Every window can be approached (%d of 8)" % reached)
 
 	# Nobody can leave through a window, on either side or beyond the step.
 	var player: CharacterBody3D = main.player

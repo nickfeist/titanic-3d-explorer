@@ -50,6 +50,13 @@ const ROOM_FINISHES := {
 	"Tapestry": {"diffuse": "res://assets/textures/tapestry.png", "repeat": Vector2(2.3, 1.16) / 1.2, "roughness": 0.92, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.35},
 	"Wilton": {"diffuse": "res://assets/textures/library_wilton.png", "repeat": Vector2(2.3, 1.16) / 4.0, "roughness": 0.95, "sheen": 0.15},
 	"Silk": {"diffuse": "res://assets/textures/silk.png", "repeat": Vector2(2.3, 1.16) / 0.36, "roughness": 0.42, "sheen": 0.45, "two_sided": true},
+	"Diaper": {"diffuse": "res://assets/textures/library_diaper.png", "repeat": Vector2(2.3, 1.16) / 0.32, "roughness": 0.92, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.25},
+	"CurtainSilk": {"diffuse": "res://assets/textures/silk.png", "tint": Vector3(0.62, 0.74, 0.60), "repeat": Vector2(2.3, 1.16) / 0.36, "roughness": 0.5, "sheen": 0.35, "two_sided": true},
+	"CeilingWhite": {"tint": Vector3(0.96, 0.885, 0.755), "roughness": 0.60},
+	"ShadeSilk": {"tint": Vector3(0.44, 0.21, 0.075), "roughness": 0.8, "two_sided": true},
+	"Books": {"diffuse": "res://assets/textures/library_books.png", "tint": Vector3(1.45, 1.42, 1.36), "roughness": 0.85},
+	"NotePaper": {"tint": Vector3(0.78, 0.74, 0.63), "roughness": 0.9, "two_sided": true},
+	"Leather": {"tint": Vector3(0.030, 0.052, 0.034), "roughness": 0.52},
 	"DeckPine": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.56, 0.43, 0.29), "roughness": 1.15, "finish": Vector4(0, 0, 0, 1)},
 
 
