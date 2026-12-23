@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Titanic · Milestone 1.5 visual review</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e1726;color:#f4ecd8;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1328px;margin:auto;padding:24px}
+header,nav,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header{padding-bottom:12px;border-bottom:1px solid #88754f}
+h1{margin:0;font:normal clamp(1.7rem,4vw,2.5rem) Georgia,serif}
+small{color:#ddbb74;letter-spacing:.17em;font-size:.75rem}
+nav{margin:16px 0}
+select,button{min-height:42px;background:#17253a;color:inherit;border:1px solid #88754f;border-radius:4px;padding:6px 12px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#ddbb74;color:#0e1726}
+figure{margin:0;position:relative}
+img{width:100%;height:auto;display:block;aspect-ratio:16/9}
+#old{position:absolute;inset:0;clip-path:inset(0 50% 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid #ddbb74}
+footer{padding-top:14px;color:#ddbb74}
+label{display:flex;gap:12px;align-items:center;width:min(100%,490px)}
+input{flex:1;accent-color:#ddbb74}
+[hidden]{display:none}
+</style>
+<main>
+<header><h1>RMS Titanic</h1><small>VISUAL REVIEW &nbsp; / &nbsp; MILESTONE 1.5</small></header>
+<nav aria-label="Camera and lighting">
+<select id="pose" aria-label="Camera position">
+<option value="deck">Boat Deck</option>
+<option value="lifeboats">Lifeboats</option>
+<option value="lifeboats_inspection">Canvas and tackle</option>
+<option value="bridge">Bridge</option>
+<option value="bridge_inspection">Telegraph in use</option>
+<option value="dial">Order and reply needles</option>
+<option value="compass">Binnacle compass</option>
+<option value="entrance">Marconi entrance</option>
+<option value="room" selected>Marconi Room</option>
+<option value="room_inspection">Wireless desk</option>
+<option value="window">Starboard window</option>
+<option value="exit">Boat Deck exit</option>
+</select>
+<div><button id="day" aria-pressed="true">Day</button> <button id="night" aria-pressed="false">Night</button></div>
+</nav>
+<figure>
+<img id="current" src="room_day.jpg" alt="Marconi Room by day">
+<img id="old" src="before_room_day.jpg" alt="Same view before the upgrade">
+<span id="divider"></span>
+</figure>
+<footer>
+<span id="caption" aria-live="polite"></span>
+<label id="comparison">Before <input id="split" type="range" value="50" aria-label="Percentage of previous view"> After</label>
+</footer>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const pose = byId('pose'), split = byId('split')
+let time = 'day'
+function compare() {
+  byId('old').style.clipPath = 'inset(0 ' + (100 - split.value) + '% 0 0)'
+  byId('divider').style.left = split.value + '%'
+}
+function show() {
+  const hasPrevious = ['entrance','room','window','exit'].includes(pose.value)
+  const src = pose.value + '_' + time + '.jpg'
+  const caption = pose.selectedOptions[0].text + ' · ' + time
+  byId('current').src = src
+  byId('current').alt = caption
+  byId('caption').textContent = caption
+  for (const id of ['comparison','divider','old']) byId(id).hidden = !hasPrevious
+  if (hasPrevious) byId('old').src = 'before_' + src
+  for (const id of ['day','night']) byId(id).setAttribute('aria-pressed', id === time)
+  compare()
+}
+pose.onchange = show
+split.oninput = compare
+for (const id of ['day','night']) byId(id).onclick = () => {time = id; show()}
+show()
+</script>
+</html>

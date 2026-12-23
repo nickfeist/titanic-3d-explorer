@@ -46,3 +46,13 @@ All third-party 3D models, historical source texts, archival media, and audio as
 ## Audio Assets
 
 - All Milestone 1 audio files in `assets/audio/` (`ocean_wind_loop.wav`, `marconi_room_tone.wav`, `bridge_room_tone.wav`, `footstep_teak_*.wav`, `footstep_steel_*.wav`, `footstep_carpet_*.wav`, `telegraph_bell.wav`, `telegraph_reply.wav`, `door_wood_open.wav`, `ui_chime.wav`, `ui_click.wav`) are deterministically synthesized via `tools/audio/generate_sfx.py` (original project work, zero external licensing restrictions).
+
+## Sky, timber and surface detail
+
+- [Kloofendal 38d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky) by Greg Zaal, sky edits by Jarod Guest, Poly Haven, CC0. Bundled [4K HDR](https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloofendal_38d_partly_cloudy_puresky_4k.hdr) has SHA-256 `257fa01e23f33197156c4d69234a89111b143f747c8f1a356846256b747d150e`. The sky shader reprojects its sun and grades the light for late afternoon.
+- [Dark Wood](https://polyhaven.com/a/dark_wood) by Dario Barresi, Dimitrios Savva and Rico Cilliers, Poly Haven, CC0. Bundled [2K diffuse JPEG](https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dark_wood/dark_wood_diff_2k.jpg) has SHA-256 `ff811f97ab46f1148f2753451fd9d64abf0ab9101e85922ed9f45fc3595a3cf2`. Recoloured in the deck shader and applied to the woodwork.
+- The project generates the ship fittings, sea texture and contact shading in Blender. The fittings and contact shading use the dimensions of the aligned KantLex model. Rigging, light positions and furnishings are artistic reconstructions.
+
+## Milestone 1.5
+
+The door assemblies, lamps, compass, telegraph scales, tackle and canvas are original procedural reconstructions built with Blender 5.3.1. The raised lettering uses Blender’s built-in font converted to mesh. The project generates the 2K roughness and weave maps with seed 1912 in `build_finishes.py`. The room irradiance and deck contact maps are generated from the project models by `bake_room.py` and `bake_deck_ao.py`. The exterior bake includes the credited KantLex model. The gallery contains in-engine captures using the sky and timber credited above.

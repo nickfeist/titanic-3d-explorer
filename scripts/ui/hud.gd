@@ -6,6 +6,11 @@ extends Control
 signal welcome_choice_made(start_guided_route: bool)
 signal post_discovery_open_log()
 
+const WALK_HINTS := "WASD   Walk     ·     E   Inspect     ·     V   Orbit     ·     N   Day / Night\nM   Map     ·     J   Log     ·     Esc   Menu"
+var _serif := SystemFont.new()
+var _status_card: PanelContainer
+var _controls: VBoxContainer
+var _orbiting := false
 var _reticle: ColorRect
 var _zone_label: Label
 var _atmo_label: Label
@@ -50,6 +55,7 @@ func _ready() -> void:
 
 
 func _build_ui() -> void:
+	_serif.font_names = PackedStringArray(["Baskerville", "Georgia", "Times New Roman", "Liberation Serif"])
 	# Center subtle brass reticle dot
 	_reticle = ColorRect.new()
 	_reticle.size = Vector2(6, 6)
@@ -63,17 +69,21 @@ func _build_ui() -> void:
 	add_child(_reticle)
 
 	# Top-left Status Card
-	var tl := PanelContainer.new()
-	tl.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(EdwardianTheme.COL_NAVY, EdwardianTheme.COL_BRASS, 8, 2, 12))
-	tl.position = Vector2(20, 20)
-	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(tl)
+	_status_card = PanelContainer.new()
+	var plate := EdwardianTheme.make_panel_style(Color("071527d5"), Color("d6b473"), 2, 0, 16)
+	plate.border_width_left = 3
+	plate.shadow_size = 3
+	_status_card.add_theme_stylebox_override("panel", plate)
+	_status_card.position = Vector2(36, 36)
+	_status_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_status_card)
 	var tlv := VBoxContainer.new()
 	tlv.add_theme_constant_override("separation", 3)
-	tl.add_child(tlv)
+	_status_card.add_child(tlv)
 
 	_zone_label = Label.new()
 	_zone_label.add_theme_color_override("font_color", EdwardianTheme.COL_PARCHMENT)
+	_zone_label.add_theme_font_override("font", _serif)
 	tlv.add_child(_zone_label)
 
 	var sub_row := HBoxContainer.new()
@@ -89,23 +99,23 @@ func _build_ui() -> void:
 	sub_row.add_child(_progress_label)
 
 	# Top-right Controls & Route Strip
-	var tr_vbox := VBoxContainer.new()
-	tr_vbox.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	tr_vbox.offset_left = -450
-	tr_vbox.offset_right = -20
-	tr_vbox.offset_top = 20
-	tr_vbox.offset_bottom = 200
-	tr_vbox.add_theme_constant_override("separation", 8)
-	tr_vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(tr_vbox)
+	_controls = VBoxContainer.new()
+	_controls.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_controls.offset_left = -492
+	_controls.offset_right = -36
+	_controls.offset_top = 36
+	_controls.offset_bottom = 200
+	_controls.add_theme_constant_override("separation", 8)
+	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_controls)
 
 	var hints_card := PanelContainer.new()
-	hints_card.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(Color(0.055, 0.09, 0.15, 0.78), EdwardianTheme.COL_BRASS_DIM, 6, 1, 9))
+	hints_card.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(Color("071527bc"), Color.TRANSPARENT, 2, 0, 13))
 	hints_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr_vbox.add_child(hints_card)
+	_controls.add_child(hints_card)
 
 	_hints_label = Label.new()
-	_hints_label.text = "[WASD] Walk  •  [E / Click] Inspect  •  [V] Orbit  •  [N] Day/Night  •  [M] Map  •  [J] Log  •  [Esc] Menu"
+	_hints_label.text = WALK_HINTS
 	_hints_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hints_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hints_label.add_theme_color_override("font_color", EdwardianTheme.COL_MUTED)
@@ -115,7 +125,7 @@ func _build_ui() -> void:
 	_route_panel.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(EdwardianTheme.COL_NAVY, EdwardianTheme.COL_BRASS, 8, 2, 11))
 	_route_panel.visible = false
 	_route_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr_vbox.add_child(_route_panel)
+	_controls.add_child(_route_panel)
 	_route_label = Label.new()
 	_route_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_route_label.add_theme_color_override("font_color", EdwardianTheme.COL_PARCHMENT)
@@ -195,76 +205,103 @@ func _build_ui() -> void:
 	_toast_log_btn.pressed.connect(func() -> void: post_discovery_open_log.emit())
 	tv.add_child(_toast_log_btn)
 
-	# First-visit Welcome Card (Explore freely vs. Follow a message)
+	# Live establishing shot with a soft scrim behind the type.
 	_welcome_panel = PanelContainer.new()
-	_welcome_panel.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(EdwardianTheme.COL_NAVY_DEEP, EdwardianTheme.COL_BRASS, 12, 2, 26))
-	_welcome_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_welcome_panel.offset_left = -310
-	_welcome_panel.offset_right = 310
-	_welcome_panel.offset_top = -180
-	_welcome_panel.offset_bottom = 180
+	_welcome_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_welcome_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_welcome_panel.visible = false
 	add_child(_welcome_panel)
+	var shade := TextureRect.new()
+	var gradient := Gradient.new()
+	gradient.offsets = PackedFloat32Array([0.0, 0.3, 0.66, 1.0])
+	gradient.colors = PackedColorArray([Color("04111df9"), Color("081929d7"), Color("09192812"), Color("09192800")])
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.width = 1024
+	shade.texture = texture
+	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_welcome_panel.add_child(shade)
 
-	var wv := VBoxContainer.new()
-	wv.add_theme_constant_override("separation", 12)
-	_welcome_panel.add_child(wv)
+	var inset := MarginContainer.new()
+	inset.add_theme_constant_override("margin_left", 124)
+	_welcome_panel.add_child(inset)
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	column.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_theme_constant_override("separation", 22)
+	inset.add_child(column)
+	var date := Label.new()
+	date.text = "NORTH ATLANTIC    /    14 APRIL 1912"
+	var spaced := FontVariation.new()
+	spaced.base_font = date.get_theme_default_font()
+	spaced.spacing_glyph = 4
+	date.add_theme_font_override("font", spaced)
+	date.add_theme_font_size_override("font_size", 17)
+	date.add_theme_color_override("font_color", Color("e1bf80"))
+	column.add_child(date)
+	var title := Label.new()
+	title.text = "RMS Titanic"
+	title.add_theme_font_override("font", _serif)
+	title.add_theme_font_size_override("font_size", 96)
+	title.add_theme_color_override("font_color", Color("fff6e6"))
+	column.add_child(title)
+	var rule := ColorRect.new()
+	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rule.custom_minimum_size = Vector2(75, 2)
+	rule.color = Color("d6b473")
+	column.add_child(rule)
+	var intro := Label.new()
+	intro.text = "Begin on the Boat Deck. Walk forward to the bridge or head aft to the Marconi Wireless Room."
+	intro.custom_minimum_size.x = 488
+	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	intro.add_theme_constant_override("line_spacing", 6)
+	intro.add_theme_font_size_override("font_size", 21)
+	intro.add_theme_color_override("font_color", Color("edeae4"))
+	column.add_child(intro)
+	column.add_child(Control.new())
 
-	var wt := Label.new()
-	wt.text = "WELCOME ABOARD RMS TITANIC"
-	wt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	wt.add_theme_color_override("font_color", EdwardianTheme.COL_BRASS)
-	wt.add_theme_font_size_override("font_size", 24)
-	wv.add_child(wt)
-
-	var ws := Label.new()
-	ws.text = "Sunday Afternoon, April 14, 1912 — Boat Deck.\nAhead stands the Navigating Bridge; aft past Officers' Quarters lies the Marconi Wireless Room."
-	ws.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	ws.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ws.add_theme_color_override("font_color", EdwardianTheme.COL_PARCHMENT)
-	ws.add_theme_font_size_override("font_size", 16)
-	wv.add_child(ws)
-
-	var btn_row := HBoxContainer.new()
-	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	btn_row.add_theme_constant_override("separation", 16)
-	wv.add_child(btn_row)
-
-	var b_tour := Button.new()
-	b_tour.text = "Follow a Message (Guided Walk)"
-	EdwardianTheme.style_button(b_tour, true)
-	b_tour.pressed.connect(func() -> void:
-		_welcome_panel.visible = false
-		welcome_choice_made.emit(true)
-	)
-	btn_row.add_child(b_tour)
-
-	var b_free := Button.new()
-	b_free.text = "Explore Freely"
-	EdwardianTheme.style_button(b_free, false)
-	b_free.pressed.connect(func() -> void:
-		_welcome_panel.visible = false
-		welcome_choice_made.emit(false)
-	)
-	btn_row.add_child(b_free)
+	var guided := Button.new()
+	guided.text = "Follow a Message     ·     Guided walk"
+	var free := Button.new()
+	free.text = "Explore freely"
+	for button in [guided, free]:
+		EdwardianTheme.style_button(button, button == guided)
+		button.add_theme_font_size_override("font_size", 19)
+		button.custom_minimum_size.y = 58
+		button.pressed.connect(func() -> void:
+			hide_welcome()
+			welcome_choice_made.emit(button == guided)
+		)
+		column.add_child(button)
 
 
 func show_welcome() -> PanelContainer:
+	_walk_display(false)
 	_welcome_panel.visible = true
 	return _welcome_panel
 
 
 func hide_welcome() -> void:
-	_welcome_panel.visible = false
+	if _welcome_panel.visible:
+		_welcome_panel.visible = false
+		_walk_display(true)
+
+
+func _walk_display(enabled: bool) -> void:
+	_reticle.visible = enabled
+	_status_card.visible = enabled
+	_controls.visible = enabled
 
 
 func set_camera_mode_display(mode_name: String) -> void:
+	_orbiting = mode_name == "orbit"
+	_refresh_status()
 	_reticle.visible = (mode_name == "first_person")
 	if mode_name == "orbit":
 		_prompt_panel.visible = false
-		_hints_label.text = "[Drag / Arrows] Orbit Ship  •  [Wheel / +/-] Zoom  •  [N] Day/Night  •  [V / Esc] Return to Deck"
+		_hints_label.text = "Drag   Orbit     ·     Scroll   Zoom\nN   Day / Night     ·     V   Return"
 	else:
-		_hints_label.text = "[WASD] Walk  •  [E / Click] Inspect  •  [V] Orbit  •  [N] Day/Night  •  [M] Map  •  [J] Log  •  [Esc] Menu"
+		_hints_label.text = WALK_HINTS
 
 
 func update_target_prompt(target: Node) -> void:
@@ -274,20 +311,20 @@ func update_target_prompt(target: Node) -> void:
 	var d: Dictionary = target.get_prompt_data()
 	_prompt_title.text = str(d.get("title", "")).to_upper()
 	_prompt_question.text = str(d.get("question", ""))
+	_prompt_question.visible = d.get("type") != "door"
 	var act := str(d.get("action", "Inspect"))
 	var suffix := "  (Logged)" if bool(d.get("discovered", false)) else ""
-	_prompt_action.text = "[E] or Click — %s%s" % [act, suffix]
+	_prompt_action.text = "E   /   Click     ·     %s%s" % [act, suffix]
 	_prompt_panel.visible = true
 
 
 func _refresh_status(_unused: String = "") -> void:
 	var loc := FactDatabase.get_location(GameState.current_zone_id)
 	var zname := str(loc.get("name", GameState.current_zone_id))
-	var deck := str(loc.get("deck", "Boat Deck"))
-	_zone_label.text = "%s  —  %s" % [zname, deck]
-	_atmo_label.text = "April 14 Night" if GameState.is_night else "North Atlantic Day"
+	_zone_label.text = "RMS Titanic" if _orbiting else zname
+	_atmo_label.text = "14 APR   /   NIGHT" if GameState.is_night else "14 APR   /   AFTERNOON"
 	var total := FactDatabase.get_all_facts().size()
-	_progress_label.text = "Captain's Log: %d / %d" % [GameState.get_discovery_count(), total]
+	_progress_label.text = "Log   %d / %d" % [GameState.get_discovery_count(), total]
 
 
 func _refresh_route() -> void:
@@ -332,10 +369,10 @@ func _on_caption_posted(text: String, duration: float) -> void:
 
 
 func _refresh_fonts() -> void:
-	_zone_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(18))
+	_zone_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(29))
 	_atmo_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
 	_progress_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
-	_hints_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(12))
+	_hints_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
 	_route_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
 	_prompt_title.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
 	_prompt_question.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(17))

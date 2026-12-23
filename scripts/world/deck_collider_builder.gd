@@ -92,19 +92,30 @@ func _build_perimeter_railings() -> void:
 	_add_blocker("BridgeWingRail_Stbd", Vector3(11.0, 19.6, -74.3), Vector3(0.35, 2.6, 4.8), "teak")
 	_add_blocker("BridgeWingRail_Port", Vector3(-11.0, 19.6, -74.3), Vector3(0.35, 2.6, 4.8), "teak")
 	# Starboard & Port Boat Deck outboard limits (inboard of stowed lifeboats #1-#8)
-	_add_blocker("BoatDeckRail_Stbd_Fwd", Vector3(9.1, 19.3, -58.0), Vector3(0.35, 2.6, 28.5), "teak")
-	_add_blocker("BoatDeckRail_Port_Fwd", Vector3(-9.1, 19.3, -58.0), Vector3(0.35, 2.6, 28.5), "teak")
+	# Keep the invisible stops below the davit inspection sightline.
+	_add_blocker("BoatDeckRail_Stbd_Fwd", Vector3(9.1, 18.4, -58.0), Vector3(0.35, 1.8, 28.5), "teak")
+	_add_blocker("BoatDeckRail_Port_Fwd", Vector3(-9.1, 18.4, -58.0), Vector3(0.35, 1.8, 28.5), "teak")
 	# M1 Aft boundary (keep visitors cleanly on the authored M1 Boat Deck route, z >= -43.5)
 	_add_blocker("M1_AftBoundary", Vector3(0.0, 19.0, -43.0), Vector3(24.0, 2.6, 0.4), "teak")
 
 
 func _build_deckhouse_and_boat_blockers() -> void:
-	# Officers' Quarters solid deckhouse (X in [-6.5, +6.5], Z in [-72.1, -54.0])
-	_add_blocker("OfficersHouseBlocker", Vector3(0.0, 19.5, -63.05), Vector3(13.0, 3.2, 18.1), "steel")
+	# Officers' Quarters solid deckhouse (X in [-6.62, +6.62], Z in [-72.23, -53.87])
+	_add_blocker("OfficersHouseBlocker", Vector3(0.0, 19.5, -63.05), Vector3(13.24, 3.2, 18.36), "steel")
 	# Marconi Wireless Room deckhouse (X in [-2.6, +2.6], Z in [-54.0, -50.0])
 	_add_blocker("MarconiHouseBlocker", Vector3(0.0, 19.4, -52.0), Vector3(5.2, 3.2, 4.0), "steel")
 	# Wheelhouse front/center core (allow walking cleanly across starboard/port bridge wings & front bridge)
-	_add_blocker("WheelhouseCore", Vector3(0.0, 19.7, -73.2), Vector3(6.4, 2.8, 1.8), "teak")
+	_add_blocker("WheelhouseCore", Vector3(0.0, 19.7, -73.86), Vector3(7.1, 2.8, 3.60), "teak")
+
+	# Keep the eye clear of the stowed boats, bench backs and wing glazing.
+	for side in [-1, 1]:
+		_add_blocker("Collapsible%d" % side, Vector3(9.2 * side, 18.95, -68.9), Vector3(1.72, 1.55, 5.4), "teak")
+		_add_blocker("WingScreen%d" % side, Vector3(10.03 * side, 19.63, -74.03), Vector3(2.4, 2.5, 0.16), "steel")
+		_add_blocker("Vent%d" % side, Vector3(8.0 * side, 19.0, -48.75 if side > 0 else -48.28), Vector3(1.28, 2.55, 1.4), "steel")
+	_add_blocker("TelegraphStand", Vector3(4.35, 19.06, -74.9), Vector3(0.36, 1.3, 0.46), "steel")
+	_add_blocker("BinnacleStand", Vector3(6.2, 19.0, -75.0), Vector3(0.52, 1.22, 0.44), "steel")
+	_add_blocker("ForwardBench", Vector3(6.98, 18.63, -65.0), Vector3(0.55, 0.95, 1.82), "teak")
+	_add_blocker("AftBench", Vector3(6.98, 18.44, -58.2), Vector3(0.55, 0.95, 1.82), "teak")
 
 
 func _add_blocker(node_name: String, center: Vector3, size: Vector3, surface: String) -> void:

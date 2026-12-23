@@ -31,13 +31,19 @@ light_color = Color(1, 0.91, 0.78, 1)
 light_energy = 2.35
 light_cull_mask = 1
 shadow_enabled = true
-directional_shadow_max_distance = 220.0
+directional_shadow_max_distance = 360.0
+directional_shadow_split_1 = 0.027
+directional_shadow_split_2 = 0.095
+directional_shadow_split_3 = 0.31
+directional_shadow_blend_splits = true
+shadow_bias = 0.045
+shadow_normal_bias = 1.0
 
 [node name="OceanSurface" type="MeshInstance3D" parent="."]
 layers = 1
 script = ExtResource("3_ocean")
 plane_size = Vector2(2600, 2600)
-subdivisions = 96
+subdivisions = 320
 wake_enabled = true
 
 [node name="ShipRoot" parent="." instance=ExtResource("2_ship")]

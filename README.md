@@ -4,6 +4,8 @@ An interactive 1:1 scale 3D historical exploration experience of RMS *Titanic* b
 
 See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the full design and milestone roadmap, [docs/EXTERIOR_COMPARISON.md](docs/EXTERIOR_COMPARISON.md) for the Milestone 1 exterior source evaluation, and [docs/M1_PERF_BASELINE.md](docs/M1_PERF_BASELINE.md) for native Apple Silicon performance measurements.
 
+See the [Milestone 1.5 benchmark](docs/M15_VISUAL_BENCHMARK.md) and open the [day/night gallery](docs/m15/index.html) locally to compare the Marconi lighting.
+
 ## Quick Start (macOS)
 
 ```sh
@@ -28,13 +30,26 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_interiors.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
 
-# 2. Synthesize deterministic WAV audio assets
+# 2. Rebuild exterior detail and texture bakes (requires the aligned KantLex GLB)
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_ship_detail.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_sea_texture.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_finishes.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_deck_ao.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_room.py
+
+# 3. Synthesize deterministic WAV audio assets
 python3 tools/audio/generate_sfx.py
 
-# 3. Import assets & run automated headless verification suite (73 checks)
+# 4. Import assets & run automated headless verification suite
 godot --headless --import
 godot --headless --script res://tests/run.gd
 
-# 4. Export standalone macOS .app (requires Godot 4.8.stable export templates installed)
+# 5. Capture the opening screen, deck, doors, bridge, room and orbit views
+godot --script res://tests/capture_m1_review.gd
+godot --script res://tests/capture_m15.gd -- --motion
+
+# 6. Export standalone macOS .app (requires Godot 4.8.stable export templates installed)
 godot --headless --export-release "macOS" build/RMS_Titanic_3D_Explorer.app
 ```
+
+The sky and wood maps are bundled locally and credited in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md). Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. New walkable routes and enclosed rooms remain part of Milestone 2.

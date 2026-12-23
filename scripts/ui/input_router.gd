@@ -47,7 +47,7 @@ func push_panel(panel: Control) -> void:
 	if panel in _panel_stack:
 		_panel_stack.erase(panel)
 	_panel_stack.append(panel)
-	_consume_release_guard = true
+	_consume_release_guard = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	_sync_mouse_and_player_lock()
 
 

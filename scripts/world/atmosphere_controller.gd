@@ -13,17 +13,38 @@ var _world_env: WorldEnvironment
 var _sun_light: DirectionalLight3D
 var _ocean: Node
 var _ship_lights: Node3D
-var _sky_mat: ProceduralSkyMaterial
+const SUN_AZIMUTH := 47.0
+const SUN_ELEVATION := 24.0
+
+var _smoke_mat: ShaderMaterial
+var _sky_mat: ShaderMaterial
 var _env: Environment
-var _star_dome: MeshInstance3D
-var _star_mat: StandardMaterial3D
 
 var _nightglow_materials: Array[StandardMaterial3D] = []
 var _deck_lights: Array[Light3D] = []
+var _probes: Array[ReflectionProbe] = []
+var _room_shell: Array[ShaderMaterial] = []
+var _indoors := false
+var _window_bounce: OmniLight3D
 var _interior_horizons: Array[Node] = []
 
 var _night_blend: float = 0.0
 var _target_night_blend: float = 0.0
+
+
+func _add_probe(parent: Node, center: Vector3, size: Vector3, layer: int) -> void:
+	var probe := ReflectionProbe.new()
+	probe.size = size
+	probe.box_projection = true
+	probe.position = center
+	probe.cull_mask = layer
+	probe.reflection_mask = layer
+	probe.interior = layer == 2
+	probe.enable_shadows = true
+	probe.max_distance = 30.0
+	probe.ambient_mode = ReflectionProbe.AMBIENT_DISABLED
+	parent.add_child(probe)
+	_probes.append(probe)
 
 
 func _ready() -> void:
@@ -33,8 +54,9 @@ func _ready() -> void:
 	_ship_lights = get_node_or_null(ship_lights_path) as Node3D
 
 	_setup_environment()
-	_build_starfield_dome()
 	if _ship_lights != null:
+		_add_ship_lights()
+		_add_funnel_smoke()
 		_collect_deck_lights(_ship_lights)
 
 	GameState.lighting_changed.connect(_on_lighting_changed)
@@ -47,89 +69,77 @@ func _setup_environment() -> void:
 	if _world_env == null:
 		return
 	_env = Environment.new()
-	_sky_mat = ProceduralSkyMaterial.new()
+	_sky_mat = ShaderMaterial.new()
+	_sky_mat.shader = preload("res://assets/materials/atlantic_sky.gdshader")
+	_sky_mat.set_shader_parameter("panorama", preload("res://assets/textures/kloofendal_38d_partly_cloudy_puresky_4k.hdr"))
+	_sky_mat.set_shader_parameter("sun_azimuth", deg_to_rad(SUN_AZIMUTH))
+	_sky_mat.set_shader_parameter("sun_elevation", deg_to_rad(SUN_ELEVATION))
 	var sky := Sky.new()
 	sky.sky_material = _sky_mat
 	_env.background_mode = Environment.BG_SKY
 	_env.sky = sky
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	_env.ambient_light_sky_contribution = 0.72
-	_env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	_env.tonemap_exposure = 1.05
+	_env.ambient_light_sky_contribution = 0.88
+	_env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	_env.tonemap_exposure = 1.0
+	_env.adjustment_enabled = true
+	_env.adjustment_saturation = 1.15
 	_env.ssao_enabled = true
 	_env.ssao_radius = 0.85
-	_env.ssao_intensity = 1.65
-	_env.ssao_power = 1.4
+	_env.ssao_intensity = 2.45
+	_env.ssao_power = 1.85
 	_env.ssil_enabled = true
 	_env.ssil_radius = 3.2
-	_env.ssil_intensity = 0.65
+	_env.ssil_intensity = 0.42
 	_env.ssr_enabled = true
 	_env.ssr_max_steps = 48
 	_env.ssr_fade_in = 0.15
 	_env.ssr_fade_out = 2.0
 	_env.glow_enabled = true
 	_env.glow_intensity = 0.42
-	_env.glow_bloom = 0.14
+	_env.glow_bloom = 0.0
+	_env.glow_hdr_threshold = 1.15
 	_env.fog_enabled = true
 	_env.fog_density = 0.00048
-	_env.fog_aerial_perspective = 0.45
+	_env.fog_aerial_perspective = 0.67
 	_world_env.environment = _env
-
-
-func _build_starfield_dome() -> void:
-	## Crisp star points rendered at far sky distance on Render Layers 1 & 2 (fades in at night).
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.instance_count = 360
-	var quad := SphereMesh.new()
-	quad.radius = 1.6
-	quad.height = 3.2
-	quad.radial_segments = 6
-	quad.rings = 4
-	mm.mesh = quad
-
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 19120414
-	for i in range(mm.instance_count):
-		var theta := rng.randf_range(0.0, TAU)
-		var phi := rng.randf_range(0.08, PI * 0.48)
-		var r := 780.0
-		var pos := Vector3(
-			r * cos(phi) * cos(theta),
-			r * sin(phi),
-			r * cos(phi) * sin(theta)
-		)
-		var sc := rng.randf_range(0.45, 1.35)
-		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * sc), pos))
-
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "April14Starfield"
-	mmi.multimesh = mm
-	mmi.layers = 3 # Visible in Exterior (Layer 1) and Interior windows (Layer 2)
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_star_mat = StandardMaterial3D.new()
-	_star_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_star_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_star_mat.albedo_color = Color(0.92, 0.95, 1.0, 0.0)
-	mmi.material_override = _star_mat
-	add_child(mmi)
 
 
 func register_exterior_root(exterior_root: Node) -> void:
 	_nightglow_materials.clear()
 	_scan_nightglow_materials(exterior_root)
+	_add_probe(exterior_root, Vector3(7.95, 19.5, -63), Vector3(3.55, 4.6, 18.0), 1)
+	_add_probe(exterior_root, Vector3(4.96, 19.74, -74.47), Vector3(5.0, 4.2, 4.7), 1)
+	_add_probe(exterior_root, Vector3(5.61, 19.4, -51.88), Vector3(6.8, 3.4, 5.0), 1)
 	_apply_blend(_night_blend)
 
 
 func register_interior_horizon(ocean_node: Node) -> void:
 	if ocean_node != null and not (ocean_node in _interior_horizons):
 		_interior_horizons.append(ocean_node)
+		var room := ocean_node.get_parent()
+		_window_bounce = room.get_node_or_null("InteriorLights/WindowBounce") as OmniLight3D
+		for mi in room.find_children("*", "MeshInstance3D", true, false):
+			if not mi.mesh:
+				continue
+			for i in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(i) as ShaderMaterial
+				if mat and mat.shader == preload("res://assets/materials/marconi_shell.gdshader") and not _room_shell.has(mat):
+					_room_shell.append(mat)
+		_apply_room_light(_night_blend)
+		if _window_bounce:
+			_add_probe(room, Vector3(0.4, 1.56, 0.0), Vector3(6.4, 3.3, 5.3), 2)
 		if ocean_node.has_method("set_night_mix"):
 			ocean_node.set_night_mix(_night_blend)
 
 
 func unregister_interior_horizon(ocean_node: Node) -> void:
 	_interior_horizons.erase(ocean_node)
+	_window_bounce = null
+	_room_shell.clear()
+	for probe in _probes.duplicate():
+		if probe.get_parent() == ocean_node.get_parent():
+			_probes.erase(probe)
 
 
 func set_active_render_layer(layer_mask: int) -> void:
@@ -137,6 +147,8 @@ func set_active_render_layer(layer_mask: int) -> void:
 	## so exterior hull geometry never casts shadows into enclosed rooms.
 	if _sun_light != null:
 		_sun_light.light_cull_mask = layer_mask
+		_indoors = layer_mask == 2
+		_apply_room_light(_night_blend)
 
 
 func _scan_nightglow_materials(node: Node) -> void:
@@ -152,12 +164,65 @@ func _scan_nightglow_materials(node: Node) -> void:
 					var dup := mat.duplicate() as StandardMaterial3D
 					if dup != null:
 						dup.emission_enabled = true
-						dup.emission = Color(1.0, 0.80, 0.46)
+						dup.emission = Color("ffb867")
+						var strength := 4.2
+						if "window" in lname or "porthole" in lname:
+							dup.albedo_color = Color("233844")
+							dup.metallic = 0.12
+							dup.roughness = 1.0 if dup.roughness_texture else 0.145
+							strength = 0.95 if "house" in lname or "bridge" in lname else 4.3
+						dup.set_meta("night_energy", strength)
 						dup.emission_energy_multiplier = 0.0
 						mi.set_surface_override_material(surf_idx, dup)
 						_nightglow_materials.append(dup)
 	for child in node.get_children():
 		_scan_nightglow_materials(child)
+
+
+func _add_funnel_smoke() -> void:
+	_smoke_mat = ShaderMaterial.new()
+	_smoke_mat.shader = preload("res://assets/materials/funnel_smoke.gdshader")
+	_smoke_mat.set_shader_parameter("turbulence", preload("res://assets/textures/sea.png"))
+	var particles := MultiMesh.new()
+	particles.transform_format = MultiMesh.TRANSFORM_3D
+	particles.mesh = QuadMesh.new()
+	particles.instance_count = 48
+	for i in particles.instance_count:
+		particles.set_instance_transform(i, Transform3D.IDENTITY)
+	particles.custom_aabb = AABB(Vector3(-32, -8, -12), Vector3(56, 48, 148))
+	# The fourth uptake is a ventilator.
+	for z in [-58.45, -23.71, 11.95]:
+		var plume := MultiMeshInstance3D.new()
+		plume.position = Vector3(0, 42.1, z)
+		plume.multimesh = particles
+		plume.material_override = _smoke_mat
+		plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_ship_lights.add_child(plume)
+
+
+func _add_ship_lights() -> void:
+	for side in [-1, 1]:
+		# Match the upper-deck posts and the brass bulkhead fixtures.
+		for z in range(-36, 75, 10):
+			_add_pool(Vector3(13.41 * side, 19.96, z), 1.6, 7.2)
+		for z in [-68.0, -61.0, -55.2]:
+			_add_pool(Vector3(7.02 * side, 19.92, z), 0.47, 5.1)
+		# Warm light spilling out along the promenade and funnel casings.
+		for z in range(-69, 74, 10):
+			_add_pool(Vector3(12.55 * side, 16.47, z), 2.15, 8.4)
+		for z in [-58.6, -23.86, 11.8, 47.0]:
+			_add_pool(Vector3(4.85 * side, 23.0, z), 5.7, 16.0)
+
+
+func _add_pool(pos: Vector3, energy: float, radius: float) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = Color("ffaf68")
+	light.light_energy = energy
+	light.omni_range = radius
+	light.omni_attenuation = 1.65
+	light.light_cull_mask = 1
+	light.position = pos
+	_ship_lights.add_child(light)
 
 
 func _collect_deck_lights(node: Node) -> void:
@@ -177,34 +242,46 @@ func _on_lighting_changed(night: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if absf(_night_blend - _target_night_blend) > 0.001:
+	if _night_blend != _target_night_blend:
 		var speed := 1.0 / 1.2
 		_night_blend = move_toward(_night_blend, _target_night_blend, delta * speed)
 		_apply_blend(_night_blend)
 
 
+func _apply_room_light(t: float) -> void:
+	if _window_bounce:
+		_window_bounce.light_energy = lerpf(0.74, 0.012, t)
+	for shell in _room_shell:
+		shell.set_shader_parameter("night_mix", t)
+	if _env:
+		_env.ambient_light_energy = lerpf(0.38, 0.71, t) if _indoors else lerpf(0.79, 1.36, t)
+	# Keep the hull from illuminating the room through opaque walls at night.
+	if _sun_light:
+		_sun_light.light_energy = lerpf(2.65, 0.0 if _indoors else 0.31, t)
+		_sun_light.shadow_enabled = _indoors or t < 0.98
+
+
 func _apply_blend(t: float) -> void:
+	_apply_room_light(t)
+	# Refresh once at either endpoint, avoiding six new views every frame.
+	if t == _target_night_blend:
+		for probe in _probes:
+			probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	if _smoke_mat != null:
+		_smoke_mat.set_shader_parameter("night_mix", t)
 	if _sky_mat != null:
-		_sky_mat.sky_top_color = Color(0.18, 0.42, 0.72).lerp(Color(0.008, 0.014, 0.036), t)
-		_sky_mat.sky_horizon_color = Color(0.76, 0.70, 0.62).lerp(Color(0.022, 0.036, 0.068), t)
-		_sky_mat.ground_bottom_color = Color(0.04, 0.11, 0.19).lerp(Color(0.004, 0.008, 0.018), t)
-		_sky_mat.ground_horizon_color = Color(0.55, 0.57, 0.60).lerp(Color(0.018, 0.028, 0.052), t)
-		_sky_mat.sun_angle_max = lerpf(18.0, 2.5, t)
+		_sky_mat.set_shader_parameter("night_mix", t)
 
 	if _env != null:
-		_env.ambient_light_energy = lerpf(0.95, 0.30, t)
-		_env.fog_light_color = Color(0.70, 0.68, 0.66).lerp(Color(0.018, 0.028, 0.055), t)
-		_env.fog_density = lerpf(0.00048, 0.00032, t)
-		_env.glow_intensity = lerpf(0.28, 0.72, t)
+		_env.adjustment_contrast = lerpf(1.075, 1.016, t)
+		_env.ambient_light_color = Color("a2bbd0").lerp(Color("405c86"), t)
+		_env.fog_light_color = Color("809cb5").lerp(Color("192e49"), t)
+		_env.fog_density = lerpf(0.00031, 0.00026, t)
+		_env.glow_intensity = lerpf(0.4, 0.92, t)
 
 	if _sun_light != null:
-		# Late afternoon sun ~22 deg elevation -> subtle cold starlight at night
-		_sun_light.rotation_degrees = Vector3(lerpf(-22.0, -52.0, t), lerpf(-42.0, 25.0, t), 0.0)
-		_sun_light.light_color = Color(1.0, 0.91, 0.78).lerp(Color(0.46, 0.58, 0.85), t)
-		_sun_light.light_energy = lerpf(2.35, 0.28, t)
-
-	if _star_mat != null:
-		_star_mat.albedo_color = Color(0.92, 0.95, 1.0, smoothstep(0.35, 0.95, t))
+		_sun_light.rotation_degrees = Vector3(-lerpf(SUN_ELEVATION, 52.0, t), SUN_AZIMUTH, 0.0)
+		_sun_light.light_color = Color("ffdbab").lerp(Color("97b9f9"), t)
 
 	if _ocean != null and _ocean.has_method("set_night_mix"):
 		_ocean.set_night_mix(t)
@@ -215,7 +292,7 @@ func _apply_blend(t: float) -> void:
 
 	var glow_strength := smoothstep(0.25, 0.95, t)
 	for mat in _nightglow_materials:
-		mat.emission_energy_multiplier = glow_strength * 2.4
+		mat.emission_energy_multiplier = glow_strength * float(mat.get_meta("night_energy"))
 
 	for l in _deck_lights:
 		var base_e := float(l.get_meta("night_energy", 2.0))

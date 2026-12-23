@@ -1,11 +1,11 @@
 extends SceneTree
 
-## Native macOS Forward+ visual review & performance profiler for Milestone 1.
-## Captures 6 key views at 1920x1080 and measures real FPS, p95 frame time,
-## draw calls, memory, and cold Marconi Room load latency.
+## Native Forward+ visual review. Write captures to ignored local build output
+## and isolate interactions from the visitor's progress and settings.
 
-const OUT_DIR := "/Users/nick/.gemini/antigravity/brain/d8ce73cf-08aa-4e49-8f57-84d0155b5cfd/m1_screenshots"
-const REPORT_PATH := "res://docs/M1_PERF_BASELINE.md"
+const OUT_DIR := "res://build/visual-review"
+const REPORT_PATH := OUT_DIR + "/performance.md"
+const SAMPLE_FRAMES := 120
 
 
 func _initialize() -> void:
@@ -52,31 +52,47 @@ func _sample_perf(frames: int) -> Dictionary:
 
 
 func _run_capture() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT_DIR)
+	var gs := root.get_node("GameState")
+	FileAccess.open(OUT_DIR.path_join(".gdignore"), FileAccess.WRITE)
+	gs.has_completed_welcome = false
+	gs.save_path = OUT_DIR.path_join("review-save.json")
+	gs.set_setting("reduced_motion", true, false)
+	gs.set_night(false, false)
 	var main_packed := ResourceLoader.load("res://scenes/main.tscn") as PackedScene
 	var main_inst := main_packed.instantiate()
 	root.add_child(main_inst)
 	for _i in range(15):
 		await process_frame
 
-	# Dismiss welcome card cleanly
-	var hud := main_inst.get_node("UILayer/HUD")
-	hud.hide_welcome()
-	main_inst.get_node("InputRouter").clear_panels()
+	await _save_shot("00_welcome.png")
+	# Exercise the actual welcome button and camera handoff.
+	var intro := main_inst.get_node("InputRouter").get_top_panel() as Control
+	var explore := intro.find_children("*", "Button", true, false).back() as Button
+	explore.pressed.emit()
+	if not main_inst.get_node("Player/Head/PlayerCamera").current:
+		push_error("Welcome screen did not restore the player camera")
+		quit(1)
+		return
 	for _i in range(10):
 		await process_frame
 
 	var player := main_inst.get_node("Player") as CharacterBody3D
 	var cam_rig := main_inst.get_node("CameraRig")
 	var imgr := main_inst.get_node("InteriorManager")
-	var gs := root.get_node("GameState")
-
 	# 1. Boat Deck Daylight view facing forward toward Bridge & Davits
 	player.global_position = Vector3(8.0, 18.08, -62.5)
 	player.set_look_angles(deg_to_rad(14.0), deg_to_rad(-2.0))
-	for _i in range(12):
+	for _i in range(45):
 		await process_frame
-	var perf_walk := await _sample_perf(45)
+	var perf_walk := await _sample_perf(SAMPLE_FRAMES)
 	await _save_shot("01_boat_deck_day.png")
+
+	player.global_position = Vector3(5.1, 17.89, -51.75)
+	player.set_look_angles(deg_to_rad(84.0), deg_to_rad(-10.0))
+	for _i in range(15):
+		await process_frame
+	await _save_shot("01_marconi_door.png")
 
 	# 2. Open Bridge & Engine Order Telegraph interaction
 	player.global_position = Vector3(5.6, 18.44, -74.0)
@@ -102,27 +118,23 @@ func _run_capture() -> void:
 	await process_frame
 	var cold_door_ms := float(Time.get_ticks_usec() - t0) / 1000.0
 	player.set_look_angles(deg_to_rad(-20.0), deg_to_rad(-10.0))
-	for _i in range(12):
+	for _i in range(45):
 		await process_frame
-	var perf_marconi := await _sample_perf(45)
+	var perf_marconi := await _sample_perf(SAMPLE_FRAMES)
 	await _save_shot("03_marconi_room.png")
 
 	# 4. Exterior 360° Ship Orbit (Day) — triggered directly from indoors!
 	await cam_rig.enter_orbit(true)
-	main_inst.get_node("OrbitRig").yaw_deg = -44.0
-	main_inst.get_node("OrbitRig").pitch_deg = 16.0
-	main_inst.get_node("OrbitRig").distance = 175.0
-	main_inst.get_node("OrbitRig")._update_transform()
-	for _i in range(12):
+	for _i in range(45):
 		await process_frame
+	var perf_day_orbit := await _sample_perf(SAMPLE_FRAMES)
 	await _save_shot("04_orbit_day.png")
 
 	# 5. Exterior 360° Ship Orbit (April 14, 1912 Night!)
-	gs.set_setting("reduced_motion", true, false)
 	gs.set_night(true, false)
-	for _i in range(12):
+	for _i in range(45):
 		await process_frame
-	var perf_night_orbit := await _sample_perf(45)
+	var perf_night_orbit := await _sample_perf(SAMPLE_FRAMES)
 	await _save_shot("05_orbit_night.png")
 
 	# 6. Return to Boat Deck & open Edwardian Fact Dossier + Captain's Log
@@ -151,6 +163,7 @@ Captured on Apple Silicon (`%s`, `%s`), Godot `4.8.stable` Forward+ renderer at 
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Boat Deck Walkthrough (Day) | %.1f | %.2f ms | %.2f ms | %d | %.1f MiB |
 | Marconi Wireless Room (Interior) | %.1f | %.2f ms | %.2f ms | %d | %.1f MiB |
+| Exterior 360° Orbit (Day) | %.1f | %.2f ms | %.2f ms | %d | %.1f MiB |
 | Exterior 360° Orbit (April 14 Night) | %.1f | %.2f ms | %.2f ms | %d | %.1f MiB |
 
 - **Cold Marconi Room Door-Load Latency**: `%.2f ms`
@@ -160,6 +173,7 @@ Captured on Apple Silicon (`%s`, `%s`), Godot `4.8.stable` Forward+ renderer at 
 		RenderingServer.get_video_adapter_name(),
 		perf_walk["fps"], perf_walk["avg_ms"], perf_walk["p95_ms"], perf_walk["draw_calls"], perf_walk["mem_mb"],
 		perf_marconi["fps"], perf_marconi["avg_ms"], perf_marconi["p95_ms"], perf_marconi["draw_calls"], perf_marconi["mem_mb"],
+		perf_day_orbit["fps"], perf_day_orbit["avg_ms"], perf_day_orbit["p95_ms"], perf_day_orbit["draw_calls"], perf_day_orbit["mem_mb"],
 		perf_night_orbit["fps"], perf_night_orbit["avg_ms"], perf_night_orbit["p95_ms"], perf_night_orbit["draw_calls"], perf_night_orbit["mem_mb"],
 		cold_door_ms,
 	]
@@ -168,4 +182,10 @@ Captured on Apple Silicon (`%s`, `%s`), Godot `4.8.stable` Forward+ renderer at 
 		f.store_string(md)
 		f.close()
 	print(md)
+	main_inst.queue_free()
+	for player_node in root.get_node("AudioManager").get_children():
+		if player_node is AudioStreamPlayer:
+			player_node.stop()
+	for _i in range(12):
+		await process_frame
 	quit(0)

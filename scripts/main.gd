@@ -50,6 +50,7 @@ func _ready() -> void:
 	# First-visit Welcome banner (skip automatically in headless tests)
 	if DisplayServer.get_name() != "headless" and not GameState.has_completed_welcome:
 		var wp: PanelContainer = hud.show_welcome()
+		camera_rig.frame_welcome(wp)
 		input_router.push_panel(wp)
 	else:
 		input_router.capture_mouse_for_walk()

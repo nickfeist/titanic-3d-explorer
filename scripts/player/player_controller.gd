@@ -20,7 +20,9 @@ var is_interior_mode: bool = false
 
 var _yaw: float = 0.0
 var _pitch: float = 0.0
+var _eye_step := Vector3.ZERO
 var _bob_time: float = 0.0
+var _bob_amplitude := 0.0
 var _step_timer: float = 0.0
 var _selected_target: Node = null
 var _target_scan_accum: float = 0.0
@@ -33,6 +35,11 @@ func _ready() -> void:
 
 
 func set_physics_layer_mode(indoor: bool) -> void:
+	# Door transfers and fast travel start a new stretch of movement.
+	_eye_step = Vector3.ZERO
+	_bob_amplitude = 0.0
+	head.position.y = EYE_HEIGHT
+	camera.position = Vector3.ZERO
 	is_interior_mode = indoor
 	collision_layer = 2 if indoor else 1
 	collision_mask = 2 if indoor else 1
@@ -86,7 +93,17 @@ func get_heading_degrees() -> float:
 	return fposmod(-rad_to_deg(_yaw), 360.0)
 
 
+func _process(_delta: float) -> void:
+	# Interpolate only translation, including head bob. Mouse look stays immediate.
+	if _eye_step == Vector3.ZERO and camera.position == Vector3.ZERO:
+		return
+	var fraction := Engine.get_physics_interpolation_fraction()
+	var offset := _eye_step * (fraction - 1.0)
+	camera.position = head.global_basis.inverse() * offset
+
+
 func _physics_process(delta: float) -> void:
+	var previous_eye := head.global_position
 	if not controls_locked:
 		var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 		var move_dir := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
@@ -110,6 +127,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = Vector3.ZERO
 
+	_eye_step = head.global_position - previous_eye
 	_target_scan_accum += delta
 	if _target_scan_accum >= 0.05:
 		_target_scan_accum = 0.0
@@ -117,19 +135,21 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_head_bob_and_footsteps(delta: float, moving: bool, brisk: bool) -> void:
-	if moving and is_on_floor():
-		if GameState.is_head_bob_enabled():
-			_bob_time += delta * (10.5 if brisk else 7.2)
-			head.position.y = EYE_HEIGHT + sin(_bob_time) * (0.045 if brisk else 0.028)
-		else:
-			head.position.y = lerpf(head.position.y, EYE_HEIGHT, clampf(delta * 10.0, 0.0, 1.0))
+	var walking := moving and is_on_floor()
+	var target_amplitude := 0.0
+	if walking and GameState.is_head_bob_enabled():
+		_bob_time += delta * (10.5 if brisk else 7.2)
+		target_amplitude = 0.045 if brisk else 0.028
+	# Ease into the stride instead of jumping to the previous bob height on restart.
+	_bob_amplitude = move_toward(_bob_amplitude, target_amplitude, delta * 0.3)
+	head.position.y = EYE_HEIGHT + sin(_bob_time) * _bob_amplitude
 
+	if walking:
 		_step_timer -= delta
 		if _step_timer <= 0.0:
 			_step_timer = FOOTSTEP_INTERVAL_BRISK if brisk else FOOTSTEP_INTERVAL_WALK
 			AudioManager.play_footstep(_sample_floor_surface())
 	else:
-		head.position.y = lerpf(head.position.y, EYE_HEIGHT, clampf(delta * 10.0, 0.0, 1.0))
 		_step_timer = minf(_step_timer, 0.12)
 
 
@@ -156,7 +176,8 @@ func _scan_interactables() -> void:
 		_set_selected_target(null)
 		return
 
-	var cam_pos := camera.global_position
+	# The rendered camera can still be between the last two physics poses.
+	var cam_pos := head.global_position
 	var cam_fwd := -camera.global_transform.basis.z.normalized()
 	var best: Node = null
 	var best_score := -1.0

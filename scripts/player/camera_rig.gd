@@ -57,6 +57,20 @@ func get_active_camera_count() -> int:
 	return count
 
 
+func frame_welcome(panel: Control) -> void:
+	# Reuse the inspection camera while the welcome panel owns input.
+	_inspect_cam.cull_mask = 1
+	_inspect_cam.fov = 42.0
+	_inspect_cam.global_position = Vector3(-168, 46, -216)
+	_inspect_cam.look_at(Vector3(0, 18, -34))
+	_inspect_cam.rotate_object_local(Vector3.UP, deg_to_rad(13.1))
+	_set_single_camera(_inspect_cam)
+	panel.hidden.connect(func() -> void:
+		_inspect_cam.fov = 75.0
+		_set_single_camera(_player_cam)
+	, CONNECT_ONE_SHOT)
+
+
 func toggle_orbit(instant: bool = false) -> void:
 	if _is_switching:
 		return
@@ -79,7 +93,7 @@ func enter_orbit(instant: bool = false) -> void:
 	if _interior_manager != null and bool(_interior_manager.get("is_indoors")):
 		await _interior_manager.enter_exterior_orbit_preview(instant)
 
-	var focus_pt := Vector3(0.0, 14.0, -18.0)
+	var focus_pt := Vector3(0.0, 19.0, 0.0)
 	if _orbit_rig != null and _orbit_rig.has_method("activate"):
 		_orbit_rig.activate(focus_pt)
 	_set_single_camera(_orbit_cam)

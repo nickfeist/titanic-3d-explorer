@@ -16,7 +16,8 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	offset_left = -430
 	offset_right = 430
-	offset_top = -235
+	offset_top = -270
+	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	offset_bottom = -28
 	visible = false
 	_build_ui()
@@ -53,7 +54,7 @@ func _build_ui() -> void:
 	vb.add_child(row)
 
 	var short_names := ["FULL\nASTERN", "HALF\nASTERN", "SLOW\nASTERN", "STOP", "SLOW\nAHEAD", "HALF\nAHEAD", "FULL\nAHEAD"]
-	for i in range(short_names.size()):
+	for i in range(short_names.size() - 1, -1, -1):
 		var b := Button.new()
 		b.text = short_names[i]
 		b.custom_minimum_size = Vector2(96, 46)

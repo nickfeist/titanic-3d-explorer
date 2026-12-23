@@ -76,10 +76,11 @@ func handle_interaction_input(event: InputEvent) -> bool:
 		return false
 	if event is InputEventKey and event.pressed:
 		var kc := (event as InputEventKey).keycode
-		if kc == KEY_LEFT or kc == KEY_A or kc == KEY_DOWN or kc == KEY_S:
+		# The inspection camera faces the starboard dial, with AHEAD on the left.
+		if kc == KEY_RIGHT or kc == KEY_D or kc == KEY_DOWN or kc == KEY_S:
 			step_order(-1)
 			return true
-		elif kc == KEY_RIGHT or kc == KEY_D or kc == KEY_UP or kc == KEY_W:
+		elif kc == KEY_LEFT or kc == KEY_A or kc == KEY_UP or kc == KEY_W:
 			step_order(1)
 			return true
 	elif event is InputEventMouseButton:
@@ -92,7 +93,7 @@ func handle_interaction_input(event: InputEvent) -> bool:
 		var mm := event as InputEventMouseMotion
 		_drag_accum += mm.relative.x
 		if absf(_drag_accum) >= 42.0:
-			step_order(1 if _drag_accum > 0.0 else -1)
+			step_order(-1 if _drag_accum > 0.0 else 1)
 			_drag_accum = 0.0
 			return true
 	return false

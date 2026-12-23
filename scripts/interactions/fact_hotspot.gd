@@ -39,8 +39,8 @@ func _build_beacon_visuals() -> void:
 	_beacon_mesh = MeshInstance3D.new()
 	_beacon_mesh.name = "BrassBeacon"
 	var oct := SphereMesh.new()
-	oct.radius = 0.062
-	oct.height = 0.124
+	oct.radius = 0.036
+	oct.height = 0.072
 	oct.radial_segments = 16
 	oct.rings = 8
 	_beacon_mesh.mesh = oct
@@ -62,8 +62,8 @@ func _build_beacon_visuals() -> void:
 	_ring_mesh = MeshInstance3D.new()
 	_ring_mesh.name = "HighlightHalo"
 	var torus := TorusMesh.new()
-	torus.inner_radius = 0.105
-	torus.outer_radius = 0.125
+	torus.inner_radius = 0.069
+	torus.outer_radius = 0.074
 	torus.rings = 24
 	torus.ring_segments = 10
 	_ring_mesh.mesh = torus
@@ -148,7 +148,7 @@ func _refresh_appearance() -> void:
 	var mode := str(GameState.get_setting("marker_mode", "subtle"))
 	var discovered := GameState.is_fact_discovered(fact_id)
 
-	if mode == "hidden" and not _highlighted:
+	if mode == "hidden":
 		_beacon_mesh.visible = false
 		_ring_mesh.visible = false
 		return
@@ -157,7 +157,7 @@ func _refresh_appearance() -> void:
 	_ring_mesh.visible = true
 
 	var high_contrast := (mode == "high_contrast")
-	var base_scale := 1.28 if (_highlighted or high_contrast) else (0.78 if discovered else 1.0)
+	var base_scale := 1.55 if (_highlighted or high_contrast) else (0.78 if discovered else 1.0)
 	if _is_route_target and not discovered:
 		base_scale *= 1.18
 	_beacon_mesh.scale = Vector3.ONE * base_scale

@@ -9,9 +9,9 @@ extends Node3D
 @export var min_distance: float = 34.0
 @export var max_distance: float = 340.0
 
-var yaw_deg: float = -38.0
-var pitch_deg: float = 16.0
-var distance: float = 165.0
+var yaw_deg: float = 132.0
+var pitch_deg: float = 10.0
+var distance: float = 202.0
 var is_active: bool = false
 var _dragging: bool = false
 
@@ -99,5 +99,8 @@ func _update_transform() -> void:
 		distance * sin(pr),
 		distance * cos(pr) * cos(yr)
 	)
-	global_position = pivot_target + offset
-	look_at(pivot_target, Vector3.UP)
+	# Bias toward the near end of the hull for bow and stern views.
+	var focus := pivot_target
+	focus.z += cos(yr) * cos(pr) * 46.0
+	global_position = focus + offset
+	look_at(focus, Vector3.UP)

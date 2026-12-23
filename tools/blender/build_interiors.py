@@ -5,7 +5,7 @@ Build high-detail Milestone 1 enclosed interior GLB assets in Blender 5.3.1:
 Crafted Edwardian architecture & wireless equipment:
   - Molded mahogany wainscoting with recessed panels, chair rail, baseboards, crown molding
   - Beveled ceiling joists, Edwardian patterned linoleum floor, molded East window + curtain rod
-  - 6-panel mahogany Exit Door with brass porthole, kickplate & lever handle
+  - Four-panel mahogany Exit Door with brass porthole, kickplate & lever handle
   - Detailed Silent Cabin acoustic booth with brass observation frame & rotary spark disc
   - Beveled Oak Operator Desk with drawers & brass pulls, helical copper induction coil (24 turns),
     Leyden jar condenser bank, Multiple Tuner cabinet with knurled dials, curved brass/leather
@@ -19,6 +19,10 @@ Usage:
 
 import math
 import os
+import sys
+sys.path.insert(0, os.path.dirname(__file__))
+import fittings
+from fittings import add_cyl
 import bmesh
 import bpy
 from mathutils import Euler
@@ -75,21 +79,6 @@ def add_box(name, size_godot, center_godot, mat, rot_godot=(0.0, 0.0, 0.0), beve
         bpy.ops.object.modifier_apply(modifier=mod.name)
     obj.data.materials.append(mat)
     set_smooth(obj, 36.0)
-    return obj
-
-
-def add_cyl(name, radius, height, center_godot, mat, axis="Y", segs=28):
-    cx, cy, cz = center_godot
-    bpy.ops.mesh.primitive_cylinder_add(vertices=segs, radius=radius, depth=height, location=(cx, -cz, cy))
-    obj = bpy.context.active_object
-    obj.name = name
-    if axis == "X":
-        obj.rotation_euler = Euler((0.0, math.pi / 2.0, 0.0), "XYZ")
-    elif axis == "Z":
-        obj.rotation_euler = Euler((math.pi / 2.0, 0.0, 0.0), "XYZ")
-    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    obj.data.materials.append(mat)
-    set_smooth(obj, 42.0)
     return obj
 
 
@@ -190,31 +179,16 @@ def build_marconi_room():
     add_box("Wall_North", (W, H, T), (0.0, H / 2.0, -D / 2.0 - T / 2.0), m_wall_cream, bevel_w=0.0)
     build_wainscot_panels("Wainscot_N", (-2.7, -D / 2.0), (2.7, -D / 2.0), "X", 1.0, m_mahogany, 6)
 
-    # South Wall (+Z) + Molded 6-panel Exit Door with Brass Porthole
+    # South Wall (+Z) + Molded Four-panel Exit Door with Brass Porthole
     add_box("Wall_South_L", (2.15, H, T), (-1.625, H / 2.0, D / 2.0 + T / 2.0), m_wall_cream, bevel_w=0.0)
     add_box("Wall_South_R", (2.15, H, T), (1.625, H / 2.0, D / 2.0 + T / 2.0), m_wall_cream, bevel_w=0.0)
     add_box("Wall_South_Top", (1.2, 0.75, T), (0.0, 2.475, D / 2.0 + T / 2.0), m_wall_cream, bevel_w=0.0)
     build_wainscot_panels("Wainscot_SL", (-2.7, D / 2.0), (-0.56, D / 2.0), "X", -1.0, m_mahogany, 2)
     build_wainscot_panels("Wainscot_SR", (0.56, D / 2.0), (2.7, D / 2.0), "X", -1.0, m_mahogany, 2)
 
-    add_box("ExitDoor_Slab", (1.02, 2.08, 0.07), (0.0, 1.04, D / 2.0 + 0.02), m_mahogany, bevel_w=0.008)
-    for py, ph in ((0.42, 0.50), (1.06, 0.42)):
-        for px in (-0.23, 0.23):
-            add_box(f"ExitPanel_{py}_{px}", (0.34, ph, 0.03), (px, py, D / 2.0 - 0.025), m_mahogany, bevel_w=0.006)
-    add_box("ExitDoor_Kickplate", (0.94, 0.16, 0.015), (0.0, 0.10, D / 2.0 - 0.02), m_brass, bevel_w=0.003)
-    add_box("ExitDoor_Frame_L", (0.10, 2.18, 0.16), (-0.55, 1.09, D / 2.0), m_mahogany, bevel_w=0.012)
-    add_box("ExitDoor_Frame_R", (0.10, 2.18, 0.16), (0.55, 1.09, D / 2.0), m_mahogany, bevel_w=0.012)
-    add_box("ExitDoor_Frame_T", (1.22, 0.12, 0.18), (0.0, 2.16, D / 2.0), m_mahogany, bevel_w=0.014)
-    # Brass porthole in exit door + brass handle
-    bpy.ops.mesh.primitive_torus_add(
-        major_radius=0.16, minor_radius=0.024, major_segments=32, minor_segments=12,
-        location=(0.0, -(D / 2.0 - 0.02), 1.62), rotation=Euler((math.pi / 2.0, 0.0, 0.0), "XYZ")
-    )
-    ep = bpy.context.active_object
-    ep.data.materials.append(m_brass)
-    set_smooth(ep, 45.0)
-    add_box("ExitDoor_Handle", (0.12, 0.028, 0.08), (0.36, 1.02, D / 2.0 - 0.05), m_brass, bevel_w=0.005)
-    add_box("ExitDoor_Plaque", (0.38, 0.09, 0.02), (0.0, 1.92, D / 2.0 - 0.02), m_brass, bevel_w=0.004)
+    m_port = make_mat("PortGlass", (.012,.034,.046), roughness=.16, metallic=.14)
+    fittings.panel_door((0, 0, D/2), True, add_box, add_cyl, m_mahogany, m_mahogany,
+                        m_brass, m_port, m_ebonite)
 
     # West Wall (-X)
     add_box("Wall_West", (T, H, D), (-W / 2.0 - T / 2.0, H / 2.0, 0.0), m_wall_cream, bevel_w=0.0)
@@ -240,14 +214,55 @@ def build_marconi_room():
         fin = bpy.context.active_object
         fin.data.materials.append(m_brass)
 
+    glass = make_mat("WindowGlass", (.73, .86, .9), roughness=.09)
+    for k in (-1, 1):
+        for j in (-1, 1):
+            add_box("SashGlass", (.006, .437, .728), (2.752, 1.63+k*.237, -.30+j*.381), glass, bevel_w=0)
+        add_cyl("RodSupport", .013, .105, (2.656, 2.24, -.30+k*.86), m_brass, axis="X")
+    add_box("SashLatch", (.028,.028,.107), (2.695,1.63,-.3), m_brass)
+
+    # Pleated fabric drawn to each side and gathered beneath brass rings.
+    linen = make_mat("Linen", (.50,.42,.29),roughness=.94)
+    for side in (-1,1):
+        verts, faces = [], []
+        for row in range(25):
+            t = row/24
+            width = .32 - .16*math.exp(-((t-.72)/.18)**2)
+            for col in range(49):
+                u = col/48
+                a = u*math.tau*5
+                x = 2.528 + (.025+.009*t)*math.cos(a+.7*t) + .05*(1-t)**8
+                y = 2.217 - t*(1.135+.014*math.cos(a))
+                z = -.30 + side*(.91-u*width)
+                verts.append((x,-z,y))
+                i = len(verts)-1
+                if col and row:
+                    face = (i-50,i-49,i,i-1)
+                    faces.append(face if side == 1 else face[::-1])
+        mesh = bpy.data.meshes.new("Curtain")
+        mesh.from_pydata(verts,[],faces)
+        obj = bpy.data.objects.new("Curtain",mesh)
+        bpy.context.collection.objects.link(obj)
+        mesh.materials.append(linen)
+        for poly in mesh.polygons:
+            poly.use_smooth = True
+        for i in range(6):
+            bpy.ops.mesh.primitive_torus_add(major_radius=.034, minor_radius=.005,
+                major_segments=20,minor_segments=6,location=(2.62,.30-side*(.91-i*.064),2.228),
+                rotation=(math.pi/2,0,0))
+            bpy.context.object.data.materials.append(m_brass)
+        add_box("Tieback",(.089,.036,.195),(2.52,1.40,-.30+.833*side),m_brass,bevel_w=.011)
+
     # Soundproofed Silent Cabin (West side) with recessed panels, observation window & brass rotary disc
     add_box("SilentCabin_WallE", (0.14, 2.55, 1.72), (-1.15, 1.275, -1.30), m_mahogany, bevel_w=0.012)
     add_box("SilentCabin_WallS", (1.52, 2.55, 0.14), (-1.90, 1.275, -0.45), m_mahogany, bevel_w=0.012)
     add_box("SilentCabin_Roof", (1.60, 0.10, 1.80), (-1.90, 2.56, -1.30), m_mahogany, bevel_w=0.012)
     add_box("SilentCabin_Molding", (0.04, 0.72, 0.56), (-1.07, 1.68, -1.30), m_brass, bevel_w=0.006)
-    add_box("SilentCabin_Glass", (0.02, 0.60, 0.44), (-1.055, 1.68, -1.30), m_leyden_glass, bevel_w=0.002)
+    add_box("SilentCabin_Glass", (0.02, 0.60, 0.44), (-1.055, 1.68, -1.30), m_port, bevel_w=0.002)
     add_box("SilentCabin_Plaque", (0.03, 0.09, 0.44), (-1.07, 2.18, -1.30), m_brass, bevel_w=0.004)
 
+    fittings.stamp("S I L E N T   C A B I N", (-1.054, 2.18, -1.30), (0,0,-1), (0,1,0), .041, m_ebonite)
+    fittings.batch("CabinLettering", [o for o in bpy.context.scene.objects if o.type == "FONT"])
     # Framed North Atlantic Track Wall Chart on North wall above desk!
     add_box("WallChart_Frame", (1.42, 0.90, 0.045), (0.62, 1.98, -D / 2.0 + 0.03), m_mahogany, bevel_w=0.01)
     add_uv_quad("WallChartCanvas", 1.30, 0.78, (0.62, 1.98, -D / 2.0 + 0.056), "+Z", m_chart)
@@ -260,9 +275,33 @@ def build_marconi_room():
     for ped_x in (-0.46, 1.56):
         for dy in (0.18, 0.40, 0.60):
             add_box(f"Drawer_{ped_x}_{dy}", (0.44, 0.16, 0.03), (ped_x, dy, -1.27), m_mahogany, bevel_w=0.006)
+            for side in (-1, 1):
+                add_cyl("PullMount", .009, .03, (ped_x+.044*side, dy, -1.251), m_brass, axis="Z")
             add_cyl(f"Pull_{ped_x}_{dy}", 0.012, 0.11, (ped_x, dy, -1.24), m_brass, axis="X")
     add_box("Desk_Backboard", (2.60, 0.66, 0.055), (0.55, 1.14, -2.06), m_mahogany, bevel_w=0.01)
     add_box("Desk_Shelf", (2.56, 0.045, 0.24), (0.55, 1.46, -1.96), m_mahogany, bevel_w=0.008)
+
+    # Shelf rails, hand-bound reference volumes, connecting terminals and wiring.
+    covers = [m_leather, m_ebonite, make_mat("BookCloth",(.025,.068,.048),roughness=.77)]
+    for i in range(8):
+        h = .225 + .016*((i*3)%5)
+        x = -.655+i*.056
+        add_box("Volume",(.054,h,.17),(x,1.484+h*.5,-1.955),covers[i%3],bevel_w=.005)
+        for y in (.026,.047,h-.027):
+            add_box("SpineRule",(.046,.004,.002),(x,1.484+y,-1.869),m_brass,bevel_w=0)
+    for x in (-.706,.15,1.763):
+        add_cyl("Gallery",.007,.085,(x,1.522,-1.852),m_brass)
+    add_cyl("GalleryRail",.009,2.48,(.53,1.563,-1.852),m_brass,axis="X")
+    for i in range(4):
+        x = .475+i*.137
+        add_cyl("Terminal",.022,.064,(x,1.31,-2.008),m_brass,axis="Z")
+        add_cyl("Wire",.005,.274,(x,1.177,-1.981),m_copper)
+        add_cyl("WireReturn",.005,.068,(x,1.041,-2.011),m_copper,axis="Z")
+    for x in (-.60,1.69):
+        add_box("ShelfBracket",(.055,.24,.10),(x,1.319,-2),m_brass,bevel_w=.009)
+    add_box("WritingMat",(.75,.005,.343),(1.284,.815,-1.425),covers[2],bevel_w=.002)
+    add_cyl("Pen",.006,.178,(1.303,.827,-1.42),m_ebonite,axis="Z")
+    add_cyl("PenCap",.007,.042,(1.303,.827,-1.511),m_brass,axis="Z")
 
     # Multiple Tuner Mahogany Cabinet + Knurled Brass/Ebonite Dials + Glass Ammeter
     add_box("Tuner_Box", (0.62, 0.36, 0.32), (0.04, 0.99, -1.84), m_mahogany, bevel_w=0.01)
@@ -274,6 +313,25 @@ def build_marconi_room():
     add_cyl("Ammeter_Bezel", 0.055, 0.025, (0.04, 1.24, -1.84), m_brass, axis="Z")
     add_cyl("Ammeter_Face", 0.046, 0.028, (0.04, 1.24, -1.835), m_paper, axis="Z")
 
+    controls = set(bpy.context.scene.objects)
+    for i in range(-6,7):
+        a = i*.18
+        add_box("Division", (.0014,.007,.0015), (.04+.036*math.sin(a),1.24+.036*math.cos(a),-1.8205),
+                m_ebonite, rot_godot=(0,0,-a), bevel_w=0)
+    add_box("MeterNeedle", (.0016,.049,.0015), (.047,1.247,-1.819),
+            m_ebonite, rot_godot=(0,0,-.28), bevel_w=0)
+    add_cyl("MeterPivot", .005, .004, (.04,1.224,-1.819), m_brass, axis="Z")
+    fittings.stamp("A", (.04,1.212,-1.820), (1,0,0), (0,1,0), .014, m_ebonite)
+    for i, title in enumerate(("PRIMARY", "TUNING", "SECONDARY")):
+        fittings.stamp(title, (-.13+i*.17,1.082,-1.653), (1,0,0), (0,1,0), .016, m_ebonite)
+    fittings.batch("TunerScales", [o for o in bpy.context.scene.objects if o not in controls])
+    add_cyl("AmmeterFoot", .012, .074, (.04,1.19,-1.84),m_brass)
+    for i in range(3):
+        x = -.13+.17*i
+        add_box("Scale",(.113,.032,.01),(x,1.082,-1.659),m_brass,bevel_w=.002)
+        for k in range(9):
+            a = (k-4)*.4
+            add_box("Tick",(.003,.009,.009),(x+.047*math.sin(a),.97+.047*math.cos(a),-1.645),m_ebonite,bevel_w=0)
     # True Helical Copper Induction Coil (22 smooth copper wire windings!) + Spark-Gap Spheres
     add_box("Coil_Base", (0.52, 0.06, 0.28), (0.78, 0.84, -1.80), m_ebonite, bevel_w=0.008)
     add_cyl("Coil_Core", 0.068, 0.38, (0.78, 1.01, -1.80), m_ebonite, axis="X")
@@ -287,7 +345,9 @@ def build_marconi_room():
         turn.data.materials.append(m_copper)
         set_smooth(turn, 45.0)
     for dx in (-0.21, 0.21):
-        add_cyl(f"Coil_Post_{dx}", 0.016, 0.24, (0.78 + dx, 0.99, -1.70), m_brass, axis="Y")
+        add_cyl(f"Coil_Post_{dx}", 0.016, 0.26, (0.78 + dx, 1.0, -1.70), m_brass, axis="Y")
+        add_cyl("GapArm", .007, .124, (.78+dx*.73, 1.12, -1.70), m_brass, axis="X")
+        add_cyl("CoreSupport", .024, .132, (.78+dx*.75, .924, -1.8), m_ebonite)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=10, radius=0.022, location=(0.78 + dx * 0.45, 1.70, 1.12))
         sp = bpy.context.active_object
         sp.data.materials.append(m_brass)
@@ -297,12 +357,15 @@ def build_marconi_room():
     for j in range(3):
         jx = 1.18 + j * 0.17
         add_cyl(f"Leyden_Foil_{j}", 0.054, 0.14, (jx, 1.56, -1.94), m_brass, axis="Y")
-        add_cyl(f"Leyden_Glass_{j}", 0.058, 0.24, (jx, 1.61, -1.94), m_leyden_glass, axis="Y")
+        add_cyl(f"Leyden_Glass_{j}", 0.058, 0.247, (jx, 1.606, -1.94), m_leyden_glass, axis="Y")
         add_cyl(f"Leyden_Rod_{j}", 0.009, 0.16, (jx, 1.76, -1.94), m_brass, axis="Y")
         bpy.ops.mesh.primitive_uv_sphere_add(segments=14, ring_count=8, radius=0.020, location=(jx, 1.94, 1.84))
         b = bpy.context.active_object
         b.data.materials.append(m_brass)
 
+    for i in range(3):
+        for y in (1.51,1.7):
+            add_cyl("JarBand",.06,.025,(1.18+i*.17,y,-1.94),m_brass)
     # Detailed Brass Straight Morse Key + Curved Operator Headphones
     add_box("Morse_Plinth", (0.15, 0.032, 0.26), (0.52, 0.828, -1.40), m_ebonite, bevel_w=0.006)
     add_box("Morse_Fulcrum", (0.07, 0.055, 0.04), (0.52, 0.865, -1.43), m_brass, bevel_w=0.005)
@@ -343,7 +406,7 @@ def build_marconi_room():
         add_cyl(f"Chair_ArmPost_{sx}", 0.016, 0.24, (0.58 + sx, 0.59, -1.04), m_mahogany, axis="Y")
     add_cyl("Chair_Post", 0.036, 0.40, (0.58, 0.24, -0.92), m_ebonite, axis="Y")
     add_box("Chair_Base1", (0.56, 0.055, 0.075), (0.58, 0.04, -0.92), m_mahogany, bevel_w=0.012)
-    add_box("Chair_Base2", (0.075, 0.055, 0.56), (0.58, 0.04, -0.92), m_mahogany, bevel_w=0.012)
+    add_box("Chair_Base2", (0.075, 0.054, 0.56), (0.58, 0.04, -0.92), m_mahogany, bevel_w=0.012)
 
     # Ornate Ceiling Brass Dome Lamp Fixture
     add_cyl("CeilingLamp_Canopy", 0.18, 0.05, (0.2, H - 0.025, 0.0), m_brass, axis="Y")
@@ -359,9 +422,15 @@ def build_marconi_room():
     add_box("Settee_Back", (1.66, 0.52, 0.11), (-1.75, 0.74, 1.76), m_leather, bevel_w=0.03)
     add_box("Settee_BackRail", (1.72, 0.07, 0.12), (-1.75, 1.02, 1.77), m_mahogany, bevel_w=0.016)
 
+    for x in (-2.49, -1.01):
+        for z in (1.18, 1.72):
+            add_cyl("SetteeFoot", .041, .066, (x, .033, z), m_mahogany)
+    for x, z in ((.58, -1.16), (.58, -.68), (.34, -.92), (.82, -.92)):
+        add_cyl("ChairFoot", .028, .02, (x, .01, z), m_brass)
+    fittings.grain_uvs()
     os.makedirs(OUT_DIR, exist_ok=True)
     out_path = os.path.join(OUT_DIR, "marconi_room.glb")
-    bpy.ops.export_scene.gltf(
+    result = bpy.ops.export_scene.gltf(
         filepath=out_path,
         export_format="GLB",
         export_yup=True,
@@ -369,6 +438,7 @@ def build_marconi_room():
         export_materials="EXPORT",
         export_draco_mesh_compression_enable=False,
     )
+    assert "FINISHED" in result and os.path.getsize(out_path) > 0
     print(f"[build_interiors] Exported {out_path} ({os.path.getsize(out_path) // 1024} KiB)")
 
 

@@ -24,8 +24,12 @@ func _run_all() -> void:
 	print("\n=== RMS Titanic 3D Explorer — Milestone 1 Automated Verification ===")
 	_test_alignment_report_and_colliders()
 	_test_data_integrity()
+	root.get_node("GameState").save_path = "user://test_route_save.json"
 	_test_save_persistence_and_recovery()
 	await _test_full_m1_route_and_systems()
+	for path in ["user://test_route_save.json", "user://test_route_save.json.bak"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 	print("\n=== Summary: %d passed, %d failed ===" % [_passed, _failures.size()])
 	if _failures.is_empty():
@@ -174,20 +178,69 @@ func _test_full_m1_route_and_systems() -> void:
 	var mesh_count := _count_nonempty_meshes(ext_slot)
 	_assert(mesh_count >= 8, "ExteriorVisualSlot instantiated %d non-empty meshes" % mesh_count)
 
+	# Inspect the imported surfaces as seen in-game, including Blender suffixes.
+	var deck_count := 0
+	var joinery_count := 0
+	var wrong_materials: Array[String] = []
+	for instance in ext_slot.find_children("*", "MeshInstance3D", true, false):
+		if instance.mesh == null:
+			continue
+		for i in instance.mesh.get_surface_count():
+			var source: Material = instance.mesh.surface_get_material(i)
+			if source == null:
+				continue
+			var id := source.resource_name.to_lower().get_slice(".", 0)
+			var active: Material = instance.get_active_material(i)
+			if id == "deck_planks":
+				deck_count += 1
+				if not (active is ShaderMaterial and active.shader == preload("res://assets/materials/deck.gdshader")):
+					wrong_materials.append(id)
+			elif "teak" in id or "mahogany" in id or id in ["boat_wood", "boat_trim"]:
+				joinery_count += 1
+				if not (active is StandardMaterial3D and active.albedo_texture == preload("res://assets/textures/dark_wood_diff_2k.jpg")):
+					wrong_materials.append(id)
+	_assert(deck_count >= 2 and joinery_count >= 6, "Imported deck and trim surfaces found")
+	_assert(wrong_materials.is_empty(), "Only deck plates use caulked planks (mismatches %s)" % [wrong_materials])
+	var atmosphere := main_inst.get_node("AtmosphereController")
+	var light_rig := main_inst.get_node("ShipRoot/NightLightingRig")
+	_assert(light_rig.find_children("*", "MultiMeshInstance3D", true, false).size() == 3, "Smoke on three working funnels")
+	_assert(ext_slot.has_node("ShipDetail"), "Batched railings and deck fittings loaded")
+	for part in ["EntranceDoor", "CompassCard", "BoatGear_BoatCanvas", "BulkheadLamp"]:
+		_assert(_count_nonempty_meshes(ext_slot.find_child(part, true, false)) > 0, part + " has geometry")
+	var canvas := ext_slot.find_child("BoatGear_BoatCanvas", true, false) as MeshInstance3D
+	if canvas:
+		var fabric := canvas.get_active_material(0) as StandardMaterial3D
+		_assert(fabric != null and fabric.normal_enabled and fabric.normal_texture.get_width() == 2048, "Canvas uses the 2K weave")
+
 	# Check telegraph prop & pivots
 	var tele := main_inst.find_child("BridgeEngineTelegraph", true, false)
 	_assert(tele != null, "BridgeEngineTelegraph instantiated on Open Bridge")
 	_assert(tele.find_child("OrderLever", true, false) != null, "Telegraph OrderLever pivot present")
 	_assert(tele.find_child("ReplyPointer", true, false) != null, "Telegraph ReplyPointer pivot present")
+	_assert(_count_nonempty_meshes(tele.find_child("DialAndPedestal", true, false)) > 0, "Engraved dial loaded")
 
 	# Check strictly one active camera
 	var cam_rig := main_inst.get_node("CameraRig")
 	_assert(cam_rig.get_active_camera_count() == 1, "Exactly 1 active Camera3D at start")
+	for landmark in ["WelinDavitsHotspot", "BridgeTelegraphHotspot"]:
+		var marker := main_inst.find_child(landmark, true, false)
+		_assert(cam_rig._is_pose_unobstructed(marker.get_camera_pose_position(),
+			marker.get_focus_target_position(), 1), landmark + " inspection sightline clear")
 
 	# Test Engine Order Telegraph interaction
 	tele.start_interaction()
+	var right := InputEventKey.new()
+	right.keycode = KEY_RIGHT
+	right.pressed = true
+	tele.handle_interaction_input(right)
+	_assert(tele.get_current_order_label() == "HALF AHEAD", "Right moves the lever right on the starboard dial")
 	tele.set_order_index(0) # FULL ASTERN
 	_assert(tele.get_current_order_label() == "FULL ASTERN", "Telegraph updated order to FULL ASTERN")
+	_assert(tele.get_reply_order_label() == "FULL AHEAD", "Reply needle waits for acknowledgement")
+	await create_timer(1.6).timeout
+	for pivot in ["OrderLever", "ReplyPointer"]:
+		var needle := tele.find_child(pivot, true, false) as Node3D
+		_assert(absf(needle.rotation_degrees.x + 72.0) < 1.0, pivot + " reaches FULL ASTERN")
 	tele.end_interaction(false)
 
 	# Test Boat Deck -> Marconi Room door transfer
@@ -196,7 +249,16 @@ func _test_full_m1_route_and_systems() -> void:
 	var sun := main_inst.get_node("SunLight") as DirectionalLight3D
 	var am := root.get_node("AudioManager")
 
+	# Cross the doorway mid-stride, before the walking camera has settled.
+	var walk_cam := player.get_node("Head/PlayerCamera") as Camera3D
+	var start_pos := player.global_position
+	Input.action_press("move_forward")
+	for i in 6:
+		await physics_frame
+	Input.action_release("move_forward")
+	_assert(player.global_position.distance_to(start_pos) > 0.2, "Player moving before doorway transfer")
 	var entered: bool = await imgr.travel_to_location("marconi_room", false, true)
+	_assert(walk_cam.global_position.is_equal_approx(player.global_position + Vector3.UP * 1.6), "Door transfer clears camera motion immediately")
 	await process_frame
 	_assert(entered, "Entered Marconi Wireless Room via InteriorManager")
 	_assert(imgr.is_indoors and imgr.active_interior_id == "marconi_room", "InteriorManager reports active marconi_room")
@@ -205,9 +267,32 @@ func _test_full_m1_route_and_systems() -> void:
 	_assert(am.get_environment_profile() == "marconi_room", "AudioManager switched to marconi_room indoor muffling")
 
 	var marconi_meshes := _count_nonempty_meshes(imgr.active_interior_instance)
+	var room: Node = imgr.active_interior_instance
+	_assert(_count_nonempty_meshes(room.find_child("ExitDoor", true, false)) > 0, "Matching inside door loaded")
+	var panes := room.find_children("SashGlass*", "MeshInstance3D", true, false)
+	_assert(panes.size() == 4, "Marconi sash has four panes")
+	for pane in panes:
+		_assert(pane.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and pane.layers == 2,
+			"Glazing passes sunlight on the interior layer")
+	_assert(atmosphere._room_shell.size() == 2, "Two shared baked materials cover the floor and painted shell")
 	_assert(marconi_meshes >= 10, "Marconi Room instantiated %d non-empty meshes" % marconi_meshes)
 	var marconi_hs: Node = imgr.active_interior_instance.find_child("MarconiIceHotspot", true, false)
 	_assert(marconi_hs != null and str(marconi_hs.get("anchor_id")) == "marconi_ice_desk", "Marconi Ice Warning anchor present indoors")
+
+	var local_sea := imgr.active_interior_instance.get_node("LocalOceanHorizon") as MeshInstance3D
+	_assert(not local_sea.material_override.get_shader_parameter("wake_enabled"), "No ship wake beneath the room's window")
+	var state := root.get_node("GameState")
+	state.set_setting("reduced_motion", true, false)
+	state.set_night(true, false)
+	for shell in atmosphere._room_shell:
+		_assert(shell.get_shader_parameter("transfer") == preload("res://assets/textures/marconi_bounce.png")
+			and shell.get_shader_parameter("night_mix") == 1.0, "Night indirect lighting active")
+	_assert(local_sea.material_override.get_shader_parameter("night_mix") == 1.0, "Night reaches the interior sea")
+	_assert(atmosphere._sky_mat.get_shader_parameter("night_mix") == 1.0, "Sky follows the same night transition")
+	state.set_night(false, false)
+	for shell in atmosphere._room_shell:
+		_assert(shell.get_shader_parameter("night_mix") == 0.0, "Window bounce restored by day")
+	_assert(local_sea.material_override.get_shader_parameter("night_mix") == 0.0, "Daylight restored indoors")
 
 	# Test Orbit from Indoors and safe return to same room & pose
 	var saved_indoor_pos: Vector3 = player.global_position
@@ -283,11 +368,18 @@ func _test_full_m1_route_and_systems() -> void:
 	gs.set_night(true, false)
 	await process_frame
 	_assert(gs.is_night, "Night mode (April 14, 1912) activated cleanly")
+	_assert(light_rig.get_node("BridgeLamp").visible, "Deck lights switch on at night")
 	gs.set_night(false, false)
+	_assert(not light_rig.get_node("BridgeLamp").visible, "Deck lights switch off by day")
+	_assert(atmosphere._probes.size() == 3, "Room reflection probe released after exit")
+	_assert(atmosphere._room_shell.is_empty(), "Room lighting materials released after exit")
 
 	main_inst.queue_free()
-	await process_frame
-	await process_frame
+	for player_node in am.get_children():
+		if player_node is AudioStreamPlayer:
+			player_node.stop()
+	# Allow the audio mixer to release active WAV playbacks before shutdown.
+	await create_timer(0.2).timeout
 
 
 func _count_nonempty_meshes(node: Node) -> int:

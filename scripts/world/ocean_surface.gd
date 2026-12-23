@@ -15,11 +15,14 @@ func _ready() -> void:
 	pm.subdivide_width = subdivisions
 	pm.subdivide_depth = subdivisions
 	mesh = pm
+	# The shader extends the outer ring to a camera-centred 2.25 km horizon.
+	custom_aabb = AABB(Vector3(-3000, -1, -3000), Vector3(6000, 2, 6000))
 
 	var sh := load("res://assets/materials/ocean_shader.gdshader") as Shader
 	_shader_mat = ShaderMaterial.new()
 	_shader_mat.shader = sh
-	_shader_mat.set_shader_parameter("wake_enabled", 1.0 if wake_enabled else 0.0)
+	_shader_mat.set_shader_parameter("wake_enabled", wake_enabled)
+	_shader_mat.set_shader_parameter("sea", preload("res://assets/textures/sea.png"))
 	material_override = _shader_mat
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 

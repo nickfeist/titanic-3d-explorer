@@ -189,7 +189,7 @@ The passenger-class comparison ledger belongs in the Captain’s Log, linked fro
 ## 5. Visuals, Atmosphere & Audio Pipeline
 
 ### Day / Night Atmosphere Controller (`atmosphere_controller.gd`)
-- **Day Mode (Default)**: Warm golden late-afternoon sun (`~22°` elevation), crisp North Atlantic `PhysicalSkyMaterial`, gentle sunlit turquoise-navy ocean swells, soft ambient breeze, subtle smoke wisps rising from Funnels 1–3.
+- **Day mode (default)** uses a warm late-afternoon sun, a photographic HDR sky for lighting and reflections, gentle Atlantic swells and smoke drifting aft from funnels 1–3.
 - **Night Mode (April 14, 1912)**: Smooth 1.2s transition to a moonless, ultra-clear North Atlantic starfield sky, glassy calm dark ocean with specular ship-light reflections, glowing warm tungsten (`2700K`) deck lamps, illuminated porthole rows along the hull, and softly lit Grand Staircase glass dome.
 - **Ocean Shader**: Custom Godot spatial shader using multi-octave Gerstner/scrolling normal waves, Fresnel horizon reflection, subtle stern propeller wake, and calm-sea damping when toggled to Night Mode.
 
@@ -232,7 +232,7 @@ This sample `data/facts.json` record uses illustrative source and asset referenc
 
 ### First visit and discovery
 
-Start on the Boat Deck in daylight with a view of the Bridge. Offer **Explore freely** or **Follow a message**, a short optional walk from the bridge telegraph past the lifeboats to the Marconi Room. Teach one action at a time. After the first discovery, offer to open the Log or continue walking. Let visitors leave and resume a route at any stop.
+Open with a live exterior view of the ship. Offer **Explore freely** or **Follow a Message**, a short optional walk from the bridge telegraph past the lifeboats to the Marconi Room. Both choices begin on the Boat Deck facing the Bridge. Teach one action at a time. After the first discovery, offer to open the Log or continue walking. Let visitors leave and resume a route at any stop.
 
 1. **Notice.** Select one nearby, unobstructed target by aim and distance. Keep it selected until another clearly wins. Occlude markers behind walls and across decks. Offer subtle, high-contrast or hidden markers while retaining the aimed prompt.
 2. **Try.** Show a short question and the action, such as “Where does this order go?” and **Move lever**. Let the animation and sound answer it. Offer **Read more** for the full archival dossier.
@@ -260,35 +260,72 @@ Keep navy (`#0E1726`), parchment (`#F4ECD8`), brass (`#C8A252`) and serif headin
 
 ## 7. Phased Build Roadmap & Verification Plan
 
+**Milestone 1.5 complete.** The existing route passed the Apple M6 release benchmark. See the [review and measurements](M15_VISUAL_BENCHMARK.md) and [matched captures](m15/index.html). Milestone 2A is next.
+
+| Milestone | Focus | What visitors can experience |
+| --- | --- | --- |
+| 1 | First complete visit | Walk from the Boat Deck to the Bridge and Marconi Room, interact and save discoveries. |
+| **1.5** | **Visual benchmark** | Inspect the existing route at arm’s length in daylight and at night. |
+| 2A | Full exterior | Walk bow to stern, explore A Deck and reach the Crow’s Nest. |
+| 2B | First class | Visit the Grand Staircase and Café Parisien. |
+| 2C | Passenger and engineering spaces | Explore second and third class and Boiler Room #6, completing all seven interiors. |
+| 3 | Life aboard and historical storytelling | Encounter passengers and crew, try seven interactions and discover 28 stories. |
+| 4 | Cinematic polish, optimisation and release | Explore the complete ship at a sustained 60 FPS on the target Mac. |
+
 ### Milestone 1 — Prove one complete visit
 
 - Set up Godot 4.8 Forward+, Blender 5.3.1, input actions, export preset and a repeatable import test. Compare the two exterior pipelines using section 2. Record the chosen source and remaining repairs.
 - Build the Boat Deck → open Bridge → lifeboats → Marconi Room route with one working door pair, the telegraph, three sourced facts, a basic Log and map, and representative lighting, ocean and sound. Include orbit, night and reduced motion from the start.
 - **Pass when** a first-time visitor can find the telegraph, send an order, discover the davits, enter Marconi, inspect an ice warning, orbit and return to the same spot, then exit and reopen the Log after restarting. Check the three discoveries persist without duplicates. Measure the route in a native macOS build before expanding.
 
-### Milestone 2 — Connect the ship
+### Milestone 1.5 — Set the visual benchmark (complete)
 
-- Complete bow-to-stern traversal, the promenade, stair runs and Crow’s Nest. Document every route that needs a shortcut. Add the Grand Staircase, Café Parisien, second- and third-class spaces and Boiler Room #6. Adapt verified geometry where suitable and use `build_interiors.py` and `build_hero_props.py` for missing detail.
-- **Pass when** all seven interiors are reachable by map and on the intended walking routes. Test all six door pairs in both directions, the seamless Bridge, fast travel between rooms, a failed load, window views and recovery from a blocked spawn.
+Use the [existing visual upgrade and performance measurements](M1_PERF_BASELINE.md#visual-upgrade) as the starting point. The current build includes an HDR sky, animated sea, rigging, deck contact shading, local reflections and revised door materials. The close-range pass covers the fittings, instruments, boats and lighting below.
 
-### Milestone 3 — Complete discovery and interpretation
+- **Model the details visitors touch.** Refine recessed door panels, hinges, locks, signage, glazed windows, lifeboat covers and tackle. Bevel exposed edges and add engraved scales, needles and working mechanisms to bridge instruments. Check each fitting against the walking path and inspection camera.
+- **Give each material a distinct finish.** Use high-resolution maps for timber, enamel, brass, fabric and glass. Align grain with each piece of joinery. Keep caulked seams and plugs on deck boards. Limit wear to plausible handling marks, fine scratches and small variations in paint and varnish.
+- **Light the Marconi Room as the interior reference.** Test baked indirect light for day and night, soft contact shadows and daylight through the window. Balance tungsten fixtures and exposure across the doorway. Compare the results with the current lighting at the same camera positions.
+- **Make the work reusable.** Keep common materials, hardware, lamps and fittings in the Blender and Godot pipelines. Record real-world dimensions, texture scale, source credits and which contact maps need rebaking when geometry moves.
+- **Pass when** matched day and night captures of the Boat Deck, lifeboats, Bridge and both sides of the Marconi door show correct materials, convincing contact shadows and no visible clipping, flicker or floating fittings. Walk the route, operate the telegraph, use the door and return from orbit. Meet the performance target below before starting 2A.
 
+### Milestone 2A — Connect the exterior
+
+- Complete the forecastle, bow, A-Deck Promenade, well decks, stern, stair runs and Crow’s Nest. Fit railings, deck furniture, ventilation equipment, drainage channels, pipes and mooring gear to the hull. Reuse the Milestone 1.5 materials and fittings.
+- Match walking surfaces to the ship’s changing deck heights. Show every shortcut and deck change on the map, including the ascent and descent at the foremast.
+- **Pass when** visitors can travel bow to stern in both directions, reach and leave the lookout and return to each exterior waypoint by map. Check every stair landing and rail at eye level, then inspect the silhouette and level-of-detail changes through a full orbit.
+
+### Milestone 2B — Build the Grand Staircase and Café Parisien
+
+- Build the Grand Staircase first. Use carved oak, individual balusters, wrought iron, a translucent glass dome, the clock and cherub lamp to establish the standard for the larger interiors. Compare daylight through the dome with the evening lighting.
+- Apply that standard to Café Parisien, including woven wicker, ivy trellises, table settings and ocean views. Adapt verified geometry where suitable and build missing pieces in `build_interiors.py` and `build_hero_props.py`.
+- **Pass when** both spaces are reachable on foot and by map. Test both door pairs in both directions, inspect the staircase from each landing and verify that the dome, café windows and ocean follow day/night changes, including after orbit.
+
+### Milestone 2C — Complete the passenger and engineering spaces
+
+- Build the second-class library and stateroom, third-class General Room and cabin, and Boiler Room #6. Distinguish the spaces through construction, furniture, lighting and sound. Label shortcuts between rooms on different decks.
+- **Pass when** all seven interiors are reachable by map and on the intended walking routes. Test all six door pairs in both directions, the seamless Bridge, fast travel between rooms, failed loads, window views and recovery from a blocked spawn.
+
+### Milestone 3 — Bring life aboard and complete the historical stories
+
+- Dress the ship with luggage, deck chairs, folded blankets, newspapers, crockery and crew supplies. Animate clocks, instruments, flags and canvas. Introduce period-appropriate passengers and crew with ambient routines that leave paths, doors and interaction points clear.
 - Finish the 28 dossiers, media, seven interactions, class comparison, map guidance and Log filters. Add a second optional route comparing the Grand Staircase, library and General Room. Review evidence labels, captions and source credits.
-- **Pass when** every fact can be found from a reachable position, all seven activities can be tried, skipped and replayed, and the Log reaches 28 unique discoveries in any order. Verify the same route using keyboard controls and captions with audio muted.
+- **Pass when** every fact is reachable with characters present, all seven activities can be tried, skipped and replayed, and the Log reaches 28 unique discoveries in any order. Verify the same route using keyboard controls and captions with audio muted.
 
-### Milestone 4 — Polish and release
+### Milestone 4 — Cinematic polish, optimisation and release
 
+- Compare spectral ocean waves, bow spray, propeller wash and ship-light reflections with the existing sea shader. Test volumetric clouds, atmospheric scattering, light shafts and wind-driven funnel smoke in daylight and on the calm, moonless night. Keep effects that improve the view within the frame budget. Make subtle ship motion optional and disable it with reduced motion.
 - Finish room tones, surface footsteps, muffling, volume controls, atmospheric detail and night legibility. Use emissive surfaces for distant windows and reserve shadow-casting lights for nearby fixtures. Profile again after each major visual change.
 - **Pass when** a clean macOS export passes the checks below. Observe a new visitor taking the short tour without coaching. Record missed prompts, wrong turns and failed attempts to return, then adjust placement or instructions and repeat.
 
 ### Verification plan
 
-Run the relevant checks from Milestone 1 onward. The scripts below are planned deliverables.
+Run the relevant checks from Milestone 1 onward. Follow the [asset build order](../README.md#reproducible-asset-pipeline--verification) when regenerating geometry, textures or contact shading. The native capture script writes screenshots and a timing report to `build/visual-review/`.
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python tools/blender/align_exterior_model.py
 godot --headless --import
 godot --headless --script res://tests/run.gd
+godot --script res://tests/capture_m1_review.gd
+godot --script res://tests/capture_m15.gd -- --motion
 ```
 
 | Check | Acceptance criteria |
@@ -298,4 +335,5 @@ godot --headless --script res://tests/run.gd
 | Data and saves | Validate unique IDs, source and media links, zone/anchor pairs, travel destinations, route stops and interaction handlers. Test duplicate discovery, save migration, corrupt files, reset and relaunch. Require three facts and one interaction in M1, then 28 and seven in M3. |
 | Playable routes | Check capsule clearance, ground contact, line of sight and exits. Repeatedly open and dismiss panels, orbit from a room, change lighting and fast-travel. Confirm a single active camera, correct input focus, audio and safe return. |
 | Packaged macOS build | Include `data/*.json` and dynamically referenced media in the [export preset](https://docs.godotengine.org/en/stable/tutorials/export/exporting_projects.html#resource-options). Launch outside the source tree, open a dossier with a photo and diagram, play audio, save and relaunch. |
-| Performance | Target baseline — **Apple M6 Mac**, 1920 × 1080 internal resolution, Forward+ (SSAO, SSR, SSIL, 4K directional shadows, 4× MSAA, full-detail uncompressed lifeboats/davits and PBR textured interiors), release build. Target ≥60 FPS (ideally 90–120 FPS) with 95th-percentile frame time ≤16.7 ms during warmed-up walks, night orbit and the busiest interior. Record hardware, resolution, CPU/GPU time, draw calls, memory and cold door-load delays separately. Investigate regressions before increasing detail. |
+| Visual quality | Keep matched day and night views for each milestone. Inspect stationary frames and moving footage for texture seams, flicker, light leaks, abrupt detail changes and camera clipping. Review close-ups, room transitions and full-ship orbit. |
+| Performance | Target **Apple M6 Mac**, 1920 × 1080 internal resolution, Forward+ release build with SSAO, SSR, SSIL, 4K directional shadows and 8× MSAA. Sustain ≥60 FPS (ideally 90–120 FPS) with 95th-percentile frame time ≤16.7 ms during warmed-up walks, night orbit and the busiest interior. Record hardware, resolution, CPU/GPU time, draw calls, memory and cold door-load delays separately. Report fixed-camera measurements separately from traversal and transitions. Investigate regressions before increasing detail. |
