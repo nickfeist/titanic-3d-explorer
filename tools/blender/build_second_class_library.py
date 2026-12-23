@@ -22,8 +22,9 @@ Estimate: ceiling height (2.75 m), all colours, the promenade's fittings and
   lockf -k /tmp/titanic-m2c.lock blender --background --factory-startup \
       --python-exit-code 1 --python tools/blender/build_second_class_library.py [-- --quick]
 
-structure() builds the room. furniture() is empty for F08 to fill from
-parts_library.py. Both only add to the Kit, so either can be run alone.
+structure() builds the room. furniture() places the pieces in parts_library.py,
+which labels its own evidence. Add -- --colliders to list the furniture's
+collider boxes for the scene without baking.
 """
 import math
 import os
@@ -33,6 +34,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
+import parts_library
 from interior_kit import UP, Frame, Kit, V
 from interior_light import ROOT, finish
 from interior_parts import BRASS, GLOBE, PANE, REFLECT, beam, block, column, floor, globe_lamp, pilaster, sheet, spiral
@@ -56,6 +58,7 @@ DECK_LAMPS = [(s * 11.3, z) for s in (-1, 1) for z in (-3.925, -.445, 3.9)]
 
 SYC, MAH, WHITE, TEAK, CARPET = "Room_Sycamore", "Room_Mahogany", "Room_White", "Room_Teak", "Room_Wilton"
 D_SYC, D_MAH, D_WHITE, D_TEAK = "RoomV_Sycamore", "RoomV_Mahogany", "RoomV_White", "RoomV_Teak"
+CEILING, D_CEILING = "Room_CeilingWhite", "RoomV_CeilingWhite"
 STAIR = "Stair_Glass"
 # Light sources for the bake only. Real glass is clear in every pass.
 SOFT, SKY = "DaySoft", "DaySky"
@@ -404,32 +407,32 @@ def aft_wall(k):
 
 def ceiling(k):
     f = Frame((0, CEIL, 0), (1, 0, 0), (0, -1, 0), V(0, 0, 1))
-    k.rect(WHITE, f, -HX, HX, FWD, STEP)
-    k.rect(WHITE, f, -HX_AFT, HX_AFT, STEP, AFT)
+    k.rect(CEILING, f, -HX, HX, FWD, STEP)
+    k.rect(CEILING, f, -HX_AFT, HX_AFT, STEP, AFT)
     lines = [FWD] + BEAMS + [AFT]
     for z in BEAMS:
         half = HX if z < STEP + .01 else HX_AFT
-        beam(k, (-half, CEIL, z), (half, CEIL, z), CEIL - BEAM_LOW, .13, WHITE, "boxed")
+        beam(k, (-half, CEIL, z), (half, CEIL, z), CEIL - BEAM_LOW, .13, CEILING, "boxed")
     for z0, z1 in zip(lines, lines[1:]):
         cells = CELLS_FWD if z0 < STEP - .01 else CELLS_AFT
         for s in (-1, 1):
             for x0, x1 in zip(cells, cells[1:]):
                 a, b = sorted((s * x0, s * x1))
                 q = [(a + .13, z0 + .135), (b - .13, z0 + .135), (b - .13, z1 - .135), (a + .13, z1 - .135)]
-                k.sweep(D_WHITE, [f.at(*p) for p in q], [(-.032, 0), (-.032, .010), (-.018, .022), (.004, .024), (.016, .012), (.034, .009), (.034, 0)], f.n, True, .55)
+                k.sweep(D_CEILING, [f.at(*p) for p in q], [(-.032, 0), (-.032, .010), (-.018, .022), (.004, .024), (.016, .012), (.034, .009), (.034, 0)], f.n, True, .55)
                 if x1 not in (3.6, cells[-1]):
-                    beam(k, (s * x1, CEIL, z0 + .06), (s * x1, CEIL, z1 - .06), .115, .10, WHITE, "boxed")
-        beam(k, (0, CEIL, z0 + .06), (0, CEIL, z1 - .06), .115, .10, WHITE, "boxed")
+                    beam(k, (s * x1, CEIL, z0 + .06), (s * x1, CEIL, z1 - .06), .115, .10, CEILING, "boxed")
+        beam(k, (0, CEIL, z0 + .06), (0, CEIL, z1 - .06), .115, .10, CEILING, "boxed")
     # Deep carved girders over the two rows of columns.
     half = [(.150, 0), (.150, .085), (.162, .095), (.162, .112), (.146, .122), (.146, .186), (.156, .196), (.156, .210), (.142, .222), (.120, .238), (.120, .250)]
     for x in GIRDERS:
-        k.sweep(D_WHITE, [V(x, CEIL, FWD), V(x, CEIL, AFT)], half + [(-a, b) for a, b in reversed(half)], -UP, step=.40)
+        k.sweep(D_CEILING, [V(x, CEIL, FWD), V(x, CEIL, AFT)], half + [(-a, b) for a, b in reversed(half)], -UP, step=.40)
         for s in (-1, 1):
             g = Frame((x + s * .146, 0, 0), (0, 0, -s), (s, 0, 0))
             for i in range(84):
                 u = FWD + (AFT - FWD) * (i + .5) / 84
-                leaf(k, D_WHITE, g, u, CEIL - .183, 0, math.pi / 2, .056, .026, .014)
-                k.ball(D_WHITE, g.at(u + .0726, CEIL - .160, .002), .009, 6)
+                leaf(k, D_CEILING, g, u, CEIL - .183, 0, math.pi / 2, .056, .026, .014)
+                k.ball(D_CEILING, g.at(u + .0726, CEIL - .160, .002), .009, 6)
 
 
 def columns(k):
@@ -490,7 +493,7 @@ def bookcase(k):
             for i in range(1, 4):
                 y = j0 + (j1 - j0) * i / 4
                 block(k, D_MAH, f, (i0, i1), (y - .006, y + .006), (d - .018, d - .005), .002, .35)
-            k.rect(PANE, f, i0 - .01, i1 + .01, j0 - .01, j1 + .01, d - .016, layer=k.plain)
+            # No panes: the game's clear glass has no reflections and only lays a blue haze over the books.
         for s in (-1, 1):
             k.ball(BRASS, f.at(c + s * .035, 1.42, d + .008), .010, 8)
         # Cornice returned along both ends.
@@ -622,16 +625,26 @@ def structure(k):
 
 
 def furniture(k):
-    """F08: import parts_library and place the furniture, books and curtains here.
-    Return [(position, watts, radius)] for the table lamps."""
-    return []
+    """Furniture, curtains and books from parts_library.py. Returns the table lamps."""
+    return parts_library.furnish(k, WALLS, WINDOWS)
+
+
+def print_colliders():
+    """List the furniture for InteriorColliders in the scene. Boxes only: centre, size."""
+    flat = [f"{v:g}" for box in parts_library.SOLIDS for part in box for v in part]
+    print(f"[second_class_library] {len(parts_library.SOLIDS)} furniture boxes: " + ", ".join(flat))
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    carpet_texture()
     k = Kit(1911)
     lights = structure(k) + furniture(k)
+    print_colliders()
+    if "--colliders" in sys.argv:
+        return
+    carpet_texture()
+    parts_library.diaper_texture()
+    parts_library.books_texture()
     # Lamps this close to a white coffer throw rare, very bright bounces, which bake as
     # specks on dark wood. finish() keeps these scene settings.
     cycles = bpy.context.scene.cycles
@@ -639,7 +652,7 @@ def main():
     cycles.caustics_reflective = cycles.caustics_refractive = False
     clear = {GLOBE: 0, PANE: 0}
     finish(k, "second_class_library", {SOFT: 26.0, SKY: 14.0, STAIR: .30}, (lights, {**clear, STAIR: .45}),
-           {**REFLECT, "Room_DeckPine": .30, "Room_Wilton": .18, "Room_Mahogany": .10}, scale=(.55, .8))
+           {**REFLECT, **parts_library.REFLECT, "Room_CeilingWhite": .82, "Room_DeckPine": .30, "Room_Wilton": .18, "Room_Mahogany": .10}, scale=(.85, .8))
 
 
 if __name__ == "__main__":
