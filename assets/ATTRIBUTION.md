@@ -76,6 +76,10 @@ The Grand Staircase and Café Parisien interiors, their furniture, carvings, iro
 
 The hull, bunkers, boilers, furnaces, uptakes and passages are original procedural geometry built with Blender 5.3.1 in `build_boiler_room.py`, which also generates `boiler_room_light.png`. No photograph, plan or outside model is bundled.
 
+## Milestone 2C General Room
+
+The third-class General Room, its furniture, piano and clock are original procedural reconstructions built with Blender 5.3.1 in `build_third_class_general_room.py`, after the illustration in *The Shipbuilder*, Midsummer 1911 (Fig. 119, not bundled). The script also draws `general_room_papers.png` and bakes `third_class_general_room_light.png`. The two multilingual notices, three posters, sheet music and newspaper on that sheet are original drawings for this project. They copy no historical notice, poster, tune or newspaper, and the notices are marked as reconstructions.
+
 ## Milestone 2C second-class library
 
 The library, its bookcase, carving and promenade are original procedural reconstructions built with Blender 5.3.1 in `build_second_class_library.py`. The same script generates `library_wilton.png`, an original leaf pattern in estimated colours that copies no historical carpet, and `second_class_library_light.png`. The promenade planks reuse the credited Dark Wood texture. Photographs of *Olympic* and *The Shipbuilder* (1911) were consulted for shapes only, and none is included.

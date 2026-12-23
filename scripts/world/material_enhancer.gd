@@ -65,6 +65,8 @@ const ROOM_FINISHES := {
 	"Dado": {"tint": Vector3(0.105, 0.042, 0.026), "roughness": 1.05, "finish": Vector4(0, 1, 0, 0)},
 	"Teak": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.27, 0.142, 0.060), "roughness": 1.0, "finish": Vector4(0, 0, 0, 1)},
 	"PatternTile": {"diffuse": "res://assets/textures/pattern_tile.png", "repeat": Vector2(2.3, 1.16) / 3.6, "roughness": 0.42},
+	"PianoCase": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.085, 0.034, 0.018), "roughness": 0.55, "finish": Vector4(0, 0, 0, 1)},
+	"Paper": {"diffuse": "res://assets/textures/general_room_papers.png", "roughness": 0.72},
 
 
 	# --- 2C Third-class cabin ---
