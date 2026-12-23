@@ -16,7 +16,8 @@ var sources_by_id: Dictionary = {}
 var load_errors: Array[String] = []
 
 
-func _ready() -> void:
+## Not _ready(): GameState gets that first, and would drop every saved discovery as unknown.
+func _init() -> void:
 	reload_all()
 
 
