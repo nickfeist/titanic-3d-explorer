@@ -71,3 +71,7 @@ The Grand Staircase and Café Parisien interiors, their furniture, carvings, iro
 ## Milestone 2C shared finishes
 
 `build_interior_textures.py` generates `sycamore.png`, `wilton.png`, `tapestry.png`, `silk.png`, `cabin_carpet.png`, `floral.png`, `pattern_tile.png`, `salmon_lino.png`, `boiler_plate.png`, `chequer_plate.png`, `chequer_plate_normal.png`, `coal.png` and `coal_normal.png`. They are original patterns with estimated colours, and copy no historical textile. Mahogany and teak reuse the credited Dark Wood texture.
+
+## Milestone 2C Boiler Room 6
+
+The hull, bunkers, boilers, furnaces, uptakes and passages are original procedural geometry built with Blender 5.3.1 in `build_boiler_room.py`, which also generates `boiler_room_light.png`. No photograph, plan or outside model is bundled.
