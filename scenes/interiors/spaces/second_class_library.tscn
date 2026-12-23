@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/second_class_library.glb" id="mesh"]
 [ext_resource type="Texture2D" path="res://assets/textures/second_class_library_light.png" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/stories/second_class.tscn" id="stories_second_class"]
+[ext_resource type="PackedScene" path="res://scenes/life/second_class_library.tscn" id="life_second_class_library"]
 
 [node name="Library" type="Node3D" groups=["room_space"]]
 
@@ -161,3 +163,7 @@ position = Vector3(1.25, 0.45, -0.35)
 
 [node name="CameraPose" type="Marker3D" parent="LibraryHotspot"]
 position = Vector3(1.55, 0.68, 2.32)
+
+[node name="Stories" parent="." instance=ExtResource("stories_second_class")]
+
+[node name="Life" parent="." instance=ExtResource("life_second_class_library")]

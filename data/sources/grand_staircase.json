@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "set": "grand_staircase",
+  "sources": [
+    {
+      "id": "et_clock_debate",
+      "title": "“Honor and Glory Clock Not Installed?”",
+      "author": "Encyclopedia Titanica community discussion",
+      "year": null,
+      "url": "https://encyclopedia-titanica.org/community/threads/honor-and-glory-clock-not-installed.59948",
+      "reference": "Secondary discussion of the recollection attributed to the carver, Charles Wilson"
+    },
+    {
+      "id": "olympic_staircase_1911",
+      "title": "Olympic's 1st Class Grand Staircase, Boat Deck Level",
+      "author": "William H. Rau, 1911 (Wikimedia Commons)",
+      "year": 1911,
+      "url": "https://commons.wikimedia.org/wiki/Category:Grand_staircase_of_the_Olympic_(ship,_1911)",
+      "reference": "Photographs of the sister ship Olympic, not Titanic"
+    }
+  ]
+}

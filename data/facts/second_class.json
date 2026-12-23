@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "set": "second_class",
+  "facts": [
+    {
+      "id": "second_class_library_sunday",
+      "title": "The Library on Sunday Afternoon",
+      "zone": "second_class",
+      "category": "daily life",
+      "anchor_id": "second_class_library_bookcase",
+      "prompt_question": "Who used this library?",
+      "prompt_action": "Inspect bookcase",
+      "headline_stat": "C-Deck • 40 by 58 ft • Second-class berths from $65 in America",
+      "summary": "On the afternoon of April 14, 1912, cold weather on deck filled the second-class library. Lawrence Beesley was there, and described it in the book he published that year.",
+      "body": "Beesley remembered armchairs, lounges and small tables, writing desks along the walls, and white fluted columns. The library steward was handing out baggage declaration forms for arrival in the United States. Outside the windows, children played in the covered corridor.\n\nA White Star rate card gives second-class prices for Olympic and Titanic. For an April crossing from Southampton, it lists $65 or $67.50 for each adult. Beesley's cabin, D56, appears as an inside room with two berths, at $65. The card covers only tickets bought in America, so it may not show what he paid.",
+      "did_you_know": "Beesley wrote that the library's shelves were glass-cased. The bookcase here is shown without its glass.",
+      "source_ids": [
+        "beesley_1912",
+        "ws_second_class_rates_1912",
+        "shipbuilder_1911_accommodation",
+        "olympic_library_1911"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The story and prices come from 1912 sources. The room you see largely follows pictures of Olympic's library, not Titanic's. Beesley recalled a mahogany finish. The Shipbuilder (1911) describes sycamore panelling above a mahogany dado, and this room follows it. The archive that published the rate card dates it to January 1912.",
+      "archival_image": "res://assets/media/archival/second_class_library_plate.png",
+      "archival_caption": "Modern drawing after a photograph of the library aboard Olympic. It does not show Titanic.",
+      "archival_alt": "Drawing of a tall bookcase between two white fluted columns, with two green chairs at a small round table.",
+      "blueprint_diagram": "res://assets/media/blueprints/second_class_rates.png",
+      "blueprint_alt": "Modern chart of the rate card. Outside rooms on D-Deck cost $67.50 for each adult. Inside rooms on D-Deck and all listed rooms on E-Deck and F-Deck cost $65.",
+      "interaction_id": ""
+    }
+  ]
+}

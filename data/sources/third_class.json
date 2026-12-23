@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "set": "third_class",
+  "sources": [
+    {
+      "id": "shipbuilder_1911_plans",
+      "title": "The White Star Liners Olympic and Titanic: Deck Plans",
+      "author": "The Shipbuilder, special number (GG Archives)",
+      "year": 1911,
+      "url": "https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-10-Design-SpecialPlates.html",
+      "reference": "Plate 4b, the Shelter Deck (C) plan, shows the library and the General Room"
+    },
+    {
+      "id": "titanicpiano_general_room",
+      "title": "Titanic's Third Class Piano and General Room",
+      "author": "Rebekah Maxner, Titanic Piano",
+      "year": 2012,
+      "url": "https://titanicpiano.blog/2012/04/06/titanics-third-class-piano-and-general-room/",
+      "reference": "Secondary source for the piano and its place against the forward wall"
+    },
+    {
+      "id": "titanicpiano_third_class_music",
+      "title": "Titanic's Third Class Music",
+      "author": "Rebekah Maxner, Titanic Piano",
+      "year": 2012,
+      "url": "https://titanicpiano.blog/2012/04/13/titanics-third-class-music/",
+      "reference": "Secondary source that quotes 1912 letters by Eugene Daly and Gershon Cohen"
+    },
+    {
+      "id": "bot_inq_crew_passengers",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Crew and Passengers",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepCrewpax.php",
+      "reference": "Counts 706 third-class passengers, about 410 of them described as foreigners"
+    },
+    {
+      "id": "bot_inq_general_room",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Decks and Accommodation",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php",
+      "reference": "The passage that places the third-class General Room on B-Deck"
+    }
+  ]
+}

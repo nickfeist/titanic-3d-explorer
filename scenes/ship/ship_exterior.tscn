@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/exterior/titanic_exterior.glb" id="1_ext"]
 [ext_resource type="Script" path="res://scripts/world/deck_collider_builder.gd" id="2_col"]
@@ -9,6 +9,19 @@
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="7_door"]
 [ext_resource type="PackedScene" path="res://assets/models/props/boat_deck_details.glb" id="8_details"]
 [ext_resource type="PackedScene" path="res://assets/models/props/ship_detail.glb" id="9_trim"]
+[ext_resource type="PackedScene" path="res://scenes/stories/bow.tscn" id="stories_bow"]
+[ext_resource type="PackedScene" path="res://scenes/stories/crows_nest.tscn" id="stories_crows_nest"]
+[ext_resource type="PackedScene" path="res://scenes/stories/bridge.tscn" id="stories_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/stories/promenade.tscn" id="stories_promenade"]
+[ext_resource type="PackedScene" path="res://scenes/stories/boat_deck.tscn" id="stories_boat_deck"]
+[ext_resource type="PackedScene" path="res://scenes/stories/fourth_funnel.tscn" id="stories_fourth_funnel"]
+[ext_resource type="PackedScene" path="res://scenes/stories/stern.tscn" id="stories_stern"]
+[ext_resource type="PackedScene" path="res://scenes/life/bow.tscn" id="life_bow"]
+[ext_resource type="PackedScene" path="res://scenes/life/crows_nest.tscn" id="life_crows_nest"]
+[ext_resource type="PackedScene" path="res://scenes/life/bridge.tscn" id="life_bridge"]
+[ext_resource type="PackedScene" path="res://scenes/life/promenade.tscn" id="life_promenade"]
+[ext_resource type="PackedScene" path="res://scenes/life/boat_deck.tscn" id="life_boat_deck"]
+[ext_resource type="PackedScene" path="res://scenes/life/stern.tscn" id="life_stern"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_bridge_zone"]
 size = Vector3(23.0, 3.4, 4.6)
@@ -454,3 +467,33 @@ light_specular = 0.18
 light_size = 0.08
 light_cull_mask = 1
 omni_range = 5.0
+
+[node name="Stories" type="Node3D" parent="."]
+
+[node name="Bow" parent="Stories" instance=ExtResource("stories_bow")]
+
+[node name="CrowsNest" parent="Stories" instance=ExtResource("stories_crows_nest")]
+
+[node name="Bridge" parent="Stories" instance=ExtResource("stories_bridge")]
+
+[node name="Promenade" parent="Stories" instance=ExtResource("stories_promenade")]
+
+[node name="BoatDeck" parent="Stories" instance=ExtResource("stories_boat_deck")]
+
+[node name="FourthFunnel" parent="Stories" instance=ExtResource("stories_fourth_funnel")]
+
+[node name="Stern" parent="Stories" instance=ExtResource("stories_stern")]
+
+[node name="Life" type="Node3D" parent="."]
+
+[node name="Bow" parent="Life" instance=ExtResource("life_bow")]
+
+[node name="CrowsNest" parent="Life" instance=ExtResource("life_crows_nest")]
+
+[node name="Bridge" parent="Life" instance=ExtResource("life_bridge")]
+
+[node name="Promenade" parent="Life" instance=ExtResource("life_promenade")]
+
+[node name="BoatDeck" parent="Life" instance=ExtResource("life_boat_deck")]
+
+[node name="Stern" parent="Life" instance=ExtResource("life_stern")]
