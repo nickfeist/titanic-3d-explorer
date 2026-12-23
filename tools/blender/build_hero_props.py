@@ -613,9 +613,13 @@ def build_boat_deck_details():
                         name="ADeckCompanionwayDoor_Stbd", facing='+X')
 
     # 1c. First-class entrance to the Grand Staircase, and the A-Deck door to the aft staircase
-    fittings.panel_door((5.5, 17.782, -45.98), False, add_bevel_box, add_cyl,
+    fittings.panel_door((5.5, 17.776, -45.53), False, add_bevel_box, add_cyl,
                         m_mahogany, m_white, m_brass, m_glass, m_iron,
                         name="GrandStaircaseDoor", facing='+X')
+    # Closed door in the aft end of the entrance house, to the lounge corridor (est.).
+    fittings.panel_door((0, 17.73, -41.53), False, add_bevel_box, add_cyl,
+                        m_mahogany, m_white, m_brass, m_glass, m_iron,
+                        name="EntranceHouseAftDoor", facing='+Z')
     fittings.panel_door((8.93, 14.783, 18.26), False, add_bevel_box, add_cyl,
                         m_mahogany, m_white, m_brass, m_glass, m_iron,
                         name="AftStaircaseDoor", facing='+X')
@@ -625,7 +629,7 @@ def build_boat_deck_details():
         for i in range(5):
             if side == 1 and i == 2:
                 continue  # The door stands here.
-            wz, wy = -49.08 + 1.55 * i, 19.285 - .0175 * i
+            wz, wy = -48.63 + 1.55 * i, 19.285 - .0175 * i
             for k in (-1, 1):
                 add_bevel_box("SashStile", (.07, 1.53, .075), (side * 5.545, wy, wz + k * .478), m_white)
             add_bevel_box("SashHead", (.09, .1, 1.09), (side * 5.552, wy + .735, wz), m_white)
@@ -633,7 +637,7 @@ def build_boat_deck_details():
             for k in (-1, 0, 1):
                 add_bevel_box("SashBar", (.036, .37 if k else 1.4, .03), (side * 5.535, wy + (.51 if k else 0), wz + k * .22), m_white)
         add_bevel_box("HouseCornice", (.1, .09, 8.1), (side * 5.55, 20.275, -45.53), m_white, bevel_w=.03)
-        for za, zb in ([(-49.53, -46.64), (-45.32, -41.53)] if side == 1 else [(-49.53, -41.53)]):
+        for za, zb in ([(-49.53, -46.19), (-44.87, -41.53)] if side == 1 else [(-49.53, -41.53)]):
             # Follow the sheer, so the plinth neither floats nor sinks.
             slope = math.atan(.0125)
             add_bevel_box("HousePlinth", (.05, .16, zb - za), (side * 5.52, 17.84 - .0125 * ((za + zb) / 2 + 45.53), (za + zb) / 2),
@@ -648,8 +652,8 @@ def build_boat_deck_details():
         (2.646, 19.95, -52.9, '+X'),
         (9.54, 17.05, -51.90, '+X'),
         (9.54, 17.05, -53.56, '+X'),
-        (5.546, 19.87, -45.08, '+X'),
-        (5.546, 19.87, -46.88, '+X'),
+        (5.546, 19.87, -44.69, '+X'),
+        (5.546, 19.87, -46.37, '+X'),
         (8.976, 17.19, 18.26, '+X'),
         (10.25, 17.72, -77.56, '-Z'),
         (-10.25, 17.72, -77.56, '-Z'),

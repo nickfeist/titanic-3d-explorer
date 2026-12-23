@@ -169,7 +169,7 @@ interior_target = false
 render_layer = 1
 
 [node name="GrandStaircaseDoor" type="Node3D" parent="InteriorDoorPortals"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.577, 17.782, -45.98)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.577, 17.776, -45.53)
 script = ExtResource("7_door")
 portal_id = "grand_staircase_boat_deck_door"
 destination_zone = "grand_staircase"

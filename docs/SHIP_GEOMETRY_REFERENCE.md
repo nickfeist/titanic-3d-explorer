@@ -31,7 +31,7 @@ Authoritative spatial reference for the aligned exterior model (`assets/models/e
 | `bridge` | `[4.6, 18.42, -74.3]` | `75.0` | `bridge_sheltered` |
 | `boat_deck` | `[8.1, 18.08, -62.5]` | `18.0` | `exterior` |
 | `marconi_room` | `[0.0, 0.05, 1.55]` (interior local) | `0.0` | `marconi_interior` |
-| `grand_staircase` | `[4.3, 2.93, -0.45]` (interior local) | `90.0` | `grand_staircase` |
+| `grand_staircase` | `[4.3, 2.93, 0.0]` (interior local) | `90.0` | `grand_staircase` |
 | `cafe_parisien` | `[0.0, 0.05, -11.4]` (interior local) | `180.0` | `cafe_parisien` |
 | `promenade` | `[11.8, 14.80, -14.0]` | `180.0` | `exterior` |
 | `stern` | `[4.5, 13.15, 113.5]` | `172.0` | `exterior` |
@@ -42,7 +42,7 @@ Authoritative spatial reference for the aligned exterior model (`assets/models/e
 The ladder from the Crow's Nest lands at `[3.6, 10.47, -89.6]` on the Forward Well Deck.
 
 Exterior return for `marconi_room`: `[4.2, 17.88, -52.0]`, yaw `-90.0°` (door at `[2.737, 17.87, -52.0]`).
-Exterior return for `grand_staircase`: `[7.0, 17.8, -45.98]`, yaw `-90.0°` (door at `[5.577, 17.782, -45.98]`).
+Exterior return for `grand_staircase`: `[7.0, 17.8, -45.53]`, yaw `-90.0°` (door at `[5.577, 17.776, -45.53]`).
 Exterior return for `cafe_parisien`: `[10.6, 14.80, 18.26]` on A-Deck, yaw `-90.0°` (door at `[9.007, 14.783, 18.26]`).
 Exterior return for `second_class`: `[4.4, 17.80, 66.0]`, yaw `-90.0°` (door at `[2.977, 17.75, 66.0]`, in the entrance house).
 Exterior return for `third_class`: `[3.6, 9.97, 100.9]` on the Aft Well Deck, yaw `0.0°` (door at `[3.6, 9.92, 102.403]`).
@@ -70,7 +70,7 @@ The stair direction and step counts come from later published accounts, not a pr
 - **Wheelhouse Core:** `X ∈ [-3.55, +3.55]`, `Z ∈ [-75.66, -72.06]`
 - **Officers' Quarters:** `X ∈ [-6.62, +6.62]`, `Z ∈ [-72.23, -53.87]`
 - **Marconi Wireless Room house:** `X ∈ [-2.6, +2.6]`, `Z ∈ [-54.0, -50.0]`
-- **Grand Staircase entrance house & dome:** `X ∈ [-5.5, +5.5]`, `Z ∈ [-49.53, -41.53]`. Imported from `grandStaircase.glb` (entrance and dome only).
+- **Grand Staircase entrance house & dome:** `X ∈ [-5.5, +5.5]`, `Z ∈ [-49.53, -41.53]`. Imported from `grandStaircase.glb` (entrance and dome only). The five window bays are 1.55 m apart, centred on `Z = -45.53`, where the starboard door stands. The source has them 0.45 m farther forward, with the first pane touching the corner. It also leaves a bare `1.6 × 2.2 m` opening in each end wall. `fit_entrance_house()` corrects both, and the aft end has a closed door.
 - **Starboard Engine Telegraph:** center `(4.35, 19.06, -74.9)`; **Binnacle Compass:** `(6.2, 19.0, -75.0)`
 - **Second-class entrance house:** `X ∈ [-2.9, +2.9]`, `Z ∈ [63, 71]`, at the 1911 plan position, about 5.8 m wide. Built in `build_ship_detail.py`. Two cowl vents stand beside it near `X = ±4.0`, `Z = 68.5..70.5`. They have no colliders, because blocking them would also close the walkway at `X = ±3.35`.
 - **Gymnasium House (starboard):** `X ∈ [2.38, 10.62]`, `Z ∈ [-40.15, -30.41]`
@@ -104,15 +104,15 @@ Built in both `tools/blender/build_ship_detail.py` (visual) and `scripts/world/d
 
 1. **Forecastle ↔ Forward Well Deck:** `X = ±7.40`, `Z = -96.55 → -91.68`, `Y = 13.64 → 10.55` (width `1.50 m`)
 2. **Forward Well Deck ↔ Forward A-Deck Brow (U-switchback):**
-   - Lower: `X = ±9.50`, `Z = -81.50 → -85.25`, `Y = 10.16 → 12.95`
-   - Landing: `X = ±8.625`, `Z = -85.85`, `Y = 12.95`
-   - Upper: `X = ±7.75`, `Z = -85.25 → -80.65`, `Y = 12.95 → 15.72`
+   - Lower: `X = ±9.42`, `Z = -82.65 → -85.55`, `Y = 10.20 → 12.25`
+   - Landing: `X = ±8.55`, `Z = -86.15`, `Y = 12.25`
+   - Upper: `X = ±7.75`, `Z = -85.55 → -80.65`, `Y = 12.25 → 15.72`
 3. **Boat Deck Aft ↔ Aft A-Deck Terrace:** `X = ±6.80`, `Z = 75.65 → 80.32`, `Y = 17.86 → 15.04` (width `1.70 m`)
 4. **Aft A-Deck Terrace ↔ Aft Well Deck (U-switchback):**
-   - Upper: `X = ±9.00`, `Z = 86.75 → 91.25`, `Y = 15.15 → 12.40`
-   - Landing: `X = ±10.175`, `Z = 91.90`, `Y = 12.40`
-   - Lower: `X = ±11.30`, `Z = 91.25 → 87.30`, `Y = 12.40 → 9.64`. The ramp collider stops at `Z = 87.50`
-   - On both switchbacks, the rail colliders stop 0.25–0.30 m short of the lowest step. The bulkhead is so close that a visitor could not step off otherwise.
+   - Upper: `X = ±9.00`, `Z = 86.75 → 91.60`, `Y = 15.15 → 11.70`
+   - Landing: `X = ±10.175`, `Z = 92.25`, `Y = 11.70`
+   - Lower: `X = ±11.30`, `Z = 91.60 → 88.67`, `Y = 11.70 → 9.66`
+   - On both switchbacks the lower flight is the shorter one, which leaves about 2 m between its foot and the bulkhead. Keep the landing above `Y = 11.6` (aft) and `12.2` (forward), so a visitor can walk under the upper flight.
 5. **Aft Well Deck ↔ Poop Deck:** `X = ±9.60`, `Z = 97.88 → 102.65`, `Y = 9.85 → 12.81` (width `1.50 m`)
 6. **Poop Deck ↔ Docking Bridge:** `X = ±5.20`, `Z = 118.88 → 123.08`, `Y = 13.34 → 16.52` (width `1.10 m`)
 

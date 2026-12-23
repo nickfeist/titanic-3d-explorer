@@ -237,15 +237,42 @@ def fix_lifeboat_placements(lifeboat_objs, house_objs):
     print(f"[align_exterior_model] Verified 0 overlaps across {len(boat_boxes)} lifeboats/collapsibles and deckhouses.")
 
 
-def open_entrance_doorway(obj):
-    """Clear the third starboard window of the entrance house for its door, and
-    use the deckhouse finishes so paint and night glow match its neighbours."""
+def fit_entrance_house(obj):
+    """Centre the entrance house's windows, clear the middle one on the starboard side
+    for its door, close the bare openings in its end walls, and use the deckhouse
+    finishes so paint and night glow match its neighbours."""
     mw = obj.matrix_world
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     # Source frame: +X bow, +Y port, so ship X = -y and ship Z = -x.
+    # The source sets the row 0.45 m too far forward: its first pane touches the corner.
+    row = set()
+    for f in bm.faces:
+        at = [mw @ v.co for v in f.verts]
+        if all(5.499 < abs(p.y) < 5.6 for p in at) and max(p.x for p in at) - min(p.x for p in at) < 1.1 and max(p.z for p in at) - min(p.z for p in at) < 1.5:
+            row.update(f.verts)
+    to_source = mw.inverted()
+    for v in row:
+        v.co = to_source @ (mw @ v.co - Vector((.45, 0, 0)))
+    # The doorways at each end have no doors in the source, and show an empty house. The
+    # aft one gets a door in build_hero_props.py. The staircase clock backs on to the other.
+    layer = bm.loops.layers.uv.active
+    for plane, sign in ((49.53, 1), (41.53, -1)):
+        near = lambda p: abs(p.x - plane) < .02
+        wall = max((f for f in bm.faces if all(near(mw @ v.co) for v in f.verts) and abs((mw.to_3x3() @ f.normal).x) > .9), key=lambda f: f.calc_area())
+        foot = min((mw @ v.co).z for f in bm.faces for v in f.verts if near(mw @ v.co))
+        a, b, c = [(mw @ l.vert.co, l[layer].uv.copy()) for l in wall.loops[:3]]
+        grid = Matrix(((a[0].y, a[0].z, 1), (b[0].y, b[0].z, 1), (c[0].y, c[0].z, 1))).inverted()
+        spots = [Vector((plane, y, z)) for y, z in ((-.8, foot), (.8, foot), (.8, foot + 2.2), (-.8, foot + 2.2))]
+        patch = bm.faces.new([bm.verts.new(to_source @ p) for p in (spots if sign > 0 else spots[::-1])])
+        patch.material_index = wall.material_index
+        for l in patch.loops:
+            p = mw @ l.vert.co
+            w = Vector((p.y, p.z, 1)) @ grid
+            l[layer].uv = a[1] * w.x + b[1] * w.y + c[1] * w.z
+    bm.normal_update()
     doomed = [f for f in bm.faces if all(
-        -(mw @ v.co).y > 5.499 and -46.55 < -(mw @ v.co).x < -45.40 for v in f.verts)]
+        -(mw @ v.co).y > 5.499 and -46.10 < -(mw @ v.co).x < -44.95 for v in f.verts)]
     if not doomed:
         raise AssertionError("Entrance house window not found; the source model has changed.")
     bmesh.ops.delete(bm, geom=doomed, context="FACES")
@@ -333,7 +360,7 @@ def build_kantlex():
                     bpy.data.objects.remove(o, do_unlink=True)
                     continue
                 if staircase_part and "entrance" in lname:
-                    open_entrance_doorway(o)
+                    fit_entrance_house(o)
                 if any(s in lname for s in skip_substrings):
                     bpy.data.objects.remove(o, do_unlink=True)
                     continue

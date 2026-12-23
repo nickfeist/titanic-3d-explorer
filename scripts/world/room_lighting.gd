@@ -33,6 +33,9 @@ const LIVELY_FIRES := 2
 ## Reflect the room itself, from its probes, instead of the sky. Off by default,
 ## because it changes every polished finish: compare captures by day and night first.
 @export var local_reflections: bool = false
+## Strength of each probe's reflection, in the order of probe_centers. Lower it where polished
+## metal faces only bright paint, and would mirror it as a flat, pale disc.
+@export var probe_intensities := PackedFloat32Array()
 
 @export_group("Rooms without daylight")
 ## From 0 to 1, hold this day/night blend whatever the time, keep the lamps at
@@ -164,9 +167,11 @@ func apply(t: float) -> void:
 	if fixed_blend >= 0.0 or local_reflections:
 		# Cameras skip a probe whose own layer they do not draw, and the shine on
 		# every metal then falls back to the sky. Probes are added after collect().
-		for probe in get_parent().get_children():
-			if probe is ReflectionProbe:
-				probe.layers = probe.reflection_mask
+		var probes := get_parent().get_children().filter(func(node: Node) -> bool: return node is ReflectionProbe)
+		for i in probes.size():
+			probes[i].layers = probes[i].reflection_mask
+			if i < probe_intensities.size():
+				probes[i].intensity = probe_intensities[i]
 	for light in _lights:
 		light.light_energy = lerpf(light.get_meta("day_energy"), light.get_meta("night_energy"), t)
 		light.visible = light.light_energy > 0.001

@@ -165,7 +165,7 @@ subdivisions = 96
 wake_enabled = false
 
 [node name="StaircaseExitDoor" type="Node3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.275, 2.88, -0.45)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.275, 2.88, 0)
 script = ExtResource("3_door")
 portal_id = "grand_staircase_exit_door"
 destination_zone = "boat_deck"

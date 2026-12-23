@@ -7,7 +7,7 @@ extends SceneTree
 
 const DECK := [
 	["entrance_house", Vector3(8.6, 17.80, -41.5), 40, 2],
-	["entrance_door", Vector3(8.0, 17.80, -45.98), 90, -4],
+	["entrance_door", Vector3(8.0, 17.80, -45.53), 90, -4],
 	["dome_outside", Vector3(9.5, 17.80, -50.5), 125, 12],
 	["cafe_deck_door", Vector3(11.2, 14.80, 18.26), 90, -4],
 ]
@@ -21,7 +21,7 @@ const ROOMS := {
 		["foyer_corner", Vector3(4.2, 0.05, 5.6), 38, -4],
 		["rope", Vector3(2.7, 0.05, 1.6), 0, -20],
 		["dome_below", Vector3(0.0, 1.90, -2.9), 180, 52],
-		["exit_door", Vector3(3.2, 2.93, -0.45), -90, -4],
+		["exit_door", Vector3(3.2, 2.93, 0.0), -90, -4],
 	],
 	"cafe_parisien": [
 		["from_door", Vector3(0.0, 0.05, -11.4), 180, -6],

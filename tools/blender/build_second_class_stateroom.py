@@ -111,7 +111,7 @@ def shell():
     for f, u0, u1 in ((INNER, -AFT, -FWD), (FORE, IN, HULL), (BACK, -OUT, -IN), (OUTER, ALLEY, AFT), (PASSAGE, -HULL, -OUT)):
         k.rect(PAINT, f, u0, u1, 0, CEIL)
     sheet(k, PAINT, SIDE, FWD, ALLEY, 0, CEIL, [port_hole(*PORT)])
-    porthole(k, SIDE, *PORT, PORT_R, .20, PAINT, PAINT, BRASS)
+    porthole(k, SIDE, *PORT, PORT_R, .20, PAINT, PAINT, "RoomV_DullBrass")
 
     d0, d1 = -DOOR_Z - .475, -DOOR_Z + .475
     trim(INNER, -AFT, -FWD, ((None, -SCREEN - .02), (-SCREEN + .02, d0), (d1, None)), False)
