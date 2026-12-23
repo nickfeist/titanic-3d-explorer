@@ -71,8 +71,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 					break
 			Input.action_release("move_forward")
 			await suite._physics(8)
-			# The deck collider itself dips 7 cm at X = -3.35, Z = 66.69.
-			if left > 0.0 or off > 0.05 or drop > 0.09:
+			if left > 0.0 or off > 0.05 or drop > 0.03:
 				troubles.append("%s to %s: %.2f m short, %.2f m aside, %.2f m off the deck" % [from, to, left, off, drop])
 	suite._assert(troubles.is_empty(), "All six lanes round the second-class house are clear %s" % [troubles])
 

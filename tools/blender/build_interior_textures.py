@@ -21,7 +21,7 @@ import bpy
 import numpy as np
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "textures"))
-SIZES = {"wilton": 3.0, "tapestry": 1.2, "silk": .36, "cabin_carpet": 1.8, "floral": .9,
+SIZES = {"tapestry": 1.2, "silk": .36, "cabin_carpet": 1.8, "floral": .9,
          "pattern_tile": 3.6, "salmon_lino": 2.4, "boiler_plate": 2.4, "chequer_plate": .48, "coal": .9}
 
 
@@ -159,41 +159,6 @@ def sycamore():
     fleck = np.clip(noise(shape, (170, 512), 6) - .66, 0, 1)
     tone = 1 + .034 * lines + .030 * bars - .22 * fleck + .015 * drift
     save("sycamore", rgb("cfae7e") * np.stack([tone, tone ** 1.25, tone ** 1.7], -1))
-
-
-def wilton():
-    """Close-set medallions and sprigs in a half-drop, 0.37 m apart."""
-    ground, moss, buff, rust, ink = rgb("3f4a35"), rgb("5a633f"), rgb("94835a"), rgb("7a4632"), rgb("29301f")
-    c, step = Cloth(2048, ground), 1 / 8
-
-    def medallion(x, y, w):
-        r, a = np.hypot(x, y), np.arctan2(y, x)
-        out = []
-        for k in range(8):
-            body, rib = leaf(x, y, w, (.3 * math.cos(k * math.pi / 4), .3 * math.sin(k * math.pi / 4)), .72 if k % 2 else .55, .15, k * math.pi / 4)
-            out += [(body, moss if k % 2 else buff * .82), (rib, ink)]
-        out += [(soft(.42 * (1 - .13 * np.abs(np.sin(a * 4))) - r, w), ink), (soft(.38 * (1 - .13 * np.abs(np.sin(a * 4))) - r, w), rust),
-                (soft(.22 - r, w), buff), (soft(.15 - r, w), rust * .7), (soft(.06 - r, w), buff)]
-        return out
-
-    def sprig(x, y, w):
-        out = []
-        for k in range(4):
-            body, _ = leaf(x, y, w, (0, 0), .95, .15, k * math.pi / 2 + math.pi / 4)
-            out.append((body, moss))
-            out.append((soft(.12 - np.hypot(x - .8 * math.cos(k * math.pi / 2), y - .8 * math.sin(k * math.pi / 2)), w), rust))
-        return out + [(soft(.2 - np.hypot(x, y), w), buff * .9), (soft(.1 - np.hypot(x, y), w), ink)]
-
-    for i in range(8):
-        for j in range(8):
-            cx, cy = (i + .5 * (j % 2)) * step, j * step
-            c.motif(cx % 1, cy, .056, 0 if (i + j) % 2 else math.pi / 8, medallion)
-            c.motif((cx + step / 2) % 1, cy, .034, 0, sprig)
-            c.motif((cx + step / 2) % 1, (cy + step / 2) % 1, .017, math.pi / 4, sprig)
-            c.motif(cx % 1, (cy + step / 2) % 1, .017, math.pi / 4, sprig)
-            c.motif((cx + step / 4) % 1, (cy + step / 2) % 1, .021, i * .8, bud(rust, moss))
-            c.motif((cx + step * .75) % 1, (cy + step / 2) % 1, .021, j * 1.1, bud(buff, moss))
-    save("wilton", c.weave(512, .07, 11).px)
 
 
 def tapestry():
@@ -359,7 +324,7 @@ def coal():
     save("coal_normal", relief(height, 14), True)
 
 
-ALL = [sycamore, wilton, tapestry, silk, cabin_carpet, floral, pattern_tile, salmon_lino, boiler_plate, chequer_plate, coal]
+ALL = [sycamore, tapestry, silk, cabin_carpet, floral, pattern_tile, salmon_lino, boiler_plate, chequer_plate, coal]
 
 if __name__ == "__main__":
     wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
