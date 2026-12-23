@@ -18,7 +18,7 @@
 | Aft stokehold (No. 10) | +3.25 to +5.85 |
 | Aft bunkers, with the watertight passage to starboard | +5.85 to +8.25 |
 
-- Boilers are 4.8 m across, centred at X = ±2.65 and ±7.95 and 2.6 m above the floor, unless F04 changed this.
+- Boilers are 4.8 m across, centred at X = ±2.9 and ±8.2 and 2.6 m above the floor. F04 widened the gap between the centre pair from 0.5 m to 1 m, because the aisle felt tight. This is a *reconstruction*: the plan scales to about ±2.65 and ±7.95. The aisle is now 1.66 m wide at shoulder height and 1.44 m at eye level.
 - Visitors walk between the two centre boilers. Nothing may project into that aisle.
 - The room is about 8.5 m high, and its sides narrow with the hull.
 - Arrival (0, 0.05, −6.6), facing aft (yaw 180°). The exit is behind the visitor.

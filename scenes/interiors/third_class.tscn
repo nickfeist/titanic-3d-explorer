@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ocean_surface.gd" id="ocean"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/spaces/third_class_general_room.tscn" id="third_class_general_room"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/spaces/third_class_cabin.tscn" id="third_class_cabin"]
+
+[node name="ThirdClass" type="Node3D"]
+
+[node name="LocalOceanHorizon" type="MeshInstance3D" parent="."]
+position = Vector3(0, -10.2, 0)
+layers = 2
+script = ExtResource("ocean")
+plane_size = Vector2(1400, 1400)
+subdivisions = 96
+wake_enabled = false
+
+[node name="General Room" parent="." instance=ExtResource("third_class_general_room")]
+
+[node name="Cabin" parent="." instance=ExtResource("third_class_cabin")]
+position = Vector3(4.55, -8.5, -12)

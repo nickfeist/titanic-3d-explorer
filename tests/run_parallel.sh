@@ -3,7 +3,7 @@
 # Fails if any part fails, reports a script error, or never prints its summary.
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d) || exit 1
-parts="core systems walk travel rooms"
+parts="core systems walk travel rooms m2c"
 for p in $parts; do
   ( godot --headless --script res://tests/run.gd -- --part=$p >"$out/$p.log" 2>&1; echo $? >"$out/$p.exit" ) &
 done

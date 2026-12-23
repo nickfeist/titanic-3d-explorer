@@ -192,13 +192,49 @@ prompt_action = "Go down to the café"
 interaction_radius = 5.0
 render_layer = 1
 
+[node name="SecondClassDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.977, 17.75, 66.0)
+script = ExtResource("7_door")
+portal_id = "second_class_boat_deck_door"
+destination_zone = "second_class"
+plaque_text = "SECOND CLASS"
+prompt_title = "Second-Class Library, C-Deck"
+prompt_question = "Second-class stairs · down 3 decks to C-Deck"
+prompt_action = "Go down to the library"
+interaction_radius = 5.0
+render_layer = 1
+
+[node name="ThirdClassDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.6, 9.92, 102.403)
+script = ExtResource("7_door")
+portal_id = "third_class_well_deck_door"
+destination_zone = "third_class"
+plaque_text = "THIRD CLASS"
+prompt_title = "Third-Class General Room"
+prompt_question = "Third-class entrance · C-Deck, same level"
+prompt_action = "Enter the General Room"
+interaction_radius = 5.0
+render_layer = 1
+
+[node name="BoilerRoomDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 10.65, -96.323)
+script = ExtResource("7_door")
+portal_id = "boiler_room_well_deck_door"
+destination_zone = "boiler_room"
+plaque_text = "BOILER ROOM 6"
+prompt_title = "Boiler Room 6"
+prompt_question = "Tour shortcut · down about 19 m to the tank top"
+prompt_action = "Go down to Boiler Room 6"
+interaction_radius = 5.0
+render_layer = 1
+
 [node name="ForemastClimbPortal" type="Node3D" parent="InteriorDoorPortals"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.64, 11.40, -90.5)
 script = ExtResource("7_door")
 portal_id = "foremast_ladder_up"
 destination_zone = "crows_nest"
 is_exterior_shortcut = true
-target_position = Vector3(0.0, 28.47, -90.52)
+target_position = Vector3(0.0, 28.47, -90.4)
 target_yaw_deg = 0.0
 shortcut_sfx = "ladder_climb"
 arrival_caption = "Climbed the internal foremast ladder to the Crow's Nest (28 m above waterline)."
@@ -218,7 +254,7 @@ script = ExtResource("7_door")
 portal_id = "foremast_ladder_down"
 destination_zone = "bow"
 is_exterior_shortcut = true
-target_position = Vector3(3.6, 10.50, -90.50)
+target_position = Vector3(3.6, 10.47, -89.60)
 target_yaw_deg = -90.0
 shortcut_sfx = "ladder_climb"
 arrival_caption = "Descended the foremast ladder to the Forward Well Deck."
