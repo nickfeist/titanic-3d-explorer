@@ -4,6 +4,7 @@ extends RefCounted
 ## All positions are metres from this space's own origin. Only this space's feature
 ## needs to edit this file. tests/run.gd, capture_m2c.gd and benchmark_m2c.gd read it.
 
+const Story := preload("res://tests/m2c/story_markers.gd")
 const LOCATION := "second_class"
 const SPACE := "Library"
 ## The marker that brings visitors here, or empty for the space the map arrives in.
@@ -114,3 +115,6 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 		await suite._walk_to(player, space.to_global(spot + Vector3(3.0 * signf(spot.x), 0, 0)))
 		kept = kept and absf(space.to_local(player.global_position).x) < (8.85 if spot.z < 2.6 else 7.25)
 	suite._assert(kept, "The promenade can be seen but not entered")
+
+	# The brass marker by the bookcase.
+	await Story.check_marker(suite, main, space, "LibraryHotspot", LOCATION, Vector3(-0.5, 0.05, -4.2), ROUTES)

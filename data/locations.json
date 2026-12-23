@@ -236,7 +236,7 @@
       "accessible_in_m2a": false,
       "accessible_in_m2b": false,
       "accessible_in_m2c": true,
-      "description": "Second-class library on C-Deck, with a two-berth stateroom two decks below."
+      "description": "Second-class library on C-Deck, with sycamore panels, a tall bookcase and green armchairs. The stairs lead to a two-berth stateroom on E-Deck. Both rooms largely follow photographs of Olympic."
     },
     {
       "id": "third_class",
@@ -266,7 +266,7 @@
       "accessible_in_m2a": false,
       "accessible_in_m2b": false,
       "accessible_in_m2c": true,
-      "description": "Third-class General Room on C-Deck, with a four-berth family cabin three decks below."
+      "description": "White-panelled General Room on C-Deck, with teak seats, notices and an upright piano. The stairs lead to a four-berth family cabin on F-Deck."
     },
     {
       "id": "boiler_room",
@@ -291,7 +291,7 @@
       "accessible_in_m2a": false,
       "accessible_in_m2b": false,
       "accessible_in_m2c": true,
-      "description": "Four double-ended boilers and their stokeholds, deep below the waterline. The way in from the well deck is a tour shortcut: the crew came down their own stairs."
+      "description": "Four double-ended boilers between two stokeholds, with coal bunkers, signals and a watertight door. The door on the well deck is a tour shortcut, not a real entrance. The firemen came down their own stairs."
     }
   ]
 }

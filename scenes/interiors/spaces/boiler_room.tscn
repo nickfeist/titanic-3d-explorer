@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
 [ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/boiler_room.glb" id="mesh"]
 [ext_resource type="Texture2D" path="res://assets/textures/boiler_room_light.png" id="map"]
 
@@ -199,3 +200,20 @@ prompt_action = "Go up to the well deck"
 interaction_radius = 4.2
 interior_target = true
 render_layer = 2
+
+[node name="FurnaceHotspot" type="Node3D" parent="."]
+position = Vector3(2.9, 1.75, 3.62)
+script = ExtResource("hotspot")
+fact_id = "boiler_room_coal"
+anchor_id = "boiler_room_6_furnace_front"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="FurnaceHotspot"]
+
+[node name="FocusTarget" type="Marker3D" parent="FurnaceHotspot"]
+position = Vector3(0, -0.4, -0.2)
+
+[node name="CameraPose" type="Marker3D" parent="FurnaceHotspot"]
+position = Vector3(-0.8, 0, 1.68)

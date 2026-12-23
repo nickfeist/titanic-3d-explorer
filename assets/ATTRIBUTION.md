@@ -91,3 +91,13 @@ The stateroom and its furniture are original procedural reconstructions built wi
 ## Milestone 2C third-class cabin
 
 The cabin, its berths and basin are original procedural reconstructions built with Blender 5.3.1 in `build_third_class_cabin.py`, which also bakes `third_class_cabin_light.png` and draws `third_class_cabin_cloth.png`. Shapes follow the Byron Company photograph of a third-class cabin on *Olympic* (Museum of the City of New York 93.1.1.14036, listed as public domain on Wikimedia Commons), which was consulted only and is not included. The blanket's stripes and White Star Line burgee are drawn for this project and copy no historical blanket.
+
+## Milestone 2C story plates and diagrams
+
+These are original drawings and charts made for this project, each as an SVG with a PNG copy. No photograph, plan or scan is bundled.
+
+- `assets/media/archival/second_class_library_plate.svg`: drawn after Bedford Lemere's photograph of the library aboard *Olympic* (Royal Museums Greenwich G10777, dated 1914 by the museum). It does not show *Titanic*.
+- `assets/media/archival/third_class_piano_plate.svg` and `boiler_front_plate.svg`: modern reconstructions of the rooms as built in this project. They copy no historical picture.
+- `assets/media/blueprints/second_class_rates.svg`: chart of figures from a White Star rate card for *Olympic* and *Titanic*, dated January 1912 by [GG Archives](https://www.ggarchives.com/OT/Ships/Olympic.html#Rates).
+- `assets/media/blueprints/third_class_berths.svg`: chart of figures from Table VI of *The Shipbuilder*, 1911, on [GG Archives](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html).
+- `assets/media/blueprints/boiler_room_6_plan.svg`: schematic of the room as built in this project. Not to scale.

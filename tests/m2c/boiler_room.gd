@@ -4,6 +4,7 @@ extends RefCounted
 ## All positions are metres from this space's own origin. Only this space's feature
 ## needs to edit this file. tests/run.gd, capture_m2c.gd and benchmark_m2c.gd read it.
 
+const Story := preload("res://tests/m2c/story_markers.gd")
 const LOCATION := "boiler_room"
 const SPACE := "Boiler Room 6"
 ## The marker that brings visitors here, or empty for the space the map arrives in.
@@ -58,6 +59,8 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 	suite._assert(energies[0] == energies[1], "Boiler Room lamps ignore day and night")
 	_check_watertight_door(suite, space)
 	await _check_firelight(suite, main, space, state)
+	# The brass marker at the furnaces, where Barrett stood.
+	await Story.check_marker(suite, main, space, "FurnaceHotspot", LOCATION, Vector3(2.5, 0.05, 4.7), ROUTES)
 	# How much room the aisle leaves: slide sideways until something is touched.
 	var player: CharacterBody3D = main.player
 	var spare := [0.0, 0.0]
