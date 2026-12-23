@@ -141,13 +141,13 @@ Export these as separate, correctly pivoted nodes: `WashbasinFold`, `PianoLid`, 
 
 These positions were checked against the current exterior, `boat_deck_details` and `ship_detail` models. All use the canonical ship frame.
 
-| Door | Door position | Return position, yaw | Notes |
+| Door | Portal position, facing | Return position, yaw | Notes |
 | --- | --- | --- | --- |
-| Second class | Starboard side of the new house, about (2.95, 17.75, 66.0) | (4.4, 17.80, 66.0), −90° | Needs the new house |
-| Third class | (3.6, 9.92, 102.48) | (3.6, 9.97, 100.9), 0° | Clear approach. Avoid X = 5.4, where the crane blocks it |
-| Boiler Room | (3.6, 10.65, −96.40) | (3.6, 10.70, −94.6), 180° | Clear approach. Avoid X = 5.0–5.6, where the crane blocks it |
+| Second class | Starboard side of the new house, (2.977, 17.75, 66.0), +X | (4.4, 17.80, 66.0), −90° | House at the 1911 plan position: Z = 63–71, X = ±2.9 |
+| Third class | (3.6, 9.92, 102.403), −Z | (3.6, 9.97, 100.9), 0° | Clear approach. Avoid X = 5.4, where the crane blocks it |
+| Boiler Room | (3.6, 10.65, −96.323), +Z | (3.6, 10.70, −94.6), 180° | Clear approach. Avoid X = 5.0–5.6, where the crane blocks it |
 
-All three doors stay visually closed, like the Marconi door, so the two existing bulkheads need no openings. Place each panel just in front of the ivory surface to avoid flicker.
+All three doors stay visually closed, like the Marconi door, so the two existing bulkheads need no openings. The visible doors stand on the walls at X = 2.90, Z = 102.48 and Z = −96.40. Each portal is 0.077 m farther out, so that its brass plaque sits on the door's dark plate instead of inside the door.
 
 **Passages and captions**
 

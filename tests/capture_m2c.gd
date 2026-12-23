@@ -7,6 +7,9 @@ extends SceneTree
 ## Another folder: add "--out=res://build/visual-review/f05".
 
 const DECK := [
+	["second_class_close", Vector3(4.4, 17.80, 66.0), 90, 2],
+	["third_class_close", Vector3(3.6, 9.97, 100.9), 180, 4],
+	["boiler_room_close", Vector3(3.6, 10.70, -94.6), 0, 6],
 	["second_class_door", Vector3(6.4, 17.80, 66.0), 90, -4],
 	["second_class_return", Vector3(4.4, 17.80, 66.0), -90, -4],
 	["third_class_door", Vector3(3.3, 9.99, 98.0), 183, -4],
