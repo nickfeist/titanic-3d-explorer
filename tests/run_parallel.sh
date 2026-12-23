@@ -3,7 +3,7 @@
 # Fails if any part fails, reports a script error, or never prints its summary.
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d) || exit 1
-parts="core systems walk travel rooms m2c journeys"
+parts="core systems walk travel rooms m2c m3 journeys"
 for p in $parts; do
   # Journeys are long walks. A fixed step runs them faster than real time.
   [ "$p" = journeys ] && step="--fixed-fps 60" || step=""

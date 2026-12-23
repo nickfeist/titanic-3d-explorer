@@ -18,7 +18,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var state := root.get_node("GameState")
-	state.save_path = "user://test_motion_save.json"
+	state.save_path = state.save_path.trim_suffix(".json") + "_motion.json"
 	state.has_completed_welcome = true
 	state.set_setting("mouse_sensitivity", 0.0024, false)
 	state.set_setting("reduced_motion", false, false)
