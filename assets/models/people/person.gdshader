@@ -46,7 +46,7 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 1.;
 	ROUGHNESS = r.a;
 	SPECULAR = mix(.35, .42, skin);
-	AO = r.b;
+	AO = pow(r.b, .75); // Hats would hide faces in a dim room
 	AO_LIGHT_AFFECT = .25;
 	BACKLIGHT = vec3(skin, 0., 0.);
 	vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.)).xyz);

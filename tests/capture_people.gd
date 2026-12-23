@@ -14,20 +14,20 @@ const PLACES := {
 	"boat_deck": {
 		"location": "", "arrival": &"",
 		"stand": [Vector3(9.6, 17.9, -58.0), 200.0], "still": "stand",
-		"near": Vector3(9.9, 17.9, -56.0), "far": Vector3(10.2, 17.9, -46.0),
-		"walk": [Vector3(9.4, 17.9, -61.5), Vector3(9.4, 17.9, -55.0)], "watch": Vector3(11.6, 17.9, -56.6),
+		"near": Vector3(9.9, 17.9, -56.0), "far": Vector3(9.0, 17.9, -50.0),
+		"walk": [Vector3(9.4, 17.9, -61.5), Vector3(9.4, 17.9, -55.0)], "watch": Vector3(7.5, 17.9, -57.2),
 	},
 	"library": {
 		"location": "second_class", "arrival": &"",
 		"stand": [Vector3(0.1, 0, -1.6), 160.0], "still": "sit",
-		"near": Vector3(0.35, 0, 0.4), "far": Vector3(-0.3, 0, 5.0),
-		"walk": [Vector3(0.0, 0, -4.2), Vector3(0.0, 0, 3.0)], "watch": Vector3(0.2, 0, 4.6),
+		"near": Vector3(0.35, 0, 0.4), "far": Vector3(-0.3, 0, 4.4),
+		"walk": [Vector3(0.0, 0, -3.0), Vector3(0.0, 0, 2.3)], "watch": Vector3(0.7, 0, 3.6),
 	},
 	"boiler_room": {
 		"location": "boiler_room", "arrival": &"",
-		"stand": [Vector3(-2.9, 0, -4.55), 180.0], "still": "work",
-		"near": Vector3(-0.9, 0, -4.75), "far": Vector3(6.6, 0, -4.4),
-		"walk": [Vector3(-6.4, 0, -4.35), Vector3(0.0, 0, -4.35)], "watch": Vector3(1.6, 0, -4.3),
+		"stand": [Vector3(-2.9, 0, -4.55), 225.0], "still": "work",
+		"near": Vector3(-0.9, 0, -4.75), "far": Vector3(3.4, 0, -4.4),
+		"walk": [Vector3(-5.6, 0, -4.35), Vector3(0.4, 0, -4.35)], "watch": Vector3(1.9, 0, -4.7),
 	},
 }
 ## Where the seated woman sits, and where to look at her from.
@@ -122,6 +122,11 @@ func _add(figure: String, home: Node3D, at: Vector3, heading: float, clip: Strin
 	return person
 
 
+## Firemen face the furnaces to work, and the visitor to stand.
+func _heading(spec: Dictionary, clip: String) -> float:
+	return 180.0 if clip == "work" and spec["location"] == "boiler_room" else float(spec["stand"][1])
+
+
 ## The deck slopes, so feet go to whatever floor is there.
 func _floor(home: Node3D, at: Vector3) -> Vector3:
 	var from := home.to_global(at + Vector3.UP * 1.2)
@@ -171,7 +176,7 @@ func _stills(place: String, figure: String, home: Node3D, spec: Dictionary, nigh
 			person = _add(figure, home, SEATS[place][0], SEATS[place][1], clip)
 			from = SEATS[place][2]
 		else:
-			person = _add(figure, home, at, spec["stand"][1], clip)
+			person = _add(figure, home, at, _heading(spec, clip), clip)
 			from = at + (from - at) * 1.25
 		await _settle(5)
 		_look(home, from, person.position + Vector3(0, 0.75, 0))
@@ -213,7 +218,7 @@ func _film(place: String, figure: String, home: Node3D, spec: Dictionary) -> voi
 	track.queue_free()
 	var clip: String = spec["still"] if lady == (spec["still"] == "sit") or spec["still"] == "work" and not lady else "stand"
 	var spot: Vector3 = spec["stand"][0]
-	var heading: float = spec["stand"][1]
+	var heading := _heading(spec, clip)
 	var from: Vector3 = spec["near"]
 	if clip == "sit":
 		spot = SEATS[place][0]
