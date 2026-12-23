@@ -296,6 +296,13 @@ func _apply_room_light(t: float) -> void:
 		_room.apply(t)
 	if _env:
 		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(0.79, 1.36, t)
+		# A room without daylight keeps one picture setting, whatever the time.
+		var look := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t
+		_env.adjustment_contrast = lerpf(1.075, 1.016, look)
+		_env.ambient_light_color = Color("a2bbd0").lerp(Color("405c86"), look)
+		_env.fog_light_color = Color("809cb5").lerp(Color("192e49"), look)
+		_env.fog_density = lerpf(0.00031, 0.00026, look)
+		_env.glow_intensity = lerpf(0.4, 0.92, look)
 	# Keep the hull from illuminating the room through opaque walls at night.
 	if _sun_light:
 		# Cameras cull lights by their own layer, as well as by what they light.
@@ -315,13 +322,6 @@ func _apply_blend(t: float) -> void:
 		_smoke_mat.set_shader_parameter("night_mix", t)
 	if _sky_mat != null:
 		_sky_mat.set_shader_parameter("night_mix", t)
-
-	if _env != null:
-		_env.adjustment_contrast = lerpf(1.075, 1.016, t)
-		_env.ambient_light_color = Color("a2bbd0").lerp(Color("405c86"), t)
-		_env.fog_light_color = Color("809cb5").lerp(Color("192e49"), t)
-		_env.fog_density = lerpf(0.00031, 0.00026, t)
-		_env.glow_intensity = lerpf(0.4, 0.92, t)
 
 	if _sun_light != null:
 		_sun_light.rotation_degrees = Vector3(-lerpf(SUN_ELEVATION, 52.0, t), SUN_AZIMUTH, 0.0)
