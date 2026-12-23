@@ -279,11 +279,8 @@ func open_fact(fact_id: String) -> void:
 
 	var src_lines: Array[String] = ["Sources:"]
 	for src in FactDatabase.get_sources_for_fact(fact_id):
-		src_lines.append("• %s (%s) — %s" % [
-			str(src.get("title", "")),
-			str(src.get("year", "1912")).trim_suffix(".0"),
-			str(src.get("reference", ""))
-		])
+		var year := "" if src.get("year") == null else " (%s)" % str(src["year"]).trim_suffix(".0")
+		src_lines.append("• %s%s — %s" % [str(src.get("title", "")), year, str(src.get("reference", ""))])
 	_sources_label.text = "\n".join(src_lines)
 
 	var iid := str(f.get("interaction_id", ""))
@@ -293,7 +290,7 @@ func open_fact(fact_id: String) -> void:
 	_show_story_pictures()
 	_refresh_fonts()
 	visible = true
-	(_next_btn if _media_nav.visible else _cont_btn).grab_focus()
+	PanelFocus.give(self, _next_btn if _media_nav.visible else _cont_btn)
 
 
 func close_dossier() -> void:
