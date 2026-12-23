@@ -3,9 +3,11 @@
 # Fails if any part fails, reports a script error, or never prints its summary.
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d) || exit 1
-parts="core systems walk travel rooms m2c"
+parts="core systems walk travel rooms m2c journeys"
 for p in $parts; do
-  ( godot --headless --script res://tests/run.gd -- --part=$p >"$out/$p.log" 2>&1; echo $? >"$out/$p.exit" ) &
+  # Journeys are long walks. A fixed step runs them faster than real time.
+  [ "$p" = journeys ] && step="--fixed-fps 60" || step=""
+  ( godot --headless $step --script res://tests/run.gd -- --part=$p >"$out/$p.log" 2>&1; echo $? >"$out/$p.exit" ) &
 done
 wait
 status=0

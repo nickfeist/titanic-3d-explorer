@@ -300,8 +300,8 @@ func _build_forecastle_and_fwd_well() -> void:
 	_add_blocker("FwdHatch1", Vector3(0.0, 10.80, -89.50), Vector3(4.95, 0.96, 4.10), "steel")
 	_add_blocker("FwdHatch2", Vector3(0.0, 10.60, -82.78), Vector3(4.95, 0.96, 3.65), "steel")
 	for s in [-1, 1]:
-		_add_blocker("FwdCraneBaseA_%d" % s, Vector3(s * 4.9, 11.8, -91.5), Vector3(1.8, 2.6, 1.8), "steel")
-		_add_blocker("FwdCraneBaseB_%d" % s, Vector3(s * 4.9, 11.5, -85.0), Vector3(1.8, 2.6, 1.8), "steel")
+		_add_blocker("FwdCraneBaseA_%d" % s, Vector3(s * 5.2, 11.9, -94.03), Vector3(1.1, 2.6, 1.1), "steel")
+		_add_blocker("FwdCraneBaseB_%d" % s, Vector3(s * 5.2, 11.4, -82.03), Vector3(0.8, 2.6, 0.8), "steel")
 	_add_blocker("ForemastShaft", Vector3(0.0, 12.5, -90.48), Vector3(1.10, 4.2, 1.10), "steel")
 
 
@@ -326,8 +326,8 @@ func _build_aft_well_and_poop_deck() -> void:
 	_add_blocker("AftHatch1", Vector3(0.0, 10.2, 93.47), Vector3(4.95, 1.0, 4.15), "steel")
 	_add_blocker("AftHatch2", Vector3(0.0, 10.35, 98.97), Vector3(4.95, 1.0, 3.15), "steel")
 	for s in [-1, 1]:
-		_add_blocker("AftCraneBaseA_%d" % s, Vector3(s * 4.9, 11.1, 91.4), Vector3(1.8, 2.6, 1.8), "steel")
-		_add_blocker("AftCraneBaseB_%d" % s, Vector3(s * 4.9, 11.3, 98.1), Vector3(1.8, 2.6, 1.8), "steel")
+		_add_blocker("AftCraneBaseA_%d" % s, Vector3(s * 5.2, 10.9, 88.47), Vector3(0.9, 2.6, 0.9), "steel")
+		_add_blocker("AftCraneBaseB_%d" % s, Vector3(s * 5.2, 11.2, 100.97), Vector3(1.1, 2.6, 1.1), "steel")
 	_add_blocker("MainmastShaft", Vector3(0.0, 11.8, 95.52), Vector3(1.10, 4.2, 1.10), "steel")
 
 	# 2. Poop Deck floor (B-Deck Aft, Z = 102.53 .. 134.30)
