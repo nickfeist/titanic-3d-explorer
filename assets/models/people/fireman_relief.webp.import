@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dkbmgkuv538np"
-path="res://.godot/imported/fireman_relief.webp-88e6e2d6823298bc642d2a5edd69cd7b.ctex"
+path.bptc="res://.godot/imported/fireman_relief.webp-88e6e2d6823298bc642d2a5edd69cd7b.bptc.ctex"
+path.astc="res://.godot/imported/fireman_relief.webp-88e6e2d6823298bc642d2a5edd69cd7b.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/people/fireman_relief.webp"
-dest_files=["res://.godot/imported/fireman_relief.webp-88e6e2d6823298bc642d2a5edd69cd7b.ctex"]
+dest_files=["res://.godot/imported/fireman_relief.webp-88e6e2d6823298bc642d2a5edd69cd7b.bptc.ctex", "res://.godot/imported/fireman_relief.webp-88e6e2d6823298bc642d2a5edd69cd7b.astc.ctex"]
 
 [params]
 

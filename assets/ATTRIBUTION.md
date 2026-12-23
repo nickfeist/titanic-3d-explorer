@@ -112,3 +112,7 @@ These are original drawings and charts made for this project, each as an SVG wit
 - **Body**: base mesh, shape targets, UV map and skeleton weights from [MPFB](https://extensions.blender.org/add-ons/mpfb/) 2.0.18, released as **CC0** by Data Collection AB, Joel Palmius and Jonas Hauquier. The add-on itself is GPL-3.0-or-later and is a build tool only; none of its code is included.
 - **Input checksum (SHA-256)**: `add-on-mpfb-v2.0.18.zip`: `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`
 - The figures are unnamed and representative. No face is modelled on a real person.
+
+## Milestone 3 sound
+
+`generate_sfx.py` synthesises the 28 sounds listed under *Sounds* in section 5 of `docs/MILESTONE_3_PLAN.md`: the Morse key, bells, telephone, watertight door, menu page, piano notes, whistle, voices, crockery, shovel and flag. No recording is used.

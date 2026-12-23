@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="5_light"]
 [ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="6_col"]
 [ext_resource type="Texture2D" path="res://assets/textures/cafe_parisien_light.png" id="8_map"]
+[ext_resource type="PackedScene" path="res://scenes/stories/cafe_parisien.tscn" id="stories_cafe_parisien"]
+[ext_resource type="PackedScene" path="res://scenes/life/cafe_parisien.tscn" id="life_cafe_parisien"]
 
 [node name="CafeParisien" type="Node3D"]
 
@@ -113,3 +115,7 @@ position = Vector3(0.1, 0.12, 0)
 
 [node name="CameraPose" type="Marker3D" parent="CafeHotspot"]
 position = Vector3(-1.6, 0.85, -1.35)
+
+[node name="Stories" parent="." instance=ExtResource("stories_cafe_parisien")]
+
+[node name="Life" parent="." instance=ExtResource("life_cafe_parisien")]

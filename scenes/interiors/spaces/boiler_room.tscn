@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/boiler_room.glb" id="mesh"]
 [ext_resource type="Texture2D" path="res://assets/textures/boiler_room_light.png" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/stories/boiler_room.tscn" id="stories_boiler_room"]
+[ext_resource type="PackedScene" path="res://scenes/life/boiler_room.tscn" id="life_boiler_room"]
 
 [node name="Boiler Room 6" type="Node3D" groups=["room_space"]]
 
@@ -217,3 +219,7 @@ position = Vector3(0, -0.4, -0.2)
 
 [node name="CameraPose" type="Marker3D" parent="FurnaceHotspot"]
 position = Vector3(-0.8, 0, 1.68)
+
+[node name="Stories" parent="." instance=ExtResource("stories_boiler_room")]
+
+[node name="Life" parent="." instance=ExtResource("life_boiler_room")]

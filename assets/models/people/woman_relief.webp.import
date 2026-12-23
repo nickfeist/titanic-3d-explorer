@@ -3,15 +3,17 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://chxtvcflnkiky"
-path="res://.godot/imported/woman_relief.webp-5f487ee32a6d787113e19d99484a7403.ctex"
+path.bptc="res://.godot/imported/woman_relief.webp-5f487ee32a6d787113e19d99484a7403.bptc.ctex"
+path.astc="res://.godot/imported/woman_relief.webp-5f487ee32a6d787113e19d99484a7403.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/models/people/woman_relief.webp"
-dest_files=["res://.godot/imported/woman_relief.webp-5f487ee32a6d787113e19d99484a7403.ctex"]
+dest_files=["res://.godot/imported/woman_relief.webp-5f487ee32a6d787113e19d99484a7403.bptc.ctex", "res://.godot/imported/woman_relief.webp-5f487ee32a6d787113e19d99484a7403.astc.ctex"]
 
 [params]
 

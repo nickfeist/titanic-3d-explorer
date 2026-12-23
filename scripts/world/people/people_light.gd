@@ -13,7 +13,7 @@ const SHARED := ["night_mix", "day_light", "lamp_light", "day_gain", "lamp_gain"
 const KEPT := &"people_materials"
 
 static var _grids: Dictionary = {}
-static var _deck: Dictionary = {}
+static var _deck: Dictionary = {} # WeakRefs, so that nothing outlives the people
 
 
 ## The nearest RoomLighting that lights this node, or null out on deck.
@@ -34,8 +34,11 @@ static func material(figure: String, lighting: RoomLighting) -> ShaderMaterial:
 		if not lighting.has_meta(KEPT):
 			lighting.set_meta(KEPT, {})
 		kept = lighting.get_meta(KEPT)
-	if kept.has(figure):
-		return kept[figure]
+	var known: Variant = kept.get(figure)
+	if known is WeakRef:
+		known = known.get_ref()
+	if known:
+		return known
 	var mat := ShaderMaterial.new()
 	mat.resource_name = "Person_" + figure
 	mat.shader = SHADER
@@ -43,7 +46,10 @@ static func material(figure: String, lighting: RoomLighting) -> ShaderMaterial:
 	mat.set_shader_parameter("relief", load(MODELS + figure + "_relief.webp"))
 	if lighting:
 		_light(mat, lighting)
-	kept[figure] = mat
+	if lighting:
+		kept[figure] = mat
+	else:
+		kept[figure] = weakref(mat)
 	return mat
 
 

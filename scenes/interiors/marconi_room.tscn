@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/interiors/marconi_room.glb" id="1_glb"]
 [ext_resource type="Script" path="res://scripts/world/ocean_surface.gd" id="2_ocean"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="4_hotspot"]
 
 [ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="5_light"]
+[ext_resource type="PackedScene" path="res://scenes/stories/marconi_room.tscn" id="stories_marconi_room"]
+[ext_resource type="PackedScene" path="res://scenes/life/marconi_room.tscn" id="life_marconi_room"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_floor"]
 size = Vector3(5.8, 0.2, 5.0)
@@ -150,3 +152,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 
 [node name="CameraPose" type="Marker3D" parent="MarconiIceHotspot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.65, 1.15)
+
+[node name="Stories" parent="." instance=ExtResource("stories_marconi_room")]
+
+[node name="Life" parent="." instance=ExtResource("life_marconi_room")]

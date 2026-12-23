@@ -19,6 +19,7 @@ var _orbit_cam: Camera3D
 var _inspect_cam: Camera3D
 var _interior_manager: Node
 var _is_switching: bool = false
+var _inspect_tween: Tween
 
 
 func _ready() -> void:
@@ -130,13 +131,17 @@ func enter_inspect_focus(camera_pose_pos: Vector3, look_target: Vector3, render_
 	var use_custom_pose := not GameState.is_reduced_motion() and _is_pose_unobstructed(camera_pose_pos, look_target, render_layer)
 	if use_custom_pose and _player_cam != null:
 		_inspect_cam.cull_mask = render_layer
-		_inspect_cam.global_position = _player_cam.global_position
-		_inspect_cam.global_rotation = _player_cam.global_rotation
+		if _inspect_tween != null:
+			_inspect_tween.kill()
+		# From an activity to its story, carry on from where the camera already is.
+		if not _inspect_cam.current:
+			_inspect_cam.global_position = _player_cam.global_position
+			_inspect_cam.global_rotation = _player_cam.global_rotation
 		_set_single_camera(_inspect_cam)
 		var target_xf := Transform3D(Basis.IDENTITY, camera_pose_pos).looking_at(look_target, Vector3.UP)
-		var tw := create_tween().set_parallel(true)
-		tw.tween_property(_inspect_cam, "global_position", target_xf.origin, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tw.tween_property(_inspect_cam, "quaternion", target_xf.basis.get_rotation_quaternion(), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_inspect_tween = create_tween().set_parallel(true)
+		_inspect_tween.tween_property(_inspect_cam, "global_position", target_xf.origin, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_inspect_tween.tween_property(_inspect_cam, "quaternion", target_xf.basis.get_rotation_quaternion(), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	else:
 		_set_single_camera(_player_cam)
 

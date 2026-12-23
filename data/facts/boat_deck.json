@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "set": "boat_deck",
+  "facts": [
+    {
+      "id": "welin_davits_lifeboats",
+      "title": "Welin Quadrant Davits & Lifeboat Capacity",
+      "zone": "boat_deck",
+      "category": "safety",
+      "anchor_id": "boat_deck_welin_davits",
+      "prompt_question": "Why did davits built for 64 boats carry only 20?",
+      "prompt_action": "Inspect davits",
+      "headline_stat": "20 boats • 1,178 seats for ~2,224 people aboard",
+      "summary": "Titanic's innovative Welin double-acting quadrant davits were engineered to launch multiple rows of lifeboats—yet the ship sailed with only twenty.",
+      "body": "Along the port and starboard edges of the Boat Deck stood sixteen pairs of Welin quadrant davits designed by Swedish inventor Axel Welin. Unlike older radial davits that could handle just one boat each, Welin's geared quadrants swung smoothly inboard and outboard to launch a second or even third tier of boats—giving Titanic structural capacity for up to 64 lifeboats.\n\nHowever, the 1894 British Board of Trade regulations calculated lifeboat requirements by ship tonnage (capped at 10,000 tons) rather than passenger headcount. Titanic actually exceeded the legal minimum of 962 seats by carrying 16 wooden lifeboats and 4 Engelhardt collapsibles (1,178 total seats), yet that still left room for just over half the ~2,224 passengers and crew aboard—and less than a third of her maximum 3,547-person capacity.",
+      "did_you_know": "Chief designer Alexander Carlisle originally proposed 48 to 64 lifeboats, but the plan was scaled back to preserve an unobstructed First-Class Boat Deck promenade and avoid alarming passengers.",
+      "source_ids": [
+        "bot_inq_boats"
+      ],
+      "evidence": "documented",
+      "evidence_note": "Boat counts, Welin davit capacities, and 1894 Board of Trade rules are directly documented in the 1912 British Wreck Commissioner's Report.",
+      "archival_image": "res://assets/media/archival/welin_davits_plate.png",
+      "archival_caption": "Archival technical plate (modern reconstruction based on 1912 Boat Deck plans and Olympic-class photographs) comparing stowed lifeboats to full davit capacity.",
+      "archival_alt": "Sepia archival elevation showing a Welin quadrant davit pair supporting a wooden clinker-built lifeboat on the Boat Deck.",
+      "blueprint_diagram": "res://assets/media/blueprints/welin_davit_schematic.png",
+      "blueprint_alt": "Comparison chart showing 1894 legal minimum (962), Titanic carried (1,178), April 14 aboard (~2,224), and Welin davit design capacity (~3,600+).",
+      "interaction_id": ""
+    }
+  ]
+}

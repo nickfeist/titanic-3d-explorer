@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/second_class_stateroom.glb" id="glb"]
 [ext_resource type="Texture2D" path="res://assets/textures/second_class_stateroom_light.png" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/life/second_class_stateroom.tscn" id="life_second_class_stateroom"]
 
 [node name="Stateroom" type="Node3D" groups=["room_space"]]
 
@@ -60,3 +61,5 @@ prompt_action = "Go up to the library"
 interaction_radius = 4.2
 interior_target = true
 render_layer = 2
+
+[node name="Life" parent="." instance=ExtResource("life_second_class_stateroom")]
