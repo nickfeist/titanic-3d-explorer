@@ -12,12 +12,20 @@ const LOOPS: Array[String] = [
 	"second_class_tone", "third_class_tone", "boiler_room_tone",
 ]
 const SILENT_DB := -60.0
+const SOUND_DIR := "res://assets/audio/"
+## How many short sounds can overlap. When all are busy, the oldest gives way.
+const SFX_VOICES := 20
+## Loops that belong to the surroundings. They use the Ambient slider and fade in and out.
+const AMBIENT_LOOPS: Array[String] = ["crowd_murmur", "flag_flap"]
+const AMBIENT_FADE_SECONDS := 0.6
 
 var _ocean_player: AudioStreamPlayer
 var _room_tone_player: AudioStreamPlayer
 var _room_tone_fading: AudioStreamPlayer  # the previous room's tone, on its way out
-var _sfx_player: AudioStreamPlayer
-var _sfx_player_alt: AudioStreamPlayer
+var _sfx_voices: Array[AudioStreamPlayer] = []  # the one used longest ago comes first
+var _footstep_player: AudioStreamPlayer
+var _playing_loops: Dictionary = {}  # ID from play_loop() -> its player
+var _last_loop_id := 0
 var _ui_player: AudioStreamPlayer
 
 var _ocean_lpf: AudioEffectLowPassFilter
@@ -106,6 +114,11 @@ func _preload_streams() -> void:
 				st.loop_begin = 0
 				st.loop_end = int(st.get_length() * float(st.mix_rate))
 			_streams[k] = st
+	# Every other sound goes by its file name, so a new one needs no change here
+	for file in ResourceLoader.list_directory(SOUND_DIR):
+		var key := file.get_basename()
+		if file.get_extension() == "wav" and not _streams.has(key):
+			_streams[key] = ResourceLoader.load(SOUND_DIR + file)
 
 
 func _setup_players() -> void:
@@ -126,15 +139,17 @@ func _setup_players() -> void:
 	_room_tone_fading.volume_db = SILENT_DB
 	add_child(_room_tone_fading)
 
-	_sfx_player = AudioStreamPlayer.new()
-	_sfx_player.name = "SFXPlayer"
-	_sfx_player.bus = BUS_SFX
-	add_child(_sfx_player)
+	for i in SFX_VOICES:
+		var voice := AudioStreamPlayer.new()
+		voice.name = "SFXPlayer%d" % (i + 1)
+		voice.bus = BUS_SFX
+		add_child(voice)
+		_sfx_voices.append(voice)
 
-	_sfx_player_alt = AudioStreamPlayer.new()
-	_sfx_player_alt.name = "SFXPlayerAlt"
-	_sfx_player_alt.bus = BUS_SFX
-	add_child(_sfx_player_alt)
+	_footstep_player = AudioStreamPlayer.new()
+	_footstep_player.name = "FootstepPlayer"
+	_footstep_player.bus = BUS_SFX
+	add_child(_footstep_player)
 
 	_ui_player = AudioStreamPlayer.new()
 	_ui_player.name = "UIPlayer"
@@ -276,20 +291,89 @@ func play_footstep(surface: String = "teak") -> void:
 		"linoleum":
 			key = "step_linoleum" + suffix
 	if _streams.has(key):
-		_sfx_player_alt.stream = _streams[key]
-		_sfx_player_alt.pitch_scale = randf_range(0.94, 1.06)
-		_sfx_player_alt.volume_db = -11.0
-		_sfx_player_alt.play()
+		_footstep_player.stream = _streams[key]
+		_footstep_player.pitch_scale = randf_range(0.94, 1.06)
+		_footstep_player.volume_db = -11.0
+		_footstep_player.play()
 
 
+## Plays a short sound by its file name in assets/audio. Sounds overlap. A missing file is silent.
 func play_sfx(key: String, volume_db: float = -4.0, pitch: float = 1.0) -> void:
 	if not _streams.has(key):
 		return
-	var player := _sfx_player if not _sfx_player.playing else _sfx_player_alt
+	var stream: AudioStream = _streams[key]
+	if _is_loop(stream):
+		push_warning("AudioManager: %s never ends by itself. Use play_loop()." % key)
+		return
+	var voice := _free_voice(stream if key.begins_with("piano_") else null)
+	_sfx_voices.erase(voice)
+	_sfx_voices.append(voice)
+	voice.stream = stream
+	voice.volume_db = volume_db
+	voice.pitch_scale = pitch
+	voice.play()
+
+
+## A piano key that is struck again uses its own strings again, so it takes back its voice.
+func _free_voice(same: AudioStream) -> AudioStreamPlayer:
+	if same != null:
+		for voice in _sfx_voices:
+			if voice.playing and voice.stream == same:
+				return voice
+	for voice in _sfx_voices:
+		if not voice.playing:
+			return voice
+	return _sfx_voices[0]
+
+
+## Starts a sound that repeats until stop_loop() is given the ID returned here. The ID is 0
+## if there is no such loop. Whoever starts a loop must stop it, including when it is removed.
+func play_loop(key: String, volume_db: float = -12.0) -> int:
+	if not _streams.has(key):
+		return 0
+	if not _is_loop(_streams[key]):
+		push_warning("AudioManager: %s is not a loop. Use play_sfx()." % key)
+		return 0
+	_last_loop_id += 1
+	var player := AudioStreamPlayer.new()
+	player.name = "LoopPlayer%d" % _last_loop_id
 	player.stream = _streams[key]
+	player.bus = BUS_SFX
 	player.volume_db = volume_db
-	player.pitch_scale = pitch
+	add_child(player)
+	if key in AMBIENT_LOOPS:
+		player.bus = BUS_AMBIENT
+		player.volume_db = SILENT_DB
+		_fade(player, volume_db)
 	player.play()
+	_playing_loops[_last_loop_id] = player
+	return _last_loop_id
+
+
+## Safe to call twice, or with 0.
+func stop_loop(id: int) -> void:
+	if not _playing_loops.has(id):
+		return
+	var player: AudioStreamPlayer = _playing_loops[id]
+	_playing_loops.erase(id)
+	if player.bus == BUS_AMBIENT and is_inside_tree():
+		_fade(player, SILENT_DB).tween_callback(player.queue_free)
+	else:
+		player.stop()
+		player.queue_free()
+
+
+func _fade(player: AudioStreamPlayer, volume_db: float) -> Tween:
+	if player.has_meta("fade"):
+		player.get_meta("fade").kill()
+	var tween := player.create_tween()
+	tween.tween_property(player, "volume_linear", db_to_linear(volume_db), AMBIENT_FADE_SECONDS)
+	player.set_meta("fade", tween)
+	return tween
+
+
+func _is_loop(stream: AudioStream) -> bool:
+	return stream is AudioStreamWAV and stream.loop_mode != AudioStreamWAV.LOOP_DISABLED
 
 
 func play_ui(key: String, volume_db: float = -7.0) -> void:
