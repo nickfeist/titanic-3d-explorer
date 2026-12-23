@@ -23,7 +23,8 @@ uniform float lamp_gain = 1.75;
 uniform float day_lamp_share = .42;
 
 void fragment() {
-	vec3 light = from_vertices ? COLOR.rgb : texture(transfer, UV2).rgb;
+	// MSAA can extrapolate vertex light past its range at thin edges, which sparkles.
+	vec3 light = from_vertices ? clamp(COLOR.rgb, 0., 1.) : texture(transfer, UV2).rgb;
 	light *= light;
 	vec2 uv = UV * repeat_uv;
 	vec3 base = texture(diffuse, uv).rgb;
