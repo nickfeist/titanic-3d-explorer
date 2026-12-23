@@ -5,6 +5,44 @@ extends RefCounted
 ## plates use the ship-space plank shader. Fittings keep continuous wood grain.
 
 
+const ROOM_SHADER := preload("res://assets/materials/room_surface.gdshader")
+const ROOM_SHADER_TWO_SIDED := preload("res://assets/materials/room_surface_two_sided.gdshader")
+const TIMBER := "res://assets/textures/dark_wood_diff_2k.jpg"
+const LINEN := "res://assets/textures/linen_normal.png"
+
+## Finishes for rooms lit by tools/blender/interior_light.py. The shell uses
+## "Room_X" with a light texture and detail parts use "RoomV_X" with baked
+## vertex light. Channels name the finish_roughness.png layer.
+const ROOM_FINISHES := {
+	"Oak": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.315, 0.150, 0.056), "roughness": 0.92, "finish": Vector4(0, 0, 0, 1)},
+	"White": {"tint": Vector3(0.80, 0.775, 0.71), "roughness": 0.56},
+	"Tile": {"diffuse": "res://assets/textures/staircase_floor.png", "roughness": 0.30},
+	"Lino": {"tint": Vector3(0.23, 0.10, 0.075), "roughness": 0.62},
+	"Iron": {"tint": Vector3(0.035, 0.036, 0.04), "roughness": 0.42, "metallic": 0.35},
+	"Gilt": {"tint": Vector3(0.93, 0.66, 0.27), "roughness": 0.34, "metallic": 0.92},
+	"Brass": {"tint": Vector3(0.86, 0.63, 0.30), "roughness": 0.26, "metallic": 0.95},
+	"Bronze": {"tint": Vector3(0.34, 0.215, 0.115), "roughness": 0.36, "metallic": 0.8},
+	"Velvet": {"tint": Vector3(0.055, 0.125, 0.075), "roughness": 0.9, "sheen": 0.55, "relief": LINEN, "relief_depth": 0.3, "repeat": 5.0},
+	"Leaf": {"tint": Vector3(0.075, 0.17, 0.05), "roughness": 0.5, "two_sided": true},
+	"Stone": {"tint": Vector3(0.45, 0.40, 0.33), "roughness": 0.55},
+	"Dial": {"tint": Vector3(1.25, 1.2, 1.08), "roughness": 0.35},
+	"Ink": {"tint": Vector3(0.02, 0.018, 0.018), "roughness": 0.5, "two_sided": true},
+	"Plank": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.105, 0.062, 0.036), "roughness": 0.62},
+	"Wicker": {"diffuse": "res://assets/textures/wicker_albedo.png", "relief": "res://assets/textures/wicker_normal.png", "relief_depth": 0.8, "repeat": Vector2(38.3, 19.3), "roughness": 0.66},
+	"Cane": {"tint": Vector3(0.55, 0.36, 0.17), "roughness": 0.45},
+	"Ivy": {"tint": Vector3(0.07, 0.155, 0.04), "roughness": 0.48, "two_sided": true},
+	"Stem": {"tint": Vector3(0.10, 0.085, 0.04), "roughness": 0.8},
+	"TableTop": {"tint": Vector3(0.03, 0.055, 0.045), "roughness": 0.16},
+	"China": {"tint": Vector3(0.86, 0.84, 0.79), "roughness": 0.14},
+	"Linen": {"tint": Vector3(0.84, 0.82, 0.77), "roughness": 0.9, "relief": LINEN, "relief_depth": 0.4, "repeat": 6.0},
+	"Silver": {"tint": Vector3(0.80, 0.78, 0.74), "roughness": 0.2, "metallic": 0.95},
+	"Fruit": {"tint": Vector3(0.62, 0.21, 0.04), "roughness": 0.4},
+	"Pastry": {"tint": Vector3(0.52, 0.28, 0.10), "roughness": 0.6},
+	"Rose": {"tint": Vector3(0.55, 0.07, 0.10), "roughness": 0.6},
+	"DarkGlass": {"tint": Vector3(0.012, 0.014, 0.017), "roughness": 0.08},
+}
+
+
 static func enhance_exterior(root_node: Node) -> void:
 	_walk_and_enhance(root_node, true, {})
 
@@ -28,6 +66,8 @@ static func _walk_and_enhance(node: Node, is_exterior: bool, finishes: Dictionar
 				var upgraded: Material = finishes[base_mat]
 				if base_mat.resource_name == "WindowGlass":
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				elif base_mat.resource_name == "Blocker":
+					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 				if upgraded != null:
 					mi.set_surface_override_material(idx, upgraded)
 	for child in node.get_children():
@@ -35,6 +75,10 @@ static func _walk_and_enhance(node: Node, is_exterior: bool, finishes: Dictionar
 
 
 static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Material:
+	var room_key := src.resource_name.get_slice(".", 0)
+	if room_key.begins_with("Room_") or room_key.begins_with("RoomV_"):
+		return _room_finish(room_key)
+
 	var lname := src.resource_name.to_lower()
 	# Skip nightglow / lamp materials so AtmosphereController controls them cleanly
 	if ("nightglow" in lname and "window" not in lname) or "lamp" in lname or "porthole_lit" in lname:
@@ -105,6 +149,9 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			m.albedo_color.a = 0.23 if lname == "marconi_glass" else 0.04
 			m.metallic_specular = 0.22
+			if lname == "windowglass":
+				# Lamps would otherwise float in the view as hard gold discs.
+				m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		elif lname in ["detail_glass", "portglass"]:
 			m.albedo_color = Color("152c36")
 			m.metallic = 0.19
@@ -176,3 +223,30 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 		return m
 
 	return null
+
+
+static func _room_finish(key: String) -> ShaderMaterial:
+	var spec: Dictionary = ROOM_FINISHES.get(key.get_slice("_", 1), {})
+	if spec.is_empty():
+		push_warning("MaterialEnhancer: no room finish for %s" % key)
+	var mat := ShaderMaterial.new()
+	mat.resource_name = key
+	mat.shader = ROOM_SHADER_TWO_SIDED if spec.get("two_sided", false) else ROOM_SHADER
+	mat.set_meta("room_surface", true)
+	mat.set_shader_parameter("from_vertices", key.begins_with("RoomV_"))
+	mat.set_shader_parameter("tint", spec.get("tint", Vector3.ONE))
+	mat.set_shader_parameter("roughness", spec.get("roughness", 0.5))
+	mat.set_shader_parameter("metallic", spec.get("metallic", 0.0))
+	mat.set_shader_parameter("sheen", spec.get("sheen", 0.0))
+	var repeat: Variant = spec.get("repeat", 1.0)
+	mat.set_shader_parameter("repeat_uv", repeat if repeat is Vector2 else Vector2.ONE * float(repeat))
+	mat.set_shader_parameter("grain_mean", spec.get("grain_mean", 0.0))
+	if spec.has("diffuse"):
+		mat.set_shader_parameter("diffuse", load(spec["diffuse"]))
+	if spec.has("relief"):
+		mat.set_shader_parameter("relief", load(spec["relief"]))
+		mat.set_shader_parameter("relief_depth", spec.get("relief_depth", 0.4))
+	if spec.has("finish"):
+		mat.set_shader_parameter("finish", preload("res://assets/textures/finish_roughness.png"))
+		mat.set_shader_parameter("finish_channel", spec["finish"])
+	return mat

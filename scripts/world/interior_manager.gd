@@ -55,8 +55,14 @@ func travel_to_location(zone_id: String, play_door_sfx: bool = false, instant: b
 		if sp.is_empty() or not ResourceLoader.exists(sp):
 			transfer_failed.emit("Could not load interior scene for %s." % str(loc.get("name", zone_id)))
 			return false
-		packed_scene = ResourceLoader.load(sp) as PackedScene
+		is_transferring = true
+		if _player != null and _player.has_method("set_controls_locked"):
+			_player.set_controls_locked(true)
+		packed_scene = await _load_room(sp, instant)
+		is_transferring = false
 		if packed_scene == null:
+			if _player != null and _player.has_method("set_controls_locked"):
+				_player.set_controls_locked(false)
 			transfer_failed.emit("Failed to instantiate interior %s. Click to retry." % str(loc.get("name", zone_id)))
 			return false
 
@@ -107,13 +113,25 @@ func travel_to_location(zone_id: String, play_door_sfx: bool = false, instant: b
 	return true
 
 
+func _load_room(path: String, instant: bool) -> PackedScene:
+	## Load off the main thread before fading, so the picture never freezes on black.
+	if instant or ResourceLoader.has_cached(path):
+		return ResourceLoader.load(path) as PackedScene
+	if ResourceLoader.load_threaded_request(path) != OK:
+		return null
+	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+	return ResourceLoader.load_threaded_get(path) as PackedScene
+
+
 func exit_current_interior(play_door_sfx: bool = true, instant: bool = false) -> bool:
 	if not is_indoors or active_interior_id.is_empty():
 		return false
 	var loc := FactDatabase.get_location(active_interior_id)
 	var ret_pos := FactDatabase.vec3_from_array(loc.get("exit_return_position", [4.2, 17.88, -52.0]))
 	var ret_yaw := float(loc.get("exit_return_yaw_deg", -90.0))
-	return await travel_to_exterior_point("boat_deck", ret_pos, ret_yaw, play_door_sfx, instant)
+	var zone := str(loc.get("exit_return_zone", "boat_deck"))
+	return await travel_to_exterior_point(zone, ret_pos, ret_yaw, play_door_sfx, instant)
 
 
 func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: float, play_door_sfx: bool = false, instant: bool = false, sfx_key: String = "door_wood", caption: String = "") -> bool:
@@ -163,6 +181,9 @@ func _activate_interior(zone_id: String, loc: Dictionary, packed_scene: PackedSc
 	if _interior_root != null:
 		_interior_root.add_child(inst)
 	MaterialEnhancer.enhance_interior_or_prop(inst)
+	for view in inst.find_children("*", "DeckView", true, false):
+		if _ship_root != null:
+			view.borrow_finishes(_ship_root)
 	_apply_render_layer_recursive(inst, 2)
 	_set_exterior_active(false)
 

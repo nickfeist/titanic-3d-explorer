@@ -193,6 +193,7 @@ func _build_boat_deck() -> void:
 	# Forward Boat Deck structures & M1.5 fittings
 	_add_blocker("OfficersHouseBlocker", Vector3(0.0, 19.5, -63.05), Vector3(13.24, 3.2, 18.36), "steel")
 	_add_blocker("MarconiHouseBlocker", Vector3(0.0, 19.4, -52.0), Vector3(5.2, 3.2, 4.0), "steel")
+	_add_blocker("GrandEntranceBlocker", Vector3(0.0, 19.3, -45.53), Vector3(11.0, 3.2, 8.0), "steel")
 	_add_blocker("WheelhouseCore", Vector3(0.0, 19.7, -73.86), Vector3(7.1, 2.8, 3.60), "teak")
 	for side in [-1, 1]:
 		_add_blocker("Collapsible%d" % side, Vector3(9.2 * side, 18.95, -68.9), Vector3(1.72, 1.55, 5.4), "teak")

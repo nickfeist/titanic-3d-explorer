@@ -17,6 +17,7 @@ import json
 import math
 import os
 import sys
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -236,6 +237,26 @@ def fix_lifeboat_placements(lifeboat_objs, house_objs):
     print(f"[align_exterior_model] Verified 0 overlaps across {len(boat_boxes)} lifeboats/collapsibles and deckhouses.")
 
 
+def open_entrance_doorway(obj):
+    """Clear the third starboard window of the entrance house for its door, and
+    use the deckhouse finishes so paint and night glow match its neighbours."""
+    mw = obj.matrix_world
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    # Source frame: +X bow, +Y port, so ship X = -y and ship Z = -x.
+    doomed = [f for f in bm.faces if all(
+        -(mw @ v.co).y > 5.499 and -46.55 < -(mw @ v.co).x < -45.40 for v in f.verts)]
+    if not doomed:
+        raise AssertionError("Entrance house window not found; the source model has changed.")
+    bmesh.ops.delete(bm, geom=doomed, context="FACES")
+    bm.to_mesh(obj.data)
+    bm.free()
+    finishes = {"entrance_white": "house_white", "entrance_window": "nightglow_house_window"}
+    for mat in obj.data.materials:
+        if mat and mat.name.split(".")[0] in finishes:
+            mat.name = finishes[mat.name.split(".")[0]]
+
+
 def build_kantlex():
     if not os.path.isdir(KANTLEX_DIR):
         raise FileNotFoundError(f"KantLex models directory not found: {KANTLEX_DIR}")
@@ -245,7 +266,7 @@ def build_kantlex():
         "Hull": ["hull.glb"],
         "Superstructure": ["structure.glb"],
         "DeckFittings": ["deckFittings.glb"],
-        "Deckhouses": ["deckhouses.glb", "boatHouses.glb"],
+        "Deckhouses": ["deckhouses.glb", "boatHouses.glb", "grandStaircase.glb"],
         "Bridge": ["bridge.glb"],
         "Lifeboats": ["lifeboats.glb"],
         "Anchors": ["anchors.glb"],
@@ -306,6 +327,13 @@ def build_kantlex():
                 if o.type != "MESH":
                     continue
                 lname = o.name.lower()
+                # The rooms below are separate Godot scenes. Keep the roof house and dome.
+                staircase_part = fn == "grandStaircase.glb"
+                if staircase_part and not ("entrance" in lname or "dome" in lname):
+                    bpy.data.objects.remove(o, do_unlink=True)
+                    continue
+                if staircase_part and "entrance" in lname:
+                    open_entrance_doorway(o)
                 if any(s in lname for s in skip_substrings):
                     bpy.data.objects.remove(o, do_unlink=True)
                     continue

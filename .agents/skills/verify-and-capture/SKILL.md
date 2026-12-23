@@ -9,8 +9,12 @@ description: Running Titanic 3D Explorer headless verification tests and macOS r
 
 ```sh
 godot --headless --import
-godot --headless --script res://tests/run.gd
+sh tests/run_parallel.sh
+# One part only: core, systems, walk, travel or rooms
+godot --headless --script res://tests/run.gd -- --part=rooms
 ```
+
+`run_parallel.sh` runs every part of `tests/run.gd` at once and fails if any part fails or stops early.
 
 - **Antigravity-specific:** Safe to run inside the standard sandbox (`BypassSandbox: false`).
 - **Expected test noise:** Save-corruption recovery tests intentionally print:
@@ -25,6 +29,7 @@ godot --headless --script res://tests/run.gd
 | `tests/capture_m1_review.gd` | `build/visual-review/` | Opening screen, deck, doors, bridge, room, orbit |
 | `tests/capture_m15.gd` (`-- --motion`) | `build/visual-review/m15/` | Matched M1.5 Boat Deck, Bridge, dial, compass, Marconi Room, night orbit |
 | `tests/capture_m2a.gd` | `build/visual-review/m2a/` | Bow, Forecastle stairs, Well Decks, Crow's Nest, A-Deck, Poop/Docking Bridge, 4-angle orbit, Deck Map |
+| `tests/capture_m2b.gd` (`-- --only=<group>`) | `build/visual-review/m2b/` | Entrances, every staircase landing, dome, café from both ends, deck map, both dossiers |
 
 ```sh
 godot --script res://tests/capture_m2a.gd

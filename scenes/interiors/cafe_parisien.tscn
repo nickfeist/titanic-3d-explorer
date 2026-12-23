@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/interiors/cafe_parisien.glb" id="1_glb"]
+[ext_resource type="Script" path="res://scripts/world/ocean_surface.gd" id="2_ocean"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="3_door"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="4_hotspot"]
+[ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="5_light"]
+[ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="6_col"]
+[ext_resource type="Texture2D" path="res://assets/textures/cafe_parisien_light.png" id="8_map"]
+
+[node name="CafeParisien" type="Node3D"]
+
+[node name="RoomLighting" type="Node" parent="."]
+script = ExtResource("5_light")
+probe_centers = PackedVector3Array(0.2, 1.35, -6.2, 0.2, 1.35, 6.2)
+probe_sizes = PackedVector3Array(4.9, 2.7, 12.8, 4.9, 2.7, 12.8)
+ambient_day = 0.5
+ambient_night = 0.35
+live_sun = true
+sun_day = 2.65
+transfer = ExtResource("8_map")
+glow = {
+"Lamp_Globe": Vector2(1.3, 4.2),
+"Restaurant_Glass": Vector2(0.28, 0.62)
+}
+
+[node name="CafeParisienMesh" parent="." instance=ExtResource("1_glb")]
+
+[node name="InteriorColliders" type="StaticBody3D" parent="."]
+script = ExtResource("6_col")
+boxes = PackedVector3Array(0, -0.1, 0, 5.2, 0.2, 25.4, 2.45, 1.3, 0, 0.3, 2.6, 25.4, -2.445, 1.3, 0, 0.31, 2.6, 25.4, 0, 1.3, -12.53, 5.2, 2.6, 0.34, 0, 1.3, 12.53, 5.2, 2.6, 0.34, 1.75, 0.39, -10.07, 1.1, 0.78, 1.84, 0.94, 0.475, -10.06, 0.52, 0.95, 0.56, 1.75, 0.39, -6.975, 1.1, 0.78, 1.84, 0.94, 0.475, -6.965, 0.52, 0.95, 0.56, 1.75, 0.39, -3.875, 1.1, 0.78, 1.84, 0.94, 0.475, -3.865, 0.52, 0.95, 0.56, 1.75, 0.39, -0.775, 1.1, 0.78, 1.84, 0.94, 0.475, -0.765, 0.52, 0.95, 0.56, 1.75, 0.39, 2.325, 1.1, 0.78, 1.84, 0.94, 0.475, 2.335, 0.52, 0.95, 0.56, 1.75, 0.39, 5.425, 1.1, 0.78, 1.84, 0.94, 0.475, 5.435, 0.52, 0.95, 0.56, 1.75, 0.39, 8.525, 1.1, 0.78, 1.84, 0.94, 0.475, 8.535, 0.52, 0.95, 0.56, 1.75, 0.39, 11.63, 1.1, 0.78, 1.84, 0.94, 0.475, 11.64, 0.52, 0.95, 0.56, -1.815, 0.39, -8.525, 0.97, 0.78, 1.88, -1.815, 0.39, -5.425, 0.97, 0.78, 1.88, -1.815, 0.39, -2.325, 0.97, 0.78, 1.88, -1.815, 0.39, 3.875, 0.97, 0.78, 1.88, -1.815, 0.39, 6.975, 0.97, 0.78, 1.88, -1.815, 0.39, 10.08, 0.97, 0.78, 1.88, -0.62, 0.7, 0.775, 1.02, 1.4, 1, 0, 0.475, 12.1, 2.1, 0.95, 0.6)
+surface = "teak"
+
+[node name="InteriorLights" type="Node3D" parent="."]
+
+[node name="Globe0" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.72, 2.28, -10.07)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.45
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 6.0
+metadata/day_energy = 0.158
+metadata/night_energy = 0.45
+
+[node name="Globe1" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.72, 2.28, -3.875)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.45
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 6.0
+metadata/day_energy = 0.158
+metadata/night_energy = 0.45
+
+[node name="Globe2" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.72, 2.28, 3.875)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.45
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 6.0
+metadata/day_energy = 0.158
+metadata/night_energy = 0.45
+
+[node name="Globe3" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.72, 2.28, 10.08)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.45
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 6.0
+metadata/day_energy = 0.158
+metadata/night_energy = 0.45
+
+[node name="LocalOceanHorizon" type="MeshInstance3D" parent="."]
+position = Vector3(300, -12.1, 0)
+layers = 2
+script = ExtResource("2_ocean")
+plane_size = Vector2(1200, 1400)
+subdivisions = 96
+wake_enabled = false
+
+[node name="CafeExitDoor" type="Node3D" parent="."]
+position = Vector3(0, 0, -12.33)
+script = ExtResource("3_door")
+portal_id = "cafe_parisien_exit_door"
+destination_zone = "promenade"
+is_exit_door = true
+plaque_text = "A-DECK"
+plaque_offset = Vector3(0, 1.86, 0.002)
+prompt_title = "A-Deck Promenade"
+prompt_question = "Shortcut: aft first-class staircase, up 1 deck"
+prompt_action = "Go up to A-Deck"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2
+
+[node name="CafeHotspot" type="Node3D" parent="."]
+position = Vector3(1.5, 0.78, -6.9750)
+script = ExtResource("4_hotspot")
+fact_id = "cafe_parisien_pavement"
+anchor_id = "cafe_window_table"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="CafeHotspot"]
+position = Vector3(-0.1, 0.12, 0)
+
+[node name="FocusTarget" type="Marker3D" parent="CafeHotspot"]
+position = Vector3(0.1, 0.12, 0)
+
+[node name="CameraPose" type="Marker3D" parent="CafeHotspot"]
+position = Vector3(-1.6, 0.85, -1.35)

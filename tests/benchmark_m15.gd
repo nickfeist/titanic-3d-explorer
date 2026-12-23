@@ -20,31 +20,7 @@ func _check(condition: bool, message: String) -> void:
 
 
 func _run() -> void:
-	state = get_node("/root/GameState")
-	state.save_path = "user://benchmark.json"
-	state.has_completed_welcome = true
-	state.set_setting("reduced_motion", false, false)
-	state.set_setting("head_bob", true, false)
-	state.set_night(false, false)
-	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
-	add_child(main)
-	main.input_router.set_process_input(false)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	player = main.player
-	viewport = get_viewport().get_viewport_rid()
-	RenderingServer.viewport_set_measure_render_time(viewport, true)
-	print(OS.get_processor_name(), " / ", RenderingServer.get_video_adapter_name(),
-		" / ", Engine.get_version_info().string, " release=", OS.has_feature("release"),
-		" viewport=", get_window().size, " MSAA=", get_viewport().msaa_3d,
-		" scale=",get_viewport().scaling_3d_scale)
-	_check(OS.has_feature("release") and RenderingServer.get_current_rendering_method() == "forward_plus",
-		"Expected a Forward+ release build")
-	_check(get_window().size == Vector2i(1920,1080) and get_viewport().msaa_3d == Viewport.MSAA_8X
-		and is_equal_approx(get_viewport().scaling_3d_scale,1.0), "Expected 1080p at 8x MSAA")
-	var env: Environment = main.get_node("WorldEnvironment").environment
-	_check(env.ssao_enabled and env.ssr_enabled and env.ssil_enabled
-		and ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size") == 4096,
-		"Expected SSAO, SSR, SSIL and 4K directional shadows")
+	_setup()
 	for night in [false,true]:
 		state.set_night(night, false)
 		await main.interior_manager.travel_to_exterior_point("boat_deck",Vector3(7.8,17.92,-51.8),0,false,true)
@@ -75,8 +51,14 @@ func _run() -> void:
 	state.set_setting("reduced_motion", true, false)
 	var start := Time.get_ticks_usec()
 	main.input_router.interact_requested.emit()
-	await get_tree().process_frame
-	print("First entry (no fade, one process frame) %.2f ms" % [(Time.get_ticks_usec()-start)/1000.0])
+	# The room loads off the main thread first, so allow it a moment.
+	var worst := 0.0
+	var last := start
+	while not main.interior_manager.is_indoors and last-start < 5e6:
+		await get_tree().process_frame
+		worst = maxf(worst, (Time.get_ticks_usec()-last)*.001)
+		last = Time.get_ticks_usec()
+	print("First entry (no fade) %.2f ms, longest frame %.2f ms" % [(last-start)*.001, worst])
 	if not main.interior_manager.is_indoors:
 		push_error("Entrance did not open")
 		get_tree().quit(1)
@@ -100,12 +82,44 @@ func _run() -> void:
 	main.input_router.interact_requested.emit()
 	await get_tree().process_frame
 	_check(not main.interior_manager.is_indoors and player.collision_mask == 1, "Exit failed")
+	await _finish("M1.5")
+
+
+func _setup() -> void:
+	state = get_node("/root/GameState")
+	state.save_path = "user://benchmark.json"
+	state.has_completed_welcome = true
+	state.set_setting("reduced_motion", false, false)
+	state.set_setting("head_bob", true, false)
+	state.set_night(false, false)
+	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	add_child(main)
+	main.input_router.set_process_input(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player = main.player
+	viewport = get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(viewport, true)
+	print(OS.get_processor_name(), " / ", RenderingServer.get_video_adapter_name(),
+		" / ", Engine.get_version_info().string, " release=", OS.has_feature("release"),
+		" viewport=", get_window().size, " MSAA=", get_viewport().msaa_3d,
+		" scale=",get_viewport().scaling_3d_scale)
+	_check(OS.has_feature("release") and RenderingServer.get_current_rendering_method() == "forward_plus",
+		"Expected a Forward+ release build")
+	_check(get_window().size == Vector2i(1920,1080) and get_viewport().msaa_3d == Viewport.MSAA_8X
+		and is_equal_approx(get_viewport().scaling_3d_scale,1.0), "Expected 1080p at 8x MSAA")
+	var env: Environment = main.get_node("WorldEnvironment").environment
+	_check(env.ssao_enabled and env.ssr_enabled and env.ssil_enabled
+		and ProjectSettings.get_setting("rendering/lights_and_shadows/directional_shadow/size") == 4096,
+		"Expected SSAO, SSR, SSIL and 4K directional shadows")
+
+
+func _finish(label: String) -> void:
 	main.queue_free()
 	for audio in get_node("/root/AudioManager").get_children():
 		if audio is AudioStreamPlayer:
 			audio.stop()
 	await get_tree().create_timer(.25).timeout
-	print("M1.5 release benchmark ", "FAILED" if failed else "PASSED")
+	print(label, " release benchmark ", "FAILED" if failed else "PASSED")
 	get_tree().quit(1 if failed else 0)
 
 

@@ -19,10 +19,13 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 
 # 2. Interiors & hero props
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_interiors.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_grand_staircase.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_cafe_parisien.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
 
 # 3. Exterior trim, stairs, decks, well-deck bulwarks, Crow's Nest
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_ship_detail.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_deck_view.py
 
 # 4. Texture maps & bakes
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_sea_texture.py
@@ -45,4 +48,6 @@ godot --headless --script res://tests/run.gd
 - **AO & bounce bake sync:**
   - `bake_deck_ao.py` → `assets/textures/boat_deck_ao.png` (`X ±14.4 m`, `Z −77..-41 m`). Rebuild whenever forward Boat Deck geometry or telegraph placement moves.
   - `bake_room.py` → `assets/textures/marconi_bounce.png` (`5.4 × 4.6 × 2.85 m` shell). Keep lamp coordinates and plane order synced with `assets/materials/marconi_shell.gdshader`.
+  - `build_grand_staircase.py` and `build_cafe_parisien.py` bake as they build and write `assets/textures/<room>_light.png` beside the GLB. A full build takes about 1.5 minutes on an M6. Append `-- --quick` for a noisy preview in about 10 seconds, and finish with a full build.
+- **Rooms:** `interior_kit.py` separates flat architecture (light map on UV2) from closed solids (baked vertex colours). Put sun blockers and glass in the `plain` layer.
 - **Log filtering:** Blender emits verbose `INFO`/`Draco`/`Extensions` lines and `Material.use_nodes` deprecation warnings on 5.x; filter stdout if needed while keeping `--python-exit-code 1` active.

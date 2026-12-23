@@ -10,6 +10,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 - **Ship coordinates, deck sheer, stairs & source-mesh quirks:** [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md)
 - **Adding interiors, hotspots, portals & JSON schemas:** [docs/INTERIOR_AND_DATA_CONTRACT.md](docs/INTERIOR_AND_DATA_CONTRACT.md)
 - **Visual benchmark & bake dimensions:** [docs/M15_VISUAL_BENCHMARK.md](docs/M15_VISUAL_BENCHMARK.md)
+- **Interior benchmark & reconstruction notes:** [docs/M2B_ROOMS_BENCHMARK.md](docs/M2B_ROOMS_BENCHMARK.md)
 
 ## Canonical Coordinate Frame
 
@@ -26,6 +27,11 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scenes/ship/ship_exterior.tscn` | `ExteriorVisualSlot` (swappable GLBs), `WalkableCollisionLayer`, `ZoneTrackers`, `InteriorDoorPortals`, `NightLightingRig`, and exterior hotspots/telegraph |
 | `scenes/interiors/marconi_room.tscn` | Template for enclosed interiors (layer 2 isolation, local ocean horizon, exit door, hotspot) |
 | `scripts/world/deck_collider_builder.gd` | Procedural sheer-matched colliders, perimeter/transverse rails, deckhouse blockers, Crow's Nest, Docking Bridge, and all 6 exterior stair runs |
+| `scenes/interiors/grand_staircase.tscn`, `cafe_parisien.tscn` | Rooms built with the shared kit. Copy these, not Marconi, for new rooms |
+| `scripts/world/room_lighting.gd` | Per-room probes, ambient, baked map, glowing materials and sun, driven by `AtmosphereController` |
+| `scripts/world/room_colliders.gd` | Builds a room's box and ramp colliders on physics layer 2 |
+| `assets/materials/room_surface.gdshaderinc` | Shared interior shader: blends the baked daylight and lamplight |
+| `scripts/world/deck_view.gd` | The real deck outside the staircase windows, using the ship's own materials (`tools/blender/build_deck_view.py` cuts it) |
 | `scripts/world/interior_manager.gd` | Exterior ↔ interior door transfers, exterior shortcuts (e.g., Foremast Ladder, A-Deck screen doors), fast-travel, and render/physics/sun layer switching |
 | `scripts/world/atmosphere_controller.gd` | Day ↔ April 14, 1912 night blend, sky/ocean/fog, `ReflectionProbe` lifecycle, and procedural exterior lamp pools |
 | `scripts/world/material_enhancer.gd` | Runtime material overrides (never mutates imported GLBs). Only `deck_planks` uses `assets/materials/deck.gdshader` |
@@ -40,9 +46,9 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/autoload/fact_database.gd` | Loads & validates `data/{facts,locations,routes,sources}.json` |
 | `scripts/autoload/game_state.gd` | Versioned atomic saves (`user://titanic_explorer_save.json`), settings, night state, active route |
 | `scripts/autoload/audio_manager.gd` | Buses, indoor low-pass filtering on `OceanWind`, room tone crossfades, surface footsteps |
-| `tools/blender/*.py` | Repeatable Blender 5.3.1 asset builders and texture bakers (`fittings.py` holds shared close-range parts) |
+| `tools/blender/*.py` | Repeatable Blender 5.3.1 asset builders and texture bakers (`fittings.py` holds shared close-range parts, `interior_kit.py` and `interior_light.py` build and light rooms) |
 | `tests/run.gd` | Automated headless verification suite (alignment, data, save recovery, colliders, stairs, portals, UI, day/night) |
-| `tests/capture_*.gd` | Rendered viewport screenshot capture scripts (`capture_m1_review.gd`, `capture_m15.gd`, `capture_m2a.gd`) |
+| `tests/capture_*.gd` | Rendered viewport screenshot capture scripts (`capture_m1_review.gd`, `capture_m15.gd`, `capture_m2a.gd`, `capture_m2b.gd`) |
 
 ## Layer Isolation Contract
 
@@ -56,12 +62,16 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 # Headless import & automated verification suite (run after asset or code changes)
 godot --headless --import
 godot --headless --script res://tests/run.gd
+sh tests/run_parallel.sh          # the same checks, with each part in its own process
 
 # Blender rebuild order (run only the scripts whose inputs changed)
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/align_exterior_model.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_interiors.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_grand_staircase.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_cafe_parisien.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_ship_detail.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_deck_view.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_deck_ao.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_room.py
 
@@ -70,6 +80,7 @@ python3 tools/audio/generate_sfx.py
 
 # Rendered visual review captures (requires macOS GUI / Metal WindowServer access)
 godot --script res://tests/capture_m2a.gd
+godot --script res://tests/capture_m2b.gd -- --only=cafe_parisien   # or deck, grand_staircase, panels
 godot --script res://tests/capture_m15.gd -- --motion
 ```
 
@@ -80,6 +91,8 @@ godot --script res://tests/capture_m15.gd -- --motion
 3. **Bake sync triggers:**
    - Rebuild `assets/textures/boat_deck_ao.png` (`bake_deck_ao.py`) after changing forward Boat Deck geometry, platforms, benches, or telegraph placement (covers `X ±14.4 m`, `Z −77..-41 m`).
    - Rebuild `assets/textures/marconi_bounce.png` (`bake_room.py`) after changing Marconi Room geometry, glazing, furniture, or light positions (`5.4 × 4.6 × 2.85 m` shell; projections must stay in sync with `assets/materials/marconi_shell.gdshader`).
+   - Rerun a room's own builder (`build_grand_staircase.py`, `build_cafe_parisien.py`) after changing its geometry, furniture or lamps. It writes the GLB and `<room>_light.png` together. `cherub.py` sculpts the staircase statue and is run by its builder. `-- --quick` makes a noisy preview; never commit one.
+   - Rerun `build_deck_view.py` after rebuilding the exterior, `boat_deck_details` or `ship_detail`, or the staircase windows will show the old deck.
 4. **Expected errors in `tests/run.gd`:** The save-corruption recovery tests intentionally emit `ERROR: Parse JSON failed` and `WARNING: GameState: Primary save unreadable, falling back to backup`. Judge pass/fail by the final summary line and exit code (`0`), not those expected lines.
 5. **Rendered captures require GUI access:** `tests/capture_*.gd` fail if run headless or in a restricted environment without macOS WindowServer/Metal XPC (`com.apple.hiservices-xpcservice`).
 6. **Check [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md) before probing GLBs:** Avoid writing ad-hoc Blender inspection scripts unless measuring a part not already documented there or in `assets/models/exterior/exterior_alignment_report.json`.

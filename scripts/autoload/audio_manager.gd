@@ -72,6 +72,10 @@ func _preload_streams() -> void:
 		"step_teak_2": "res://assets/audio/footstep_teak_2.wav",
 		"step_steel_1": "res://assets/audio/footstep_steel_1.wav",
 		"step_steel_2": "res://assets/audio/footstep_steel_2.wav",
+		"staircase_tone": "res://assets/audio/grand_staircase_tone.wav",
+		"cafe_tone": "res://assets/audio/cafe_parisien_tone.wav",
+		"step_marble_1": "res://assets/audio/footstep_marble_1.wav",
+		"step_marble_2": "res://assets/audio/footstep_marble_2.wav",
 		"step_carpet_1": "res://assets/audio/footstep_carpet_1.wav",
 		"step_carpet_2": "res://assets/audio/footstep_carpet_2.wav",
 		"telegraph_bell": "res://assets/audio/telegraph_bell.wav",
@@ -85,7 +89,7 @@ func _preload_streams() -> void:
 		var p: String = paths[k]
 		if ResourceLoader.exists(p):
 			var st := ResourceLoader.load(p)
-			if st is AudioStreamWAV and k in ["ocean_wind", "bridge_tone", "marconi_tone"]:
+			if st is AudioStreamWAV and k in ["ocean_wind", "bridge_tone", "marconi_tone", "staircase_tone", "cafe_tone"]:
 				st.loop_mode = AudioStreamWAV.LOOP_FORWARD
 				st.loop_begin = 0
 				st.loop_end = int(st.get_length() * float(st.mix_rate))
@@ -152,7 +156,8 @@ func _set_bus_linear(bus_name: String, linear_val: float) -> void:
 
 
 func set_environment_profile(profile: String, immediate: bool = false) -> void:
-	## Profiles: "exterior", "bridge_sheltered", "promenade_enclosed", "crows_nest_exposed", "marconi_room"
+	## Profiles: "exterior", "bridge_sheltered", "promenade_enclosed", "crows_nest_exposed", "marconi_room",
+	## "grand_staircase", "cafe_parisien"
 	_current_room_profile = profile
 	match profile:
 		"marconi_room":
@@ -160,6 +165,16 @@ func set_environment_profile(profile: String, immediate: bool = false) -> void:
 			_target_ocean_db = -21.0
 			_target_room_db = -10.0
 			_switch_room_tone("marconi_tone")
+		"grand_staircase":
+			_target_cutoff_hz = 620.0
+			_target_ocean_db = -25.0
+			_target_room_db = -12.0
+			_switch_room_tone("staircase_tone")
+		"cafe_parisien":
+			_target_cutoff_hz = 1500.0
+			_target_ocean_db = -17.0
+			_target_room_db = -15.0
+			_switch_room_tone("cafe_tone")
 		"bridge_sheltered":
 			_target_cutoff_hz = 4800.0
 			_target_ocean_db = -13.0
@@ -208,7 +223,9 @@ func play_footstep(surface: String = "teak") -> void:
 	match surface:
 		"steel":
 			key = "step_steel" + suffix
-		"carpet", "marble":
+		"marble":
+			key = "step_marble" + suffix
+		"carpet":
 			key = "step_carpet" + suffix
 	if _streams.has(key):
 		_sfx_player_alt.stream = _streams[key]

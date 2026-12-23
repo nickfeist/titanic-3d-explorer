@@ -25,7 +25,7 @@ var _deck_lights: Array[Light3D] = []
 var _probes: Array[ReflectionProbe] = []
 var _room_shell: Array[ShaderMaterial] = []
 var _indoors := false
-var _window_bounce: OmniLight3D
+var _room: RoomLighting
 var _interior_horizons: Array[Node] = []
 
 var _night_blend: float = 0.0
@@ -118,25 +118,21 @@ func register_interior_horizon(ocean_node: Node) -> void:
 	if ocean_node != null and not (ocean_node in _interior_horizons):
 		_interior_horizons.append(ocean_node)
 		var room := ocean_node.get_parent()
-		_window_bounce = room.get_node_or_null("InteriorLights/WindowBounce") as OmniLight3D
-		for mi in room.find_children("*", "MeshInstance3D", true, false):
-			if not mi.mesh:
-				continue
-			for i in mi.mesh.get_surface_count():
-				var mat := mi.get_active_material(i) as ShaderMaterial
-				if mat and mat.shader == preload("res://assets/materials/marconi_shell.gdshader") and not _room_shell.has(mat):
-					_room_shell.append(mat)
-		_apply_room_light(_night_blend)
-		if _window_bounce:
-			_add_probe(room, Vector3(0.4, 1.56, 0.0), Vector3(6.4, 3.3, 5.3), 2)
+		_room = room.get_node_or_null("RoomLighting") as RoomLighting
+		if _room:
+			_room.collect()
+			_room_shell = _room.shells
+			_apply_room_light(_night_blend)
+			for i in _room.probe_centers.size():
+				_add_probe(room, _room.probe_centers[i], _room.probe_sizes[i], 2)
 		if ocean_node.has_method("set_night_mix"):
 			ocean_node.set_night_mix(_night_blend)
 
 
 func unregister_interior_horizon(ocean_node: Node) -> void:
 	_interior_horizons.erase(ocean_node)
-	_window_bounce = null
-	_room_shell.clear()
+	_room = null
+	_room_shell = []
 	for probe in _probes.duplicate():
 		if probe.get_parent() == ocean_node.get_parent():
 			_probes.erase(probe)
@@ -149,6 +145,11 @@ func set_active_render_layer(layer_mask: int) -> void:
 		_sun_light.light_cull_mask = layer_mask
 		_indoors = layer_mask == 2
 		_apply_room_light(_night_blend)
+		# The room is hidden during orbit, so refresh reflections once it returns.
+		if _indoors:
+			for probe in _probes:
+				if probe.reflection_mask == 2:
+					probe.update_mode = ReflectionProbe.UPDATE_ONCE
 
 
 func _scan_nightglow_materials(node: Node) -> void:
@@ -262,15 +263,16 @@ func _process(delta: float) -> void:
 
 
 func _apply_room_light(t: float) -> void:
-	if _window_bounce:
-		_window_bounce.light_energy = lerpf(0.74, 0.012, t)
-	for shell in _room_shell:
-		shell.set_shader_parameter("night_mix", t)
+	if _room:
+		_room.apply(t)
 	if _env:
-		_env.ambient_light_energy = lerpf(0.38, 0.71, t) if _indoors else lerpf(0.79, 1.36, t)
+		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(0.79, 1.36, t)
 	# Keep the hull from illuminating the room through opaque walls at night.
 	if _sun_light:
-		_sun_light.light_energy = lerpf(2.65, 0.0 if _indoors else 0.31, t)
+		# Cameras cull lights by their own layer, as well as by what they light.
+		_sun_light.layers = 2 if _indoors and _room and _room.live_sun else 1
+		var day_sun := _room.sun_day if _indoors and _room else 2.65
+		_sun_light.light_energy = lerpf(day_sun, 0.0 if _indoors else 0.31, t)
 		_sun_light.shadow_enabled = _indoors or t < 0.98
 
 

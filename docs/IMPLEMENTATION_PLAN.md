@@ -260,14 +260,16 @@ Keep navy (`#0E1726`), parchment (`#F4ECD8`), brass (`#C8A252`) and serif headin
 
 ## 7. Phased Build Roadmap & Verification Plan
 
-**Milestone 2A complete.** Full 269m bow-to-stern exterior exploration, A-Deck Promenade, Well Decks, Crow's Nest ascent/descent, and all six exterior stair runs passed the expanded 179-check verification suite and matched Day/Night visual review (incorporating all Milestone 1.5 materials and fittings; see [Milestone 1.5 benchmark](M15_VISUAL_BENCHMARK.md) and [matched captures](m15/index.html)). Milestone 2B is next.
+**Milestone 2A complete.** Full 269m bow-to-stern exterior exploration, A-Deck Promenade, Well Decks, Crow's Nest ascent/descent, and all six exterior stair runs passed the expanded 179-check verification suite and matched Day/Night visual review (incorporating all Milestone 1.5 materials and fittings; see [Milestone 1.5 benchmark](M15_VISUAL_BENCHMARK.md) and [matched captures](m15/index.html)).
+
+**Milestone 2B complete.** The Grand Staircase (Boat Deck and A-Deck) and Café Parisien are reachable on foot and by map. The suite now runs 248 checks, and both rooms hold more than 105 FPS on the target Mac. See the [room benchmark](M2B_ROOMS_BENCHMARK.md). The flight to B-Deck is roped off, and the remaining staircase and café stories belong to Milestone 3. Milestone 2C is next.
 
 | Milestone | Focus | What visitors can experience |
 | --- | --- | --- |
 | 1 | First complete visit | Walk from the Boat Deck to the Bridge and Marconi Room, interact and save discoveries. |
 | 1.5 | Visual benchmark | Inspect the existing route at arm’s length in daylight and at night. |
 | **2A** | **Full exterior (complete)** | **Walk bow to stern, explore A Deck and reach the Crow’s Nest.** |
-| 2B | First class | Visit the Grand Staircase and Café Parisien. |
+| **2B** | **First class (complete)** | **Visit the Grand Staircase and Café Parisien.** |
 | 2C | Passenger and engineering spaces | Explore second and third class and Boiler Room #6, completing all seven interiors. |
 | 3 | Life aboard and historical storytelling | Encounter passengers and crew, try seven interactions and discover 28 stories. |
 | 4 | Cinematic polish, optimisation and release | Explore the complete ship at a sustained 60 FPS on the target Mac. |
@@ -294,10 +296,10 @@ Use the [existing visual upgrade and performance measurements](M1_PERF_BASELINE.
 - Match walking surfaces to the ship’s changing deck heights. Show every shortcut and deck change on the map, including the ascent and descent at the foremast.
 - **Pass when** visitors can travel bow to stern in both directions, reach and leave the lookout and return to each exterior waypoint by map. Check every stair landing and rail at eye level, then inspect the silhouette and level-of-detail changes through a full orbit.
 
-### Milestone 2B — Build the Grand Staircase and Café Parisien
+### Milestone 2B — Build the Grand Staircase and Café Parisien (complete)
 
 - Build the Grand Staircase first. Use carved oak, individual balusters, wrought iron, a translucent glass dome, the clock and cherub lamp to establish the standard for the larger interiors. Compare daylight through the dome with the evening lighting.
-- Apply that standard to Café Parisien, including woven wicker, ivy trellises, table settings and ocean views. Adapt verified geometry where suitable and build missing pieces in `build_interiors.py` and `build_hero_props.py`.
+- Apply that standard to Café Parisien, including woven wicker, ivy trellises, table settings and ocean views. Adapt verified geometry where suitable and build missing pieces with the shared room kit (`interior_kit.py`, `interior_light.py`) and `build_hero_props.py`.
 - **Pass when** both spaces are reachable on foot and by map. Test both door pairs in both directions, inspect the staircase from each landing and verify that the dome, café windows and ocean follow day/night changes, including after orbit.
 
 ### Milestone 2C — Complete the passenger and engineering spaces

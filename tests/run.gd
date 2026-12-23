@@ -1,7 +1,11 @@
 extends SceneTree
 
-## Milestone 1 automated headless verification suite.
-## Run with: godot --headless --script res://tests/run.gd
+## Automated headless verification suite.
+## Run everything:  godot --headless --script res://tests/run.gd
+## Run one part:    godot --headless --script res://tests/run.gd -- --part=walk
+## Parts use separate save files, so tests/run_parallel.sh can run them side by side.
+
+const PARTS := ["core", "systems", "walk", "travel", "rooms"]
 
 var _failures: Array[String] = []
 var _passed: int = 0
@@ -21,22 +25,40 @@ func _initialize() -> void:
 
 
 func _run_all() -> void:
-	print("\n=== RMS Titanic 3D Explorer — Milestone 1 Automated Verification ===")
-	_test_alignment_report_and_colliders()
-	_test_data_integrity()
-	root.get_node("GameState").save_path = "user://test_route_save.json"
-	_test_save_persistence_and_recovery()
-	await _test_full_m1_route_and_systems()
-	for path in ["user://test_route_save.json", "user://test_route_save.json.bak"]:
+	print("\n=== RMS Titanic 3D Explorer — Automated Verification ===")
+	var parts: Array = PARTS.duplicate()
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--part="):
+			parts = [arg.trim_prefix("--part=")]
+	if parts.size() == 1 and parts[0] not in PARTS:
+		printerr("Unknown test part '%s'. Use one of %s" % [parts[0], PARTS])
+		quit(2)
+		return
+	var tag := "all" if parts.size() > 1 else str(parts[0])
+	var route_save := "user://test_route_save_%s.json" % tag
+	root.get_node("GameState").save_path = route_save
+	if "core" in parts:
+		_test_alignment_report_and_colliders()
+		_test_data_integrity()
+		_test_save_persistence_and_recovery()
+	if "systems" in parts:
+		await _in_main(_test_systems)
+	if "walk" in parts:
+		await _in_main(_test_walk)
+	if "travel" in parts:
+		await _in_main(_test_travel_and_ui)
+	if "rooms" in parts:
+		await _in_main(_test_rooms)
+	for path in [route_save, route_save + ".bak"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 	print("\n=== Summary: %d passed, %d failed ===" % [_passed, _failures.size()])
 	if _failures.is_empty():
-		print("ALL MILESTONE 1 HEADLESS CHECKS PASSED.")
+		print("ALL HEADLESS CHECKS PASSED.")
 		quit(0)
 	else:
-		printerr("MILESTONE 1 VERIFICATION FAILED:")
+		printerr("VERIFICATION FAILED:")
 		for f in _failures:
 			printerr("  - %s" % f)
 		quit(1)
@@ -99,7 +121,7 @@ func _test_data_integrity() -> void:
 	_assert(db.has_fact("welin_davits_lifeboats"), "Welin Davits fact present")
 	_assert(db.has_fact("marconi_ice_warnings"), "Marconi Ice Warnings fact present")
 	_assert(not db.get_route("follow_a_message").is_empty(), "Optional 'Follow a Message' route present")
-	for zid in ["bow", "crows_nest", "bridge", "boat_deck", "marconi_room", "promenade", "stern"]:
+	for zid in ["bow", "crows_nest", "bridge", "boat_deck", "marconi_room", "grand_staircase", "cafe_parisien", "promenade", "stern"]:
 		var loc: Dictionary = db.get_location(zid)
 		_assert(not loc.is_empty(), "M2A location '%s' present in locations.json" % zid)
 		var conns: Variant = loc.get("connections", [])
@@ -114,7 +136,7 @@ func _test_save_persistence_and_recovery() -> void:
 		return
 
 	var orig_path: String = gs.save_path
-	var test_path := "user://test_m1_save.json"
+	var test_path := "user://test_m1_save_core.json"
 	var test_bak := test_path + ".bak"
 	gs.save_path = test_path
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
@@ -175,18 +197,30 @@ func _test_save_persistence_and_recovery() -> void:
 	gs.load_state()
 
 
-func _test_full_m1_route_and_systems() -> void:
-	print("\n[4/4] Scene Instantiation, Route, Telegraph, Door Portal & Indoor Orbit")
+func _in_main(test: Callable) -> void:
+	## Give each part a fresh main scene and known starting settings.
+	var state := root.get_node("GameState")
+	state.set_setting("reduced_motion", false, false)
+	state.set_night(false, false)
 	var main_packed := ResourceLoader.load("res://scenes/main.tscn") as PackedScene
 	_assert(main_packed != null, "scenes/main.tscn loaded as PackedScene")
 	if main_packed == null:
 		return
-
 	var main_inst := main_packed.instantiate()
 	root.add_child(main_inst)
 	await process_frame
 	await physics_frame
+	await test.call(main_inst)
+	main_inst.queue_free()
+	for player_node in root.get_node("AudioManager").get_children():
+		if player_node is AudioStreamPlayer:
+			player_node.stop()
+	# Allow the audio mixer to release active WAV playbacks before shutdown.
+	await create_timer(0.2).timeout
 
+
+func _test_systems(main_inst: Node) -> void:
+	print("\n[systems] Scene, Telegraph, Door Portal, Indoor Orbit & Lighting")
 	# Check exterior meshes & materials non-empty
 	var ext_slot := main_inst.get_node("ShipRoot/ExteriorVisualSlot")
 	var mesh_count := _count_nonempty_meshes(ext_slot)
@@ -341,6 +375,20 @@ func _test_full_m1_route_and_systems() -> void:
 	_assert(bridge_hs != null and bridge_hs.get_node_or_null("ApproachMarker") != null and bridge_hs.get_node_or_null("FocusTarget") != null and bridge_hs.get_node_or_null("CameraPose") != null, "Bridge hotspot has ApproachMarker, FocusTarget, CameraPose")
 	_assert(davit_hs != null and davit_hs.get_node_or_null("ApproachMarker") != null and davit_hs.get_node_or_null("FocusTarget") != null and davit_hs.get_node_or_null("CameraPose") != null, "Welin Davits hotspot has ApproachMarker, FocusTarget, CameraPose")
 
+	# Test Day/Night toggle
+	var gs := root.get_node("GameState")
+	gs.set_night(true, false)
+	await process_frame
+	_assert(gs.is_night, "Night mode (April 14, 1912) activated cleanly")
+	_assert(light_rig.get_node("BridgeLamp").visible, "Deck lights switch on at night")
+	gs.set_night(false, false)
+	_assert(not light_rig.get_node("BridgeLamp").visible, "Deck lights switch off by day")
+	_assert(atmosphere._probes.size() == 3, "Room reflection probe released after exit")
+	_assert(atmosphere._room_shell.is_empty(), "Room lighting materials released after exit")
+
+
+func _test_walk(main_inst: Node) -> void:
+	print("\n[walk] Ground contact & stairs in both directions")
 	# Verify ground contact & capsule clearance across full M2A bow-to-stern walking route & stairs
 	var player_check := main_inst.get_node("Player") as CharacterBody3D
 	var waypoints := [
@@ -421,6 +469,12 @@ func _test_full_m1_route_and_systems() -> void:
 	_assert(player_check.global_position.z < -96.2 and player_check.global_position.y > 13.5,
 		"Player walked physically up Forecastle stairs back to Bow (z=%.2f, y=%.2f)" % [player_check.global_position.z, player_check.global_position.y])
 
+
+func _test_travel_and_ui(main_inst: Node) -> void:
+	print("\n[travel] Shortcuts, fast travel & panels")
+	var imgr := main_inst.get_node("InteriorManager")
+	var am := root.get_node("AudioManager")
+	var player_check := main_inst.get_node("Player") as CharacterBody3D
 	# Verify exterior shortcut portals & Foremast Ladder ascent/descent
 	for pname in [
 		"ForemastClimbPortal", "CrowsNestDescentPortal",
@@ -481,23 +535,238 @@ func _test_full_m1_route_and_systems() -> void:
 	dmap.close_map()
 	_assert(not irouter.has_open_panel(), "Panel stack empty after closing all overlays")
 
-	# Test Day/Night toggle
-	var gs := root.get_node("GameState")
-	gs.set_night(true, false)
-	await process_frame
-	_assert(gs.is_night, "Night mode (April 14, 1912) activated cleanly")
-	_assert(light_rig.get_node("BridgeLamp").visible, "Deck lights switch on at night")
-	gs.set_night(false, false)
-	_assert(not light_rig.get_node("BridgeLamp").visible, "Deck lights switch off by day")
-	_assert(atmosphere._probes.size() == 3, "Room reflection probe released after exit")
-	_assert(atmosphere._room_shell.is_empty(), "Room lighting materials released after exit")
 
-	main_inst.queue_free()
-	for player_node in am.get_children():
-		if player_node is AudioStreamPlayer:
-			player_node.stop()
-	# Allow the audio mixer to release active WAV playbacks before shutdown.
-	await create_timer(0.2).timeout
+func _test_rooms(main_inst: Node) -> void:
+	print("\n[rooms] Grand Staircase & Café Parisien")
+	var imgr := main_inst.get_node("InteriorManager")
+	var atmosphere := main_inst.get_node("AtmosphereController")
+	var cam_rig := main_inst.get_node("CameraRig")
+	var player := main_inst.get_node("Player") as CharacterBody3D
+	var state := root.get_node("GameState")
+	var am := root.get_node("AudioManager")
+	var db := root.get_node("FactDatabase")
+	var sun := main_inst.get_node("SunLight") as DirectionalLight3D
+	state.set_setting("reduced_motion", true, false)
+	state.set_night(false, false)
+	var outside_probes: int = atmosphere._probes.size()
+
+	# [room, deck portal, exit portal, hotspot, return zone]
+	var rooms := [
+		["grand_staircase", "GrandStaircaseDoor", "StaircaseExitDoor", "StaircaseClockHotspot", "boat_deck"],
+		["cafe_parisien", "CafeParisienDoor", "CafeExitDoor", "CafeHotspot", "promenade"],
+	]
+	for spec in rooms:
+		var room_id: String = spec[0]
+		var loc: Dictionary = db.get_location(room_id)
+		var way_in: Node3D = main_inst.find_child("InteriorDoorPortals", true, false).get_node_or_null(spec[1])
+		_assert(way_in != null and way_in.get("destination_zone") == room_id, "%s has a door on deck" % room_id)
+
+		# Walk up to the outside door, then go through it.
+		var back: Vector3 = db.vec3_from_array(loc["exit_return_position"])
+		player.global_position = back
+		await _physics(6)
+		var facing := way_in.global_position - player.global_position
+		await _walk(player, rad_to_deg(atan2(-facing.x, -facing.z)), 60)
+		_assert(player.is_on_floor() and _flat_distance(player, way_in) < 1.0,
+			"Door to %s can be walked up to (%.2f m)" % [room_id, _flat_distance(player, way_in)])
+		_assert(await imgr.travel_to_location(way_in.get("destination_zone"), false, true), "Entered %s by its door" % room_id)
+		await _physics(8)
+		_assert(imgr.active_interior_id == room_id and player.is_on_floor() and player.collision_mask == 2, "Standing on the floor of %s" % room_id)
+		_assert(am.get_environment_profile() == room_id, "%s has its own acoustics" % room_id)
+		var room: Node3D = imgr.active_interior_instance
+		var way_out: Node3D = room.find_child(spec[2], true, false)
+		_assert(way_out != null and way_out.get("is_exit_door") and way_out.get("destination_zone") == spec[4], "%s exit leads to %s" % [room_id, spec[4]])
+		facing = way_out.global_position - player.global_position
+		await _walk(player, rad_to_deg(atan2(-facing.x, -facing.z)), 60)
+		_assert(_flat_distance(player, way_out) < 1.0, "Exit of %s can be walked up to (%.2f m)" % [room_id, _flat_distance(player, way_out)])
+
+		# The brass marker's focus must be visible from its camera pose.
+		var hotspot: Node3D = room.find_child(spec[3], true, false)
+		_assert(hotspot != null and db.has_fact(hotspot.get("fact_id")) and db.get_fact(hotspot.get("fact_id"))["anchor_id"] == hotspot.get("anchor_id"),
+			"%s marker opens its own fact" % room_id)
+		var ray := PhysicsRayQueryParameters3D.create(hotspot.get_node("CameraPose").global_position, hotspot.get_node("FocusTarget").global_position, 2)
+		ray.hit_from_inside = true
+		var hit := room.get_world_3d().direct_space_state.intersect_ray(ray)
+		# Touching the thing itself counts as seeing it.
+		_assert(hit.is_empty() or hit["position"].distance_to(ray.to) < 0.15, "%s marker has a clear line of sight" % room_id)
+
+		await _check_room_lighting(room_id, room, atmosphere, cam_rig, state, sun)
+		if room_id == "grand_staircase":
+			_check_deck_view(room, main_inst.get_node("ShipRoot"))
+
+		_assert(await imgr.exit_current_interior(false, true), "Left %s" % room_id)
+		await _physics(8)
+		_assert(state.current_zone_id == spec[4] and player.is_on_floor() and player.collision_mask == 1
+			and player.global_position.distance_to(back) < 0.25, "Returned outside the same door on %s" % spec[4])
+		_assert(sun.light_cull_mask == 1 and sun.layers == 1, "Sun returned to the exterior after %s" % room_id)
+		_assert(atmosphere._probes.size() == outside_probes and atmosphere._room_shell.is_empty() and not is_instance_valid(room),
+			"%s lights, probes and materials released" % room_id)
+
+	# The map can jump straight from room to room.
+	for zid in ["marconi_room", "grand_staircase", "cafe_parisien", "marconi_room", "cafe_parisien", "grand_staircase"]:
+		var arrived: bool = await imgr.travel_to_location(zid, false, true)
+		await _physics(8)
+		_assert(arrived and imgr.active_interior_id == zid and player.is_on_floor()
+			and main_inst.get_node("InteriorRoot").get_child_count() == 1, "Map travel straight to %s" % zid)
+
+	# Every pin needs its own click area.
+	var dmap := main_inst.get_node("UILayer/DeckMapOverlay")
+	dmap.open_map(0.0, "grand_staircase")
+	await process_frame
+	await process_frame
+	var pins: Dictionary = dmap._profile_canvas._pin_rects
+	_assert(pins.size() == db.get_all_locations().size(), "Map shows all %d places" % pins.size())
+	var clashes: Array[String] = []
+	for a in pins:
+		for b in pins:
+			if a < b and (pins[a] as Rect2).intersects(pins[b]):
+				clashes.append("%s/%s" % [a, b])
+	_assert(clashes.is_empty(), "Map click areas are separate %s" % [clashes])
+	dmap.close_map()
+
+	# Grand Staircase: A-Deck to Boat Deck and back, on both sides.
+	for side in [1.0, -1.0]:
+		var label := "starboard" if side > 0.0 else "port"
+		player.global_position = Vector3(side, 0.05, 2.5)
+		await _physics(4)
+		await _walk(player, 0.0, 100)
+		_assert(absf(player.global_position.y - 1.864) < 0.08 and player.is_on_floor(), "Climbed to the clock landing, %s (y=%.2f)" % [label, player.global_position.y])
+		await _walk(player, -90.0 * side, 24)
+		player.global_position.x = 2.65 * side
+		await _walk(player, 180.0, 60)
+		_assert(absf(player.global_position.y - 2.88) < 0.08 and player.is_on_floor(), "Climbed to the Boat Deck, %s (y=%.2f)" % [label, player.global_position.y])
+		player.global_position = Vector3(2.65 * side, 2.93, -0.3)
+		await _walk(player, 0.0, 60)
+		_assert(absf(player.global_position.y - 1.864) < 0.08, "Came down to the clock landing, %s (y=%.2f)" % [label, player.global_position.y])
+		await _walk(player, 90.0 * side, 24)
+		player.global_position.x = 1.0 * side
+		await _walk(player, 180.0, 90)
+		_assert(player.global_position.y < 0.08 and player.is_on_floor(), "Came down to A-Deck, %s (y=%.2f)" % [label, player.global_position.y])
+		player.global_position = Vector3(2.65 * side, 0.05, 1.0)
+		await _walk(player, 0.0, 90)
+		_assert(player.global_position.z > -0.9 and absf(player.global_position.y) < 0.08,
+			"Rope closes the %s flight to B-Deck (z=%.2f)" % [label, player.global_position.z])
+
+	# Café: a way at least 0.9 m wide from the door to the far end.
+	await imgr.travel_to_location("cafe_parisien", false, true)
+	await _physics(4)
+	var gap := _narrowest_way(imgr.active_interior_instance, -11.7, 11.2)
+	_assert(gap >= 0.9, "Café aisle is at least 0.9 m wide throughout (narrowest %.2f m)" % gap)
+	await imgr.exit_current_interior(false, true)
+
+
+func _check_deck_view(room: Node3D, ship: Node3D) -> void:
+	## The windows must show the ship's own deck, in place and in its own finishes.
+	var view := room.get_node("DeckView") as DeckView
+	_assert(view.borrow_finishes(ship).is_empty(), "Every material in the deck view exists on the ship")
+	var planks := view.find_child("View_deck_planks", true, false) as MeshInstance3D
+	var finish := planks.get_active_material(0) as ShaderMaterial
+	_assert(finish != null and finish.shader.resource_path.ends_with("deck.gdshader") and planks.layers == 2,
+		"Deck outside the staircase windows is planked and drawn indoors")
+	var on_ship := ship.find_child("BoatDeck", true, false) as MeshInstance3D
+	_assert(on_ship.get_active_material(0) == finish or on_ship.mesh.surface_get_material(0).resource_name != "deck_planks",
+		"Deck view shares the ship's finish")
+	var box := planks.global_transform * planks.get_aabb()
+	_assert(absf(box.position.z - (-76.6 + 45.53)) < 0.5 and box.end.x > 13.0 and box.position.x < -13.0, "Deck view lines up with the ship")
+	for mi: MeshInstance3D in view.find_children("*", "MeshInstance3D", true, false):
+		for face in mi.mesh.get_faces():
+			var p := mi.global_transform * face
+			if absf(p.x) < 5.35 and absf(p.z) < 3.9:
+				_assert(false, "%s intrudes into the room at %s" % [mi.name, p])
+				return
+	_assert(true, "Nothing from the deck view intrudes into the room")
+
+
+func _check_room_lighting(room_id: String, room: Node3D, atmosphere: Node, cam_rig: Node, state: Node, sun: DirectionalLight3D) -> void:
+	var lighting: Node = room.get_node("RoomLighting")
+	var sea: ShaderMaterial = (room.get_node("LocalOceanHorizon") as MeshInstance3D).material_override
+	_assert(lighting.shells.size() > 0 and lighting._glowing.size() == lighting.glow.size(), "%s baked and glowing finishes found" % room_id)
+	_assert(sun.light_cull_mask == 2 and sun.layers == 2, "Sun reaches into %s" % room_id)
+	for night in [true, false]:
+		state.set_night(night, false)
+		_assert(_room_matches(lighting, sea, atmosphere, float(night)), "%s glass, lamps and sea follow %s" % [room_id, "night" if night else "day"])
+	# Change the time of day while looking at the ship from outside.
+	await cam_rig.enter_orbit(true)
+	await process_frame
+	_assert(sun.light_cull_mask == 1 and sun.layers == 1, "Orbit from %s lights the ship" % room_id)
+	state.set_night(true, false)
+	await cam_rig.exit_orbit(true)
+	await process_frame
+	_assert(sun.layers == 2 and _room_matches(lighting, sea, atmosphere, 1.0), "%s matches the time of day set in orbit" % room_id)
+	state.set_night(false, false)
+
+
+func _room_matches(lighting: Node, sea: ShaderMaterial, atmosphere: Node, t: float) -> bool:
+	for shell in lighting.shells:
+		if shell.get_shader_parameter("night_mix") != t:
+			return false
+	for entry in lighting._glowing:
+		if not is_equal_approx(entry[0].emission_energy_multiplier, entry[1].y if t > 0.5 else entry[1].x):
+			return false
+	return sea.get_shader_parameter("night_mix") == t and atmosphere._sky_mat.get_shader_parameter("night_mix") == t
+
+
+func _physics(frames: int) -> void:
+	for _i in frames:
+		await physics_frame
+
+
+func _walk(player: CharacterBody3D, yaw_deg: float, frames: int) -> void:
+	player.velocity = Vector3.ZERO
+	player.set_look_angles(deg_to_rad(yaw_deg), 0.0)
+	Input.action_press("move_forward")
+	await _physics(frames)
+	Input.action_release("move_forward")
+	await _physics(8)
+
+
+func _flat_distance(a: Node3D, b: Node3D) -> float:
+	return Vector2(a.global_position.x - b.global_position.x, a.global_position.z - b.global_position.z).length()
+
+
+## Width of the tightest point on the best way along a room, from its collision boxes.
+## Slices the room every 5 cm. Free gaps in neighbouring slices join if they overlap.
+func _narrowest_way(room: Node3D, from_z: float, to_z: float) -> float:
+	var solids: Array[Rect2] = []
+	var data: PackedVector3Array = room.get_node("InteriorColliders").boxes
+	for i in range(0, data.size(), 2):
+		var c := data[i]
+		var s := data[i + 1]
+		if c.y + s.y * 0.5 > 0.1 and c.y - s.y * 0.5 < 1.7:
+			solids.append(Rect2(c.x - s.x * 0.5, c.z - s.z * 0.5, s.x, s.z))
+	var ways: Array = [] # Each is [left, right, narrowest so far]
+	var z := from_z
+	while z <= to_z:
+		var gaps := [[-2.6, 2.6]] # Outer faces of the side walls, which the wall boxes then trim.
+		for r in solids:
+			if z < r.position.y or z > r.end.y:
+				continue
+			var cut := []
+			for g in gaps:
+				if r.end.x <= g[0] or r.position.x >= g[1]:
+					cut.append(g)
+					continue
+				if r.position.x > g[0]:
+					cut.append([g[0], r.position.x])
+				if r.end.x < g[1]:
+					cut.append([r.end.x, g[1]])
+			gaps = cut
+		var next := []
+		for g in gaps:
+			var best := 0.0
+			if z == from_z:
+				best = g[1] - g[0]
+			for w in ways:
+				# Moving on needs the shared width, not just each gap's own.
+				best = maxf(best, minf(w[2], minf(g[1], w[1]) - maxf(g[0], w[0])))
+			if best > 0.0:
+				next.append([g[0], g[1], best])
+		ways = next
+		z += 0.05
+	var out := 0.0
+	for w in ways:
+		out = maxf(out, w[2])
+	return out
 
 
 func _count_nonempty_meshes(node: Node) -> int:

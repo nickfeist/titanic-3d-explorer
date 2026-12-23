@@ -168,6 +168,30 @@ interaction_radius = 5.0
 interior_target = false
 render_layer = 1
 
+[node name="GrandStaircaseDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.577, 17.782, -45.98)
+script = ExtResource("7_door")
+portal_id = "grand_staircase_boat_deck_door"
+destination_zone = "grand_staircase"
+plaque_text = "FIRST CLASS"
+prompt_title = "Grand Staircase"
+prompt_question = "Enter the first-class entrance hall"
+prompt_action = "Enter Grand Staircase"
+interaction_radius = 5.0
+render_layer = 1
+
+[node name="CafeParisienDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.007, 14.783, 18.26)
+script = ExtResource("7_door")
+portal_id = "cafe_parisien_a_deck_door"
+destination_zone = "cafe_parisien"
+plaque_text = "CAFÉ PARISIEN"
+prompt_title = "Café Parisien, B-Deck"
+prompt_question = "Shortcut: aft first-class staircase, down 1 deck"
+prompt_action = "Go down to the café"
+interaction_radius = 5.0
+render_layer = 1
+
 [node name="ForemastClimbPortal" type="Node3D" parent="InteriorDoorPortals"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.64, 11.40, -90.5)
 script = ExtResource("7_door")

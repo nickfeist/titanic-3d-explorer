@@ -111,22 +111,13 @@ class ShipProfileSchematic extends Control:
 		draw_string(font, Vector2(size.x - 102, size.y - 6), "STERN (+Z) ▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, EdwardianTheme.COL_BRASS)
 		draw_string(font, Vector2(size.x * 0.5 - 195, size.y - 6), "Gold: Stairs   ·   Cyan: Foremast Ladder   ·   Amber: Deck Shortcut", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, EdwardianTheme.COL_MUTED)
 
-		# Clickable waypoint pins for all locations
-		var short_names := {
-			"bow": "Bow",
-			"crows_nest": "Crow's Nest",
-			"bridge": "Bridge",
-			"boat_deck": "Boat Deck",
-			"marconi_room": "Marconi",
-			"promenade": "A-Deck",
-			"stern": "Stern",
-		}
+		# Clickable waypoint pins. Labels and offsets come from locations.json.
 		for loc in FactDatabase.get_all_locations():
 			var lid := str(loc.get("id", ""))
 			var sp := FactDatabase.vec3_from_array(loc.get("ship_position", [0, 18, 0]))
 			var pt := _map_ship(sp.z, sp.y)
-			if lid == "marconi_room":
-				pt.y += 10.0 # Offset slightly below Boat Deck line for clarity
+			var nudge: Array = loc.get("map_offset", [0, 0])
+			pt += Vector2(float(nudge[0]), float(nudge[1]))
 			var is_here := (lid == current_zone_id)
 			var is_hl := (lid == highlighted_zone)
 			var col := Color(0.98, 0.92, 0.62) if is_here else (Color(0.55, 0.86, 1.0) if str(loc.get("zone_type", "")) == "interior" else EdwardianTheme.COL_BRASS)
@@ -134,10 +125,10 @@ class ShipProfileSchematic extends Control:
 				draw_arc(pt, 9.5, 0.0, TAU, 24, Color(1.0, 0.94, 0.72, 0.9), 2.0)
 			draw_circle(pt, 5.2, col)
 			draw_arc(pt, 5.2, 0.0, TAU, 16, Color(0.04, 0.08, 0.14), 1.4)
-			var lbl: String = short_names.get(lid, lid)
-			var label_y := pt.y - 10.0 if lid != "promenade" and lid != "marconi_room" else pt.y + 17.0
+			var lbl: String = str(loc.get("map_label", lid))
+			var label_y := pt.y + 17.0 if bool(loc.get("map_label_below", false)) else pt.y - 10.0
 			draw_string(font, Vector2(pt.x - 24.0, label_y), lbl, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, EdwardianTheme.COL_PARCHMENT if is_here else Color(0.88, 0.84, 0.72))
-			_pin_rects[lid] = Rect2(pt - Vector2(22, 14), Vector2(44, 28))
+			_pin_rects[lid] = Rect2(pt - Vector2(11, 11), Vector2(22, 22))
 
 
 func _ready() -> void:
