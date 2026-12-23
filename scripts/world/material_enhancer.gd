@@ -45,11 +45,12 @@ const ROOM_FINISHES := {
 	# --- 2C Library ---
 	# Patterned finishes repeat in metres: the kit's UVs are 2.3 x 1.16 m, divided
 	# by the texture's size in tools/blender/build_interior_textures.py.
-	"Sycamore": {"diffuse": "res://assets/textures/sycamore.png", "tint": Vector3(0.95, 0.93, 0.90), "roughness": 0.85, "finish": Vector4(0, 0, 0, 1)},
-	"Mahogany": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.175, 0.048, 0.022), "roughness": 0.78, "finish": Vector4(0, 0, 0, 1)},
+	"Sycamore": {"diffuse": "res://assets/textures/sycamore.png", "tint": Vector3(1.02, 1.03, 1.14), "roughness": 0.85, "finish": Vector4(0, 0, 0, 1)},
+	"Mahogany": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.205, 0.072, 0.036), "roughness": 0.78, "finish": Vector4(0, 0, 0, 1)},
 	"Tapestry": {"diffuse": "res://assets/textures/tapestry.png", "repeat": Vector2(2.3, 1.16) / 1.2, "roughness": 0.92, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.35},
-	"Wilton": {"diffuse": "res://assets/textures/wilton.png", "repeat": Vector2(2.3, 1.16) / 3.0, "roughness": 0.95, "sheen": 0.15},
+	"Wilton": {"diffuse": "res://assets/textures/library_wilton.png", "repeat": Vector2(2.3, 1.16) / 4.0, "roughness": 0.95, "sheen": 0.15},
 	"Silk": {"diffuse": "res://assets/textures/silk.png", "repeat": Vector2(2.3, 1.16) / 0.36, "roughness": 0.42, "sheen": 0.45, "two_sided": true},
+	"DeckPine": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.56, 0.43, 0.29), "roughness": 1.15, "finish": Vector4(0, 0, 0, 1)},
 
 
 	# --- 2C Stateroom ---
