@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
 [ext_resource type="Script" path="res://scripts/world/ship_clock.gd" id="clock"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/third_class_general_room.glb" id="glb"]
 [ext_resource type="Texture2D" path="res://assets/textures/third_class_general_room_light.png" id="map"]
 
@@ -217,3 +218,20 @@ prompt_action = "Go down to the cabin"
 interaction_radius = 4.2
 interior_target = true
 render_layer = 2
+
+[node name="PianoHotspot" type="Node3D" parent="."]
+position = Vector3(1, 1.36, -5.12)
+script = ExtResource("hotspot")
+fact_id = "third_class_piano"
+anchor_id = "third_class_general_room_piano"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="PianoHotspot"]
+
+[node name="FocusTarget" type="Marker3D" parent="PianoHotspot"]
+position = Vector3(-0.52, -0.38, 0.27)
+
+[node name="CameraPose" type="Marker3D" parent="PianoHotspot"]
+position = Vector3(0.15, 0.26, 1.77)

@@ -4,6 +4,7 @@ extends RefCounted
 ## All positions are metres from this space's own origin. Only this space's feature
 ## needs to edit this file. tests/run.gd, capture_m2c.gd and benchmark_m2c.gd read it.
 
+const Story := preload("res://tests/m2c/story_markers.gd")
 const LOCATION := "third_class"
 const SPACE := "General Room"
 ## The marker that brings visitors here, or empty for the space the map arrives in.
@@ -44,3 +45,6 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 		if node != null:
 			var box: AABB = node.get_aabb()
 			suite._assert(absf(box.get_center().x) < 0.02 and box.size.x > 1.2 and box.size.y < part[2], "%s spans the keyboard" % part[0])
+
+	# The brass marker at the piano.
+	await Story.check_marker(suite, main, space, "PianoHotspot", LOCATION, Vector3(0.3, 0.05, -3.6), ROUTES)

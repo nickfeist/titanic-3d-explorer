@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
 [ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/second_class_library.glb" id="mesh"]
 [ext_resource type="Texture2D" path="res://assets/textures/second_class_library_light.png" id="map"]
 
@@ -142,3 +143,20 @@ prompt_action = "Go down to the stateroom"
 interaction_radius = 4.2
 interior_target = true
 render_layer = 2
+
+[node name="LibraryHotspot" type="Node3D" parent="."]
+position = Vector3(-1.25, 1, -5.42)
+script = ExtResource("hotspot")
+fact_id = "second_class_library_sunday"
+anchor_id = "second_class_library_bookcase"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="LibraryHotspot"]
+
+[node name="FocusTarget" type="Marker3D" parent="LibraryHotspot"]
+position = Vector3(1.25, 0.45, -0.35)
+
+[node name="CameraPose" type="Marker3D" parent="LibraryHotspot"]
+position = Vector3(1.55, 0.68, 2.32)
