@@ -5,6 +5,7 @@ extends "res://tests/benchmark_m15.gd"
 ## Build it, then run it from the repository, for all spaces or one:
 ##   python3 tests/export_benchmark.py --driver benchmark_m2c.gd
 ##   build/visual-review/Benchmark.app/Contents/MacOS/<binary> -- --only=<space_id>
+## Add --entries to time only the doors.
 ## The view lists are read from the repository, not the build, so changing a view needs
 ## no new export. If they are not found, add --spaces=/full/path/to/tests/m2c.
 
@@ -18,6 +19,7 @@ func _run() -> void:
 		elif arg.begins_with("--spaces="):
 			folder = arg.trim_prefix("--spaces=")
 	var spaces := _read_spaces(folder if folder else _find_folder())
+	_check(not failed, "Some spaces could not be read, so this run is incomplete")
 	if spaces.is_empty() or (only and not spaces.has(only)):
 		push_error("No space '%s'. Found %s" % [only, spaces.keys()])
 		get_tree().quit(2)
@@ -29,6 +31,14 @@ func _run() -> void:
 		if only in ["", id]:
 			await _space(id, spaces[id])
 	await _finish("M2C")
+
+
+func _pipelines() -> int:
+	var count := 0
+	for kind in [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE,
+			Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]:
+		count += int(Performance.get_monitor(kind))
+	return count
 
 
 func _find_folder() -> String:
@@ -48,7 +58,7 @@ func _read_spaces(folder: String) -> Dictionary:
 		if not file.ends_with(".gd"):
 			continue
 		var script := GDScript.new()
-		script.source_code = FileAccess.get_file_as_string(folder.path_join(file))
+		script.source_code = FileAccess.get_file_as_string(folder.path_join(file)).replace("res://" + "tests/", "res://benchmark/")
 		if script.reload() != OK:
 			push_error("Could not read " + file)
 			failed = true
@@ -63,18 +73,26 @@ func _space(id: String, spec: Dictionary) -> void:
 	var imgr: Node = main.interior_manager
 	for attempt in ["First", "Second"]:
 		var worst := 0.0
+		var covered := 0.0
+		var compiled := _pipelines()
 		var last := Time.get_ticks_usec()
 		var start := last
 		imgr.travel_to_location(spec["LOCATION"], true, false)
 		while imgr.is_transferring:
 			await get_tree().process_frame
 			var now := Time.get_ticks_usec()
-			worst = maxf(worst, (now - last) * 0.001)
+			if (now - last) * 0.001 > worst:
+				worst = (now - last) * 0.001
+				covered = imgr._fade_rect.color.a
 			last = now
-		print("%s entry to %s: %.0f ms including fades, longest frame %.1f ms" % [attempt, spec["LOCATION"], (last - start) * 0.001, worst])
+		print("%s entry to %s: %.0f ms including fades, longest frame %.1f ms with the screen %.0f%% covered, %d pipelines compiled" % [
+			attempt, spec["LOCATION"], (last - start) * 0.001, worst, covered * 100.0, _pipelines() - compiled])
 		if attempt == "First":
 			await imgr.exit_current_interior(false, true)
 			await get_tree().create_timer(0.5).timeout
+	if "--entries" in OS.get_cmdline_user_args():
+		await imgr.exit_current_interior(false, true)
+		return
 	if spec["ARRIVAL"] != &"":
 		await imgr.travel_within_interior(spec["ARRIVAL"], "", "", true)
 	_check(imgr.active_space != null and imgr.active_space.name == spec["SPACE"], "Could not reach " + id)

@@ -209,7 +209,7 @@ func validate_all() -> Array[String]:
 				errors.append("Fact '%s' references unknown source '%s'" % [fid, str(sid)])
 		for media_key in ["archival_image", "blueprint_diagram"]:
 			var mpath := str(f.get(media_key, ""))
-			if not mpath.is_empty() and not FileAccess.file_exists(mpath):
+			if not mpath.is_empty() and not ResourceLoader.exists(mpath):
 				errors.append("Fact '%s' missing media file '%s'" % [fid, mpath])
 
 	for lid in locations_order:

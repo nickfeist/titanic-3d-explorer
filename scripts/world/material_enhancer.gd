@@ -288,6 +288,21 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 	return null
 
 
+## The texture files that a room's finishes will ask for.
+static func finish_textures(room: Node) -> Array[String]:
+	var paths: Array[String] = []
+	for part: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count() if part.mesh != null else 0:
+			var source := part.mesh.surface_get_material(i)
+			if source == null or not source.resource_name.begins_with("Room"):
+				continue
+			var spec: Dictionary = ROOM_FINISHES.get(source.resource_name.get_slice("_", 1), {})
+			for slot in ["diffuse", "relief"]:
+				if spec.has(slot) and not spec[slot] in paths:
+					paths.append(spec[slot])
+	return paths
+
+
 static func _room_finish(key: String) -> ShaderMaterial:
 	var spec: Dictionary = ROOM_FINISHES.get(key.get_slice("_", 1), {})
 	if spec.is_empty():

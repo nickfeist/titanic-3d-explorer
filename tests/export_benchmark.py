@@ -2,8 +2,12 @@
 
 usage: export_benchmark.py [--driver benchmark_m2b.gd] [--pack-only] [macos.zip template]
 
---pack-only needs no export template. It writes Benchmark.pck, which the engine
-in an earlier Benchmark.app can run with --main-pack.
+--pack-only needs no export template. It writes Benchmark.pck. A release engine
+refuses --main-pack, so put the pack into a copy of an earlier Benchmark.app:
+  cp -R /path/to/earlier/Benchmark.app build/visual-review/Benchmark.app
+  cp build/visual-review/Benchmark.pck "build/visual-review/Benchmark.app/Contents/Resources/Titanic Benchmark.pck"
+  codesign --force --deep -s - build/visual-review/Benchmark.app
+This tests the new content on that release engine, not a build from new templates.
 """
 from pathlib import Path
 from shutil import copytree
@@ -35,6 +39,11 @@ with TemporaryDirectory(prefix="titanic-benchmark-") as d:
     (stage/"benchmark").mkdir()
     for script in (root/"tests").glob("benchmark_*.gd"):
         (stage/"benchmark"/script.name).write_text(script.read_text().replace("res://tests/", "res://benchmark/"))
+    # The view lists are read from the repository, but the helper they preload must be in the build.
+    (stage/"benchmark/m2c").mkdir()
+    for script in (root/"tests/m2c").glob("*.gd"):
+        if "const LOCATION" not in (text := script.read_text()):
+            (stage/"benchmark/m2c"/script.name).write_text(text.replace("res://tests/", "res://benchmark/"))
     (stage/"benchmark.tscn").write_text(f"""[gd_scene format=3]
 [ext_resource type="Script" path="res://benchmark/{driver}" id="1"]
 [node name="Benchmark" type="Node"]
