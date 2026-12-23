@@ -1172,6 +1172,8 @@ func _check_space_light(main_inst: Node, label: String) -> void:
 		ok = ok and atmosphere._room == lighting and is_equal_approx(atmosphere._env.ambient_light_energy, lighting.ambient(float(night)))
 		ok = ok and sun.light_cull_mask == 2 and sun.layers == (2 if lighting.live_sun else 1)
 		ok = ok and lighting._glowing.size() == lighting.glow.size()
+		var look: float = lighting.fixed_blend if lighting.fixed_blend >= 0.0 else float(night)
+		ok = ok and is_equal_approx(atmosphere._env.adjustment_contrast, lerpf(1.075, 1.016, look)) and is_equal_approx(atmosphere._env.glow_intensity, lerpf(0.4, 0.92, look))
 	var own_probes: Array = atmosphere._probes.filter(func(p: Node) -> bool: return space.is_ancestor_of(p))
 	_assert(ok and own_probes.size() == lighting.probe_centers.size() and own_probes.size() > 0, "%s: own lamps, sun, ambient light and probes" % label)
 
