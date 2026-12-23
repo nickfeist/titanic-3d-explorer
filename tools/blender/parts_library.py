@@ -25,8 +25,8 @@ from interior_light import ROOT
 from interior_parts import BRASS, GLOBE, block, spot
 
 WOOD, CLOTH, SILK = "RoomV_Mahogany", "RoomV_Diaper", "RoomV_CurtainSilk"
-PAPER, LEATHER, BOOKS, SHADE, LINEN = "RoomV_Paper", "RoomV_Leather", "RoomV_Books", "RoomV_ShadeSilk", "RoomV_Linen"
-REFLECT = {"Room_Diaper": .24, "Room_CurtainSilk": .30, "Room_Paper": .72, "Room_Leather": .05, "Room_Books": .12, "Room_ShadeSilk": .45}
+PAPER, LEATHER, BOOKS, SHADE, LINEN = "RoomV_NotePaper", "RoomV_Leather", "RoomV_Books", "RoomV_ShadeSilk", "RoomV_Linen"
+REFLECT = {"Room_Diaper": .24, "Room_CurtainSilk": .30, "Room_NotePaper": .72, "Room_Leather": .05, "Room_Books": .12, "Room_ShadeSilk": .45}
 SOLIDS = []                             # (centre, size), for the scene's collider list
 SPINES, ROWS = 16, 4                    # cells in library_books.png
 
@@ -375,7 +375,7 @@ def desk_lamp(k, p):
         t, row = i / rows, []
         for j in range(segs + 1):
             a = j * math.tau / segs
-            r = .040 + .118 * t ** .92 + .0022 * math.cos(a * 24) * (.4 + t)
+            r = .040 + .110 * t ** .92 + .0022 * math.cos(a * 24) * (.4 + t)
             row.append(p + V(math.cos(a) * r, .375 - .150 * t - (.014 * abs(math.sin(a * 4)) if i == rows else 0), math.sin(a) * r))
         grid.append(row)
     _cloth(k, SHADE, grid, lambda i, j: (i * .027, j * .013), p + UP * .3)
@@ -409,7 +409,7 @@ def writing_table(k, x, z, yaw):
         k.lathe(BRASS, f.at(u, y - .09, d - .034), [(.012, 0), (.005, .004), (.005, .012), (.012, .018), (.012, .024), (.004, .029)], 12, f.n)
     top = Frame(f.at(0, y, 0), f.u, UP, f.n)
     # Leather writing surface, cut into squares so that the lamplight falls off across it.
-    _sheet(k, LEATHER, top, (-a + .05, a - .05), (-d + .195, d - .035), .0012, (12, 4))
+    _sheet(k, LEATHER, top, (-a + .05, a - .05), (-d + .230, d - .035), .0012, (12, 4))
     # Blotter: board, paper and four leather corners.
     block(k, LEATHER, f, (-.215, .215), (y + .001, y + .006), (-.075, .225), .002, .1)
     _sheet(k, PAPER, top, (-.205, .205), (-.065, .215), .0066, (7, 5))
@@ -424,7 +424,7 @@ def writing_table(k, x, z, yaw):
     _sheet(k, PAPER, leaf, (-.065, .065), (-.10, .10), .0092, (2, 3))
     k.tube(WOOD, [leaf.at(.09, -.08, .013), leaf.at(.105, .08, .013)], [.0032, .0045], 6)
     # Stationery rack against the wall.
-    lo, hi, p, q = y + .001, y + .185, -d + .01, -d + .165
+    lo, hi, p, q = y + .001, y + .185, -d + .01, -d + .200
     block(k, WOOD, f, (-.36, .36), (lo, lo + .010), (p, q), .002, .2)
     block(k, WOOD, f, (-.375, .375), (hi, hi + .014), (p, q + .008), .004, .2)
     block(k, WOOD, f, (-.36, .36), (lo + .01, hi), (p, p + .010), .002, .2)
@@ -442,8 +442,8 @@ def writing_table(k, x, z, yaw):
     k.lathe("RoomV_DarkGlass", g, [(.026, .010), (.028, .014), (.028, .038), (.018, .046)], 16)
     k.lathe(BRASS, g, [(.019, .045), (.020, .050), (.014, .060), (.005, .066), (.001, .067)], 16)
     solid(f, (-a, a), (-d, d), y)
-    solid(f, (-.36, .36), (-d, -d + .17), hi + .3, y)
-    return desk_lamp(k, f.at(0, hi + .014, -d + .088))
+    solid(f, (-.36, .36), (-d, -d + .20), hi + .3, y)
+    return desk_lamp(k, f.at(0, hi + .014, -d + .137))
 
 
 def _sheet(k, mat, f, u, v, d, cells):

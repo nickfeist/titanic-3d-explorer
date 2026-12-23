@@ -55,7 +55,7 @@ const ROOM_FINISHES := {
 	"CeilingWhite": {"tint": Vector3(0.96, 0.885, 0.755), "roughness": 0.60},
 	"ShadeSilk": {"tint": Vector3(0.44, 0.21, 0.075), "roughness": 0.8, "two_sided": true},
 	"Books": {"diffuse": "res://assets/textures/library_books.png", "tint": Vector3(1.45, 1.42, 1.36), "roughness": 0.85},
-	"Paper": {"tint": Vector3(0.78, 0.74, 0.63), "roughness": 0.9, "two_sided": true},
+	"NotePaper": {"tint": Vector3(0.78, 0.74, 0.63), "roughness": 0.9, "two_sided": true},
 	"Leather": {"tint": Vector3(0.030, 0.052, 0.034), "roughness": 0.52},
 	"DeckPine": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.56, 0.43, 0.29), "roughness": 1.15, "finish": Vector4(0, 0, 0, 1)},
 
