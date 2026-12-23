@@ -27,18 +27,32 @@ Milestone 2C adds second class, third class and Boiler Room 6 after 2B is finish
 
 ## 1. Entry check
 
-The orchestrator does this once, before any feature starts. 2B was still being edited when this was written, on 23 December 2026. If something has changed, correct the reference and briefs first.
+The orchestrator does this once, before any feature starts. If something has changed, correct the reference and briefs first.
 
-- [ ] 2B is committed. Its tests, captures and benchmark pass.
-- [ ] `sh tests/run_parallel.sh` passes on a clean checkout. Record the number of checks here: ______
-- [ ] These still work as described:
+**Checked on 23 December 2026 at commit `afb46c1`, in a clean clone.** Every item passes, so F01, F02, F03 and F13 can start.
+
+- [x] 2B is committed. Its tests, captures and benchmark pass.
+- [x] `sh tests/run_parallel.sh` passes on a clean checkout: **248 checks**, 0 failed.
+- [x] These still work as described:
   - `Kit` and `Frame` in `interior_kit.py`, and `finish()` with `--quick` in `interior_light.py`
   - `ROOM_FINISHES` in `material_enhancer.gd`
   - `RoomLighting` with `live_sun`, and `RoomColliders`
   - The `rooms` test part, `capture_m2b.gd` and `benchmark_m2b.gd`
-- [ ] Record triangles, file size and worst 95th-percentile frame time for both 2B rooms here: ______
-- [ ] The user has approved creating branches and worktrees, and committing to them. This plan does not grant that approval.
-- [ ] A `milestone-2c` branch exists, made from the finished 2B work.
+- [x] 2B room measurements, from a release build on Apple M6 at 1920 × 1080:
+
+  | Room | Triangles | File size | Worst p95 frame time |
+  | --- | ---: | ---: | ---: |
+  | Grand Staircase | 742,279 | 36.1 MB | 11.03 ms |
+  | Café Parisien | 441,616 | 23.4 MB | 9.56 ms |
+
+- [x] On 23 December 2026 the user approved creating `milestone-2c`, feature branches and worktrees, and committing to them locally. Pushing, pull requests and merging into `main` still need approval.
+- [x] A `milestone-2c` branch exists, made from `afb46c1`.
+
+**Known issues that do not block the first features**
+
+- The Godot 4.8 export templates are not installed. F15 needs them for the packaged macOS build.
+- `export_benchmark.py --pack-only` says to run the pack with `--main-pack`, but the release engine refuses that option. Until the templates are installed, copy an earlier `Benchmark.app`, replace the `.pck` in its `Contents/Resources`, and run `codesign --force --deep -s -` on the copy. F15 should correct the script's note.
+- The first staircase entry had one 494 ms frame. The second entry's longest was 11.3 ms.
 
 ---
 

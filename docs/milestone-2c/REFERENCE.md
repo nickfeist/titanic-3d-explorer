@@ -121,7 +121,7 @@ Export these as separate, correctly pivoted nodes: `WashbasinFold`, `PianoLid`, 
 ### Performance budget per room
 
 - 95th-percentile frame time of 16.7 ms or less, on an Apple M6 Mac at 1920 × 1080 with the shipping settings.
-- No more triangles or file size than the larger 2B room. `grand_staircase.glb` was 34.6 MB on 23 December 2026.
+- No more triangles or file size than the larger 2B room. That is `grand_staircase.glb`, with 742,279 triangles and 36.1 MB.
 - At most two shadow-casting lights besides the sun.
 
 ---
