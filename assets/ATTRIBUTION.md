@@ -67,3 +67,7 @@ The door assemblies, lamps, compass, telegraph scales, tackle and canvas are ori
 ## Milestone 2B
 
 The Grand Staircase and Café Parisien interiors, their furniture, carvings, ironwork, clock, wicker and ivy are original procedural reconstructions built with Blender 5.3.1 in `build_grand_staircase.py` and `build_cafe_parisien.py`. The same scripts generate `staircase_floor.png`, `wicker_albedo.png`, `wicker_normal.png` and the two `*_light.png` maps. The oak and floorboards reuse the credited Dark Wood texture. The entrance house and dome on the Boat Deck come from the credited KantLex model. `generate_sfx.py` synthesises the two room tones and the marble footsteps.
+
+## Milestone 2C shared finishes
+
+`build_interior_textures.py` generates `sycamore.png`, `wilton.png`, `tapestry.png`, `silk.png`, `cabin_carpet.png`, `floral.png`, `pattern_tile.png`, `salmon_lino.png`, `boiler_plate.png`, `chequer_plate.png`, `chequer_plate_normal.png`, `coal.png` and `coal_normal.png`. They are original patterns with estimated colours, and copy no historical textile. Mahogany and teak reuse the credited Dark Wood texture.
