@@ -265,7 +265,7 @@ func _check_panels() -> void:
 	await _tap(KEY_J)
 	state.discovered_facts.clear()
 	await _tap(KEY_J)
-	suite._assert(main.captains_log.is_ancestor_of(_focus()), "Log: has the keyboard when it is empty")
+	suite._assert(PanelFocus.is_in(main.captains_log), "Log: has the keyboard when it is empty")
 	await _tap(KEY_ESCAPE)
 
 	await _tap(KEY_M)
@@ -289,15 +289,14 @@ func _check_panels() -> void:
 	await _tap(KEY_LEFT)
 	slider.release_focus()
 	await _tap(KEY_TAB)
-	suite._assert(main.pause_menu.is_ancestor_of(_focus()), "Menu: Tab brings back a lost keyboard focus")
+	suite._assert(PanelFocus.is_in(main.pause_menu), "Menu: Tab brings back a lost keyboard focus")
 	await _tap(KEY_ESCAPE)
 	suite._assert(_is_free(), "Menu: Esc closes it")
 
 
 ## Tab must visit every control, stay inside the panel, and show where it is.
 func _check_tab_order(panel: Control, name: String) -> void:
-	var all := panel.find_children("*", "Control", true, false).filter(
-		func(c: Control) -> bool: return c.focus_mode == Control.FOCUS_ALL and c.is_visible_in_tree())
+	var all := PanelFocus.controls_in(panel)
 	var seen := {}
 	var hidden := []
 	for i in all.size():
@@ -385,17 +384,17 @@ func _turn_to(point: Vector3, within_deg: float, pitch: bool) -> void:
 	_key(held, false)
 
 
-## Faces the point, holds W, and corrects the heading on the way.
+## Walks with W and stops to turn with the arrow keys whenever the heading is off.
 func _steer_to(point: Vector3) -> void:
-	await _turn_to(point, 3.0, false)
-	_key(KEY_W, true)
-	var deadline := Time.get_ticks_msec() + 10000
-	while Time.get_ticks_msec() < deadline and Vector2(point.x - player.global_position.x, point.z - player.global_position.z).length() > 0.6:
-		await _turn_to(point, 3.0, false)
-		await suite.physics_frame
-	_key(KEY_W, false)
-	await suite._physics(4)
-	suite._assert(Vector2(point.x - player.global_position.x, point.z - player.global_position.z).length() < 1.0, "Route: walked to %s" % point)
+	var left := func() -> float: return Vector2(point.x - player.global_position.x, point.z - player.global_position.z).length()
+	var deadline := Time.get_ticks_msec() + 15000
+	while left.call() > 0.5 and Time.get_ticks_msec() < deadline:
+		await _turn_to(point, 2.0, false)
+		_key(KEY_W, true)
+		await suite._physics(12)
+		_key(KEY_W, false)
+		await suite.process_frame
+	suite._assert(left.call() <= 0.5, "Route: walked to %s, and stands at %s" % [point, player.global_position])
 
 
 # --- Events ---
@@ -436,7 +435,7 @@ func _click(at: Vector2) -> void:
 
 
 func _click_button(text: String) -> void:
-	var button := PanelFocus.button_named(main._overlay_for(main._active_interaction), text)
+	var button := PanelFocus.buttons_named(main._overlay_for(main._active_interaction), text)[0]
 	await _click(button.get_global_rect().get_center())
 
 

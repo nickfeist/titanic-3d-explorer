@@ -15,25 +15,27 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
-## The first control under `root` that Tab would reach, or null.
-static func first_in(root: Control) -> Control:
+## Every control under `root` that the keyboard can reach, in Tab order. Leaves out the old
+## cards of a list that has just been rebuilt, which stay in the tree until the frame ends.
+static func controls_in(root: Control) -> Array[Control]:
+	var found: Array[Control] = []
 	if root == null or root.is_queued_for_deletion() or not root.visible:
-		return null
+		return found
 	if root.focus_mode == Control.FOCUS_ALL and not (root is BaseButton and (root as BaseButton).disabled):
-		return root
+		found.append(root)
 	for child in root.get_children():
-		var found := first_in(child as Control)
-		if found != null:
-			return found
-	return null
+		found.append_array(controls_in(child as Control))
+	return found
 
 
-## The first visible button under `root` whose text is `text`, or null.
-static func button_named(root: Control, text: String) -> Button:
-	for button: Button in root.find_children("*", "Button", true, false):
-		if button.text == text and button.is_visible_in_tree():
-			return button
-	return null
+static func first_in(root: Control) -> Control:
+	var found := controls_in(root)
+	return found[0] if not found.is_empty() else null
+
+
+## The buttons under `root` whose text is `text`.
+static func buttons_named(root: Control, text: String) -> Array[Control]:
+	return controls_in(root).filter(func(c: Control) -> bool: return c is Button and c.text == text)
 
 
 ## True if the keyboard is somewhere inside `panel`.

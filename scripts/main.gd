@@ -254,8 +254,8 @@ func _overlay_for(activity: MiniInteraction) -> InteractionOverlay:
 	return _overlays[activity]
 
 
-## `first` finds the control that should have the keyboard. It is called a frame later,
-## when lists built by the panel are in place.
+## `first` finds the control that should have the keyboard. It is called once the
+## panel's containers have been laid out, so that a list can scroll to it.
 func _focus_panel(panel: Control, first: Callable) -> void:
 	await get_tree().process_frame
 	if is_instance_valid(panel) and panel.is_visible_in_tree() and not PanelFocus.is_in(panel):
@@ -276,8 +276,8 @@ func _open_log_panel() -> void:
 	captains_log.open_log()
 	input_router.push_panel(captains_log)
 	_focus_panel(captains_log, func() -> Control:
-		var read := PanelFocus.button_named(captains_log, "Read Dossier")
-		return read if read != null else PanelFocus.first_in(captains_log)
+		var read := PanelFocus.buttons_named(captains_log, "Read Dossier")
+		return read[0] if not read.is_empty() else PanelFocus.first_in(captains_log)
 	)
 
 
@@ -291,8 +291,7 @@ func _open_map_panel(highlight_zone: String = "") -> void:
 
 ## The map lists one card for each location, in the database's order.
 func _travel_button(zone_id: String) -> Control:
-	var buttons := deck_map.find_children("*", "Button", true, false).filter(
-		func(b: Button) -> bool: return b.text == "Travel Here")
+	var buttons := PanelFocus.buttons_named(deck_map, "Travel Here")
 	var ids := FactDatabase.get_all_locations().map(func(loc: Dictionary) -> String: return str(loc.get("id", "")))
 	var index := maxi(ids.find(zone_id), 0)
 	return buttons[index] if index < buttons.size() else PanelFocus.first_in(deck_map)
