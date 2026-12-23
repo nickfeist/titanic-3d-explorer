@@ -67,7 +67,7 @@ The orchestrator does this once, before any feature starts. If something has cha
 | [F03](milestone-2c/F03-deck-entrances.md) | Deck entrances | Entry check | M | Merged |
 | [F04](milestone-2c/F04-walkable-skeleton.md) | Walkable skeleton of every room | F01 | L | Merged |
 | [F05](milestone-2c/F05-general-room.md) | Third-class General Room | F02, F04 | L | Merged |
-| [F06](milestone-2c/F06-third-class-cabin.md) | Third-class cabin | F02, F04 | M | In progress |
+| [F06](milestone-2c/F06-third-class-cabin.md) | Third-class cabin | F02, F04 | M | In review |
 | [F07](milestone-2c/F07-library-structure.md) | Library structure | F02, F04 | L | Merged |
 | [F08](milestone-2c/F08-library-furnishing.md) | Library furnishing | F07 | L | Merged |
 | [F09](milestone-2c/F09-stateroom.md) | Second-class stateroom | F02, F04 | M | Merged |
