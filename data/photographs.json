@@ -1,0 +1,462 @@
+{
+	"schema_version": 1,
+	"photographs": [
+		{
+			"id": "titanic_ready_for_launch",
+			"file": "titanic_ready_for_launch.jpg",
+			"zone": "bow",
+			"fact_ids": [
+				"bow_riveted_hull"
+			],
+			"ship": "titanic",
+			"identification": "The name TITANIC is on the bow. Welch negative H1560 in the Harland & Wolff collection shows the same view.",
+			"photographer": "Robert Welch",
+			"date": "May 1911",
+			"caption": "Titanic's bow at Belfast, almost ready for launch. The rows of rivets hold the overlapping hull plates together.",
+			"alt": "The tall black bow of a ship on a slipway, with rows of rivets, timber props below and a steel gantry around it.",
+			"archive": "Library of Congress, 2001704326",
+			"rights": "No known restrictions on reproduction (Library of Congress). Welch died in 1936.",
+			"page": "https://www.loc.gov/pictures/item/2001704326/"
+		},
+		{
+			"id": "titanic_afloat_after_launch",
+			"file": "titanic_afloat_after_launch.jpg",
+			"zone": "bow",
+			"fact_ids": [
+				"bow_riveted_hull"
+			],
+			"ship": "titanic",
+			"identification": "Handwritten TITANIC on the print. The hull is dark: Olympic was launched in pale paint.",
+			"photographer": "Bain News Service",
+			"date": "31 May 1911",
+			"caption": "Titanic just after her launch, with no funnels or masts yet. People stand along the forecastle.",
+			"alt": "A long dark hull with white upper decks, floating without funnels while small boats row beside it.",
+			"archive": "Library of Congress, 2001704335",
+			"rights": "No known restrictions on reproduction (Library of Congress).",
+			"page": "https://www.loc.gov/pictures/item/2001704335/"
+		},
+		{
+			"id": "titanic_leaving_southampton",
+			"file": "titanic_leaving_southampton.jpg",
+			"zone": "bridge",
+			"fact_ids": [
+				"bridge_engine_telegraphs",
+				"bridge_captain_and_watch",
+				"promenade_glass_screen",
+				"crows_nest_lookouts"
+			],
+			"ship": "titanic",
+			"identification": "The note on the print names her, and the forward part of A-Deck is enclosed, unlike Olympic's.",
+			"photographer": "Photographer not recorded",
+			"date": "10 April 1912",
+			"caption": "Titanic leaving Southampton. The bridge stands just ahead of the first funnel, and the crow's nest shows on the foremast.",
+			"alt": "A four-funnelled liner steaming towards the left with tugs beyond, under a handwritten note: Titanic leaving Southampton on her first and last voyage.",
+			"archive": "National Maritime Museum, Greenwich",
+			"rights": "No known copyright restrictions (National Maritime Museum on Flickr Commons).",
+			"page": "https://www.flickr.com/photos/nationalmaritimemuseum/3837184514/"
+		},
+		{
+			"id": "titanic_private_promenade",
+			"file": "titanic_private_promenade.jpg",
+			"zone": "promenade",
+			"fact_ids": [
+				"staircase_first_class_access"
+			],
+			"ship": "titanic",
+			"identification": "Welch negative H1731, March 1912, listed by PRONI as Titanic. Olympic had no private promenades.",
+			"photographer": "Robert Welch",
+			"date": "March 1912",
+			"caption": "A private promenade on B-Deck, part of one of Titanic's two grandest suites. Olympic had nothing like it.",
+			"alt": "A long private deck with half-timbered walls, wicker chairs and loungers, and a row of windows on the right.",
+			"archive": "Public Record Office of Northern Ireland, D1403/2/033/A",
+			"rights": "No known copyright restrictions (PRONI on Flickr Commons). Welch died in 1936.",
+			"page": "https://www.flickr.com/photos/proni/13603623123/"
+		},
+		{
+			"id": "titanic_lifeboats_april_15",
+			"file": "titanic_lifeboats_april_15.jpg",
+			"zone": "boat_deck",
+			"fact_ids": [
+				"welin_davits_lifeboats",
+				"second_class_survival"
+			],
+			"ship": "titanic",
+			"identification": "The Library of Congress caption names Titanic's lifeboats, seen from the rescue ship Carpathia.",
+			"photographer": "Bain News Service, perhaps after J. W. Barker",
+			"date": "15 April 1912",
+			"caption": "Lifeboats from Titanic on their way to the rescue ship Carpathia, on the morning of 15 April 1912.",
+			"alt": "Two lifeboats full of people being rowed over open water. The nearer one has a mast.",
+			"archive": "Library of Congress, 2014691299",
+			"rights": "No known restrictions on publication (Library of Congress).",
+			"page": "https://www.loc.gov/pictures/item/2014691299/"
+		},
+		{
+			"id": "titanic_leaving_belfast_stern",
+			"file": "titanic_leaving_belfast_stern.jpg",
+			"zone": "stern",
+			"fact_ids": [
+				"stern_third_class_deck",
+				"fourth_funnel_dummy"
+			],
+			"ship": "titanic",
+			"identification": "Welch negative H1721, listed by PRONI and by the Harland & Wolff collection as Titanic.",
+			"photographer": "Robert Welch",
+			"date": "2 April 1912",
+			"caption": "Titanic leaving Belfast for her sea trials, seen from the stern. The nearest funnel, the fourth, gives no smoke here.",
+			"alt": "A four-funnelled liner seen from behind with a tug close by. Smoke streams from one of the farther funnels.",
+			"archive": "Public Record Office of Northern Ireland, D1403/2/029/A",
+			"rights": "No known copyright restrictions (PRONI on Flickr Commons). Welch died in 1936.",
+			"page": "https://www.flickr.com/photos/proni/13582351995/"
+		},
+		{
+			"id": "titanic_first_class_bedroom",
+			"file": "titanic_first_class_bedroom.jpg",
+			"zone": "grand_staircase",
+			"fact_ids": [
+				"staircase_first_class_access"
+			],
+			"ship": "titanic",
+			"identification": "Welch negative H1725, listed by PRONI as Titanic. It falls among his March 1912 pictures of her.",
+			"photographer": "Robert Welch",
+			"date": "March 1912",
+			"caption": "A first-class bedroom aboard Titanic, with a curtained bed. The archive does not give its number.",
+			"alt": "A panelled bedroom with a canopied bed, patterned wallpaper, an armchair and a writing table with a lamp.",
+			"archive": "Public Record Office of Northern Ireland, D1403/2/031/A",
+			"rights": "No known copyright restrictions (PRONI on Flickr Commons). Welch died in 1936.",
+			"page": "https://www.flickr.com/photos/proni/13603621823/"
+		},
+		{
+			"id": "titanic_cafe_parisien",
+			"file": "titanic_cafe_parisien.jpg",
+			"zone": "cafe_parisien",
+			"fact_ids": [
+				"cafe_parisien_pavement",
+				"cafe_parisien_menus"
+			],
+			"ship": "titanic",
+			"identification": "Welch negative H1733, listed as Titanic by both PRONI and National Museums NI.",
+			"photographer": "Robert Welch",
+			"date": "March 1912",
+			"caption": "Titanic's Café Parisien, photographed at Belfast before she sailed. Ivy covers only one of the trellis panels.",
+			"alt": "A long, light room with trellis walls and ceiling, wicker chairs around small tables, and large windows on the right.",
+			"archive": "Public Record Office of Northern Ireland, D1403/2/032/A",
+			"rights": "No known copyright restrictions (PRONI on Flickr Commons). Welch died in 1936.",
+			"page": "https://www.flickr.com/photos/proni/13603621933/"
+		},
+		{
+			"id": "olympic_titanic_on_slipways",
+			"file": "olympic_titanic_on_slipways.jpg",
+			"zone": "bow",
+			"fact_ids": [
+				"bow_riveted_hull"
+			],
+			"ship": "both",
+			"identification": "OLYMPIC is on the pale hull, and yard signs name both ships. The view is Welch negative H1440, October 1910.",
+			"photographer": "Robert Welch",
+			"date": "October 1910",
+			"caption": "Olympic, on the right in pale paint, and Titanic, on the left behind scaffolding, side by side at Belfast.",
+			"alt": "Two enormous hulls under a steel gantry. The right one is pale and named Olympic; the left one is dark and wrapped in scaffolding.",
+			"archive": "Library of Congress, 2002721382",
+			"rights": "No known restrictions on publication (Library of Congress). Welch died in 1936.",
+			"page": "https://www.loc.gov/pictures/item/2002721382/"
+		},
+		{
+			"id": "belfast_slipway_uncertain",
+			"file": "belfast_slipway_uncertain.jpg",
+			"zone": "stern",
+			"fact_ids": [
+				"stern_propellers"
+			],
+			"ship": "uncertain",
+			"identification": "The slide is lettered R.M.S. Olympic. The National Library of Ireland now thinks that it is Titanic, but its page gives no proof.",
+			"photographer": "Photographer not recorded",
+			"date": "About 1910 to 1911",
+			"caption": "One of the two sisters on the slip at Belfast, seen from the stern. The slide says Olympic, but its library now thinks this is Titanic.",
+			"alt": "A pale hull with a dark stern stands inside a long steel gantry, seen across the water.",
+			"archive": "National Library of Ireland",
+			"rights": "No known copyright restrictions (National Library of Ireland on Flickr Commons).",
+			"page": "https://www.flickr.com/photos/nlireland/18073561205/"
+		},
+		{
+			"id": "olympic_fore_deck_crows_nest",
+			"file": "olympic_fore_deck_crows_nest.jpg",
+			"zone": "crows_nest",
+			"fact_ids": [
+				"crows_nest_lookouts",
+				"crows_nest_three_bells",
+				"bow_cargo_and_mail"
+			],
+			"ship": "olympic",
+			"identification": "The Library of Congress title names Olympic, in New York in June 1911. Titanic never arrived there.",
+			"photographer": "William H. Rau",
+			"date": "June 1911",
+			"caption": "Olympic's fore deck at New York. The crow's nest is the box on the mast, and a cargo hatch lies open below. We found no close view of Titanic's.",
+			"alt": "A ship's forecastle seen from above, with a crow's nest high on the foremast, people at the rail and an open hatch.",
+			"archive": "Library of Congress, 2002721352",
+			"rights": "No known restrictions on publication (Library of Congress). Rau died in 1920.",
+			"page": "https://www.loc.gov/pictures/item/2002721352/"
+		},
+		{
+			"id": "olympic_propellers",
+			"file": "olympic_propellers.jpg",
+			"zone": "stern",
+			"fact_ids": [
+				"stern_propellers"
+			],
+			"ship": "olympic",
+			"identification": "The Library's print is filed under Titanic. Mark Chirnside's propeller dossier shows that this view is Olympic, and that Titanic's fitted propellers were never photographed.",
+			"photographer": "Photographer not recorded",
+			"date": "Probably January 1924",
+			"caption": "Olympic's propellers in dry dock at Belfast. This picture is often said to show Titanic, but no photograph of her propellers in place is known.",
+			"alt": "Ten workmen stand on a dry dock floor, tiny beneath a huge three-bladed propeller. A smaller four-bladed one is on the left.",
+			"archive": "Library of Congress, lot 6668, no. 17",
+			"rights": "Public Domain Mark (National Museum of the U.S. Navy); original in the Library of Congress.",
+			"page": "https://www.flickr.com/photos/127906254@N06/27899466655/"
+		},
+		{
+			"id": "olympic_rudder",
+			"file": "olympic_rudder.jpg",
+			"zone": "stern",
+			"fact_ids": [
+				"bridge_steering_gear",
+				"stern_propellers"
+			],
+			"ship": "olympic",
+			"identification": "The print is filed under Titanic, but her propellers were never photographed once fitted (Mark Chirnside), so this is Olympic.",
+			"photographer": "Photographer not recorded",
+			"date": "About 1911",
+			"caption": "Olympic's rudder in dry dock. The man at the bottom shows its size. The print is often labelled as Titanic.",
+			"alt": "A ship's tall hinged rudder and stern with two propellers, and a man standing far below.",
+			"archive": "Library of Congress, lot 6668, no. 4",
+			"rights": "Public Domain Mark (National Museum of the U.S. Navy); original in the Library of Congress.",
+			"page": "https://www.flickr.com/photos/127906254@N06/27620990280/"
+		},
+		{
+			"id": "olympic_grand_staircase",
+			"file": "olympic_grand_staircase.jpg",
+			"zone": "grand_staircase",
+			"fact_ids": [
+				"staircase_clock",
+				"staircase_first_class_access"
+			],
+			"ship": "olympic",
+			"identification": "The Library of Congress title names Olympic. Rau photographed her at New York.",
+			"photographer": "William H. Rau",
+			"date": "June 1911",
+			"caption": "Olympic's grand staircase, with the clock on the landing. We found no photograph of Titanic's own staircase.",
+			"alt": "A wide oak staircase with iron scrollwork, a bronze cherub holding a lamp, and a carved panel with a clock on the landing.",
+			"archive": "Library of Congress, 2002721297",
+			"rights": "No known restrictions on publication (Library of Congress). Rau died in 1920.",
+			"page": "https://www.loc.gov/pictures/item/2002721297/"
+		},
+		{
+			"id": "olympic_staircase_dome",
+			"file": "olympic_staircase_dome.jpg",
+			"zone": "grand_staircase",
+			"fact_ids": [
+				"staircase_glass_dome",
+				"staircase_clock"
+			],
+			"ship": "olympic",
+			"identification": "The Library of Congress title names Olympic. Rau photographed her at New York.",
+			"photographer": "William H. Rau",
+			"date": "1911",
+			"caption": "The glass dome above Olympic's grand staircase. We found no photograph of Titanic's.",
+			"alt": "An oval dome of patterned glass above a dark panelled landing with iron balustrades.",
+			"archive": "Library of Congress, 2002721350",
+			"rights": "No known restrictions on publication (Library of Congress). Rau died in 1920.",
+			"page": "https://www.loc.gov/pictures/item/2002721350/"
+		},
+		{
+			"id": "olympic_reception_room",
+			"file": "olympic_reception_room.jpg",
+			"zone": "grand_staircase",
+			"fact_ids": [
+				"staircase_first_class_access"
+			],
+			"ship": "olympic",
+			"identification": "The Library of Congress title names Olympic.",
+			"photographer": "William H. Rau",
+			"date": "1911",
+			"caption": "Olympic's first-class reception room, at the foot of the grand staircase on D-Deck. We found no photograph of Titanic's.",
+			"alt": "Wicker chairs and round tables under an ornate plaster ceiling, with a dark staircase behind.",
+			"archive": "Library of Congress, 2002721353",
+			"rights": "No known restrictions on publication (Library of Congress). Rau died in 1920.",
+			"page": "https://www.loc.gov/pictures/item/2002721353/"
+		},
+		{
+			"id": "olympic_second_class_library",
+			"file": "olympic_second_class_library.jpg",
+			"zone": "second_class",
+			"fact_ids": [
+				"second_class_library_sunday"
+			],
+			"ship": "olympic",
+			"identification": "The Library of Congress caption names Olympic.",
+			"photographer": "Bain News Service",
+			"date": "About 1911",
+			"caption": "Olympic's second-class library. The print was retouched for publication. We found no photograph of Titanic's.",
+			"alt": "A wide panelled room with fluted columns, patterned armchairs, small tables and a glazed bookcase.",
+			"archive": "Library of Congress, lot 11261, no. 3",
+			"rights": "Public Domain Mark (National Museum of the U.S. Navy); original in the Library of Congress.",
+			"page": "https://www.flickr.com/photos/127906254@N06/30556329924/"
+		},
+		{
+			"id": "olympic_boilers",
+			"file": "olympic_boilers.jpg",
+			"zone": "boiler_room",
+			"fact_ids": [
+				"boiler_room_coal"
+			],
+			"ship": "olympic",
+			"identification": "The 1912 book calls these Titanic's. The picture is Welch negative H1455, which Wikimedia Commons lists as Olympic's boilers of 1910 to 1911.",
+			"photographer": "Robert Welch",
+			"date": "1910 or 1911",
+			"caption": "Boilers built for Olympic, lined up in the Belfast works. A book of 1912 printed this picture as Titanic's boilers.",
+			"alt": "Two rows of huge riveted boilers with round furnace doors, facing each other across a narrow passage.",
+			"archive": "J. Bernard Walker, An Unsinkable Titanic, 1912, page 111",
+			"rights": "Not in copyright (Internet Archive). Welch died in 1936.",
+			"page": "https://archive.org/details/unsinkabletitani00walkrich"
+		},
+		{
+			"id": "olympic_boiler_lifted_aboard",
+			"file": "olympic_boiler_lifted_aboard.jpg",
+			"zone": "boiler_room",
+			"fact_ids": [
+				"boiler_room_coal",
+				"boiler_room_watertight_doors"
+			],
+			"ship": "olympic",
+			"identification": "The Shipbuilder names Olympic, and the hull has the pale paint that only she was launched in.",
+			"photographer": "Robert Welch",
+			"date": "9 November 1910",
+			"caption": "A floating crane lowers a boiler into Olympic at Belfast. We found no photograph of Titanic's boilers.",
+			"alt": "A giant crane holds a round boiler above a pale, unfinished ship beside a quay.",
+			"archive": "The Shipbuilder, Midsummer 1911, figure 41",
+			"rights": "Public Domain Mark (Internet Archive). Welch died in 1936.",
+			"page": "https://archive.org/details/the_shipbuilder_special_numbers_images_201909"
+		},
+		{
+			"id": "olympic_after_decks",
+			"file": "olympic_after_decks.jpg",
+			"zone": "stern",
+			"fact_ids": [
+				"third_class_piano",
+				"stern_third_class_deck"
+			],
+			"ship": "olympic",
+			"identification": "The Library of Congress title names Olympic, in New York in June 1911. Titanic never arrived there.",
+			"photographer": "William H. Rau",
+			"date": "June 1911",
+			"caption": "Olympic's after decks. The poop deck, at the far end, was open to third-class passengers. We found no photograph of Titanic's third-class rooms.",
+			"alt": "Open decks at the stern, seen past a thick mast, with cargo cranes, ventilators and railings, and a wooded shore beyond.",
+			"archive": "Library of Congress, 2002721357",
+			"rights": "No known restrictions on publication (Library of Congress). Rau died in 1920.",
+			"page": "https://www.loc.gov/pictures/item/2002721357/"
+		},
+		{
+			"id": "olympic_boat_deck",
+			"file": "olympic_boat_deck.jpg",
+			"zone": "boat_deck",
+			"fact_ids": [
+				"welin_davits_lifeboats",
+				"fourth_funnel_dummy",
+				"boat_deck_gymnasium"
+			],
+			"ship": "olympic",
+			"identification": "Published by Rau as Olympic. He photographed her at New York; Titanic never arrived there.",
+			"photographer": "William H. Rau",
+			"date": "June 1911",
+			"caption": "Olympic's Boat Deck, looking aft. White lifeboats hang from their davits beside the funnels. We found no close view of Titanic's that we may use.",
+			"alt": "A wide wooden deck with benches on the left, four large funnels behind, and a row of white lifeboats on the right.",
+			"archive": "Library of Congress, cph.3a27612",
+			"rights": "Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons).",
+			"page": "https://commons.wikimedia.org/wiki/File:Wrau-olympic-deck.jpg"
+		},
+		{
+			"id": "olympic_gymnasium",
+			"file": "olympic_gymnasium.jpg",
+			"zone": "boat_deck",
+			"fact_ids": [
+				"boat_deck_gymnasium"
+			],
+			"ship": "olympic",
+			"identification": "Published by Rau as Olympic, June 1911, ten months before Titanic was finished.",
+			"photographer": "William H. Rau",
+			"date": "June 1911",
+			"caption": "Olympic's gymnasium, beside the Boat Deck. We found no photograph of Titanic's that we may use.",
+			"alt": "A light panelled room with exercise machines, a punching ball under a round wooden canopy, and arched windows.",
+			"archive": "Library of Congress, cph.3a27619",
+			"rights": "Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons).",
+			"page": "https://commons.wikimedia.org/wiki/File:Wrau-olympic-gymnasium.jpg"
+		},
+		{
+			"id": "olympic_verandah_cafe",
+			"file": "olympic_verandah_cafe.jpg",
+			"zone": "promenade",
+			"fact_ids": [
+				"staircase_first_class_access"
+			],
+			"ship": "olympic",
+			"identification": "The Library of Congress title is Great promenade deck of the Olympic. The trellis, ivy and checked floor show that it is a Verandah Café, at the after end of that deck.",
+			"photographer": "Underwood & Underwood",
+			"date": "About 1911",
+			"caption": "A Verandah Café aboard Olympic, at the after end of A-Deck. We found no photograph of Titanic's that we may use.",
+			"alt": "Wicker chairs and tables on a checked floor, with ivy-covered trellis walls and tall arched windows.",
+			"archive": "Library of Congress, 96503948",
+			"rights": "No known restrictions on publication (Library of Congress).",
+			"page": "https://www.loc.gov/pictures/item/96503948/"
+		},
+		{
+			"id": "olympic_dining_saloon",
+			"file": "olympic_dining_saloon.jpg",
+			"zone": "grand_staircase",
+			"fact_ids": [
+				"staircase_first_class_access"
+			],
+			"ship": "olympic",
+			"identification": "The Library of Congress title names Olympic.",
+			"photographer": "Bain News Service",
+			"date": "1911",
+			"caption": "Olympic's first-class dining saloon, on D-Deck. We found no photograph of Titanic's that we may use.",
+			"alt": "A vast white room with a moulded ceiling, slim columns and many tables set with white cloths.",
+			"archive": "Library of Congress, 90707556",
+			"rights": "No known restrictions on publication (Library of Congress).",
+			"page": "https://www.loc.gov/pictures/item/90707556/"
+		},
+		{
+			"id": "olympic_reading_room",
+			"file": "olympic_reading_room.jpg",
+			"zone": "grand_staircase",
+			"fact_ids": [
+				"staircase_first_class_access"
+			],
+			"ship": "olympic",
+			"identification": "Published by Rau as Olympic, June 1911, ten months before Titanic was finished.",
+			"photographer": "William H. Rau",
+			"date": "June 1911",
+			"caption": "Olympic's first-class reading and writing room, on A-Deck. We found no photograph of Titanic's.",
+			"alt": "A pale panelled room with a slender column, oval-backed chairs, and a fireplace.",
+			"archive": "Library of Congress, cph.3a27610",
+			"rights": "Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons).",
+			"page": "https://commons.wikimedia.org/wiki/File:Wrau-olympic-reading-room.jpg"
+		},
+		{
+			"id": "olympic_smoking_room",
+			"file": "olympic_smoking_room.jpg",
+			"zone": "grand_staircase",
+			"fact_ids": [
+				"staircase_first_class_access"
+			],
+			"ship": "olympic",
+			"identification": "Published by Rau as Olympic, 1911, before Titanic was finished.",
+			"photographer": "William H. Rau",
+			"date": "1911",
+			"caption": "Olympic's first-class smoking room, on A-Deck. We found no photograph of Titanic's.",
+			"alt": "A dark mahogany room with leather armchairs, stained glass of a sailing ship, and a fireplace at the far end.",
+			"archive": "Library of Congress, cph.3a27621",
+			"rights": "Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons).",
+			"page": "https://commons.wikimedia.org/wiki/File:First_Class_Smoking_Room_Olympic.jpg"
+		}
+	]
+}
