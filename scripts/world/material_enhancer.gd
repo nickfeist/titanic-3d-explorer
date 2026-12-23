@@ -56,8 +56,13 @@ const ROOM_FINISHES := {
 	# --- 2C Stateroom ---
 	"Enamel": {"tint": Vector3(0.82, 0.805, 0.755), "roughness": 0.80, "finish": Vector4(0, 1, 0, 0)},
 	"Porcelain": {"tint": Vector3(0.88, 0.875, 0.85), "roughness": 0.10},
-	"CabinCarpet": {"diffuse": "res://assets/textures/cabin_carpet.png", "repeat": Vector2(2.3, 1.16) / 1.8, "roughness": 0.95, "sheen": 0.12},
-	"Floral": {"diffuse": "res://assets/textures/floral.png", "repeat": Vector2(2.3, 1.16) / 0.9, "roughness": 0.86, "two_sided": true},
+	"CabinCarpet": {"diffuse": "res://assets/textures/cabin_carpet.png", "repeat": Vector2(2.3, 1.16) / 1.1, "tint": Vector3(0.86, 0.86, 0.9), "roughness": 0.95, "sheen": 0.12},
+	"Floral": {"diffuse": "res://assets/textures/floral.png", "repeat": Vector2(2.3, 1.16) / 0.62, "roughness": 0.86, "two_sided": true},
+	"CabinMahogany": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.118, 0.041, 0.022), "roughness": 0.72, "finish": Vector4(0, 0, 0, 1)},
+	"SetteeCloth": {"diffuse": "res://assets/textures/tapestry.png", "tint": Vector3(1.15, 1.1, 1.25), "repeat": Vector2(2.3, 1.16) / 0.8, "roughness": 0.94, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.45},
+	"MirrorGlass": {"tint": Vector3(0.62, 0.61, 0.58), "roughness": 0.16, "metallic": 0.55},
+	"Tumbler": {"tint": Vector3(0.44, 0.48, 0.45), "roughness": 0.06},
+	"Counterpane": {"tint": Vector3(0.80, 0.775, 0.70), "roughness": 0.95, "sheen": 0.15, "relief": LINEN, "relief_depth": 1.0, "repeat": Vector2(2.3, 1.16) * 1.3},
 
 
 	# --- 2C General Room ---

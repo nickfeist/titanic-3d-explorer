@@ -83,3 +83,7 @@ The third-class General Room, its furniture, piano and clock are original proced
 ## Milestone 2C second-class library
 
 The library, its bookcase, carving and promenade are original procedural reconstructions built with Blender 5.3.1 in `build_second_class_library.py`. The same script generates `library_wilton.png`, an original leaf pattern in estimated colours that copies no historical carpet, and `second_class_library_light.png`. The promenade planks reuse the credited Dark Wood texture. Photographs of *Olympic* and *The Shipbuilder* (1911) were consulted for shapes only, and none is included.
+
+## Milestone 2C second-class stateroom
+
+The stateroom and its furniture are original procedural reconstructions built with Blender 5.3.1 in `build_second_class_stateroom.py`, which also bakes `second_class_stateroom_light.png`. Shapes follow the 1911 Bedford Lemere photograph of *Olympic* cabin E89 (Royal Museums Greenwich G10779, listed as public domain on Wikimedia Commons), which was consulted only and is not included. Cloth, carpet and wood reuse textures already credited here.
