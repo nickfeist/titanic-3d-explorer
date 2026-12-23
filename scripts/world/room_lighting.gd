@@ -30,6 +30,9 @@ const LIVELY_FIRES := 2
 @export var transfer: Texture2D
 ## Glowing materials by name, as Vector2(day energy, night energy).
 @export var glow: Dictionary = {}
+## Reflect the room itself, from its probes, instead of the sky. Off by default,
+## because it changes every polished finish: compare captures by day and night first.
+@export var local_reflections: bool = false
 
 @export_group("Rooms without daylight")
 ## From 0 to 1, hold this day/night blend whatever the time, keep the lamps at
@@ -158,7 +161,7 @@ func collect() -> void:
 func apply(t: float) -> void:
 	_blend = t if fixed_blend < 0.0 else fixed_blend
 	t = _blend
-	if fixed_blend >= 0.0:
+	if fixed_blend >= 0.0 or local_reflections:
 		# Cameras skip a probe whose own layer they do not draw, and the shine on
 		# every metal then falls back to the sky. Probes are added after collect().
 		for probe in get_parent().get_children():
