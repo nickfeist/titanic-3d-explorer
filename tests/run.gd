@@ -1369,15 +1369,22 @@ func _test_failures_in_new_rooms(main_inst: Node) -> void:
 			await _physics(8)
 			_assert(ok and off > 0.3 and off < 1.3 and player.is_on_floor(), "%s from %s: placed beside a crate (%.2f m)" % [id, from, off])
 
-	# A door whose room is freed at once, with no fade, must not leave its prompt behind.
-	await imgr.travel_to_location("boiler_room", false, true)
-	var exit: Node3D = imgr.active_interior_instance.find_children("*", "Node3D", true, false).filter(func(n: Node) -> bool: return n.is_in_group("door_portal"))[0]
-	await _use_door(main_inst, exit)
-	player.set_look_angles(0.0, 1.2)
-	await _physics(8)
-	main_inst._on_interact_requested()
-	_assert(not is_instance_valid(exit) and player.get_selected_target() == null and not main_inst.get_node("UILayer/HUD")._prompt_panel.visible,
-		"The prompt of a door in an unloaded room goes away")
+	# Without a fade, a room is freed before the next look for targets, at any point in
+	# its 0.05 s cycle. Its door must not leave a prompt that no longer works.
+	var stuck: Array[int] = []
+	for phase in 4:
+		await imgr.travel_to_location("boiler_room", false, true)
+		var exit: Node3D = imgr.active_space.get_node("BoilerRoomExitDoor")
+		await _walk_to(player, exit.global_position, 0.95)
+		player.set_look_angles(0.0, 0.0)
+		await _physics(8 + phase)
+		var aimed: bool = player.get_selected_target() == exit
+		main_inst._on_interact_requested()
+		await _physics(8)
+		main_inst._on_interact_requested()
+		if not aimed or is_instance_valid(exit) or main_inst.get_node("UILayer/HUD")._prompt_panel.visible or typeof(player._selected_target) != TYPE_NIL:
+			stuck.append(phase)
+	_assert(stuck.is_empty(), "A door's prompt goes away with its room, whenever it is used %s" % [stuck])
 	for id in ["f15_missing", "f15_blocked", "f15_not_a_room"]:
 		db.locations_by_id.erase(id)
 
