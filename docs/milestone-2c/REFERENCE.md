@@ -65,9 +65,9 @@ Coordinates are metres from the room's origin, at floor level in the centre of t
 | Room (location ID) | Space node | Origin in the room | Space ID |
 | --- | --- | --- | --- |
 | `second_class` | Library | (0, 0, 0) | `second_class_library` |
-| `second_class` | Stateroom | about (10, −5.9, 0) | `second_class_stateroom` |
+| `second_class` | Stateroom | (10, −5.9, 0) | `second_class_stateroom` |
 | `third_class` | General Room | (0, 0, 0) | `third_class_general_room` |
-| `third_class` | Cabin | (measured in F04, −8.5, measured in F04) | `third_class_cabin` |
+| `third_class` | Cabin | (4.55, −8.5, −12) | `third_class_cabin` |
 | `boiler_room` | Boiler Room 6 | (0, 0, 0) | `boiler_room` |
 
 For a space ID such as `third_class_cabin`, the files are:
@@ -88,7 +88,18 @@ The room scenes are `scenes/interiors/second_class.tscn`, `third_class.tscn` and
 | `third_class` | [5.8, 10.2, 112] | 10.2 | `stern` |
 | `boiler_room` | [0, −8.4, −67.5] | Omit | `bow` |
 
-F04 may correct these positions from better plans. After it merges, they are fixed. The Boiler Room floor height is an estimate, and affects only the map and the door caption.
+F04 found no better plans (the scans online are about 1,000 pixels for the whole ship), so these positions are confirmed and now fixed. The Boiler Room floor height is an estimate, and affects only the map and the door caption.
+
+**Hull width.** Distance from the centreline to the outside of the plating, measured on the exterior model. Allow 0.2–0.25 m for frames and lining.
+
+| Beside | Ship Z → distance (m) |
+| --- | --- |
+| General Room, Y 10.2–12.7 | 106.5 → 11.6, 110 → 11.1, 112 → 10.7, 114 → 10.35, 117.5 → 9.6 |
+| Cabin floor, Y 1.7 | 98 → about 12.5, 100 → 12.2, 102 → 11.9 (0.1 m wider at the ceiling) |
+| Library, Y 9.6–11 | 69 → 14.0, 75 → 13.9, 81 → 13.7 |
+| Stateroom, Y 3.6–5.9 | 73–77 → 13.9 |
+| Boiler Room floor, Y −8.4 | −75.75 → 10.4, −67.5 → 11.5, −59.25 → 12.3 |
+| Boiler Room, 2.4 m up, Y −6 | −75.75 → 11.15, −67.5 → 12.1, −59.25 → 12.8 |
 
 ### Runtime interface (built in F01)
 
@@ -116,12 +127,12 @@ A passage points to a `Marker3D` by name, never to coordinates. The space that c
 
 ### Moving parts reserved for Milestone 3
 
-Export these as separate, correctly pivoted nodes: `WashbasinFold`, `PianoLid`, `PianoKeys`, `WatertightDoorLeaf`, `WatertightDoorLever`, `WatertightDoorClutch`. 2C does not animate them.
+Export these as separate, correctly pivoted nodes: `WashbasinFold`, `PianoLid`, `PianoKeys`, `WatertightDoorLeaf`, `WatertightDoorLever`, `WatertightDoorClutch`. 2C does not animate them. To close `WashbasinFold`, turn it −90° about +Z. F09 tests this. F02's handoff note gives the opposite sign and is wrong.
 
 ### Performance budget per room
 
 - 95th-percentile frame time of 16.7 ms or less, on an Apple M6 Mac at 1920 × 1080 with the shipping settings.
-- No more triangles or file size than the larger 2B room. `grand_staircase.glb` was 34.6 MB on 23 December 2026.
+- No more triangles or file size than the larger 2B room. That is `grand_staircase.glb`, with 742,279 triangles and 36.1 MB.
 - At most two shadow-casting lights besides the sun.
 
 ---
@@ -130,13 +141,13 @@ Export these as separate, correctly pivoted nodes: `WashbasinFold`, `PianoLid`, 
 
 These positions were checked against the current exterior, `boat_deck_details` and `ship_detail` models. All use the canonical ship frame.
 
-| Door | Door position | Return position, yaw | Notes |
+| Door | Portal position, facing | Return position, yaw | Notes |
 | --- | --- | --- | --- |
-| Second class | Starboard side of the new house, about (2.95, 17.75, 66.0) | (4.4, 17.80, 66.0), −90° | Needs the new house |
-| Third class | (3.6, 9.92, 102.48) | (3.6, 9.97, 100.9), 0° | Clear approach. Avoid X = 5.4, where the crane blocks it |
-| Boiler Room | (3.6, 10.65, −96.40) | (3.6, 10.70, −94.6), 180° | Clear approach. Avoid X = 5.0–5.6, where the crane blocks it |
+| Second class | Starboard side of the new house, (2.977, 17.75, 66.0), +X | (4.4, 17.80, 66.0), −90° | House at the 1911 plan position: Z = 63–71, X = ±2.9 |
+| Third class | (3.6, 9.92, 102.403), −Z | (3.6, 9.97, 100.9), 0° | Clear approach. Avoid X = 5.4, where the crane blocks it |
+| Boiler Room | (3.6, 10.65, −96.323), +Z | (3.6, 10.70, −94.6), 180° | Clear approach. Avoid X = 5.0–5.6, where the crane blocks it |
 
-All three doors stay visually closed, like the Marconi door, so the two existing bulkheads need no openings. Place each panel just in front of the ivory surface to avoid flicker.
+All three doors stay visually closed, like the Marconi door, so the two existing bulkheads need no openings. The visible doors stand on the walls at X = 2.90, Z = 102.48 and Z = −96.40. Each portal is 0.077 m farther out, so that its brass plaque sits on the door's dark plate instead of inside the door.
 
 **Passages and captions**
 
@@ -167,6 +178,7 @@ Most interior photographs show *Olympic*. Say so in captions and evidence notes.
 | Large bookcase on the **forward** wall | Documented [S1], [S5] |
 | Large paired side windows with silk curtains | Documented [S1] |
 | Fluted white columns on mahogany pedestals, beamed white ceiling, small globe lamps, tub chairs, writing tables with shaded lamps | Documented on *Olympic* [S5], [S6] |
+| Fluted white columns, armchairs, lounges and small tables, writing desks round the walls, glass-cased shelves | Documented on *Titanic* itself, in Lawrence Beesley's 1912 book [S13]. He calls the finish mahogany. The bookcase in this project has no glass |
 | Room steps in on both sides near its aft end | Scaled from the C-Deck plan |
 | Windows open onto an enclosed promenade, not directly onto the sea | Documented [S1] and on the plan |
 
@@ -267,7 +279,7 @@ No outside models are needed. Any texture or reference image added later needs a
 - **[S2]** British Inquiry, [testimony of Frederick Barrett](https://www.titanicinquiry.org/BOTInq/BOTInq03Barrett01.php)
 - **[S3]** British Inquiry report, [machinery](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMach.php)
 - **[S4]** British Inquiry report, [accommodation](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php) and [decks and bulkheads](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepTitanic.php)
-- **[S5]** Royal Museums Greenwich, [*Olympic* second-class library](https://www.rmg.co.uk/collections/objects/rmgc-object-20501)
+- **[S5]** Royal Museums Greenwich, [*Olympic* second-class library](https://www.rmg.co.uk/collections/objects/rmgc-object-20501), photograph G10777. The museum dates it 1914, not 1911
 - **[S6]** Wikimedia Commons, [second-class library photograph](https://commons.wikimedia.org/wiki/File:Titanic_%26_Olympic_2nd_Class_Library.jpg), listed as public domain
 - **[S7]** Wikimedia Commons, [*Olympic* cabin E-89](https://commons.wikimedia.org/wiki/File:2nd_Class_Cabin_E-89_of_the_Olympic.jpg), listed as public domain
 - **[S8]** Wikipedia, [second- and third-class facilities](https://en.wikipedia.org/wiki/Second-_and_third-class_facilities_on_the_Titanic) (secondary)
@@ -275,3 +287,4 @@ No outside models are needed. Any texture or reference image added later needs a
 - **[S10]** British Inquiry report, [structure and watertight doors](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepStructure.php)
 - **[S11]** British Inquiry report, [electrical installation](https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php)
 - **[S12]** British Inquiry, [testimony of Charles Hendrickson](https://www.titanicinquiry.org/BOTInq/BOTInq05Hendrickson01.php)
+- **[S13]** Lawrence Beesley, [*The Loss of the SS. Titanic: Its Story and Its Lessons*](https://www.gutenberg.org/files/6675/6675-h/6675-h.htm), 1912

@@ -66,4 +66,42 @@ The door assemblies, lamps, compass, telegraph scales, tackle and canvas are ori
 
 ## Milestone 2B
 
-The Grand Staircase and Café Parisien interiors, their furniture, carvings, ironwork, clock, wicker and ivy are original procedural reconstructions built with Blender 5.3.1 in `build_grand_staircase.py` and `build_cafe_parisien.py`. The same scripts generate `staircase_floor.png`, `wicker_albedo.png`, `wicker_normal.png` and the two `*_light.png` maps. The oak and floorboards reuse the credited Dark Wood texture. The entrance house and dome on the Boat Deck come from the credited KantLex model. `generate_sfx.py` synthesises the two room tones and the marble footsteps.
+The Grand Staircase and Café Parisien interiors, their furniture, carvings, ironwork, clock, wicker and ivy are original procedural reconstructions built with Blender 5.3.1 in `build_grand_staircase.py` and `build_cafe_parisien.py`. The same scripts generate `staircase_floor.png`, `wicker_albedo.png`, `wicker_normal.png` and the two `*_light.png` maps. The oak and floorboards reuse the credited Dark Wood texture. The entrance house and dome on the Boat Deck come from the credited KantLex model. `generate_sfx.py` synthesises the two room tones, the marble footsteps and `ladder_climb.wav` from Milestone 2A.
+
+## Milestone 2C shared finishes
+
+`build_interior_textures.py` generates `sycamore.png`, `tapestry.png`, `silk.png`, `cabin_carpet.png`, `floral.png`, `pattern_tile.png`, `salmon_lino.png`, `boiler_plate.png`, `chequer_plate.png`, `chequer_plate_normal.png`, `coal.png` and `coal_normal.png`. They are original patterns with estimated colours, and copy no historical textile. Mahogany and teak reuse the credited Dark Wood texture.
+
+## Milestone 2C sound
+
+`generate_sfx.py` synthesises `second_class_tone.wav`, `third_class_tone.wav`, `boiler_room_tone.wav`, `footstep_linoleum_1.wav` and `footstep_linoleum_2.wav`. No recording is used.
+
+## Milestone 2C Boiler Room 6
+
+The hull, bunkers, boilers, furnaces, uptakes and passages are original procedural geometry built with Blender 5.3.1 in `build_boiler_room.py`, which also generates `boiler_room_light.png`. No photograph, plan or outside model is bundled.
+
+## Milestone 2C General Room
+
+The third-class General Room, its furniture, piano and clock are original procedural reconstructions built with Blender 5.3.1 in `build_third_class_general_room.py`, after the illustration in *The Shipbuilder*, Midsummer 1911 (Fig. 119, not bundled). The script also draws `general_room_papers.png` and bakes `third_class_general_room_light.png`. The two multilingual notices, three posters, sheet music and newspaper on that sheet are original drawings for this project. They copy no historical notice, poster, tune or newspaper, and the notices are marked as reconstructions.
+
+## Milestone 2C second-class library
+
+The library, its bookcase, carving and promenade are original procedural reconstructions built with Blender 5.3.1 in `build_second_class_library.py`. The same script generates `library_wilton.png`, an original leaf pattern in estimated colours that copies no historical carpet, and `second_class_library_light.png`. The promenade planks reuse the credited Dark Wood texture. The furniture, curtains, lamps and books in `parts_library.py` are original too. That script generates `library_diaper.png`, a lozenge trellis with small stars, and `library_books.png`, a sheet of plain tooled spines without lettering. The curtains reuse `silk.png`. Photographs and a colour print of *Olympic* and *The Shipbuilder* (1911) were consulted for shapes and colours only, and none is included.
+
+## Milestone 2C second-class stateroom
+
+The stateroom and its furniture are original procedural reconstructions built with Blender 5.3.1 in `build_second_class_stateroom.py`, which also bakes `second_class_stateroom_light.png`. Shapes follow the 1911 Bedford Lemere photograph of *Olympic* cabin E89 (Royal Museums Greenwich G10779, listed as public domain on Wikimedia Commons), which was consulted only and is not included. Cloth, carpet and wood reuse textures already credited here.
+
+## Milestone 2C third-class cabin
+
+The cabin, its berths and basin are original procedural reconstructions built with Blender 5.3.1 in `build_third_class_cabin.py`, which also bakes `third_class_cabin_light.png` and draws `third_class_cabin_cloth.png`. Shapes follow the Byron Company photograph of a third-class cabin on *Olympic* (Museum of the City of New York 93.1.1.14036, listed as public domain on Wikimedia Commons), which was consulted only and is not included. The blanket's stripes and White Star Line burgee are drawn for this project and copy no historical blanket.
+
+## Milestone 2C story plates and diagrams
+
+These are original drawings and charts made for this project, each as an SVG with a PNG copy. No photograph, plan or scan is bundled.
+
+- `assets/media/archival/second_class_library_plate.svg`: drawn after Bedford Lemere's photograph of the library aboard *Olympic* (Royal Museums Greenwich G10777, dated 1914 by the museum). It does not show *Titanic*.
+- `assets/media/archival/third_class_piano_plate.svg` and `boiler_front_plate.svg`: modern reconstructions of the rooms as built in this project. They copy no historical picture.
+- `assets/media/blueprints/second_class_rates.svg`: chart of figures from a White Star rate card for *Olympic* and *Titanic*, dated January 1912 by [GG Archives](https://www.ggarchives.com/OT/Ships/Olympic.html#Rates).
+- `assets/media/blueprints/third_class_berths.svg`: chart of figures from Table VI of *The Shipbuilder*, 1911, on [GG Archives](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html).
+- `assets/media/blueprints/boiler_room_6_plan.svg`: schematic of the room as built in this project. Not to scale.

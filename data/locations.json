@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "milestone": "2B",
+  "milestone": "2C",
   "locations": [
     {
       "id": "bow",
@@ -17,7 +17,8 @@
       "connections": [
         "Forecastle Stairs ↔ Forward Well Deck (Port & Starboard)",
         "Foremast Internal Ladder ↔ Crow's Nest (+17 m)",
-        "Well-Deck Switchback Stairs ↔ Forward A-Deck Brow"
+        "Well-Deck Switchback Stairs ↔ Forward A-Deck Brow",
+        "Tour shortcut (Forward Well Deck) ↔ Boiler Room 6 (−19 m)"
       ],
       "accessible_in_m1": false,
       "accessible_in_m2a": true,
@@ -30,8 +31,8 @@
       "deck": "Foremast Lookout (28 m above waterline)",
       "zone_type": "exterior",
       "scene_path": "",
-      "ship_position": [0.0, 28.47, -90.52],
-      "spawn_position": [0.0, 28.47, -90.52],
+      "ship_position": [0.0, 28.47, -90.4],
+      "spawn_position": [0.0, 28.47, -90.4],
       "spawn_yaw_deg": 0.0,
       "surface": "teak",
       "nearest_landmark": "Foremast Lookout Basket, Brass Bell & Bridge Telephone",
@@ -78,7 +79,8 @@
         "Seamless Walkway ↔ Navigating Bridge",
         "Deckhouse Door ↔ Marconi Wireless Room",
         "Shortcut Door (Officers' Quarters Aft) ↔ A-Deck Promenade (−1 Deck)",
-        "Aft Boat Deck Stairs (Port & Starboard) ↔ A-Deck Promenade (−1 Deck)"
+        "Aft Boat Deck Stairs (Port & Starboard) ↔ A-Deck Promenade (−1 Deck)",
+        "Second-Class Stairs (Aft Boat Deck) ↔ Second-Class Library, C-Deck (−3 Decks)"
       ],
       "accessible_in_m1": true,
       "accessible_in_m2a": true,
@@ -87,7 +89,6 @@
     {
       "id": "marconi_room",
       "map_label": "Marconi",
-      "map_offset": [0, 10],
       "map_label_below": true,
       "name": "Marconi Wireless Room",
       "deck": "Boat Deck (Officers' Quarters)",
@@ -114,15 +115,14 @@
     {
       "id": "grand_staircase",
       "map_label": "Staircase",
-      "map_offset": [14, -15],
       "name": "Grand Staircase",
       "deck": "Boat Deck to A-Deck (Forward First Class)",
       "zone_type": "interior",
       "scene_path": "res://scenes/interiors/grand_staircase.tscn",
       "ship_position": [0.0, 17.77, -45.53],
-      "spawn_position": [4.3, 2.93, -0.45],
+      "spawn_position": [4.3, 2.93, 0.0],
       "spawn_yaw_deg": 90.0,
-      "exit_return_position": [7.0, 17.8, -45.98],
+      "exit_return_position": [7.0, 17.80, -45.53],
       "exit_return_yaw_deg": -90.0,
       "exit_return_zone": "boat_deck",
       "portal_pair_id": "grand_staircase_boat_deck_door",
@@ -203,11 +203,95 @@
       "connections": [
         "Docking Bridge Stairs ↔ Docking Bridge (+3.2 m)",
         "Poop Deck Stairs ↔ Aft Well Deck",
-        "Aft Switchback Stairs ↔ A-Deck Promenade & Boat Deck"
+        "Aft Switchback Stairs ↔ A-Deck Promenade & Boat Deck",
+        "Third-Class Entrance (Aft Well Deck) ↔ General Room, C-Deck (same level)"
       ],
       "accessible_in_m1": false,
       "accessible_in_m2a": true,
       "description": "Open aft Third-Class promenade, elevated Docking Bridge with twin telegraphs, stern mooring gear, and Atlantic wake."
+    },
+    {
+      "id": "second_class",
+      "map_label": "2nd Class",
+      "map_label_below": true,
+      "name": "Second-Class Library & Stateroom",
+      "deck": "C-Deck & E-Deck (Aft)",
+      "zone_type": "interior",
+      "scene_path": "res://scenes/interiors/second_class.tscn",
+      "ship_position": [0.0, 9.5, 75.0],
+      "spawn_position": [5.5, 0.05, -4.9],
+      "spawn_yaw_deg": 180.0,
+      "exit_return_position": [4.4, 17.80, 66.0],
+      "exit_return_yaw_deg": -90.0,
+      "exit_return_zone": "boat_deck",
+      "portal_pair_id": "second_class_boat_deck_door",
+      "surface": "carpet",
+      "nearest_landmark": "Second-Class Entrance, aft end of the Boat Deck",
+      "connections": [
+        "Second-Class Stairs ↔ Boat Deck (+3 Decks)",
+        "Second-Class Stairs: Library, C-Deck ↔ Stateroom, E-Deck (−2 Decks)"
+      ],
+      "window_horizon_height": 9.5,
+      "accessible_in_m1": false,
+      "accessible_in_m2a": false,
+      "accessible_in_m2b": false,
+      "accessible_in_m2c": true,
+      "description": "Second-class library on C-Deck, with sycamore panels, a tall bookcase and green armchairs. The stairs lead to a two-berth stateroom on E-Deck. Both rooms largely follow photographs of Olympic."
+    },
+    {
+      "id": "third_class",
+      "map_label": "3rd Class",
+      "map_offset": [-17, 0],
+      "map_label_below": true,
+      "name": "Third-Class General Room & Cabin",
+      "deck": "C-Deck & F-Deck (Aft)",
+      "zone_type": "interior",
+      "scene_path": "res://scenes/interiors/third_class.tscn",
+      "ship_position": [5.8, 10.2, 112.0],
+      "spawn_position": [-4.3, 0.05, -4.3],
+      "spawn_yaw_deg": 180.0,
+      "exit_return_position": [3.6, 9.97, 100.9],
+      "exit_return_yaw_deg": 0.0,
+      "exit_return_zone": "stern",
+      "portal_pair_id": "third_class_well_deck_door",
+      "surface": "linoleum",
+      "nearest_landmark": "Third-Class Entrance, under the Poop Deck",
+      "connections": [
+        "Third-Class Entrance ↔ Aft Well Deck (same level)",
+        "Third-Class Stairs: General Room, C-Deck ↔ Cabin, F-Deck (−3 Decks)"
+      ],
+      "window_horizon_height": 10.2,
+      "window_facing_deg": 90.0,
+      "accessible_in_m1": false,
+      "accessible_in_m2a": false,
+      "accessible_in_m2b": false,
+      "accessible_in_m2c": true,
+      "description": "White-panelled General Room on C-Deck, with teak seats, notices and an upright piano. The stairs lead to a four-berth family cabin on F-Deck."
+    },
+    {
+      "id": "boiler_room",
+      "map_label": "Boiler Room 6",
+      "name": "Boiler Room 6",
+      "deck": "Tank Top (Forward)",
+      "zone_type": "interior",
+      "scene_path": "res://scenes/interiors/boiler_room.tscn",
+      "ship_position": [0.0, -8.4, -67.5],
+      "spawn_position": [0.0, 0.05, -6.6],
+      "spawn_yaw_deg": 180.0,
+      "exit_return_position": [3.6, 10.70, -94.6],
+      "exit_return_yaw_deg": 180.0,
+      "exit_return_zone": "bow",
+      "portal_pair_id": "boiler_room_well_deck_door",
+      "surface": "steel",
+      "nearest_landmark": "Forward end of the boiler rooms, about 19 m below the Forward Well Deck",
+      "connections": [
+        "Tour shortcut ↔ Forward Well Deck (+19 m)"
+      ],
+      "accessible_in_m1": false,
+      "accessible_in_m2a": false,
+      "accessible_in_m2b": false,
+      "accessible_in_m2c": true,
+      "description": "Four double-ended boilers between two stokeholds, with coal bunkers, signals and a watertight door. The door on the well deck is a tour shortcut, not a real entrance. The firemen came down their own stairs."
     }
   ]
 }

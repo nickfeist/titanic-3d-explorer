@@ -57,6 +57,9 @@ func set_controls_locked(locked: bool) -> void:
 	if locked:
 		velocity = Vector3.ZERO
 		cancel_held_inputs()
+		# Let go now: a transfer without a fade frees the old room before the next scan,
+		# and its prompt would stay on screen.
+		_set_selected_target(null)
 
 
 func cancel_held_inputs() -> void:
@@ -88,7 +91,8 @@ func apply_mouse_look(relative: Vector2) -> void:
 
 
 func get_selected_target() -> Node:
-	return _selected_target
+	# The target may have been in a room that has since been unloaded.
+	return _selected_target if is_instance_valid(_selected_target) else null
 
 
 func get_heading_degrees() -> float:

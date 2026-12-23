@@ -1,0 +1,239 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
+[ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/world/ship_clock.gd" id="clock"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+[ext_resource type="PackedScene" path="res://assets/models/interiors/third_class_general_room.glb" id="glb"]
+[ext_resource type="Texture2D" path="res://assets/textures/third_class_general_room_light.png" id="map"]
+
+[sub_resource type="StandardMaterial3D" id="Blued"]
+albedo_color = Color(0.02, 0.02, 0.03, 1)
+metallic = 0.4
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="HourHand"]
+material = SubResource("Blued")
+size = Vector3(0.008, 0.078, 0.0015)
+
+[sub_resource type="BoxMesh" id="MinuteHand"]
+material = SubResource("Blued")
+size = Vector3(0.005, 0.12, 0.0015)
+
+[node name="General Room" type="Node3D" groups=["room_space"]]
+
+[node name="RoomLighting" type="Node" parent="."]
+script = ExtResource("light")
+probe_centers = PackedVector3Array(-2.9, 1.5, 0, 2.6, 1.5, 0)
+probe_sizes = PackedVector3Array(7.8, 4, 13, 7.8, 4, 13)
+ambient_day = 0.5
+ambient_night = 0.3
+live_sun = true
+sun_day = 2.65
+transfer = ExtResource("map")
+glow = {
+"Lamp_Globe": Vector2(1.3, 4.2)
+}
+
+[node name="GeneralRoomMesh" parent="." instance=ExtResource("glb")]
+
+[node name="ShipClock" type="Node3D" parent="."]
+position = Vector3(0.48, 1.79, -5.449)
+script = ExtResource("clock")
+hour_hand = NodePath("Hour")
+minute_hand = NodePath("Minute")
+
+[node name="Hour" type="Node3D" parent="ShipClock"]
+
+[node name="Hand" type="MeshInstance3D" parent="ShipClock/Hour"]
+position = Vector3(0, 0.029, 0)
+layers = 2
+mesh = SubResource("HourHand")
+
+[node name="Minute" type="Node3D" parent="ShipClock"]
+position = Vector3(0, 0, 0.003)
+
+[node name="Hand" type="MeshInstance3D" parent="ShipClock/Minute"]
+position = Vector3(0, 0.046, 0)
+layers = 2
+mesh = SubResource("MinuteHand")
+
+[node name="InteriorColliders" type="StaticBody3D" parent="."]
+script = ExtResource("col")
+boxes = PackedVector3Array(-0.125, -0.1, 0, 11.95, 0.2, 11.6, 0, 2.6, 0, 12.4, 0.2, 11.6, -5.95, 1.25, 0, 0.3, 2.5, 11.6, 0, 1.25, -5.65, 12.4, 2.5, 0.3, 0, 1.25, 5.65, 12.4, 2.5, 0.3, -1.9, 0.575, -1.9, 1.1, 1.15, 2.64, -1.9, 0.575, 1.9, 1.1, 1.15, 2.64, 1.6, 0.575, -1.9, 1.1, 1.15, 2.64, 1.6, 0.575, 1.9, 1.1, 1.15, 2.64, -2.05, 0.5, -5.205, 2.56, 1, 0.59, 3.05, 0.5, -5.205, 2.76, 1, 0.59, -2.1, 0.5, 5.205, 2.56, 1, 0.59, 1.15, 0.5, 5.205, 2.76, 1, 0.59, -5.505, 0.5, 1.95, 0.59, 1, 2.86, -5.505, 0.5, -1.95, 0.59, 1, 2.86, -2.98, 0.43, -1.9, 0.74, 0.86, 1.72, -2.98, 0.43, 1.9, 0.74, 0.86, 1.72, -3.58, 0.43, 1.9, 0.52, 0.86, 0.52, 0.52, 0.43, -1.9, 0.74, 0.86, 1.72, 0.52, 0.43, 1.9, 0.74, 0.86, 1.72, 2.61, 0.43, -1.9, 0.74, 0.86, 1.72, 0.48, 0.64, -5.17, 1.54, 1.28, 0.67, 0.48, 0.25, -4.605, 0.34, 0.5, 0.34)
+hulls = Array[PackedVector3Array]([PackedVector3Array(5.566, 0, -5.5987, 5.8128, 0, -5.5588, 5.566, 2.5, -5.5987, 5.8128, 2.5, -5.5588, 4.644, 0, 0.0987, 4.8908, 0, 0.1387, 4.644, 2.5, 0.0987, 4.8908, 2.5, 0.1387), PackedVector3Array(4.6801, 0, -0.098, 4.925, 0, -0.0476, 4.6801, 2.5, -0.098, 4.925, 2.5, -0.0476, 3.5099, 0, 5.598, 3.7548, 0, 5.6483, 3.5099, 2.5, 5.598, 3.7548, 2.5, 5.6483), PackedVector3Array(5.3951, 0, -4.5425, 4.8126, 0, -4.6367, 5.3951, 1, -4.5425, 4.8126, 1, -4.6367, 4.7305, 0, -0.4359, 4.1481, 0, -0.5301, 4.7305, 1, -0.4359, 4.1481, 1, -0.5301), PackedVector3Array(4.5855, 0, 0.3624, 4.0076, 0, 0.2437, 4.5855, 1, 0.3624, 4.0076, 1, 0.2437, 4.01, 0, 3.1639, 3.432, 0, 3.0452, 4.01, 1, 3.1639, 3.432, 1, 3.0452)])
+surface = "linoleum"
+
+[node name="InteriorLights" type="Node3D" parent="."]
+
+[node name="Lamp0" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-3.85, 2.271, -3.781)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp1" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-0.15, 2.271, -3.781)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp2" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(3.586, 2.271, -3.781)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp3" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-3.85, 2.271, -1.031)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp4" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-0.15, 2.271, -1.031)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp5" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(3.363, 2.271, -1.031)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp6" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-3.85, 2.271, 1.031)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp7" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-0.15, 2.271, 1.031)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp8" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(3.174, 2.271, 1.031)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp9" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-3.85, 2.271, 3.781)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp10" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-0.15, 2.271, 3.781)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="Lamp11" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(2.892, 2.271, 3.781)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.14
+metadata/night_energy = 0.4
+
+[node name="GeneralRoomFromCabin" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.05, 4.3)
+
+[node name="GeneralRoomExitDoor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, -5.45)
+script = ExtResource("door")
+portal_id = "third_class_exit_door"
+destination_zone = "stern"
+is_exit_door = true
+plaque_text = "WELL DECK"
+plaque_offset = Vector3(0, 2.16, -0.03)
+prompt_title = "Aft Well Deck"
+prompt_question = "Third-class entrance · Aft well deck, same level"
+prompt_action = "Go out to the well deck"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2
+
+[node name="CabinPassage" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.3, 0, 5.45)
+script = ExtResource("door")
+portal_id = "third_class_general_room_to_cabin"
+is_room_passage = true
+target_marker = &"CabinArrival"
+arrival_caption = "Third-class stairs · down 3 decks to F-Deck"
+plaque_text = "F-DECK"
+plaque_offset = Vector3(0, 2.16, -0.03)
+prompt_title = "Third-Class Cabin"
+prompt_question = "Third-class stairs · down 3 decks to F-Deck"
+prompt_action = "Go down to the cabin"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2
+
+[node name="PianoHotspot" type="Node3D" parent="."]
+position = Vector3(1, 1.36, -5.12)
+script = ExtResource("hotspot")
+fact_id = "third_class_piano"
+anchor_id = "third_class_general_room_piano"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="PianoHotspot"]
+
+[node name="FocusTarget" type="Marker3D" parent="PianoHotspot"]
+position = Vector3(-0.52, -0.38, 0.27)
+
+[node name="CameraPose" type="Marker3D" parent="PianoHotspot"]
+position = Vector3(0.15, 0.26, 1.77)

@@ -5,9 +5,11 @@ extends StaticBody3D
 ## Stairs use smooth ramps under the treads, as the exterior stairs do.
 
 ## Pairs of vectors: centre, size.
-@export var boxes: PackedVector3Array = []
+@export var boxes := PackedVector3Array()
 ## Groups of four vectors: the ramp's top corners, in order round the edge.
-@export var ramps: PackedVector3Array = []
+@export var ramps := PackedVector3Array()
+## Convex shapes, each a list of its corner points, for anything a box cannot follow.
+@export var hulls: Array[PackedVector3Array] = []
 @export var surface: String = "marble"
 
 
@@ -25,6 +27,13 @@ func _ready() -> void:
 		for p in ramps.slice(i, i + 4):
 			pts.append(p - Vector3(0, 0.18, 0))
 		hull.points = pts
+		_add(hull, Vector3.ZERO)
+	for points in hulls:
+		if points.size() < 4:
+			push_warning("RoomColliders: a hull needs at least 4 points, got %d" % points.size())
+			continue
+		var hull := ConvexPolygonShape3D.new()
+		hull.points = points
 		_add(hull, Vector3.ZERO)
 
 

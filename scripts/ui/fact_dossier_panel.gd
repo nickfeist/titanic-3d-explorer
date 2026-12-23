@@ -195,11 +195,11 @@ func open_fact(fact_id: String) -> void:
 	_dyk_label.text = "Did You Know?  %s" % str(f.get("did_you_know", ""))
 	_evidence_label.text = "Historical Note: %s" % str(f.get("evidence_note", ""))
 
-	var src_lines: Array[String] = ["Primary Sources:"]
+	var src_lines: Array[String] = ["Sources:"]
 	for src in FactDatabase.get_sources_for_fact(fact_id):
 		src_lines.append("• %s (%s) — %s" % [
 			str(src.get("title", "")),
-			str(src.get("year", "1912")),
+			str(src.get("year", "1912")).trim_suffix(".0"),
 			str(src.get("reference", ""))
 		])
 	_sources_label.text = "\n".join(src_lines)

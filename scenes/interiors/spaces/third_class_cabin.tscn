@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
+[ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
+[ext_resource type="PackedScene" path="res://assets/models/interiors/third_class_cabin.glb" id="glb"]
+[ext_resource type="Texture2D" path="res://assets/textures/third_class_cabin_light.png" id="map"]
+
+[node name="Cabin" type="Node3D" groups=["room_space"]]
+
+[node name="RoomLighting" type="Node" parent="."]
+script = ExtResource("light")
+probe_centers = PackedVector3Array(0, 1.1, 0)
+probe_sizes = PackedVector3Array(4.9, 4.2, 4.4)
+ambient_day = 0.4
+ambient_night = 0.25
+live_sun = true
+sun_day = 2.65
+transfer = ExtResource("map")
+glow = {
+"Lamp_Globe": Vector2(1.3, 4.2)
+}
+
+[node name="CabinMesh" parent="." instance=ExtResource("glb")]
+
+[node name="InteriorColliders" type="StaticBody3D" parent="."]
+script = ExtResource("col")
+boxes = PackedVector3Array(0, -0.1, 0, 2.9, 0.2, 2.4, 0, 2.3, 0, 3.3, 0.2, 2.8, -1.55, 1.1, 0, 0.2, 2.2, 2.8, 0, 1.1, -1.3, 2.9, 2.2, 0.2, 0, 1.1, 1.3, 2.9, 2.2, 0.2, 1.55, 1.1, 0, 0.2, 2.2, 2.8, 0.475, 1.05, -0.855, 1.95, 2.1, 0.71, 0.475, 1.05, 0.855, 1.95, 2.1, 0.71, -0.985, 0.75, 1.02, 0.66, 1.5, 0.37, 1.395, 1.05, -0.42, 0.12, 2.1, 0.12, 1.395, 1.05, 0.42, 0.12, 2.1, 0.12, -1.33, 1.05, -1.12, 0.25, 2.1, 0.17)
+surface = "linoleum"
+
+[node name="InteriorLights" type="Node3D" parent="."]
+
+[node name="Lamp0" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-0.3, 2.008, 0)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.55
+light_size = 0.06
+light_cull_mask = 2
+omni_range = 4
+metadata/day_energy = 0.2
+metadata/night_energy = 0.55
+
+[node name="CabinArrival" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.95, 0.05, 0)
+
+[node name="GeneralRoomPassage" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.4, 0, 0)
+script = ExtResource("door")
+portal_id = "third_class_cabin_to_general_room"
+is_room_passage = true
+target_marker = &"GeneralRoomFromCabin"
+arrival_caption = "Third-class stairs · up 3 decks to C-Deck"
+plaque_text = "C-DECK"
+prompt_title = "Third-Class General Room"
+prompt_question = "Third-class stairs · up 3 decks to C-Deck"
+prompt_action = "Go up to the General Room"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2

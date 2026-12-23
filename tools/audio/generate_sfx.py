@@ -1,6 +1,7 @@
 """
 Deterministic pure-Python audio synthesizer for RMS Titanic 3D Explorer (Milestone 1).
-Generates clean, seamless 16-bit 44.1kHz mono WAV assets under assets/audio/.
+Generates clean, seamless 16-bit mono WAV assets under assets/audio/: 44.1 kHz, except
+the long Milestone 2C room tones, which hold very little above 6 kHz and use 22.05 kHz.
 
 Usage:
   python3 tools/audio/generate_sfx.py
@@ -15,9 +16,10 @@ import wave
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_DIR = os.path.join(REPO_ROOT, "assets", "audio")
 SR = 44100
+TONE_SR = 22050
 
 
-def write_wav(filename, samples):
+def write_wav(filename, samples, rate=SR):
     os.makedirs(OUT_DIR, exist_ok=True)
     path = os.path.join(OUT_DIR, filename)
     peak = max((abs(s) for s in samples), default=1.0)
@@ -29,9 +31,9 @@ def write_wav(filename, samples):
     with wave.open(path, "wb") as wf:
         wf.setnchannels(1)
         wf.setsampwidth(2)
-        wf.setframerate(SR)
+        wf.setframerate(rate)
         wf.writeframes(bytes(data))
-    print(f"[generate_sfx] Wrote {filename} ({len(samples)/SR:.2f}s)")
+    print(f"[generate_sfx] Wrote {filename} ({len(samples)/rate:.2f}s)")
 
 
 def lowpass_onepole(samples, cutoff_hz):
@@ -91,11 +93,11 @@ def gen_room_tone(filename, seed, hum_hz, brightness_hz, amp=0.28):
     write_wav(filename, make_seamless_loop(out, 0.35))
 
 
-def gen_footstep(filename, seed, freq_hz, decay_s, metallic=False):
+def gen_footstep(filename, seed, freq_hz, decay_s, metallic=False, scuff_hz=750.0):
     rng = random.Random(seed)
     n = int(0.18 * SR)
     raw = [rng.uniform(-1.0, 1.0) for _ in range(n)]
-    filt = lowpass_onepole(raw, 1600.0 if metallic else 750.0)
+    filt = lowpass_onepole(raw, 1600.0 if metallic else scuff_hz)
     out = []
     for i in range(n):
         t = i / SR
@@ -193,6 +195,169 @@ def gen_ui_click():
     write_wav("ui_click.wav", out)
 
 
+# Milestone 2C room tones. Nothing is crossfaded: every part is built to repeat exactly
+# once per loop, so the end runs into the start. Sines use whole cycles per loop, filters
+# are run once around the loop to settle first, and events wrap past the end.
+
+
+LOOP_GUARD = 32
+
+
+def write_loop(filename, samples):
+    """Write a loop with loop points, and a few samples of itself before and after.
+
+    Resampling reads just past the loop's end. Without the guard it would read silence
+    there, which is a click on every repeat.
+    """
+    write_wav(filename, samples[-LOOP_GUARD:] + samples + samples[:LOOP_GUARD], TONE_SR)
+    period_ns = round(1e9 / TONE_SR)
+    # The format's end point is the last sample played, but Godot takes it as one past it
+    loop = (0, 0, LOOP_GUARD, LOOP_GUARD + len(samples), 0, 0)
+    chunk = struct.pack("<4s10I6I", b"smpl", 60, 0, 0, period_ns, 60, 0, 0, 0, 1, 0, *loop)
+    with open(os.path.join(OUT_DIR, filename), "r+b") as f:
+        f.seek(0, os.SEEK_END)
+        f.write(chunk)
+        size = f.tell()
+        f.seek(4)
+        f.write(struct.pack("<I", size - 8))
+
+
+def loop_noise(rng, n, high_hz, low_hz=0.0):
+    """Looping noise between low_hz and high_hz, scaled to an RMS of 1."""
+    out = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    for cutoff in (high_hz, high_hz):
+        out = loop_lowpass(out, cutoff)
+    if low_hz > 0.0:
+        rumble = loop_lowpass(out, low_hz)
+        out = [a - b for a, b in zip(out, rumble)]
+    mean = sum(out) / n
+    rms = math.sqrt(sum((s - mean) ** 2 for s in out) / n)
+    return [(s - mean) / rms for s in out]
+
+
+def loop_lowpass(samples, cutoff_hz):
+    alpha = 1.0 - math.exp(-2.0 * math.pi * cutoff_hz / TONE_SR)
+    y = 0.0
+    for x in samples:
+        y += alpha * (x - y)
+    out = [0.0] * len(samples)
+    for i, x in enumerate(samples):
+        y += alpha * (x - y)
+        out[i] = y
+    return out
+
+
+def loop_drift(rng, n, points):
+    """A smooth, irregular 0..1 curve, so levels wander instead of pulsing in time."""
+    knots = [rng.random() for _ in range(points)]
+    out = [0.0] * n
+    for i in range(n):
+        x = i * points / n
+        k = int(x)
+        t = 0.5 - 0.5 * math.cos(math.pi * (x - k))
+        out[i] = knots[k] * (1.0 - t) + knots[(k + 1) % points] * t
+    return out
+
+
+def add_strike(out, start_s, partials, amp, attack_s=0.0008):
+    """Add one short struck sound. partials: (hz, level, decay seconds)."""
+    s0 = int(start_s * TONE_SR)
+    longest = max(decay for _, _, decay in partials)
+    for i in range(int(longest * 7.0 * TONE_SR)):
+        t = i / TONE_SR
+        val = sum(lv * math.sin(2.0 * math.pi * hz * t) * math.exp(-t / dec) for hz, lv, dec in partials)
+        out[(s0 + i) % len(out)] += val * min(1.0, t / attack_s) * amp
+
+
+def add_creak(out, rng, start_s, dur_s, slip_hz, body_hz, amp):
+    """Wood creaks by sticking and slipping: a run of tiny knocks through one timber."""
+    t = 0.0
+    while t < dur_s:
+        x = t / dur_s
+        env = math.sin(math.pi * x) ** 1.5
+        partials = [(body_hz, 1.0, 0.010), (body_hz * 1.83, 0.45, 0.007), (body_hz * 3.1, 0.18, 0.004)]
+        add_strike(out, start_s + t, partials, amp * env * rng.uniform(0.55, 1.0))
+        # The slips speed up, then slow as the timber comes to rest
+        t += rng.uniform(0.75, 1.25) / (slip_hz * (0.55 + 0.9 * math.sin(math.pi * x)))
+
+
+def gen_second_class_tone():
+    """Carpeted hush with a faint wall clock beating seconds."""
+    rng = random.Random(505)
+    seconds = 24
+    n = seconds * TONE_SR
+    hush = loop_noise(rng, n, 330.0, 45.0)
+    air = loop_noise(rng, n, 1500.0, 500.0)
+    drift = loop_drift(rng, n, 9)
+    out = [0.030 * hush[i] * (0.85 + 0.3 * drift[i]) + 0.0022 * air[i] for i in range(n)]
+    for beat in range(seconds):
+        pitch = 1.0 if beat % 2 == 0 else 0.86
+        partials = [(1720.0 * pitch, 0.6, 0.006), (1010.0 * pitch, 0.7, 0.009), (340.0 * pitch, 0.6, 0.020)]
+        add_strike(out, beat + 0.5, partials, 0.060 * rng.uniform(0.85, 1.0))
+    write_loop("second_class_tone.wav", out)
+
+
+def gen_third_class_tone():
+    """Bare wooden room above the shafts: faint engine vibration and the odd creak."""
+    rng = random.Random(606)
+    seconds = 40
+    n = seconds * TONE_SR
+    room = loop_noise(rng, n, 480.0, 60.0)
+    shake = loop_noise(rng, n, 130.0, 50.0)
+    drift = loop_drift(rng, n, 13)
+    out = [0.0] * n
+    for i in range(n):
+        t = i / TONE_SR
+        # 75 revolutions a minute, felt through the frames
+        turn = 0.80 + 0.20 * math.sin(2.0 * math.pi * 1.25 * t)
+        hum = (
+            0.6 * math.sin(2.0 * math.pi * 42.5 * t)
+            + 0.5 * math.sin(2.0 * math.pi * 85.0 * t)
+            + 0.2 * math.sin(2.0 * math.pi * 127.5 * t)
+        )
+        out[i] = 0.026 * room[i] + (0.022 * hum + 0.016 * shake[i]) * turn * (0.7 + 0.5 * drift[i])
+    # Unevenly spaced, and no two alike
+    for start, dur, slip, body, amp in (
+        (3.7, 0.55, 46.0, 520.0, 0.115),
+        (11.2, 0.30, 70.0, 760.0, 0.080),
+        (12.1, 0.42, 38.0, 610.0, 0.090),
+        (21.9, 0.75, 31.0, 430.0, 0.110),
+        (28.4, 0.26, 82.0, 880.0, 0.070),
+        (35.3, 0.48, 54.0, 570.0, 0.085),
+    ):
+        add_creak(out, rng, start, dur, slip, body, amp)
+    write_loop("third_class_tone.wav", out)
+
+
+def gen_boiler_room_tone():
+    """Furnace roar, a slow forced-draught fan and a feed pump working behind it."""
+    rng = random.Random(707)
+    seconds = 30
+    n = seconds * TONE_SR
+    roar = loop_noise(rng, n, 420.0, 55.0)
+    flame = loop_noise(rng, n, 1500.0, 350.0)
+    draught = loop_noise(rng, n, 800.0, 220.0)
+    surge = loop_drift(rng, n, 31)
+    flicker = loop_drift(rng, n, 173)
+    out = [0.0] * n
+    for i in range(n):
+        t = i / TONE_SR
+        blades = 0.5 + 0.5 * math.sin(2.0 * math.pi * 1.3 * t)
+        fan = draught[i] * (0.6 + 0.4 * blades) + 0.30 * math.sin(2.0 * math.pi * 76.0 * t)
+        out[i] = (
+            0.095 * roar[i] * (0.75 + 0.5 * surge[i])
+            + 0.020 * flame[i] * (0.4 + 0.7 * flicker[i] + 0.5 * surge[i])
+            + 0.022 * fan
+        )
+    # 22 double strokes: a soft thud out, a lighter one back
+    for stroke in range(22):
+        at = (stroke + 0.3) * seconds / 22
+        thud = [(62.0, 1.0, 0.070), (118.0, 0.55, 0.045), (236.0, 0.18, 0.022)]
+        add_strike(out, at + rng.uniform(-0.012, 0.012), thud, 0.21 * rng.uniform(0.85, 1.0), 0.012)
+        add_strike(out, at + 0.62 + rng.uniform(-0.012, 0.012), thud, 0.12 * rng.uniform(0.85, 1.0), 0.012)
+    write_loop("boiler_room_tone.wav", out)
+
+
 def main():
     gen_ocean_wind()
     gen_room_tone("bridge_room_tone.wav", seed=101, hum_hz=48.0, brightness_hz=320.0, amp=0.22)
@@ -207,12 +372,17 @@ def main():
     gen_footstep("footstep_steel_2.wav", seed=22, freq_hz=290.0, decay_s=0.034, metallic=True)
     gen_footstep("footstep_carpet_1.wav", seed=31, freq_hz=110.0, decay_s=0.024, metallic=False)
     gen_footstep("footstep_carpet_2.wav", seed=32, freq_hz=118.0, decay_s=0.022, metallic=False)
+    gen_footstep("footstep_linoleum_1.wav", seed=51, freq_hz=228.0, decay_s=0.021, scuff_hz=1500.0)
+    gen_footstep("footstep_linoleum_2.wav", seed=52, freq_hz=246.0, decay_s=0.019, scuff_hz=1500.0)
     gen_brass_bell("telegraph_bell.wav", base_hz=1080.0, double_strike=True)
     gen_brass_bell("telegraph_reply.wav", base_hz=860.0, double_strike=False)
     gen_door_wood()
     gen_ladder_climb()
     gen_ui_chime()
     gen_ui_click()
+    gen_second_class_tone()
+    gen_third_class_tone()
+    gen_boiler_room_tone()
 
 
 if __name__ == "__main__":

@@ -1,11 +1,16 @@
 extends Node3D
 
-## Interactive deckhouse door portal connecting exterior Boat Deck and enclosed interiors.
+## Interactive deckhouse door portal connecting exterior Boat Deck and enclosed interiors,
+## or two spaces inside one interior.
 
 @export var portal_id: String = ""
 @export var destination_zone: String = ""
 @export var is_exit_door: bool = false
 @export var is_exterior_shortcut: bool = false
+## Leads to another space in the same room, arriving at the Marker3D named by
+## target_marker and facing along its -Z axis. Uses shortcut_sfx and arrival_caption.
+@export var is_room_passage: bool = false
+@export var target_marker: StringName = &""
 @export var target_position: Vector3 = Vector3.ZERO
 @export var target_yaw_deg: float = 0.0
 @export var shortcut_sfx: String = "door_wood"
@@ -79,11 +84,12 @@ func get_approach_position() -> Vector3:
 
 func get_prompt_data() -> Dictionary:
 	return {
-		"type": "shortcut" if is_exterior_shortcut else "door",
+		"type": "passage" if is_room_passage else ("shortcut" if is_exterior_shortcut else "door"),
 		"portal_id": portal_id,
 		"destination_zone": destination_zone,
 		"is_exit_door": is_exit_door,
 		"is_exterior_shortcut": is_exterior_shortcut,
+		"is_room_passage": is_room_passage,
 		"title": prompt_title,
 		"question": prompt_question if not prompt_question.is_empty() else ("Step through to %s" % prompt_title),
 		"action": prompt_action,

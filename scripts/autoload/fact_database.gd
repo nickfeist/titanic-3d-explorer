@@ -172,6 +172,21 @@ func vec3_from_array(arr: Variant, fallback: Vector3 = Vector3.ZERO) -> Vector3:
 	return fallback
 
 
+## Extra arrival positions for a location, tried in order when its own is blocked.
+func get_fallback_spawns(loc: Dictionary) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var listed: Variant = loc.get("fallback_spawns", [])
+	if listed is Array:
+		for entry in listed:
+			if _is_position(entry):
+				out.append(vec3_from_array(entry))
+	return out
+
+
+func _is_position(value: Variant) -> bool:
+	return value is Array and value.size() == 3 and value.all(func(n: Variant) -> bool: return n is float or n is int)
+
+
 func validate_all() -> Array[String]:
 	var errors: Array[String] = load_errors.duplicate()
 	var valid_evidence := ["documented", "estimate", "reconstruction", "disputed"]
@@ -194,7 +209,7 @@ func validate_all() -> Array[String]:
 				errors.append("Fact '%s' references unknown source '%s'" % [fid, str(sid)])
 		for media_key in ["archival_image", "blueprint_diagram"]:
 			var mpath := str(f.get(media_key, ""))
-			if not mpath.is_empty() and not FileAccess.file_exists(mpath):
+			if not mpath.is_empty() and not ResourceLoader.exists(mpath):
 				errors.append("Fact '%s' missing media file '%s'" % [fid, mpath])
 
 	for lid in locations_order:
@@ -206,6 +221,9 @@ func validate_all() -> Array[String]:
 			var back := str(loc.get("exit_return_zone", ""))
 			if str(get_location(back).get("zone_type", "")) != "exterior":
 				errors.append("Interior location '%s' needs an exterior exit_return_zone, got '%s'" % [lid, back])
+		var spare: Variant = loc.get("fallback_spawns", [])
+		if not (spare is Array and spare.all(_is_position)):
+			errors.append("Location '%s' fallback_spawns must be a list of [x, y, z] positions" % lid)
 		if str(loc.get("map_label", "")).is_empty():
 			errors.append("Location '%s' has no map_label" % lid)
 

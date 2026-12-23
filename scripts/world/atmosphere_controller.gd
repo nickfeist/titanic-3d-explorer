@@ -26,7 +26,8 @@ var _probes: Array[ReflectionProbe] = []
 var _room_shell: Array[ShaderMaterial] = []
 var _indoors := false
 var _room: RoomLighting
-var _interior_horizons: Array[Node] = []
+var _room_root: Node3D
+var _room_horizon: Node
 
 var _night_blend: float = 0.0
 var _target_night_blend: float = 0.0
@@ -114,28 +115,56 @@ func register_exterior_root(exterior_root: Node) -> void:
 	_apply_blend(_night_blend)
 
 
-func register_interior_horizon(ocean_node: Node) -> void:
-	if ocean_node != null and not (ocean_node in _interior_horizons):
-		_interior_horizons.append(ocean_node)
-		var room := ocean_node.get_parent()
-		_room = room.get_node_or_null("RoomLighting") as RoomLighting
-		if _room:
-			_room.collect()
-			_room_shell = _room.shells
-			_apply_room_light(_night_blend)
-			for i in _room.probe_centers.size():
-				_add_probe(room, _room.probe_centers[i], _room.probe_sizes[i], 2)
-		if ocean_node.has_method("set_night_mix"):
-			ocean_node.set_night_mix(_night_blend)
+func register_room(room: Node3D) -> void:
+	## Take over a room's lights, probes and, if it has one, its view of the sea.
+	if room == null or room == _room_root:
+		return
+	unregister_room(_room_root)
+	_room_root = room
+	var collected: Array[RoomLighting] = []
+	for space in RoomLighting.spaces_in(room):
+		var lighting := _lighting_for(space)
+		if lighting == null or lighting in collected:
+			continue
+		collected.append(lighting)
+		lighting.collect()
+		for i in lighting.probe_centers.size():
+			_add_probe(lighting.get_parent(), lighting.probe_centers[i], lighting.probe_sizes[i], 2)
+	_room_horizon = room.find_child("LocalOceanHorizon", true, false)
+	if _room_horizon != null and _room_horizon.has_method("set_night_mix"):
+		_room_horizon.set_night_mix(_night_blend)
+	set_active_space(RoomLighting.spaces_in(room)[0])
 
 
-func unregister_interior_horizon(ocean_node: Node) -> void:
-	_interior_horizons.erase(ocean_node)
+func unregister_room(room: Node3D) -> void:
+	if room == null or room != _room_root:
+		return
+	_room_root = null
+	_room_horizon = null
 	_room = null
 	_room_shell = []
 	for probe in _probes.duplicate():
-		if probe.get_parent() == ocean_node.get_parent():
+		if room.is_ancestor_of(probe):
 			_probes.erase(probe)
+			probe.queue_free()
+	_apply_room_light(_night_blend)
+
+
+func set_active_space(space: Node3D) -> void:
+	## Light the registered room for the space the visitor is in.
+	if space == null or _room_root == null:
+		return
+	_room = _lighting_for(space)
+	_room_shell = _room.shells if _room else ([] as Array[ShaderMaterial])
+	_apply_room_light(_night_blend)
+	for probe in _probes:
+		if space.is_ancestor_of(probe):
+			probe.update_mode = ReflectionProbe.UPDATE_ONCE
+
+
+func _lighting_for(space: Node3D) -> RoomLighting:
+	var own := space.get_node_or_null("RoomLighting") as RoomLighting
+	return own if own else _room_root.get_node_or_null("RoomLighting") as RoomLighting
 
 
 func set_active_render_layer(layer_mask: int) -> void:
@@ -267,6 +296,13 @@ func _apply_room_light(t: float) -> void:
 		_room.apply(t)
 	if _env:
 		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(0.79, 1.36, t)
+		# A room without daylight keeps one picture setting, whatever the time.
+		var look := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t
+		_env.adjustment_contrast = lerpf(1.075, 1.016, look)
+		_env.ambient_light_color = Color("a2bbd0").lerp(Color("405c86"), look)
+		_env.fog_light_color = Color("809cb5").lerp(Color("192e49"), look)
+		_env.fog_density = lerpf(0.00031, 0.00026, look)
+		_env.glow_intensity = lerpf(0.4, 0.92, look)
 	# Keep the hull from illuminating the room through opaque walls at night.
 	if _sun_light:
 		# Cameras cull lights by their own layer, as well as by what they light.
@@ -287,13 +323,6 @@ func _apply_blend(t: float) -> void:
 	if _sky_mat != null:
 		_sky_mat.set_shader_parameter("night_mix", t)
 
-	if _env != null:
-		_env.adjustment_contrast = lerpf(1.075, 1.016, t)
-		_env.ambient_light_color = Color("a2bbd0").lerp(Color("405c86"), t)
-		_env.fog_light_color = Color("809cb5").lerp(Color("192e49"), t)
-		_env.fog_density = lerpf(0.00031, 0.00026, t)
-		_env.glow_intensity = lerpf(0.4, 0.92, t)
-
 	if _sun_light != null:
 		_sun_light.rotation_degrees = Vector3(-lerpf(SUN_ELEVATION, 52.0, t), SUN_AZIMUTH, 0.0)
 		_sun_light.light_color = Color("ffdbab").lerp(Color("97b9f9"), t)
@@ -301,9 +330,8 @@ func _apply_blend(t: float) -> void:
 	if _ocean != null and _ocean.has_method("set_night_mix"):
 		_ocean.set_night_mix(t)
 
-	for ih in _interior_horizons:
-		if is_instance_valid(ih) and ih.has_method("set_night_mix"):
-			ih.set_night_mix(t)
+	if is_instance_valid(_room_horizon) and _room_horizon.has_method("set_night_mix"):
+		_room_horizon.set_night_mix(t)
 
 	var glow_strength := smoothstep(0.25, 0.95, t)
 	for mat in _nightglow_materials:

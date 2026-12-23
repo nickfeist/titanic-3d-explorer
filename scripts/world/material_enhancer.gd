@@ -21,6 +21,7 @@ const ROOM_FINISHES := {
 	"Iron": {"tint": Vector3(0.035, 0.036, 0.04), "roughness": 0.42, "metallic": 0.35},
 	"Gilt": {"tint": Vector3(0.93, 0.66, 0.27), "roughness": 0.34, "metallic": 0.92},
 	"Brass": {"tint": Vector3(0.86, 0.63, 0.30), "roughness": 0.26, "metallic": 0.95},
+	"DullBrass": {"tint": Vector3(0.60, 0.42, 0.19), "roughness": 0.30, "metallic": 0.95}, # Among bright paint
 	"Bronze": {"tint": Vector3(0.34, 0.215, 0.115), "roughness": 0.36, "metallic": 0.8},
 	"Velvet": {"tint": Vector3(0.055, 0.125, 0.075), "roughness": 0.9, "sheen": 0.55, "relief": LINEN, "relief_depth": 0.3, "repeat": 5.0},
 	"Leaf": {"tint": Vector3(0.075, 0.17, 0.05), "roughness": 0.5, "two_sided": true},
@@ -40,6 +41,69 @@ const ROOM_FINISHES := {
 	"Pastry": {"tint": Vector3(0.52, 0.28, 0.10), "roughness": 0.6},
 	"Rose": {"tint": Vector3(0.55, 0.07, 0.10), "roughness": 0.6},
 	"DarkGlass": {"tint": Vector3(0.012, 0.014, 0.017), "roughness": 0.08},
+
+
+	# --- 2C Library ---
+	# Patterned finishes repeat in metres: the kit's UVs are 2.3 x 1.16 m, divided
+	# by the texture's size in tools/blender/build_interior_textures.py.
+	"Sycamore": {"diffuse": "res://assets/textures/sycamore.png", "tint": Vector3(1.02, 1.03, 1.14), "roughness": 0.85, "finish": Vector4(0, 0, 0, 1)},
+	"Mahogany": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.205, 0.072, 0.036), "roughness": 0.78, "finish": Vector4(0, 0, 0, 1)},
+	"Tapestry": {"diffuse": "res://assets/textures/tapestry.png", "repeat": Vector2(2.3, 1.16) / 1.2, "roughness": 0.92, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.35},
+	"Wilton": {"diffuse": "res://assets/textures/library_wilton.png", "repeat": Vector2(2.3, 1.16) / 4.0, "roughness": 0.95, "sheen": 0.15},
+	"Silk": {"diffuse": "res://assets/textures/silk.png", "repeat": Vector2(2.3, 1.16) / 0.36, "roughness": 0.42, "sheen": 0.45, "two_sided": true},
+	"Diaper": {"diffuse": "res://assets/textures/library_diaper.png", "repeat": Vector2(2.3, 1.16) / 0.32, "roughness": 0.92, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.25},
+	"CurtainSilk": {"diffuse": "res://assets/textures/silk.png", "tint": Vector3(0.62, 0.74, 0.60), "repeat": Vector2(2.3, 1.16) / 0.36, "roughness": 0.5, "sheen": 0.35, "two_sided": true},
+	"CeilingWhite": {"tint": Vector3(0.96, 0.885, 0.755), "roughness": 0.60},
+	"ShadeSilk": {"tint": Vector3(0.44, 0.21, 0.075), "roughness": 0.8, "two_sided": true},
+	"Books": {"diffuse": "res://assets/textures/library_books.png", "tint": Vector3(1.45, 1.42, 1.36), "roughness": 0.85},
+	"NotePaper": {"tint": Vector3(0.78, 0.74, 0.63), "roughness": 0.9, "two_sided": true},
+	"Leather": {"tint": Vector3(0.030, 0.052, 0.034), "roughness": 0.52},
+	"DeckPine": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.56, 0.43, 0.29), "roughness": 1.15, "finish": Vector4(0, 0, 0, 1)},
+
+
+	# --- 2C Stateroom ---
+	"Enamel": {"tint": Vector3(0.82, 0.805, 0.755), "roughness": 0.80, "finish": Vector4(0, 1, 0, 0)},
+	"Porcelain": {"tint": Vector3(0.88, 0.875, 0.85), "roughness": 0.10},
+	"CabinCarpet": {"diffuse": "res://assets/textures/cabin_carpet.png", "repeat": Vector2(2.3, 1.16) / 1.1, "tint": Vector3(0.86, 0.86, 0.9), "roughness": 0.95, "sheen": 0.12},
+	"Floral": {"diffuse": "res://assets/textures/floral.png", "repeat": Vector2(2.3, 1.16) / 0.62, "roughness": 0.86, "two_sided": true},
+	"CabinMahogany": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.118, 0.041, 0.022), "roughness": 0.72, "finish": Vector4(0, 0, 0, 1)},
+	"SetteeCloth": {"diffuse": "res://assets/textures/tapestry.png", "tint": Vector3(1.15, 1.1, 1.25), "repeat": Vector2(2.3, 1.16) / 0.8, "roughness": 0.94, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.45},
+	"MirrorGlass": {"tint": Vector3(0.62, 0.61, 0.58), "roughness": 0.16, "metallic": 0.55},
+	"Tumbler": {"tint": Vector3(0.44, 0.48, 0.45), "roughness": 0.06},
+	"Counterpane": {"tint": Vector3(0.80, 0.775, 0.70), "roughness": 0.95, "sheen": 0.15, "relief": LINEN, "relief_depth": 1.0, "repeat": Vector2(2.3, 1.16) * 1.3},
+
+
+	# --- 2C General Room ---
+	"PinePaint": {"tint": Vector3(0.79, 0.775, 0.72), "roughness": 1.0, "finish": Vector4(0, 1, 0, 0)},
+	"Dado": {"tint": Vector3(0.105, 0.042, 0.026), "roughness": 1.05, "finish": Vector4(0, 1, 0, 0)},
+	"Teak": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.27, 0.142, 0.060), "roughness": 1.0, "finish": Vector4(0, 0, 0, 1)},
+	"PatternTile": {"diffuse": "res://assets/textures/pattern_tile.png", "repeat": Vector2(2.3, 1.16) / 3.6, "roughness": 0.42},
+	"PianoCase": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.085, 0.034, 0.018), "roughness": 0.55, "finish": Vector4(0, 0, 0, 1)},
+	"Paper": {"diffuse": "res://assets/textures/general_room_papers.png", "roughness": 0.72},
+
+
+	# --- 2C Third-class cabin ---
+	"CabinPaint": {"tint": Vector3(0.71, 0.70, 0.655), "roughness": 1.35, "finish": Vector4(0, 1, 0, 0)},
+	"SalmonLino": {"diffuse": "res://assets/textures/salmon_lino.png", "repeat": Vector2(2.3, 1.16) / 2.4, "tint": Vector3(1.22, 1.72, 2.25), "roughness": 0.50},
+	"Blanket": {"tint": Vector3(0.60, 0.565, 0.48), "roughness": 0.97, "sheen": 0.3, "relief": LINEN, "relief_depth": 0.9, "repeat": Vector2(2.3, 1.16) * 1.6},
+	"BerthBoard": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.068, 0.032, 0.020), "roughness": 0.95, "finish": Vector4(0, 0, 0, 1)},
+	"BerthCloth": {"diffuse": "res://assets/textures/third_class_cabin_cloth.png", "roughness": 0.96, "sheen": 0.12},
+	"LifeCanvas": {"tint": Vector3(0.62, 0.56, 0.43), "roughness": 0.95, "relief": LINEN, "relief_depth": 0.7, "repeat": 6.0},
+
+
+	# --- 2C Boiler Room ---
+	"BoilerPlate": {"diffuse": "res://assets/textures/boiler_plate.png", "repeat": Vector2(2.3, 1.16) / 2.4, "roughness": 0.50, "metallic": 0.30},
+	"Lagging": {"tint": Vector3(0.52, 0.485, 0.415), "roughness": 0.94, "relief": LINEN, "relief_depth": 0.8, "repeat": Vector2(2.3, 1.16) * 1.2},
+	"ChequerPlate": {"diffuse": "res://assets/textures/chequer_plate.png", "repeat": Vector2(2.3, 1.16) / 0.48, "roughness": 0.44, "metallic": 0.45, "relief": "res://assets/textures/chequer_plate_normal.png", "relief_depth": 0.8},
+	"Coal": {"diffuse": "res://assets/textures/coal.png", "repeat": Vector2(2.3, 1.16) / 0.9, "roughness": 0.46, "relief": "res://assets/textures/coal_normal.png", "relief_depth": 0.35},
+	"Ash": {"tint": Vector3(0.115, 0.105, 0.095), "roughness": 1.0, "relief": "res://assets/textures/coal_normal.png", "relief_depth": 0.35, "repeat": Vector2(2.3, 1.16) / 0.45},
+	"RedLead": {"tint": Vector3(0.36, 0.075, 0.032), "roughness": 1.45, "finish": Vector4(0, 1, 0, 0)},
+	"GaugeGlass": {"tint": Vector3(0.62, 0.66, 0.64), "roughness": 0.07},
+	"SootyLagging": {"tint": Vector3(0.255, 0.232, 0.19), "roughness": 0.96, "relief": LINEN, "relief_depth": 0.8, "repeat": Vector2(2.3, 1.16) * 1.2},
+	"WornSteel": {"diffuse": "res://assets/textures/boiler_plate.png", "tint": Vector3(2.4, 2.45, 2.5), "repeat": Vector2(2.3, 1.16) / 2.4, "roughness": 0.42, "metallic": 0.45},
+	"SignalRed": {"tint": Vector3(0.20, 0.008, 0.006), "roughness": 0.14},
+	"SignalBlue": {"tint": Vector3(0.010, 0.035, 0.19), "roughness": 0.14},
+	"ToolWood": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.30, 0.19, 0.105), "roughness": 1.2, "finish": Vector4(0, 0, 0, 1)},
 }
 
 
@@ -223,6 +287,21 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 		return m
 
 	return null
+
+
+## The texture files that a room's finishes will ask for.
+static func finish_textures(room: Node) -> Array[String]:
+	var paths: Array[String] = []
+	for part: MeshInstance3D in room.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count() if part.mesh != null else 0:
+			var source := part.mesh.surface_get_material(i)
+			if source == null or not source.resource_name.begins_with("Room"):
+				continue
+			var spec: Dictionary = ROOM_FINISHES.get(source.resource_name.get_slice("_", 1), {})
+			for slot in ["diffuse", "relief"]:
+				if spec.has(slot) and not spec[slot] in paths:
+					paths.append(spec[slot])
+	return paths
 
 
 static func _room_finish(key: String) -> ShaderMaterial:

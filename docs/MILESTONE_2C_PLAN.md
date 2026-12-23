@@ -27,18 +27,32 @@ Milestone 2C adds second class, third class and Boiler Room 6 after 2B is finish
 
 ## 1. Entry check
 
-The orchestrator does this once, before any feature starts. 2B was still being edited when this was written, on 23 December 2026. If something has changed, correct the reference and briefs first.
+The orchestrator does this once, before any feature starts. If something has changed, correct the reference and briefs first.
 
-- [ ] 2B is committed. Its tests, captures and benchmark pass.
-- [ ] `sh tests/run_parallel.sh` passes on a clean checkout. Record the number of checks here: ______
-- [ ] These still work as described:
+**Checked on 23 December 2026 at commit `afb46c1`, in a clean clone.** Every item passes, so F01, F02, F03 and F13 can start.
+
+- [x] 2B is committed. Its tests, captures and benchmark pass.
+- [x] `sh tests/run_parallel.sh` passes on a clean checkout: **248 checks**, 0 failed.
+- [x] These still work as described:
   - `Kit` and `Frame` in `interior_kit.py`, and `finish()` with `--quick` in `interior_light.py`
   - `ROOM_FINISHES` in `material_enhancer.gd`
   - `RoomLighting` with `live_sun`, and `RoomColliders`
   - The `rooms` test part, `capture_m2b.gd` and `benchmark_m2b.gd`
-- [ ] Record triangles, file size and worst 95th-percentile frame time for both 2B rooms here: ______
-- [ ] The user has approved creating branches and worktrees, and committing to them. This plan does not grant that approval.
-- [ ] A `milestone-2c` branch exists, made from the finished 2B work.
+- [x] 2B room measurements, from a release build on Apple M6 at 1920 × 1080:
+
+  | Room | Triangles | File size | Worst p95 frame time |
+  | --- | ---: | ---: | ---: |
+  | Grand Staircase | 742,279 | 36.1 MB | 11.03 ms |
+  | Café Parisien | 441,616 | 23.4 MB | 9.56 ms |
+
+- [x] On 23 December 2026 the user approved creating `milestone-2c`, feature branches and worktrees, and committing to them locally. Pushing, pull requests and merging into `main` still need approval.
+- [x] A `milestone-2c` branch exists, made from `afb46c1`.
+
+**Known issues that do not block the first features**
+
+- The Godot 4.8 export templates are not installed. F15 needs them for the packaged macOS build.
+- `export_benchmark.py --pack-only` says to run the pack with `--main-pack`, but the release engine refuses that option. Until the templates are installed, copy an earlier `Benchmark.app`, replace the `.pck` in its `Contents/Resources`, and run `codesign --force --deep -s -` on the copy. F15 should correct the script's note.
+- The first staircase entry had one 494 ms frame. The second entry's longest was 11.3 ms.
 
 ---
 
@@ -48,21 +62,21 @@ The orchestrator does this once, before any feature starts. 2B was still being e
 
 | ID | Feature | Needs | Size | Status |
 | --- | --- | --- | --- | --- |
-| [F01](milestone-2c/F01-room-travel.md) | Safe room travel and multi-space rooms | Entry check | L | Not started |
-| [F02](milestone-2c/F02-interior-parts.md) | Shared interior parts and finishes | Entry check | L | Not started |
-| [F03](milestone-2c/F03-deck-entrances.md) | Deck entrances | Entry check | M | Not started |
-| [F04](milestone-2c/F04-walkable-skeleton.md) | Walkable skeleton of every room | F01 | L | Not started |
-| [F05](milestone-2c/F05-general-room.md) | Third-class General Room | F02, F04 | L | Not started |
-| [F06](milestone-2c/F06-third-class-cabin.md) | Third-class cabin | F02, F04 | M | Not started |
-| [F07](milestone-2c/F07-library-structure.md) | Library structure | F02, F04 | L | Not started |
-| [F08](milestone-2c/F08-library-furnishing.md) | Library furnishing | F07 | L | Not started |
-| [F09](milestone-2c/F09-stateroom.md) | Second-class stateroom | F02, F04 | M | Not started |
-| [F10](milestone-2c/F10-boiler-structure.md) | Boiler Room structure and firelight | F02, F04 | L | Not started |
-| [F11](milestone-2c/F11-boiler-machinery.md) | Boiler Room machinery and detail | F10 | L | Not started |
-| [F12](milestone-2c/F12-deck-map.md) | Deck map below the waterline | F04 | S | Not started |
-| [F13](milestone-2c/F13-sound.md) | Room sound and footsteps | Entry check | S | Not started |
-| [F14](milestone-2c/F14-stories.md) | One sourced story per room | F05, F08, F11 | M | Not started |
-| [F15](milestone-2c/F15-integration.md) | Full verification and documentation | All others | L | Not started |
+| [F01](milestone-2c/F01-room-travel.md) | Safe room travel and multi-space rooms | Entry check | L | Merged |
+| [F02](milestone-2c/F02-interior-parts.md) | Shared interior parts and finishes | Entry check | L | Merged |
+| [F03](milestone-2c/F03-deck-entrances.md) | Deck entrances | Entry check | M | Merged |
+| [F04](milestone-2c/F04-walkable-skeleton.md) | Walkable skeleton of every room | F01 | L | Merged |
+| [F05](milestone-2c/F05-general-room.md) | Third-class General Room | F02, F04 | L | Merged |
+| [F06](milestone-2c/F06-third-class-cabin.md) | Third-class cabin | F02, F04 | M | Merged |
+| [F07](milestone-2c/F07-library-structure.md) | Library structure | F02, F04 | L | Merged |
+| [F08](milestone-2c/F08-library-furnishing.md) | Library furnishing | F07 | L | Merged |
+| [F09](milestone-2c/F09-stateroom.md) | Second-class stateroom | F02, F04 | M | Merged |
+| [F10](milestone-2c/F10-boiler-structure.md) | Boiler Room structure and firelight | F02, F04 | L | Merged |
+| [F11](milestone-2c/F11-boiler-machinery.md) | Boiler Room machinery and detail | F10 | L | Merged |
+| [F12](milestone-2c/F12-deck-map.md) | Deck map below the waterline | F04 | S | Merged |
+| [F13](milestone-2c/F13-sound.md) | Room sound and footsteps | Entry check | S | Merged |
+| [F14](milestone-2c/F14-stories.md) | One sourced story per room | F05, F08, F11 | M | Merged |
+| [F15](milestone-2c/F15-integration.md) | Full verification and documentation | All others | L | Merged |
 
 ```mermaid
 flowchart LR
@@ -207,15 +221,15 @@ To work through everything alone, use this order: F01, F02, F03, F04, F06, F05, 
 
 ## 6. 2C is complete when
 
-F15 proves each point, and the user accepts the captures.
+F15 proves each point, and the user accepts the captures. The evidence is in the [F15 handoff](milestone-2c/handoffs/F15.md). **The user has not yet accepted the captures or listened to the sound.**
 
-- [ ] All seven interiors can be reached by map and on foot.
-- [ ] All six door pairs work in both directions, and the Bridge remains seamless.
-- [ ] Travel between rooms, failed loads and blocked arrival points all behave safely.
-- [ ] Window views are correct by day and night.
-- [ ] Each room meets the [performance budget](milestone-2c/REFERENCE.md#performance-budget-per-room).
-- [ ] The packaged macOS build includes and runs the new rooms.
-- [ ] Shared documentation matches the result.
+- [x] All seven interiors can be reached by map and on foot.
+- [x] All six door pairs work in both directions, and the Bridge remains seamless.
+- [x] Travel between rooms, failed loads and blocked arrival points all behave safely.
+- [x] Window views are correct by day and night.
+- [x] Each room meets the [performance budget](milestone-2c/REFERENCE.md#performance-budget-per-room).
+- [ ] The packaged macOS build includes and runs the new rooms. *Partly proven: the content runs in a reused release engine. A build from the Godot 4.8 export templates is untested, because they are not installed.*
+- [x] Shared documentation matches the result.
 
 ---
 
