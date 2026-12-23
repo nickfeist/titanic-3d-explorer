@@ -77,7 +77,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | ID | Feature | Needs | Size | Lane | Status |
 | --- | --- | --- | --- | --- | --- |
 | [F01](#f01-activity-core-and-keyboard-control) | Activity core and keyboard control | Entry check | L | Light | Merged |
-| [F02](#f02-content-slots-and-test-tools) | Content slots and test tools | Entry check | L | Light | In progress |
+| [F02](#f02-content-slots-and-test-tools) | Content slots and test tools | Entry check | L | Light | Merged |
 | [F03](#f03-people-proof) | People proof, ending in a user decision | Entry check | L | Heavy | In progress |
 | [F04](#f04-sound-set) | Sound set | Entry check | M | Light | Merged |
 | [F05](#f05-crows-nest-bell-and-telephone) | Crow's Nest: bell and telephone, 2 stories | F01, F02 | L | Heavy | Not started |
@@ -85,16 +85,16 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | Not started |
 | [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | Not started |
 | [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | Not started |
-| [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | Not started |
+| [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | In progress |
 | [F11](#f11-bow-stories) | Bow: 3 stories | F02 | M | Light | Not started |
 | [F12](#f12-bridge-and-promenade-stories) | Bridge and Promenade: 3 stories | F02 | M | Light | Not started |
 | [F13](#f13-boat-deck-and-stern-stories) | Boat Deck and Stern: 4 stories | F02 | L | Light | Not started |
-| [F14](#f14-staircase-and-second-class-stories) | Staircase and second class: 3 stories | F02 | M | Light | Not started |
+| [F14](#f14-staircase-and-second-class-stories) | Staircase and second class: 3 stories | F02 | M | Light | In progress |
 | [F15](#f15-log-filters-and-class-comparison) | Log filters and class comparison | F01, F02, F24 | M | Light | Not started |
 | [F16](#f16-guidance-and-second-route) | Guidance and second route | F01, F14 | M | Light | Not started |
 | [F17](#f17-cast) | Cast: models and movements | F03 accepted | L | Heavy | Not started |
 | [F18](#f18-routines) | Routines: how people behave | F02, F03 accepted | L | Light | Not started |
-| [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | Not started |
+| [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | In progress |
 | [F20](#f20-life-on-deck) | Life on deck | F05, F07, F11, F12, F13, F17, F18, F19 | L | Heavy | Not started |
 | [F21](#f21-life-in-first-class-and-the-marconi-room) | Life in first class and the Marconi Room | F06, F09, F14, F17, F18, F19 | M | Heavy | Not started |
 | [F22](#f22-life-in-second-class-third-class-and-the-boiler-room) | Life in second class, third class and the Boiler Room | F08, F10, F14, F17, F18, F19 | L | Heavy | Not started |
@@ -202,9 +202,8 @@ lockf -k /tmp/titanic-m3-test.lock sh tests/run_parallel.sh
 ```
 
 - Use the **GPU lock** for bakes, renders, captures and benchmarks. Use the **test lock** for the test suite.
-- **Until F02 merges**, use the GPU lock for everything, because test runs still share save files.
-- After F02, one test run and one graphics job may overlap. For a **benchmark**, take both locks, GPU first, so nothing disturbs the timing.
-- While working, run only your own checks, still behind the test lock: `godot --headless --script res://tests/run.gd -- --part=m3 --only=<name>`. Run the whole suite before handing over.
+- One test run and one graphics job may overlap. For a **benchmark**, take both locks, GPU first, so nothing disturbs the timing.
+- While working, run only your own checks, still behind the test lock: `godot --headless --fixed-fps 60 --script res://tests/run.gd -- --part=m3 --only=<name>`. Leave out `--fixed-fps 60` in a check that listens to sound, and put `const REAL_TIME := true` in its file. Wait with `await suite._until(condition)`, never a number of frames. Run the whole suite before handing over.
 - Preview bakes with `-- --quick`. Commit a full bake once.
 
 ### Evidence
