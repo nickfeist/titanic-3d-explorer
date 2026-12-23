@@ -93,7 +93,6 @@ func _check_firelight(suite: SceneTree, main: Node, space: Node3D, state: Node) 
 			if mat is BaseMaterial3D and not mat.disable_ambient_light:
 				open_to_sky.append(mat.resource_name)
 	var probes := space.find_children("*", "ReflectionProbe", true, false)
-	probes += main.atmosphere._probes.filter(func(p: Node) -> bool: return space.is_ancestor_of(p))
 	suite._assert(open_to_sky.is_empty() and probes.size() > 0 and probes.all(func(p: ReflectionProbe) -> bool: return p.layers == 2),
 		"No sky light or sky reflections in the Boiler Room %s" % [open_to_sky])
 

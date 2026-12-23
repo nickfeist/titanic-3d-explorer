@@ -583,7 +583,8 @@ def main():
     k.box("Blocker", (0, 4.25, .6), (30, 9.6, 21), 0, layer=k.bake_only)   # keeps the bake's sun out
     points = lamps()
     print("[boiler_room] lamps", [tuple(round(c, 2) for c in p) for p, *_ in points])
-    # One stray sample off a lamp's own fittings shows as a bright speck on black steel.
+    # One stray bounce off a lamp shows as a bright speck on black steel. At 1.0 a quick
+    # bake still has faint ones. The furnaces are direct light, which this does not dim.
     bpy.context.scene.cycles.sample_clamp_indirect = .5
     reflect = {**REFLECT, "Room_BoilerPlate": .12, "Room_ChequerPlate": .14}
     finish(k, "boiler_room", {FIRE: 60, CROWN: 22, GRATE: 9}, (points, {GLOBE: 0}), reflect, scale=(1.2, 1.5))
