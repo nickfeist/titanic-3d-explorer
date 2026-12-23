@@ -79,7 +79,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F01](#f01-activity-core-and-keyboard-control) | Activity core and keyboard control | Entry check | L | Light | Merged |
 | [F02](#f02-content-slots-and-test-tools) | Content slots and test tools | Entry check | L | Light | In progress |
 | [F03](#f03-people-proof) | People proof, ending in a user decision | Entry check | L | Heavy | In progress |
-| [F04](#f04-sound-set) | Sound set | Entry check | M | Light | In progress |
+| [F04](#f04-sound-set) | Sound set | Entry check | M | Light | Merged |
 | [F05](#f05-crows-nest-bell-and-telephone) | Crow's Nest: bell and telephone, 2 stories | F01, F02 | L | Heavy | Not started |
 | [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | Not started |
 | [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | Not started |
