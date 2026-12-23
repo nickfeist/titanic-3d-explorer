@@ -50,6 +50,7 @@ func _ready() -> void:
 func _default_settings() -> Dictionary:
 	return {
 		"mouse_sensitivity": 0.0024,
+		"keyboard_look_speed": 90.0, # degrees a second
 		"invert_y": false,
 		"head_bob": true,
 		"reduced_motion": false,

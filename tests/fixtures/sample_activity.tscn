@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/fixtures/sample_activity.gd" id="1"]
+[ext_resource type="Script" path="res://tests/fixtures/sample_activity_overlay.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="3"]
+
+[sub_resource type="BoxMesh" id="handle"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[node name="SampleActivity" type="Node3D"]
+script = ExtResource("1")
+interaction_id = "sample_bell"
+fact_id = "sample_bell_story"
+overlay_script = ExtResource("2")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("handle")
+
+[node name="sample_bell_story_marker" type="Node3D" parent="."]
+script = ExtResource("3")
+fact_id = "sample_bell_story"
+anchor_id = "sample_bell"
+interaction_radius = 3.0
+
+[node name="ApproachMarker" type="Marker3D" parent="sample_bell_story_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="sample_bell_story_marker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+
+[node name="CameraPose" type="Marker3D" parent="sample_bell_story_marker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0.8)
