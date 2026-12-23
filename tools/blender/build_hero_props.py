@@ -12,6 +12,17 @@ Build high-detail Milestone 1 hero props & Boat Deck architectural dressings in 
          - Edwardian cast-iron & teak promenade benches along Officers' Quarters
          - Brass cage bulkhead lanterns along the starboard walkway & Marconi entrance
          - White-and-red lifebuoy rings & Bridge Wing brass Binnacle Compass with Kelvin spheres
+         - Milestone 2C entrances: the second-class entrance house on the aft Boat Deck, the
+           third-class door under the poop and the crew door under the forecastle
+
+Evidence for the 2C entrances:
+  Scaled          House about 8.1 x 5.9 m at Z = 63-71, from the 1911 plan (about 5% error).
+                  Built 8.0 x 5.8 m between wall faces, so the trim clears both cowl vents.
+  Reconstruction  Panelled white walls, sash windows, cornice and door follow the first-class
+                  entrance house on this model.
+  Estimate        Wall height, window count and positions, roof seams and ventilators, lamps,
+                  the design and paint colours of the third-class and crew doors, and the
+                  position of both doors in their bulkheads.
 
 Usage:
   blender --background --factory-startup --python-exit-code 1 \
@@ -293,6 +304,276 @@ def build_engine_telegraph():
     print(f"[build_hero_props] Exported {out_path} ({os.path.getsize(out_path) // 1024} KiB)")
 
 
+class WallFrame:
+    """Place boxes and cylinders on a wall: d out of the wall, h up from the origin, w along it.
+
+    Coordinates are computed directly in ship axes, so nothing is rotated afterwards.
+    w runs along +Z on a side wall and along +X on an end wall.
+    """
+
+    def __init__(self, origin, facing):
+        self.origin = origin
+        self.along_z = facing[1] == 'X'
+        self.sign = 1 if facing[0] == '+' else -1
+
+    def at(self, d, h, w):
+        x, y, z = self.origin
+        d *= self.sign
+        return (x + d, y + h, z + w) if self.along_z else (x + w, y + h, z + d)
+
+    def box(self, name, size, pos, mat, bevel=.004):
+        """Size and pos are (d, h, w)."""
+        add_bevel_box(name, size if self.along_z else size[::-1], self.at(*pos), mat, bevel_w=bevel)
+
+    def bar(self, name, d, h, w, mat, bevel=.004):
+        """The same box from its (from, to) ranges."""
+        self.box(name, tuple(b - a for a, b in (d, h, w)), tuple((a + b) / 2 for a, b in (d, h, w)), mat, bevel)
+
+    def pin(self, name, r, length, pos, mat, axis='D', n=16):
+        axis = {'D': 'X' if self.along_z else 'Z', 'H': 'Y', 'W': 'Z' if self.along_z else 'X'}[axis]
+        add_cyl(name, r, length, self.at(*pos), mat, axis=axis, segs=n)
+
+    def plate(self, name, d, h, w, radius, mat, hole=0.0, bevel=.006):
+        """Round-cornered steel plate. With `hole`, a ring that wide around an opening."""
+        def outline(inset):
+            r = max(radius - inset, .01)
+            pts = []
+            for ch, cw, start in ((h[1], w[1], 0), (h[1], w[0], 1), (h[0], w[0], 2), (h[0], w[1], 3)):
+                ch += (r + inset) * (-1 if ch == h[1] else 1)
+                cw += (r + inset) * (-1 if cw == w[1] else 1)
+                for k in range(7):
+                    a = math.pi / 2 * (start + k / 6)
+                    pts.append((ch + r * math.sin(a), cw + r * math.cos(a)))
+            return pts
+        bm = bmesh.new()
+        rings = [[bm.verts.new(fittings.xyz(self.at(dd, hh, ww))) for hh, ww in outline(inset)]
+                 for inset in ((0, hole) if hole else (0,)) for dd in d]
+        n = len(rings[0])
+        pairs = [(0, 1), (3, 2), (1, 3), (2, 0)] if hole else [(0, 1)]
+        for a, b in pairs:
+            for i in range(n):
+                bm.faces.new((rings[a][i], rings[a][(i + 1) % n], rings[b][(i + 1) % n], rings[b][i]))
+        if not hole:
+            bm.faces.new(rings[0])
+            bm.faces.new(rings[1])
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        mesh = bpy.data.meshes.new(name)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        mesh.materials.append(mat)
+        bpy.context.view_layer.objects.active = obj
+        mod = obj.modifiers.new("Bevel", "BEVEL")
+        mod.width = bevel
+        mod.segments = 2
+        mod.angle_limit = math.radians(40)
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        set_smooth(obj, 36.0)
+        return obj
+
+
+def batch_new(name, before):
+    fittings.grain_uvs()
+    return fittings.batch(name, [o for o in bpy.context.scene.objects if o not in before])
+
+
+def third_class_door(origin, facing, paint, white, iron, brass):
+    """Plain boarded timber door, 1.04 m leaf. Painted, with iron fittings and no glass."""
+    before = set(bpy.context.scene.objects)
+    f = WallFrame(origin, facing)
+    f.box('Leaf', (.045, 2.07, 1.04), (.004, 1.065, 0), paint)
+    for i in range(5):
+        # Five boards with open joints, set back behind the rails.
+        f.box('Board', (.016, 1.66, .154), (.031, 1.03, (i - 2) * .160), paint, .005)
+    for k in (-1, 1):
+        f.bar('Stile', (.0, .052), (.03, 2.10), tuple(sorted((k * .402, k * .52))), paint)
+        f.bar('Casing', (-.02, .078), (0, 2.13), tuple(sorted((k * .522, k * .630))), white, .008)
+    for name, lo, hi in (('BottomRail', .03, .235), ('LockRail', .93, 1.09), ('TopRail', 1.80, 2.10)):
+        f.bar(name, (.0, .050), (lo, hi), (-.403, .403), paint)
+    f.bar('Header', (-.02, .090), (2.112, 2.225), (-.665, .665), white, .009)
+    f.bar('DripStrip', (-.02, .125), (2.225, 2.250), (-.690, .690), white, .006)
+    f.bar('Threshold', (-.02, .125), (-.02, .062), (-.600, .600), iron, .008)
+    f.bar('Kickplate', (.048, .055), (.055, .215), (-.475, .475), iron, .0015)
+    for w in (-.45, -.15, .15, .45):
+        for h in (.075, .195):
+            f.pin('Screw', .006, .005, (.056, h, w), iron, n=8)
+    # Long tee hinges on the side away from the lock.
+    for h in (.44, 1.01, 1.72):
+        if h != 1.01:
+            f.bar('HingeStrap', (.048, .057), (h - .022, h + .022), (-.505, -.13), iron, .002)
+            f.pin('HingeTip', .028, .009, (.0525, h, -.13), iron)
+            for w in (-.46, -.36, -.26, -.13):
+                f.pin('Bolt', .009, .007, (.059, h, w), iron, n=8)
+        else:
+            f.bar('HingeLeaf', (.048, .057), (h - .06, h + .06), (-.505, -.41), iron, .002)
+        f.pin('Knuckle', .015, .125, (.066, h, -.518), iron, 'H')
+    f.bar('LockPlate', (.048, .058), (.905, 1.115), (.425, .495), iron, .003)
+    f.pin('Keyhole', .009, .004, (.0585, .950, .460), brass)
+    f.pin('Rose', .027, .014, (.063, 1.045, .460), iron)
+    f.pin('Spindle', .013, .055, (.088, 1.045, .460), iron)
+    f.pin('Lever', .013, .150, (.112, 1.045, .398), iron, 'W')
+    # Same place as on fittings.panel_door, for the plaque that DoorPortal adds.
+    f.box('PlateBorder', (.024, .128, .474), (.0605, 1.938, 0), iron, .002)
+    return batch_new('ThirdClassDoor', before)
+
+
+def crew_door(origin, facing, paint, white, iron, brass):
+    """Heavy steel weather door over a raised coaming, with strap hinges and six clamps."""
+    before = set(bpy.context.scene.objects)
+    f = WallFrame(origin, facing)
+    f.plate('Frame', (-.02, .050), (.105, 2.205), (-.655, .655), .19, white, hole=.125)
+    f.plate('Seat', (-.015, .022), (.18, 2.13), (-.58, .58), .13, iron)
+    f.bar('Coaming', (-.02, .095), (-.03, .215), (-.600, .600), white, .012)
+    f.bar('Tread', (.0, .108), (.215, .229), (-.505, .505), iron, .004)
+    f.plate('Leaf', (.0, .058), (.236, 2.074), (-.524, .524), .09, paint, bevel=.009)
+    for lo, hi in ((.62, .66), (1.34, 1.38)):
+        f.bar('Stiffener', (.05, .082), (lo, hi), (-.40, .40), paint, .004)
+    f.bar('DripStrip', (-.02, .115), (2.232, 2.256), (-.690, .690), white, .006)
+    # Rivets around the frame, and a closer row around the leaf.
+    for k in (-1, 1):
+        for i in range(12):
+            f.pin('Rivet', .012, .012, (.053, .335 + i * .150, k * .592), white, n=10)
+        for i in range(6):
+            f.pin('Rivet', .012, .012, (.053, 2.143, k * (.05 + i * .078)), white, n=10)
+        for i in range(17):
+            f.pin('Rivet', .009, .010, (.061, .355 + i * .100, k * .492), paint, n=10)
+        for i in range(5):
+            for h in (.268, 2.042):
+                f.pin('Rivet', .009, .010, (.061, h, k * (.045 + i * .090)), paint, n=10)
+    for h in (.50, 1.60):
+        f.bar('HingeStrap', (.050, .084), (h - .038, h + .038), (-.550, .150), iron, .005)
+        f.bar('HingeBlock', (.040, .100), (h - .062, h + .062), (-.640, -.565), iron, .006)
+        f.pin('HingePin', .026, .175, (.090, h, -.556), iron, 'H')
+        for w in (-.47, -.30, -.10, .09):
+            f.pin('Bolt', .015, .012, (.088, h, w), iron, n=6)
+    for h, w, swing in ((.42, .545, 1), (1.12, .545, 1), (1.80, .545, 1), (1.12, -.545, -1)):
+        # Clamp: a bossed spindle through the frame, with its handle turned over the leaf.
+        f.pin('ClampBoss', .036, .030, (.063, h, w), iron)
+        f.pin('ClampSpindle', .018, .055, (.095, h, w), iron)
+        f.bar('ClampBar', (.098, .120), (h - .016, h + .016), tuple(sorted((w + swing * .020, w - swing * .170))), iron, .006)
+        f.pin('ClampGrip', .017, .075, (.109, h, w - swing * .180), iron, 'W')
+    for w in (-.22, .22):
+        f.pin('ClampBoss', .034, .030, (.063, .190 + 1.93, w), iron)
+        f.pin('ClampSpindle', .016, .045, (.090, .190 + 1.93, w), iron)
+        f.bar('ClampBar', (.094, .114), (2.030, 2.140), (w - .015, w + .015), iron, .006)
+    # Pull handle
+    for h in (.88, 1.04):
+        f.pin('PullPost', .012, .050, (.080, h, .335), brass)
+    f.pin('Pull', .014, .200, (.106, .96, .335), brass, 'H')
+    f.box('PlateBorder', (.020, .128, .474), (.0625, 1.938, 0), iron, .002)
+    return batch_new('BoilerRoomDoor', before)
+
+
+def second_class_entrance_house(mahogany, white, brass, glass, lit, iron, roof, lamp_glow):
+    """White panelled house with a flat roof. Its door is on the starboard side."""
+    before = set(bpy.context.scene.objects)
+    half, fore, aft = 2.90, 63.0, 71.0
+    base, eaves, door_z = 17.75, 2.66, 66.0
+    mid = (fore + aft) / 2
+
+    def deck(z):
+        # Boat Deck plating here, from the aligned exterior (metres).
+        return 17.7238 + (z - 63.0) * .00917
+
+    # Shell and mouldings are whole boxes, so no two surfaces share a plane at the corners.
+    for name, out, lo, hi, mat, bevel in (
+            ('Wall', 0, -.20, eaves + .02, white, .012),
+            ('Architrave', .040, 2.42, 2.50, white, .010),
+            ('Frieze', .022, 2.49, 2.62, white, .004),
+            ('Cornice', .075, 2.60, 2.67, white, .024),
+            ('RoofEdge', .115, 2.665, 2.735, white, .014),
+            ('Roof', .085, 2.73, 2.752, roof, .008)):
+        add_bevel_box(name, (2 * (half + out), hi - lo, aft - fore + 2 * out), (0, base + (lo + hi) / 2, mid), mat, bevel_w=bevel)
+    # Joints in the roof covering, and two small ventilators.
+    for i in range(7):
+        add_bevel_box('RoofSeam', (2 * half - .02, .014, .035), (0, base + 2.755, fore + 1 + i), roof, bevel_w=.004)
+    for z in (64.9, 69.1):
+        add_lathe_z('RoofVent', [(.20, 0), (.20, .03), (.12, .05), (.12, .26), (.27, .27), (.29, .30), (.24, .37), (.12, .42), (.03, .435)],
+                    (0, -z, base + 2.745), white, 32)
+
+    slope = math.atan(.00917)
+    for side in (-1, 1):
+        runs = [(fore - .02, door_z - .632), (door_z + .632, aft + .02)] if side == 1 else [(fore - .02, aft + .02)]
+        for za, zb in runs:
+            # Follow the sheer, so the plinth neither floats nor sinks.
+            zc = (za + zb) / 2
+            add_bevel_box('Plinth', (.09, .22, zb - za), (side * (half + .005), deck(zc) + .06, zc), mahogany, rot_g=(-slope, 0, 0))
+    for z, out in ((fore, -1), (aft, 1)):
+        add_bevel_box('Plinth', (2 * half + .09, .22, .09), (0, deck(z) + .058, z + out * .008), mahogany)
+
+    def wall(origin, facing, stiles, windows):
+        """Stiles are (centre, width). Bays lie between them. `windows` lists glazed bays, None is the door bay."""
+        f = WallFrame(origin, facing)
+        for c, width in stiles:
+            f.bar('Stile', (-.02, .030), (.10, 2.44), (c - width / 2, c + width / 2), white)
+        for i, kind in enumerate(windows):
+            a = stiles[i][0] + stiles[i][1] / 2
+            b = stiles[i + 1][0] - stiles[i + 1][1] / 2
+            f.bar('TopRail', (-.02, .026), (2.30, 2.44), (a - .01, b + .01), white)
+            if kind is None:
+                continue
+            f.bar('FootRail', (-.02, .026), (.10, .30), (a - .01, b + .01), white)
+            f.bar('SillRail', (-.02, .026), (.98, 1.10), (a - .01, b + .01), white)
+            panel(f, a, b, .30, .98)
+            if kind:
+                window(f, a, b, 1.10, 2.30)
+            else:
+                panel(f, a, b, 1.10, 2.30)
+
+    def panel(f, a, b, lo, hi):
+        for k0, k1 in ((a, a + .026), (b - .026, b)):
+            f.bar('Bead', (-.02, .018), (lo, hi), (k0, k1), white, .006)
+        for h0, h1 in ((lo, lo + .026), (hi - .026, hi)):
+            f.bar('Bead', (-.02, .017), (h0, h1), (a + .02, b - .02), white, .006)
+        f.bar('Field', (-.02, .013), (lo + .085, hi - .085), (a + .085, b - .085), white, .012)
+
+    def window(f, a, b, lo, hi):
+        c, w = (a + b) / 2, .33
+        for k in (-1, 1):
+            f.bar('Architrave', (-.02, .050), (lo + .06, hi - .02), tuple(sorted((c + k * w, c + k * (w + .062)))), white, .008)
+            f.bar('SashStile', (-.02, .030), (lo + .06, hi - .08), tuple(sorted((c + k * (w - .042), c + k * (w + .01)))), white)
+        f.bar('Head', (-.02, .056), (hi - .09, hi - .01), (c - w - .080, c + w + .080), white, .009)
+        f.bar('Sill', (-.02, .078), (lo + .012, lo + .066), (c - w - .090, c + w + .090), white, .009)
+        f.bar('SashFoot', (-.02, .029), (lo + .05, lo + .125), (c - w, c + w), white)
+        f.bar('SashHead', (-.02, .029), (hi - .135, hi - .08), (c - w, c + w), white)
+        f.bar('Transom', (-.02, .031), (hi - .42, hi - .38), (c - w, c + w), white)
+        for k in (-1, 1):
+            f.bar('Glazing bar', (-.02, .024), (hi - .39, hi - .09), (c + k * .098 - .011, c + k * .098 + .011), white, .003)
+        # Dark by day. The stair inside is lit at night.
+        f.bar('Pane', (-.01, .008), (lo + .08, hi - .1), (c - w, c + w), lit, 0)
+
+    def spread(a, b, count):
+        """Evenly spaced .11 m stiles between two edges."""
+        pitch = (b - a - .11) / count
+        return [(a + .055 + i * pitch, .11) for i in range(count + 1)]
+
+    # Corner posts are .14 m wide. The door bay has wide stiles that carry the lamps.
+    posts = [(fore + .07 - mid, .14)], [(aft - .07 - mid, .14)]
+    door = door_z - mid
+    starboard = (posts[0] + spread(fore - mid + .085, door - .67, 2)[1:-1] + [(door - .80, .26), (door + .80, .26)]
+                 + spread(door + .93 - .11, aft - mid - .085, 4)[1:-1] + posts[1])
+    wall((half, base, mid), '+X', starboard, [True, True, None, True, True, False, True])
+    port = posts[0] + spread(fore - mid + .085, aft - mid - .085, 8)[1:-1] + posts[1]
+    wall((-half, base, mid), '-X', port, [True, True, True, False, False, True, True, True])
+    ends = [(-half + .07, .14)] + spread(-half + .085, half - .085, 6)[1:-1] + [(half - .07, .14)]
+    for z, facing in ((fore, '-Z'), (aft, '+Z')):
+        wall((0, base, z), facing, ends, [False, True, False, False, True, False])
+    for x in (-1, 1):
+        for z, out in ((fore, -1), (aft, 1)):
+            add_bevel_box('CornerPost', (.15, 2.40, .15), (x * (half - .041), base + 1.25, z - out * .041), white, bevel_w=.010)
+    house = batch_new('SecondClassEntranceHouse', before)
+
+    fittings.panel_door((half, base, door_z), False, add_bevel_box, add_cyl,
+                        mahogany, white, brass, glass, iron, name='SecondClassDoor', facing='+X')
+    for x, z, facing in ((half + .0605, door_z - .80, '+X'), (half + .0605, door_z + .80, '+X'),
+                         (-half - .0605, mid, '-X')):
+        fittings.bulkhead_lamp((x, base + 2.10, z), brass, lamp_glow, add_bevel_box, facing=facing)
+    return house
+
+
 def build_boat_deck_details():
     """Eye-level Boat Deck architectural props in canonical Godot coordinates."""
     clear_scene()
@@ -460,6 +741,19 @@ def build_boat_deck_details():
         ks = bpy.context.active_object
         ks.data.materials.append(mat_k)
         set_smooth(ks, 45.0)
+
+    # 6. Milestone 2C entrances. Built last, so the generated names above stay the same.
+    m_lit = make_mat("NightGlow_House_Window_Second", (0.07, 0.10, 0.13), roughness=0.12, metallic=0.1,
+                     emission=(1.0, 0.72, 0.40), emission_strength=1.0)
+    m_roof = make_mat("Detail_RoofGrey", (0.40, 0.40, 0.38), roughness=0.85, metallic=0.0)
+    m_brown = make_mat("Detail_PaintBrown", (0.31, 0.140, 0.064), roughness=0.46, metallic=0.0)
+    m_grey = make_mat("Detail_PaintGrey", (0.20, 0.225, 0.235), roughness=0.50, metallic=0.0)
+    second_class_entrance_house(m_mahogany, m_white, m_brass, m_glass, m_lit, m_iron, m_roof, m_lamp_glow)
+    # Both bulkheads are flat ivory plate. The doors stay closed, so neither needs an opening.
+    third_class_door((3.6, 9.92, 102.48), '-Z', m_brown, m_white, m_iron, m_brass)
+    fittings.bulkhead_lamp((3.6, 12.42, 102.4505), m_brass, m_lamp_glow, add_bevel_box, facing='-Z')
+    crew_door((3.6, 10.65, -96.40), '+Z', m_grey, m_white, m_iron, m_brass)
+    fittings.bulkhead_lamp((3.6, 13.12, -96.3705), m_brass, m_lamp_glow, add_bevel_box, facing='+Z')
 
     fittings.grain_uvs()
     os.makedirs(OUT_DIR, exist_ok=True)

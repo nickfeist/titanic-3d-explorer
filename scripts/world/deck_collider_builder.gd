@@ -211,6 +211,7 @@ func _build_boat_deck() -> void:
 	_add_blocker("Casing3Blocker", Vector3(0.0, 19.0, 11.16), Vector3(8.50, 2.8, 7.70), "steel")
 	_add_blocker("SkylightHouseBlocker", Vector3(0.0, 19.0, 19.47), Vector3(10.10, 2.8, 7.90), "steel")
 	_add_blocker("Casing4Blocker", Vector3(0.0, 19.0, 46.36), Vector3(8.50, 2.8, 7.70), "steel")
+	_add_blocker("SecondEntranceBlocker", Vector3(0.0, 19.08, 67.0), Vector3(5.90, 2.9, 8.10), "steel")
 
 
 # --- A-Deck Promenade, Forward Brow & Aft Terrace ---
