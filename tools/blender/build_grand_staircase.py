@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from cherub import sculpt
 from interior_kit import UP, Frame, Kit, V
 from interior_light import ROOT, finish
+from interior_parts import column, dado, pilaster, settee, spiral, wall_with_windows, window
 
 BOAT = 2.88                 # Boat Deck above A-Deck
 RISE = BOAT / 17            # 11 risers to the landing, 6 on each return
@@ -258,16 +259,6 @@ HAND = [(.0, -.045), (.012, -.06), (.03, -.062), (.05, -.052), (.066, -.03), (.0
 RAIL_H = .92
 
 
-def spiral(cu, cv, r, turns, start, sense, taper=.16, n=26):
-    pts = []
-    for i in range(n):
-        t = i / (n - 1)
-        a = start + sense * turns * math.tau * t
-        q = r * (1 - (1 - taper) * t)
-        pts.append((cu + q * math.cos(a), cv + q * math.sin(a)))
-    return pts
-
-
 def iron_panel(at, w, h, side):
     """Wrought scrolls round a gilt oval, with a swag. at(u, v) maps to the slope."""
     n = V(side)
@@ -369,21 +360,6 @@ def newel(x, y, z, w=.19, h=1.12, finial=True):
 
 # --- Walls --------------------------------------------------------------------------
 
-def pilaster(f, u, v0, v1, w=.22, d=.05):
-    c = f.at(u, (v0 + v1) / 2, d / 2)
-    size = V(0, v1 - v0, 0) + V(abs(f.u.x), 0, abs(f.u.z)) * w + V(abs(f.n.x), 0, abs(f.n.z)) * d
-    k.box(D_OAK, c, size, .006, step=.4)
-    for i in range(3):
-        q = f.at(u + (i - 1) * w * .24, 0, d)
-        k.sweep(D_OAK, [q + UP * (v0 + .32), q + UP * (v1 - .32)],
-                [(-w * .085, 0), (-w * .06, .008), (w * .06, .008), (w * .085, 0)], f.n, step=.4)
-    for v, hh, e in ((v0 + .13, .26, .025), (v1 - .1, .05, .03), (v1 - .035, .07, .05)):
-        k.box(D_OAK, f.at(u, v, (d + e) / 2), V(0, hh, 0) + V(abs(f.u.x), 0, abs(f.u.z)) * (w + 2 * e) + V(abs(f.n.x), 0, abs(f.n.z)) * (d + e), .01)
-    # Carved drop below the capital.
-    for j in range(7):
-        k.ball(D_OAK, f.at(u, v1 - .2 - j * .055, d + .004), .034 - .0032 * j, 7, tuple(.5 if abs(c) > .5 else 1.1 for c in f.n))
-
-
 def carved_swag(f, u, v, w, d=.0, mat=D_OAK):
     """Overlapping leaves and fruit, thickest at the middle, tied at both ends."""
     for i in range(31):
@@ -395,49 +371,6 @@ def carved_swag(f, u, v, w, d=.0, mat=D_OAK):
         k.lathe(mat, f.at(u + s * w / 2, v, d), [(.034, 0), (.03, .012), (.015, .02), (.012, .028), (.001, .03)], 12, f.n)
         for j in range(6):
             k.ball(mat, f.at(u + s * w / 2 + .006 * (-1) ** j, v - .04 - j * .03, d + .006), .021 - .002 * j, 7)
-
-
-def window(f, u, y0, y1, w):
-    """Arched light in an oak wall, with leaded upper panes. Glass is clear."""
-    h = w / 2
-    spring = y1 - h
-    outline = [(u - h, y0), (u + h, y0)] + [(u + h * math.cos(a), spring + h * math.sin(a)) for a in [i * math.pi / 20 for i in range(21)]]
-    big = [(-.035, 0), (-.035, .05), (-.012, .06), (0, .045), (.03, .045), (.05, .03), (.062, 0)]
-    k.sweep(D_OAK, [f.at(a, b) for a, b in outline], big, f.n, True)
-    # Reveal through the wall.
-    for i in range(len(outline)):
-        a, b = outline[i], outline[(i + 1) % len(outline)]
-        mid = V(f.at(u, (y0 + y1) / 2, -.075))
-        q = [f.at(*a), f.at(*b), f.at(*b, -.15), f.at(*a, -.15)]
-        nn = (q[1] - q[0]).cross(q[3] - q[0])
-        k.poly(OAK, q, nn if nn.dot(mid - q[0]) > 0 else -nn, grain=f.n)
-    k.poly(PANE, [f.at(a, b, -.11) for a, b in outline], f.n, layer=k.plain)
-    bar = [(-.013, -.012), (.013, -.012), (.013, .012), (-.013, .012)]
-    lead = [(-.004, -.005), (.004, -.005), (.004, .005), (-.004, .005)]
-    k.sweep(D_OAK, [f.at(u, y0, -.1), f.at(u, spring, -.1)], bar, f.n, step=.4)
-    k.sweep(D_OAK, [f.at(u - h, spring, -.1), f.at(u + h, spring, -.1)], bar, f.n)
-    for r in (.35, .68):
-        k.sweep(BRASS, [f.at(u + h * r * math.cos(a), spring + h * r * math.sin(a), -.1) for a in [i * math.pi / 16 for i in range(17)]], lead, f.n)
-    for a in [i * math.pi / 6 for i in range(1, 6)]:
-        k.sweep(BRASS, [f.at(u + h * .35 * math.cos(a), spring + h * .35 * math.sin(a), -.1), f.at(u + h * math.cos(a), spring + h * math.sin(a), -.1)], lead, f.n)
-    k.box(D_OAK, f.at(u, y0 - .02, .05), V(.06, .05, .06) + V(abs(f.u.x), 0, abs(f.u.z)) * (w + .12) + V(abs(f.n.x), 0, abs(f.n.z)) * .09, .015)
-
-
-def wall_with_windows(f, length, y0, y1, centres, sill, head, w, door=None):
-    """Flat wall split round arched openings."""
-    h = w / 2
-    spring = head - h
-    cuts, prev = [], 0
-    for u in centres:
-        cuts.append((prev, u - h))
-        k.rect(OAK, f, u - h, u + h, y0, sill)
-        arc = [(u + h * math.cos(a), spring + h * math.sin(a)) for a in [i * math.pi / 20 for i in range(21)]]
-        for i in range(20):
-            k.poly(OAK, [f.at(*arc[i]), f.at(*arc[i + 1]), f.at(arc[i + 1][0], y1), f.at(arc[i][0], y1)], f.n)
-        prev = u + h
-    cuts.append((prev, length))
-    for a, b in cuts:
-        k.rect(OAK, f, a, b, y0, y1)
 
 
 def oak_door(f, u, y, w=1.9, h=2.12, leaves=2, sign=None):
@@ -461,15 +394,6 @@ def oak_door(f, u, y, w=1.9, h=2.12, leaves=2, sign=None):
         k.ball(BRASS, f.at(hx, y + 1.03, .055), .026, 12)
 
 
-def dado(f, u0, u1, y, n, h=.86):
-    """Low panels under a chair rail."""
-    k.run(D_OAK, f, u0, u1, y, Kit.SKIRTING)
-    k.run(D_OAK, f, u0, u1, y + h, [(0, 0), (0, .02), (.02, .04), (.035, .055), (.05, .055), (.06, .035), (.07, 0)])
-    w = (u1 - u0) / n
-    for i in range(n):
-        k.panel(f, u0 + w * i + .07, u0 + w * (i + 1) - .07, y + .24, y + h - .07)
-
-
 def boat_deck_walls():
     top = CEIL_B
     pitch = 1.55
@@ -481,12 +405,12 @@ def boat_deck_walls():
         door_u = -.45 - FWD
         bays = [first + pitch * i for i in range(5)]
         lights = [u for i, u in enumerate(bays) if not (s == 1 and i == 2)]
-        wall_with_windows(f, length, BOAT, top, lights, 3.72, 4.98, .9)
+        wall_with_windows(k, f, length, BOAT, top, lights, 3.72, 4.98, .9, mat=OAK)
         for u in lights:
-            window(f, u, 3.72, 4.98, .9)
+            window(k, f, u, 3.72, 4.98, .9, mat=OAK)
             k.panel(f, max(.04, u - .6), u + .6, BOAT + .24, 3.58)
         for u in [first + pitch * (i + .5) for i in range(5)]:
-            pilaster(f, u, BOAT, top - .16)
+            pilaster(k, f, u, BOAT, top - .16, mat=OAK)
         segs = [(0, length)] if s == -1 else [(0, door_u - .72), (door_u + .72, length)]
         for a, b in segs:
             k.run(D_OAK, f, a, b, BOAT, Kit.SKIRTING)
@@ -501,24 +425,24 @@ def boat_deck_walls():
     k.run(D_OAK, f, 0, 2 * HALF_W, top, Kit.CORNICE, up=False)
     oak_door(f, HALF_W, BOAT)
     for u0, u1, n in ((0, HALF_W - 1.2, 3), (HALF_W + 1.2, 2 * HALF_W, 3)):
-        dado(f, u0, u1, BOAT, n)
+        dado(k, f, u0, u1, BOAT, n, mat=OAK)
         w = (u1 - u0) / n
         for i in range(n):
             k.panel(f, u0 + w * i + .12, u0 + w * (i + 1) - .12, BOAT + 1.02, top - .24, top=.32)
     for u in (HALF_W - 1.2, HALF_W + 1.2):
-        pilaster(f, u, BOAT, top - .16)
+        pilaster(k, f, u, BOAT, top - .16, mat=OAK)
     # Forward wall beside the clock landing.
     f = Frame((-HALF_W, 0, FWD), (1, 0, 0), (0, 0, 1))
     k.rect(OAK, f, 0, 2 * HALF_W, LAND, top)
     k.run(D_OAK, f, 0, 2 * HALF_W, top, Kit.CORNICE, up=False)
     for a in (0, HALF_W + RET1):
-        dado(f, a, a + 2.0, BOAT, 2)
+        dado(k, f, a, a + 2.0, BOAT, 2, mat=OAK)
         for i in range(2):
             k.panel(f, a + i + .12, a + i + .88, BOAT + 1.02, top - .24, top=.3)
     for s in (-1, 1):
         u = HALF_W + s * 2.35
         lo, hi = sorted((HALF_W + s * 1.27, HALF_W + s * 3.3))
-        dado(f, lo, hi, LAND, 2)
+        dado(k, f, lo, hi, LAND, 2, mat=OAK)
         for i in range(2):
             w = (hi - lo) / 2
             k.panel(f, lo + w * i + .1, lo + w * (i + 1) - .1, LAND + 1.02, top - .24, top=.34)
@@ -536,7 +460,7 @@ def clock():
     k.panel(g, .42, 1.12, .24, .88)
     carved_swag(g, 0, .70, .5, .02)
     for s in (-1, 1):
-        pilaster(f, s * 1.1, 1.05, 3.0, .26, .11)
+        pilaster(k, f, s * 1.1, 1.05, 3.0, .26, .11, mat=OAK)
     k.box(D_OAK, f.at(0, 3.06, .1), (2.55, .13, .2), .02)
     k.run(D_OAK, Frame(f.at(0, 0, .15), f.u, f.n), -1.3, 1.3, 3.12, [(0, 0), (0, .05), (.03, .09), (.06, .1), (.08, .1), (.08, -.1), (0, -.1)])
     for i in range(23):
@@ -613,15 +537,15 @@ def a_deck_walls():
         door_u = 8.6
         n0, n1 = 7, 1
         for a, b, n in ((0, door_u - 1.2, n0), (door_u + 1.2, length, n1)):
-            dado(f, a, b, 0, n)
+            dado(k, f, a, b, 0, n, mat=OAK)
             w = (b - a) / n
             for i in range(n):
                 k.panel(f, a + w * i + .13, a + w * (i + 1) - .13, 1.02, CEIL_A - .22)
                 if i:
-                    pilaster(f, a + w * i, 0, CEIL_A - .14, .16, .04)
+                    pilaster(k, f, a + w * i, 0, CEIL_A - .14, .16, .04, mat=OAK)
         oak_door(f, door_u, 0)
         for u in (door_u - 1.2, door_u + 1.2):
-            pilaster(f, u, 0, CEIL_A - .14)
+            pilaster(k, f, u, 0, CEIL_A - .14, mat=OAK)
         # Forward ends of the side passages.
         g = Frame((s * HALF_W if s < 0 else RET1, 0, FWD), (1, 0, 0), (0, 0, 1))
         k.rect(OAK, g, 0, 2.0, 0, CEIL_A)
@@ -633,15 +557,15 @@ def a_deck_walls():
     oak_door(f, HALF_W, 0, 2.0)
     for a in (0, HALF_W + 1.25):
         w = HALF_W - 1.25
-        dado(f, a, a + w, 0, 4)
+        dado(k, f, a, a + w, 0, 4, mat=OAK)
         for i in range(4):
             k.panel(f, a + w / 4 * i + .13, a + w / 4 * (i + 1) - .13, 1.02, CEIL_A - .22)
     for u in (HALF_W - 1.25, HALF_W + 1.25):
-        pilaster(f, u, 0, CEIL_A - .14)
+        pilaster(k, f, u, 0, CEIL_A - .14, mat=OAK)
     # Shaft to B-Deck: plain oak, closed at the lower floor.
     f = Frame((-RET1, 0, FWD), (1, 0, 0), (0, 0, 1))
     k.rect(OAK, f, 0, 2 * RET1, -BOAT, LAND - .2)
-    dado(f, 0, 2 * RET1, LAND - BOAT, 8)
+    dado(k, f, 0, 2 * RET1, LAND - BOAT, 8, mat=OAK)
     for i in range(8):
         w = 2 * RET1 / 8
         k.panel(f, w * i + .1, w * (i + 1) - .1, LAND - BOAT + 1.0, LAND - .32)
@@ -722,39 +646,6 @@ def dome():
         k.ball(BULB, c + V(math.cos(a) * .37, -.83, math.sin(a) * .37), .02, 6, (.8, 2.2, .8), layer=k.plain)
     k.lathe(GILT, c - UP * 1.02, [(.03, .01), (.035, -.01), (.014, -.03), (.022, -.05), (.003, -.075)], 14)
     return crown
-
-
-def column(x, z, y0, y1, r=.135):
-    h = y1 - y0
-    # Set a hair off the floor and ceiling, or the touching edges bake black.
-    k.box(D_OAK, (x, y0 + .064, z), (r * 2.9, .12, r * 2.9), .012)
-    shaft = [(r * 1.4, .12), (r * 1.42, .15), (r * 1.32, .185), (r * 1.16, .2), (r * 1.2, .225), (r * 1.08, .25), (r, .28)]
-    shaft += [(r * (1 - .13 * i / 8), .3 + (h - .62) * i / 8, 1) for i in range(9)]
-    shaft += [(r * .87, h - .3), (r * .95, h - .285), (r * .9, h - .27), (r * 1.05, h - .22), (r * 1.2, h - .17), (r * 1.1, h - .12)]
-    k.lathe(D_OAK, (x, y0, z), shaft, 48, flute=(24, .09))
-    for sx in (-1, 1):
-        for f in (-1, 1):
-            pts = spiral(sx * r * 1.12, h - .175, .062, 1.7, math.pi / 2, sx, n=22)
-            k.sweep(D_OAK, [V(x + u, y0 + v, z + f * r * .98) for u, v in pts], [(-.009, -.02), (.009, -.02), (.009, .022), (-.009, .022)], (0, 0, f))
-        k.lathe(D_OAK, (x + sx * r * 1.12, y0 + h - .175, z - r * 1.0), [(.05, 0), (.036, r), (.05, r * 2)], 14, (0, 0, 1))
-    k.box(D_OAK, (x, y0 + h - .039, z), (r * 2.9, .07, r * 2.9), .014)
-    k.box(D_OAK, (x, y0 + h - .09, z), (r * 2.5, .05, r * 2.2), .012)
-
-
-def settee(x, z, face):
-    """Carved oak settee in green velvet. face is +1 or -1 along X."""
-    f = lambda a, b, c: V(x + face * a, b, z + c)
-    k.box(VELVET, f(.02, .40, 0), (.56, .13, 1.42), .045, step=.25)
-    k.box(D_OAK, f(.02, .31, 0), (.6, .075, 1.5), .012)
-    tilt = Matrix.Rotation(face * .16, 3, "Z")
-    k.box(VELVET, f(-.27, .74, 0), (.09, .5, 1.36), .035, tilt, step=.25)
-    k.sweep(D_OAK, [f(-.24, .44, -.74), f(-.33, .98, -.74), f(-.345, 1.05, -.45), f(-.35, 1.09, 0), f(-.345, 1.05, .45), f(-.33, .98, .74), f(-.24, .44, .74)],
-            [(-.03, -.03), (.03, -.03), (.03, .03), (-.03, .03)], (face, .16, 0))
-    for c in (-.72, .72):
-        k.sweep(D_OAK, [f(-.27, .68, c), f(.0, .7, c), f(.24, .665, c), f(.29, .6, c), f(.27, .33, c)],
-                [(-.022, -.028), (.022, -.028), (.022, .028), (-.022, .028)], (0, 0, 1))
-        for a in (-.25, .27):
-            k.lathe(D_OAK, f(a, 0, c), [(.018, 0), (.026, .02), (.018, .05), (.028, .2), (.034, .27), (.03, .29)], 12)
 
 
 def palm(x, z):
@@ -849,11 +740,11 @@ def main():
         newel(s * (RET0 + .04), 0, HEAD_Z, .19, 1.08)
         for level in (0, BOAT):
             balustrade((s * (RET1 + .06), level, FWD + .05), (s * (RET1 + .06), level, HEAD_Z - .2), 4, (s, 0, 0))
-        column(s * (RET1 + .12), HEAD_Z, BOAT, CEIL_B)
-        column(s * (RET1 + .12), 2.55, BOAT, CEIL_B)
-        column(s * (RET1 + .12), HEAD_Z, 0, CEIL_A)
-        column(s * 2.15, WELL_Z + .12, 0, CEIL_A)
-        column(s * 2.15, 5.24, 0, CEIL_A)
+        column(k, s * (RET1 + .12), HEAD_Z, BOAT, CEIL_B, mat=OAK)
+        column(k, s * (RET1 + .12), 2.55, BOAT, CEIL_B, mat=OAK)
+        column(k, s * (RET1 + .12), HEAD_Z, 0, CEIL_A, mat=OAK)
+        column(k, s * 2.15, WELL_Z + .12, 0, CEIL_A, mat=OAK)
+        column(k, s * 2.15, 5.24, 0, CEIL_A, mat=OAK)
         newel(s * (RET0 + .04), BOAT, WELL_Z + .04, .19, 1.08)
     balustrade((-RET0 + .06, BOAT, WELL_Z + .04), (RET0 - .06, BOAT, WELL_Z + .04), 5, (0, 0, 1))
     # Middle rail of the central flight, from the cherub newel to the landing.
@@ -869,7 +760,7 @@ def main():
                         (s * 4.6, CEIL_B, -3.1), (s * 4.7, CEIL_B, .3), (s * 4.6, CEIL_B, 3.1)):
             bowl_light(x, y, z)
             lamps.append(((x, y - .1, z), 95 if y < 3 else 80, .1))
-        settee(s * 4.98, 2.35, -s)
+        settee(k, s * 4.98, 2.35, -s)
         palm(s * 4.75, 6.45)
         palm(s * 4.85, .75)
         lamps.append(((s * 2.6, .7, -3.2), 45, .1))

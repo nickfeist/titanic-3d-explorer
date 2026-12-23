@@ -40,6 +40,46 @@ const ROOM_FINISHES := {
 	"Pastry": {"tint": Vector3(0.52, 0.28, 0.10), "roughness": 0.6},
 	"Rose": {"tint": Vector3(0.55, 0.07, 0.10), "roughness": 0.6},
 	"DarkGlass": {"tint": Vector3(0.012, 0.014, 0.017), "roughness": 0.08},
+
+
+	# --- 2C Library ---
+	# Patterned finishes repeat in metres: the kit's UVs are 2.3 x 1.16 m, divided
+	# by the texture's size in tools/blender/build_interior_textures.py.
+	"Sycamore": {"diffuse": "res://assets/textures/sycamore.png", "tint": Vector3(0.95, 0.93, 0.90), "roughness": 0.85, "finish": Vector4(0, 0, 0, 1)},
+	"Mahogany": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.175, 0.048, 0.022), "roughness": 0.78, "finish": Vector4(0, 0, 0, 1)},
+	"Tapestry": {"diffuse": "res://assets/textures/tapestry.png", "repeat": Vector2(2.3, 1.16) / 1.2, "roughness": 0.92, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.35},
+	"Wilton": {"diffuse": "res://assets/textures/wilton.png", "repeat": Vector2(2.3, 1.16) / 3.0, "roughness": 0.95, "sheen": 0.15},
+	"Silk": {"diffuse": "res://assets/textures/silk.png", "repeat": Vector2(2.3, 1.16) / 0.36, "roughness": 0.42, "sheen": 0.45, "two_sided": true},
+
+
+	# --- 2C Stateroom ---
+	"Enamel": {"tint": Vector3(0.82, 0.805, 0.755), "roughness": 0.80, "finish": Vector4(0, 1, 0, 0)},
+	"Porcelain": {"tint": Vector3(0.88, 0.875, 0.85), "roughness": 0.10},
+	"CabinCarpet": {"diffuse": "res://assets/textures/cabin_carpet.png", "repeat": Vector2(2.3, 1.16) / 1.8, "roughness": 0.95, "sheen": 0.12},
+	"Floral": {"diffuse": "res://assets/textures/floral.png", "repeat": Vector2(2.3, 1.16) / 0.9, "roughness": 0.86, "two_sided": true},
+
+
+	# --- 2C General Room ---
+	"PinePaint": {"tint": Vector3(0.79, 0.775, 0.72), "roughness": 1.0, "finish": Vector4(0, 1, 0, 0)},
+	"Dado": {"tint": Vector3(0.105, 0.042, 0.026), "roughness": 1.05, "finish": Vector4(0, 1, 0, 0)},
+	"Teak": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.27, 0.142, 0.060), "roughness": 1.0, "finish": Vector4(0, 0, 0, 1)},
+	"PatternTile": {"diffuse": "res://assets/textures/pattern_tile.png", "repeat": Vector2(2.3, 1.16) / 3.6, "roughness": 0.42},
+
+
+	# --- 2C Third-class cabin ---
+	"CabinPaint": {"tint": Vector3(0.71, 0.70, 0.655), "roughness": 1.35, "finish": Vector4(0, 1, 0, 0)},
+	"SalmonLino": {"diffuse": "res://assets/textures/salmon_lino.png", "repeat": Vector2(2.3, 1.16) / 2.4, "roughness": 0.50},
+	"Blanket": {"tint": Vector3(0.60, 0.565, 0.48), "roughness": 0.97, "sheen": 0.3, "relief": LINEN, "relief_depth": 0.9, "repeat": Vector2(2.3, 1.16) * 1.6},
+
+
+	# --- 2C Boiler Room ---
+	"BoilerPlate": {"diffuse": "res://assets/textures/boiler_plate.png", "repeat": Vector2(2.3, 1.16) / 2.4, "roughness": 0.50, "metallic": 0.30},
+	"Lagging": {"tint": Vector3(0.52, 0.485, 0.415), "roughness": 0.94, "relief": LINEN, "relief_depth": 0.8, "repeat": Vector2(2.3, 1.16) * 1.2},
+	"ChequerPlate": {"diffuse": "res://assets/textures/chequer_plate.png", "repeat": Vector2(2.3, 1.16) / 0.48, "roughness": 0.44, "metallic": 0.45, "relief": "res://assets/textures/chequer_plate_normal.png", "relief_depth": 0.8},
+	"Coal": {"diffuse": "res://assets/textures/coal.png", "repeat": Vector2(2.3, 1.16) / 0.9, "roughness": 0.34, "relief": "res://assets/textures/coal_normal.png", "relief_depth": 0.9},
+	"Ash": {"tint": Vector3(0.23, 0.215, 0.20), "roughness": 1.0, "relief": "res://assets/textures/coal_normal.png", "relief_depth": 0.35, "repeat": Vector2(2.3, 1.16) / 0.45},
+	"RedLead": {"tint": Vector3(0.36, 0.075, 0.032), "roughness": 1.45, "finish": Vector4(0, 1, 0, 0)},
+	"GaugeGlass": {"tint": Vector3(0.62, 0.66, 0.64), "roughness": 0.07},
 }
 
 
