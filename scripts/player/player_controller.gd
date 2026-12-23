@@ -30,6 +30,8 @@ var _target_scan_accum: float = 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	floor_max_angle = deg_to_rad(48.0)
+	floor_snap_length = 0.28
 	set_physics_layer_mode(false)
 	set_active_render_layer(1)
 

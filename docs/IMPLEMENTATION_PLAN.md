@@ -260,13 +260,13 @@ Keep navy (`#0E1726`), parchment (`#F4ECD8`), brass (`#C8A252`) and serif headin
 
 ## 7. Phased Build Roadmap & Verification Plan
 
-**Milestone 1.5 complete.** The existing route passed the Apple M6 release benchmark. See the [review and measurements](M15_VISUAL_BENCHMARK.md) and [matched captures](m15/index.html). Milestone 2A is next.
+**Milestone 2A complete.** Full 269m bow-to-stern exterior exploration, A-Deck Promenade, Well Decks, Crow's Nest ascent/descent, and all six exterior stair runs passed the expanded 179-check verification suite and matched Day/Night visual review (incorporating all Milestone 1.5 materials and fittings; see [Milestone 1.5 benchmark](M15_VISUAL_BENCHMARK.md) and [matched captures](m15/index.html)). Milestone 2B is next.
 
 | Milestone | Focus | What visitors can experience |
 | --- | --- | --- |
 | 1 | First complete visit | Walk from the Boat Deck to the Bridge and Marconi Room, interact and save discoveries. |
-| **1.5** | **Visual benchmark** | Inspect the existing route at arm’s length in daylight and at night. |
-| 2A | Full exterior | Walk bow to stern, explore A Deck and reach the Crow’s Nest. |
+| 1.5 | Visual benchmark | Inspect the existing route at arm’s length in daylight and at night. |
+| **2A** | **Full exterior (complete)** | **Walk bow to stern, explore A Deck and reach the Crow’s Nest.** |
 | 2B | First class | Visit the Grand Staircase and Café Parisien. |
 | 2C | Passenger and engineering spaces | Explore second and third class and Boiler Room #6, completing all seven interiors. |
 | 3 | Life aboard and historical storytelling | Encounter passengers and crew, try seven interactions and discover 28 stories. |
@@ -288,7 +288,7 @@ Use the [existing visual upgrade and performance measurements](M1_PERF_BASELINE.
 - **Make the work reusable.** Keep common materials, hardware, lamps and fittings in the Blender and Godot pipelines. Record real-world dimensions, texture scale, source credits and which contact maps need rebaking when geometry moves.
 - **Pass when** matched day and night captures of the Boat Deck, lifeboats, Bridge and both sides of the Marconi door show correct materials, convincing contact shadows and no visible clipping, flicker or floating fittings. Walk the route, operate the telegraph, use the door and return from orbit. Meet the performance target below before starting 2A.
 
-### Milestone 2A — Connect the exterior
+### Milestone 2A — Connect the exterior (complete)
 
 - Complete the forecastle, bow, A-Deck Promenade, well decks, stern, stair runs and Crow’s Nest. Fit railings, deck furniture, ventilation equipment, drainage channels, pipes and mooring gear to the hull. Reuse the Milestone 1.5 materials and fittings.
 - Match walking surfaces to the ship’s changing deck heights. Show every shortcut and deck change on the map, including the ascent and descent at the foremast.

@@ -115,7 +115,17 @@ func _on_interact_requested() -> void:
 	if target == null:
 		return
 	if target.is_in_group("door_portal"):
-		if bool(target.get("is_exit_door")):
+		if bool(target.get("is_exterior_shortcut")):
+			interior_manager.travel_to_exterior_point(
+				str(target.get("destination_zone")),
+				target.get("target_position"),
+				float(target.get("target_yaw_deg")),
+				true,
+				false,
+				str(target.get("shortcut_sfx")),
+				str(target.get("arrival_caption"))
+			)
+		elif bool(target.get("is_exit_door")):
 			interior_manager.exit_current_interior(true)
 		else:
 			interior_manager.travel_to_location(str(target.get("destination_zone")), true)

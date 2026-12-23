@@ -1,0 +1,40 @@
+---
+name: verify-and-capture
+description: Running Titanic 3D Explorer headless verification tests and macOS rendered visual review captures.
+---
+
+# Verification & Visual Capture Runbook
+
+## 1. Headless Verification (No GPU Required)
+
+```sh
+godot --headless --import
+godot --headless --script res://tests/run.gd
+```
+
+- **Antigravity-specific:** Safe to run inside the standard sandbox (`BypassSandbox: false`).
+- **Expected test noise:** Save-corruption recovery tests intentionally print:
+  - `ERROR: Parse JSON failed`
+  - `WARNING: GameState: Primary save unreadable, falling back to backup`
+- Pass criteria: final line shows `0 failed` and exit code is `0`.
+
+## 2. Rendered Visual Review Captures (macOS Metal / WindowServer Required)
+
+| Script | Output Dir | Coverage |
+| --- | --- | --- |
+| `tests/capture_m1_review.gd` | `build/visual-review/` | Opening screen, deck, doors, bridge, room, orbit |
+| `tests/capture_m15.gd` (`-- --motion`) | `build/visual-review/m15/` | Matched M1.5 Boat Deck, Bridge, dial, compass, Marconi Room, night orbit |
+| `tests/capture_m2a.gd` | `build/visual-review/m2a/` | Bow, Forecastle stairs, Well Decks, Crow's Nest, A-Deck, Poop/Docking Bridge, 4-angle orbit, Deck Map |
+
+```sh
+godot --script res://tests/capture_m2a.gd
+godot --script res://tests/capture_m15.gd
+```
+
+- **Why GUI access is needed:** Non-headless Godot captures fail/hang in restricted sandboxes without macOS WindowServer/Metal XPC (`com.apple.hiservices-xpcservice` / `ClientCallsAuxiliary`).
+- **Antigravity-specific:** Run non-headless `tests/capture_*.gd` commands with `BypassSandbox: true`.
+
+## 3. Token-Efficient Screenshot Review
+
+- Open **only the views directly affected** by your edit plus 1–2 regression frames (e.g., day/night pair for the modified deck or room).
+- Do not read all 20–30 generated images into context in a single session unless performing a full milestone sign-off.

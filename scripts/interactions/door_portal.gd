@@ -5,8 +5,16 @@ extends Node3D
 @export var portal_id: String = ""
 @export var destination_zone: String = ""
 @export var is_exit_door: bool = false
+@export var is_exterior_shortcut: bool = false
+@export var target_position: Vector3 = Vector3.ZERO
+@export var target_yaw_deg: float = 0.0
+@export var shortcut_sfx: String = "door_wood"
+@export var arrival_caption: String = ""
 @export var plaque_text: String
+@export var plaque_offset: Vector3 = Vector3(0.0, 1.938, 0.002)
+@export var approach_height: float = 1.25
 @export var prompt_title: String = "Marconi Wireless Room"
+@export var prompt_question: String = ""
 @export var prompt_action: String = "Enter room"
 @export var interaction_radius: float = 4.2
 @export var interior_target: bool = false
@@ -31,7 +39,7 @@ func _build_indicator() -> void:
 	var bm := BoxMesh.new()
 	bm.size = Vector3(0.45, 0.109, 0.014)
 	_plaque_glow.mesh = bm
-	_plaque_glow.position = Vector3(0.0, 1.938, 0.002)
+	_plaque_glow.position = plaque_offset
 	_plaque_glow.layers = render_layer
 	_plaque_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -66,17 +74,18 @@ func get_interaction_radius() -> float:
 
 
 func get_approach_position() -> Vector3:
-	return global_position + Vector3(0.0, 1.25, 0.0)
+	return global_position + Vector3(0.0, approach_height, 0.0)
 
 
 func get_prompt_data() -> Dictionary:
 	return {
-		"type": "door",
+		"type": "shortcut" if is_exterior_shortcut else "door",
 		"portal_id": portal_id,
 		"destination_zone": destination_zone,
 		"is_exit_door": is_exit_door,
+		"is_exterior_shortcut": is_exterior_shortcut,
 		"title": prompt_title,
-		"question": "Step through to %s" % prompt_title,
+		"question": prompt_question if not prompt_question.is_empty() else ("Step through to %s" % prompt_title),
 		"action": prompt_action,
 	}
 

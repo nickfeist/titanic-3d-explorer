@@ -469,6 +469,52 @@ def measure_and_validate(source_name):
             if near:
                 boat_deck_samples[str(z_sample)] = round(max(near), 4)
 
+    # Sample additional exterior walkable decks strictly from deck_planks faces
+    def sample_deck_band(obj, z_list, y_min, y_max, dz=1.2):
+        out = {}
+        if not obj:
+            return out
+        plank_mats = {
+            i for i, m in enumerate(obj.data.materials)
+            if m and m.name.lower().split(".")[0] == "deck_planks"
+        }
+        verts_g = []
+        if plank_mats:
+            seen = set()
+            for p in obj.data.polygons:
+                if p.material_index in plank_mats:
+                    for vi in p.vertices:
+                        if vi not in seen:
+                            seen.add(vi)
+                            verts_g.append(blender_to_godot_vec(obj.matrix_world @ obj.data.vertices[vi].co))
+        else:
+            verts_g = [blender_to_godot_vec(obj.matrix_world @ v.co) for v in obj.data.vertices]
+        for z_s in z_list:
+            near = [v.y for v in verts_g if abs(v.z - z_s) < dz and y_min < v.y < y_max]
+            if near:
+                out[str(z_s)] = round(max(near), 4)
+        return out
+
+    sup = bpy.data.objects.get("Superstructure")
+    a_deck_samples = sample_deck_band(sup, [-74, -60, -40, -20, 0, 20, 40, 60, 72], 14.3, 15.8)
+    forecastle_samples = sample_deck_band(sup, [-132, -124, -116, -108, -100, -97], 13.3, 16.2)
+    fwd_well_samples = sample_deck_band(sup, [-95, -91, -86, -82], 9.8, 11.2)
+    aft_well_samples = sample_deck_band(sup, [88, 92, 96, 101], 9.3, 10.4)
+    poop_deck_samples = sample_deck_band(sup, [104, 110, 118, 124, 130, 133], 12.5, 14.2)
+
+    crows_nest_floor_y = 27.60
+    masts_obj = bpy.data.objects.get("Masts")
+    if masts_obj:
+        nest_mat_idx = [i for i, m in enumerate(masts_obj.data.materials) if m and "nest_white" in m.name.lower()]
+        if nest_mat_idx:
+            nest_ys = []
+            for p in masts_obj.data.polygons:
+                if p.material_index in nest_mat_idx:
+                    for vi in p.vertices:
+                        nest_ys.append(blender_to_godot_vec(masts_obj.matrix_world @ masts_obj.data.vertices[vi].co).y)
+            if nest_ys:
+                crows_nest_floor_y = round(min(nest_ys), 4)
+
     total_tris = 0
     per_node = {}
     for o in objs:
@@ -493,6 +539,12 @@ def measure_and_validate(source_name):
         "nodes": node_names,
         "per_node": per_node,
         "boat_deck_top_y_by_z": boat_deck_samples,
+        "a_deck_top_y_by_z": a_deck_samples,
+        "forecastle_top_y_by_z": forecastle_samples,
+        "fwd_well_top_y_by_z": fwd_well_samples,
+        "aft_well_top_y_by_z": aft_well_samples,
+        "poop_deck_top_y_by_z": poop_deck_samples,
+        "crows_nest_floor_y": crows_nest_floor_y,
     }
     return report
 

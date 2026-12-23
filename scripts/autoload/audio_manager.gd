@@ -77,6 +77,7 @@ func _preload_streams() -> void:
 		"telegraph_bell": "res://assets/audio/telegraph_bell.wav",
 		"telegraph_reply": "res://assets/audio/telegraph_reply.wav",
 		"door_wood": "res://assets/audio/door_wood_open.wav",
+		"ladder_climb": "res://assets/audio/ladder_climb.wav",
 		"ui_chime": "res://assets/audio/ui_chime.wav",
 		"ui_click": "res://assets/audio/ui_click.wav",
 	}
@@ -151,7 +152,7 @@ func _set_bus_linear(bus_name: String, linear_val: float) -> void:
 
 
 func set_environment_profile(profile: String, immediate: bool = false) -> void:
-	## Profiles: "exterior", "bridge_sheltered", "marconi_room"
+	## Profiles: "exterior", "bridge_sheltered", "promenade_enclosed", "crows_nest_exposed", "marconi_room"
 	_current_room_profile = profile
 	match profile:
 		"marconi_room":
@@ -164,6 +165,15 @@ func set_environment_profile(profile: String, immediate: bool = false) -> void:
 			_target_ocean_db = -13.0
 			_target_room_db = -16.0
 			_switch_room_tone("bridge_tone")
+		"promenade_enclosed":
+			_target_cutoff_hz = 3200.0
+			_target_ocean_db = -14.5
+			_target_room_db = -20.0
+			_switch_room_tone("bridge_tone")
+		"crows_nest_exposed":
+			_target_cutoff_hz = 19500.0
+			_target_ocean_db = -5.5
+			_target_room_db = -42.0
 		_:
 			_target_cutoff_hz = 18000.0
 			_target_ocean_db = -8.0

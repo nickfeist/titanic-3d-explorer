@@ -160,6 +160,29 @@ def gen_ui_chime():
     write_wav("ui_chime.wav", out)
 
 
+def gen_ladder_climb():
+    rng = random.Random(19120414)
+    dur = 0.72
+    n = int(dur * SR)
+    raw = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    clang = lowpass_onepole(raw, 2100.0)
+    out = [0.0] * n
+    # Three metallic boot-on-rung steps resonating inside the hollow steel foremast
+    for step_idx, start_s in enumerate((0.04, 0.24, 0.44)):
+        s0 = int(start_s * SR)
+        base_hz = 290.0 + step_idx * 18.0
+        for i in range(s0, min(n, s0 + int(0.24 * SR))):
+            t = (i - s0) / SR
+            env = min(1.0, t / 0.003) * math.exp(-t / 0.055)
+            ring = (
+                0.55 * math.sin(2.0 * math.pi * base_hz * t)
+                + 0.35 * math.sin(2.0 * math.pi * (base_hz * 2.41) * t) * math.exp(-t / 0.03)
+                + 0.20 * math.sin(2.0 * math.pi * (base_hz * 3.87) * t) * math.exp(-t / 0.02)
+            )
+            out[i] += (0.52 * ring + 0.48 * clang[i]) * env * 0.45
+    write_wav("ladder_climb.wav", out)
+
+
 def gen_ui_click():
     n = int(0.06 * SR)
     out = []
@@ -183,6 +206,7 @@ def main():
     gen_brass_bell("telegraph_bell.wav", base_hz=1080.0, double_strike=True)
     gen_brass_bell("telegraph_reply.wav", base_hz=860.0, double_strike=False)
     gen_door_wood()
+    gen_ladder_climb()
     gen_ui_chime()
     gen_ui_click()
 

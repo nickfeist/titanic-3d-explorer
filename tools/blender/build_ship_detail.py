@@ -32,6 +32,8 @@ canvas = material("BoatCanvas", (.63,.56,.434), .86)
 seam = material("BoundCanvas", (.41,.325,.216), .84)
 rope = material("Hemp", (0.31, 0.22, 0.14), 0.8)
 lamp = material("Nightglow deck light", (0.86, 0.77, 0.59))
+planks = material("deck_planks", (0.39, 0.24, 0.14), 0.56)
+buoy_red = material("Detail_BuoyRed", (0.49, 0.025, 0.013), 0.55)
 batches = {}
 
 
@@ -116,12 +118,22 @@ def rail(points):
 
 
 def guardrails(s):
-    for stations in (boat, bow, stern, [(z, x, y-2.9) for z,x,y in boat if z >= -30]):
+    for stations in (boat, bow, stern):
         zs, xs, ys = np.array(stations).T
         samples = np.linspace(zs[0], zs[-1], ceil((zs[-1]-zs[0])/1.65) + 1)
         rail([(s*max(0,x-.115), y, z) for x,y,z in zip(np.interp(samples,zs,xs),
                                                        np.interp(samples,zs,ys), samples)])
+    # Open A-Deck Promenade guardrail spanning the entire open section (Z = -19.5 .. 74.27)
+    bzs, bxs, bys = np.array(boat).T
+    a_samples = np.linspace(-19.5, 74.27, ceil((74.27 - (-19.5)) / 1.65) + 1)
+    rail([(s*(np.interp(z, bzs, bxs) - 0.115), a_deck_y(z), z) for z in a_samples])
     rail([(s*6.54, deck(z)+2.75, z) for z in np.linspace(-72.1,-54.1,13)])
+    # Forward A-Deck Brow side rails (Z=-80.70..-77.53)
+    rail([(s*x, y, z) for z, x, y in [(-80.70, 10.88, 15.72), (-79.10, 11.12, 15.66), (-77.55, 11.34, 15.60)]])
+    # Aft A-Deck Terrace side rails (Z=74.27..86.82)
+    aft_zs = np.linspace(74.27, 86.82, 9)
+    rail([(s*(np.interp(z, [74.27, 86.87], [13.92, 13.43]) - 0.115),
+           np.interp(z, [74.27, 86.87], [14.94, 15.15]), z) for z in aft_zs])
 
 
 def rigging(s):
@@ -337,10 +349,404 @@ def deck_lamps(s):
         x = s*np.interp(z,*np.array(boat).T[[0,1]]) - s*.25
         y = deck(z)
         tube(lamp,(x,y-.19,z),(x,y-.04,z),.105)
+    # A-Deck Promenade overhead opal ceiling globes (enclosed & open promenade)
+    for z in range(-70, 73, 12):
+        y_ceil = deck(z) - 0.24
+        x_prom = s * (11.2 if z < -55 else (11.8 if z < 50 else 12.6))
+        tube(brass, (x_prom, y_ceil + 0.08, z), (x_prom, y_ceil + 0.01, z), 0.11, 10)
+        tube(lamp, (x_prom, y_ceil - 0.12, z), (x_prom, y_ceil + 0.01, z), 0.095, 10)
+    # Forecastle, Aft Terrace & Poop Deck lamp posts
+    for z, x_abs, y_base in [
+        (-122.0, 3.3, 15.16), (-106.0, 6.8, 14.19),
+        (82.0, 13.1, 15.07), (108.0, 10.9, 12.96), (120.0, 8.7, 13.38),
+    ]:
+        x = s * x_abs
+        tube(ivory, (x, y_base, z), (x, y_base + 2.15, z), 0.032)
+        tube(brass, (x, y_base + 2.10, z), (x, y_base + 2.19, z), 0.11)
+        tube(lamp, (x, y_base + 2.19, z), (x, y_base + 2.40, z), 0.092)
+        tube(dark, (x, y_base + 2.40, z), (x, y_base + 2.48, z), 0.128)
+    # Docking Bridge wing lamps
+    tube(ivory, (s * 7.20, 16.52, 123.95), (s * 7.20, 18.25, 123.95), 0.028)
+    tube(brass, (s * 7.20, 18.20, 123.95), (s * 7.20, 18.28, 123.95), 0.095)
+    tube(lamp, (s * 7.20, 18.28, 123.95), (s * 7.20, 18.46, 123.95), 0.082)
+    tube(dark, (s * 7.20, 18.46, 123.95), (s * 7.20, 18.53, 123.95), 0.115)
+
+
+# --- Milestone 2A full exterior connectivity & hull-fitted details ---
+
+def a_deck_y(z):
+    return float(np.interp(z, [-77.5, -74.0, -60.0, -40.0, -30.0, 45.0, 60.0, 74.27],
+                           [15.60, 15.50, 15.12, 14.82, 14.78, 14.78, 14.81, 14.94]))
+
+
+def fwd_well_y(z):
+    return float(np.interp(z, [-96.5, -91.0, -86.0, -80.8], [10.75, 10.50, 10.31, 10.14]))
+
+
+def aft_well_y(z):
+    return float(np.interp(z, [86.8, 92.0, 96.0, 102.5], [9.63, 9.72, 9.81, 9.97]))
+
+
+def poop_y(z):
+    return float(np.interp(z, [102.53, 110.0, 118.0, 124.0, 130.0, 134.3],
+                           [12.81, 13.03, 13.30, 13.53, 13.78, 13.96]))
+
+
+def rail_with_gaps(z, y, x0, x1, gaps):
+    """Build a transverse guardrail along X at constant Z, leaving clean openings for stairs."""
+    cuts = sorted(gaps)
+    segs = []
+    cur = x0
+    for g0, g1 in cuts:
+        if g0 > cur + 0.15:
+            segs.append((cur, g0))
+        cur = max(cur, g1)
+    if x1 > cur + 0.15:
+        segs.append((cur, x1))
+    for a, b in segs:
+        n = max(2, ceil((b - a) / 1.55) + 1)
+        rail([(x, y, z) for x in np.linspace(a, b, n)])
+
+
+def deck_cap_plate(z0, y0, hb0, z1, y1, hb1, steps=8):
+    """Add a sheer-matched teak deck_planks plate (with ivory edge apron) over open B-Deck superstructure roofs."""
+    zs = np.linspace(z0, z1, steps + 1)
+    verts = []
+    faces = []
+    for i, z in enumerate(zs):
+        t = i / steps
+        y = y0 + (y1 - y0) * t
+        hb = hb0 + (hb1 - hb0) * t - 0.08
+        verts.append((-hb, y, z))
+        verts.append((hb, y, z))
+        if i > 0:
+            k = i * 2
+            # Upward-facing quad (+Z normal in Blender -> +Y normal in Godot)
+            faces.append((k - 2, k, k + 1, k - 1))
+    emit(planks, verts, faces)
+    # Underside soffit & side skirt trim
+    for i in range(steps):
+        t0, t1 = i / steps, (i + 1) / steps
+        za, zb = z0 + (z1 - z0) * t0, z0 + (z1 - z0) * t1
+        ya, yb = y0 + (y1 - y0) * t0, y0 + (y1 - y0) * t1
+        hba, hbb = hb0 + (hb1 - hb0) * t0 - 0.06, hb0 + (hb1 - hb0) * t1 - 0.06
+        for s in (-1, 1):
+            tube(ivory, (s * hba, ya - 0.05, za), (s * hbb, yb - 0.05, zb), 0.065, 6)
+            tube(wood, (s * (hba - 0.08), ya + 0.005, za), (s * (hbb - 0.08), yb + 0.005, zb), 0.04, 6)
+    for z_end, y_end, hb_end in ((z0, y0, hb0), (z1, y1, hb1)):
+        box(ivory, (0.0, y_end - 0.07, z_end), (hb_end * 2.0 - 0.10, 0.14, 0.14))
+
+
+def stair_flight(x_center, width, z_start, y_start, z_end, y_end, steps=14):
+    """Build an Edwardian ship companionway stair flight (ivory stringers, teak treads, brass nosings, handrails)."""
+    hw = width * 0.5
+    dz = z_end - z_start
+    dy = y_end - y_start
+    run = abs(dz)
+    step_d = max(0.24, run / steps)
+    # Inclined steel stringer beams on both sides
+    for side in (-1, 1):
+        xs = x_center + side * hw
+        tube(ivory, (xs, y_start - 0.06, z_start), (xs, y_end - 0.06, z_end), 0.058, 6)
+        tube(ivory, (xs, y_start - 0.14, z_start), (xs, y_end - 0.14, z_end), 0.042, 6)
+        # Handrail stanchions & teak top rail + intermediate bars
+        posts = 5
+        pts = []
+        for k in range(posts + 1):
+            t = k / posts
+            pz = z_start + dz * t
+            py = y_start + dy * t
+            pts.append((xs, py, pz))
+            tube(ivory, (xs, py - 0.04, pz), (xs, py + 0.96, pz), 0.022, 8)
+            tube(brass, (xs, py + 0.95, pz), (xs, py + 1.00, pz), 0.032, 8)
+        for a, b in zip(pts, pts[1:]):
+            for h, r, m in ((0.30, 0.013, ivory), (0.62, 0.013, ivory), (0.97, 0.036, wood)):
+                tube(m, (a[0], a[1] + h, a[2]), (b[0], b[1] + h, b[2]), r, 6)
+    # Stepped teak treads with brass anti-slip nosing
+    for i in range(steps):
+        t = (i + 0.5) / steps
+        tz = z_start + dz * t
+        ty = y_start + dy * t
+        box(wood, (x_center, ty - 0.018, tz), (width - 0.04, 0.038, step_d * 0.92))
+        nose_z = tz + (0.44 * step_d if dz > 0 else -0.44 * step_d)
+        box(brass, (x_center, ty + 0.002, nose_z), (width - 0.06, 0.012, 0.028))
+
+
+def stair_landing(x0, x1, z0, z1, y, support_y, open_edges=()):
+    """Elevated steel-and-teak mid-landing with ivory support stanchions and guardrails."""
+    cx = 0.5 * (x0 + x1)
+    cz = 0.5 * (z0 + z1)
+    w = abs(x1 - x0)
+    d = abs(z1 - z0)
+    box(ivory, (cx, y - 0.08, cz), (w, 0.14, d))
+    box(wood, (cx, y - 0.006, cz), (w - 0.06, 0.02, d - 0.06))
+    # Support stanchions down to lower deck
+    for sx in (x0 + 0.12, x1 - 0.12):
+        for sz in (z0 + 0.12, z1 - 0.12):
+            tube(ivory, (sx, support_y - 0.05, sz), (sx, y - 0.10, sz), 0.048, 8)
+            tube(dark, (sx, support_y - 0.02, sz), (sx, support_y + 0.08, sz), 0.085, 8)
+    # Perimeter guardrails on non-open edges
+    edges = {
+        'north': [(x0 + 0.06, y, z0 + 0.06), (cx, y, z0 + 0.06), (x1 - 0.06, y, z0 + 0.06)],
+        'south': [(x0 + 0.06, y, z1 - 0.06), (cx, y, z1 - 0.06), (x1 - 0.06, y, z1 - 0.06)],
+        'west':  [(x0 + 0.06, y, z0 + 0.06), (x0 + 0.06, y, z1 - 0.06)],
+        'east':  [(x1 - 0.06, y, z0 + 0.06), (x1 - 0.06, y, z1 - 0.06)],
+    }
+    for key, pts in edges.items():
+        if key not in open_edges:
+            rail(pts)
+
+
+def exterior_stairs_and_decks():
+    # 1. Teak deck caps closing the open B-Deck superstructure roofs
+    deck_cap_plate(-80.77, 15.72, 11.00, -77.53, 15.60, 11.45, steps=4)
+    deck_cap_plate(74.27, 14.94, 13.92, 86.87, 15.15, 13.43, steps=8)
+
+    # 2. All 6 exterior stair runs (port & starboard)
+    for s in (-1, 1):
+        # Run 1: Forecastle <-> Forward Well Deck
+        stair_flight(s * 7.40, 1.50, -96.43, 13.64, -91.80, 10.55, steps=14)
+
+        # Run 2: Forward Well Deck <-> Forward A-Deck Brow (open-sky U-switchback)
+        stair_flight(s * 9.50, 1.30, -81.60, 10.16, -85.20, 12.95, steps=12)
+        stair_flight(s * 7.75, 1.30, -85.20, 12.95, -80.77, 15.72, steps=13)
+        lx0, lx1 = (7.00, 10.25) if s > 0 else (-10.25, -7.00)
+        stair_landing(lx0, lx1, -86.50, -85.20, 12.95, 10.28, open_edges=('south',))
+
+        # Run 3: Boat Deck Aft <-> Aft A-Deck Terrace
+        stair_flight(s * 6.80, 1.70, 75.77, 17.86, 80.20, 15.04, steps=13)
+
+        # Run 4: Aft A-Deck Terrace <-> Aft Well Deck (open-sky U-switchback)
+        stair_flight(s * 9.00, 1.40, 86.87, 15.15, 91.20, 12.40, steps=13)
+        stair_flight(s * 11.30, 1.40, 91.20, 12.40, 87.40, 9.64, steps=12)
+        ax0, ax1 = (8.25, 12.10) if s > 0 else (-12.10, -8.25)
+        stair_landing(ax0, ax1, 91.20, 92.60, 12.40, 9.72, open_edges=('north',))
+
+        # Run 5: Aft Well Deck <-> Poop Deck
+        stair_flight(s * 9.60, 1.50, 98.00, 9.85, 102.53, 12.81, steps=14)
+
+        # Run 6: Poop Deck <-> Docking Bridge
+        stair_flight(s * 5.20, 1.10, 119.00, 13.34, 122.97, 16.52, steps=14)
+
+    # 3. Solid interior well-deck hull bulwarks & transverse under-deck bulkheads
+    # (closes backface-culled single-sided hull plating when standing inside the well decks)
+    for z_a, z_b, hb_a, hb_b, y_fn, top_a, top_b in [
+        (-96.43, -80.77, 8.88, 10.94, fwd_well_y, 13.62, 12.97),
+        (86.87, 102.53, 13.36, 12.14, aft_well_y, 12.41, 12.81),
+    ]:
+        segs = 8
+        for s in (-1, 1):
+            for i in range(segs):
+                t0, t1 = i / segs, (i + 1) / segs
+                za, zb = z_a + (z_b - z_a) * t0, z_a + (z_b - z_a) * t1
+                xa, xb = s * (hb_a + (hb_b - hb_a) * t0), s * (hb_a + (hb_b - hb_a) * t1)
+                ya_lo, yb_lo = y_fn(za) - 0.05, y_fn(zb) - 0.05
+                ya_hi, yb_hi = top_a + (top_b - top_a) * t0, top_a + (top_b - top_a) * t1
+                # Inward-facing quad + teak top cap rail
+                verts = [(xa, ya_lo, za), (xb, yb_lo, zb), (xb, yb_hi, zb), (xa, ya_hi, za)]
+                face = (0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)
+                emit(ivory, verts, [face])
+                tube(wood, (xa - s * 0.03, ya_hi + 0.02, za), (xb - s * 0.03, yb_hi + 0.02, zb), 0.055, 6)
+                # Structural bulwark ribs
+                if i % 2 == 0:
+                    tube(ivory, (xa - s * 0.06, ya_lo, za), (xa - s * 0.06, ya_hi, za), 0.045, 6)
+    # Transverse white bulkheads under Forecastle break, Forward B-Deck, Aft B-Deck, and Poop break
+    box(ivory, (0.0, 12.15, -96.48), (17.65, 2.95, 0.16))
+    box(ivory, (0.0, 11.55, -80.74), (21.95, 2.86, 0.16))
+    box(ivory, (0.0, 11.02, 86.84), (26.70, 2.82, 0.16))
+    box(ivory, (0.0, 11.38, 102.56), (24.15, 2.86, 0.16))
+
+    # 4. Transverse deck-break guardrails with crisp stair openings
+    rail_with_gaps(75.69, 17.86, -13.75, 13.75, [(-7.68, -5.92), (5.92, 7.68)])
+    rail_with_gaps(-96.43, 13.64, -8.70, 8.70, [(-8.18, -6.62), (6.62, 8.18)])
+    rail_with_gaps(-80.70, 15.72, -10.88, 10.88, [(-8.44, -7.06), (7.06, 8.44)])
+    rail_with_gaps(86.82, 15.15, -13.30, 13.30, [(-9.74, -8.26), (8.26, 9.74)])
+    rail_with_gaps(102.53, 12.81, -11.95, 11.95, [(-10.38, -8.82), (8.82, 10.38)])
+    # Docking Bridge perimeter rails (openings at X=±5.20 on forward edge)
+    rail_with_gaps(123.02, 16.52, -7.36, 7.36, [(-5.78, -4.62), (4.62, 5.78)])
+    rail_with_gaps(124.90, 16.52, -7.36, 7.36, [])
+    for s in (-1, 1):
+        rail([(s * 7.36, 16.52, 123.02), (s * 7.36, 16.52, 124.90)])
+
+
+def foremast_and_crows_nest():
+    # Steel access steps & platform from starboard Well Deck walkway to Foremast base collar
+    y_well = fwd_well_y(-90.50)
+    # Short 3-step steel gangway over hatch margin (X=2.85 -> 0.55 at Z=-90.50)
+    box(dark, (1.68, y_well + 0.88, -90.50), (2.20, 0.08, 1.04))
+    box(wood, (1.68, y_well + 0.93, -90.50), (2.10, 0.025, 0.96))
+    for sx in (0.68, 2.68):
+        for sz in (-90.96, -90.04):
+            tube(ivory, (sx, y_well - 0.04, sz), (sx, y_well + 0.86, sz), 0.036, 8)
+    # Step ramp up from starboard well deck (X=3.65 -> 2.75)
+    for k in range(4):
+        sx = 3.55 - k * 0.24
+        sy = y_well + 0.16 + k * 0.22
+        box(wood, (sx, sy, -90.50), (0.24, 0.035, 0.96))
+        box(brass, (sx + 0.10, sy + 0.015, -90.50), (0.025, 0.012, 0.92))
+    # Side handrails on gangway
+    for sz in (-90.98, -90.02):
+        tube(ivory, (3.62, y_well, sz), (3.62, y_well + 0.98, sz), 0.022, 8)
+        tube(ivory, (2.72, y_well + 0.90, sz), (2.72, y_well + 1.84, sz), 0.022, 8)
+        tube(ivory, (0.66, y_well + 0.90, sz), (0.66, y_well + 1.84, sz), 0.022, 8)
+        tube(brass, (3.62, y_well + 0.98, sz), (2.72, y_well + 1.84, sz), 0.026, 8)
+        tube(brass, (2.72, y_well + 1.84, sz), (0.66, y_well + 1.84, sz), 0.026, 8)
+
+    # Riveted steel mast access doorway collar & exterior iron ladder rungs ascending foremast
+    box(dark, (0.52, y_well + 1.72, -90.50), (0.14, 1.62, 0.72))
+    box(brass, (0.58, y_well + 1.72, -90.50), (0.05, 1.48, 0.58))
+    box(dark, (0.60, y_well + 1.72, -90.50), (0.04, 1.38, 0.48))
+    # Dogging handles on mast door
+    for dy in (-0.36, 0.36):
+        tube(brass, (0.62, y_well + 1.72 + dy, -90.28), (0.68, y_well + 1.72 + dy, -90.28), 0.016, 8)
+        tube(brass, (0.68, y_well + 1.72 + dy, -90.28), (0.68, y_well + 1.72 + dy, -90.38), 0.014, 8)
+    # Exterior ladder rails & rungs along aft side of foremast up to Crow's Nest
+    for sx in (-0.19, 0.19):
+        tube(dark, (sx, y_well + 1.1, -89.98), (sx, 27.60, -89.45), 0.022, 6)
+    for step_y in np.arange(y_well + 1.4, 27.5, 0.36):
+        t = (step_y - (y_well + 1.1)) / (27.60 - (y_well + 1.1))
+        rz = -89.98 + t * (-89.45 - (-89.98))
+        tube(dark, (-0.19, step_y, rz), (0.19, step_y, rz), 0.014, 6)
+
+    # Crow's Nest elevated lookout duckboard (Y=28.45 so eyes at 30.05m look 45cm over the 29.60m parapet!)
+    y_cn = 28.45
+    for i in range(9):
+        gz = -90.80 + i * 0.22
+        half_w = max(0.42, 0.90 - abs(gz - (-89.90)) * 0.44)
+        box(wood, (0.0, y_cn, gz), (half_w * 1.9, 0.038, 0.15))
+    # Brass-rimmed floor access hatch aft of the foremast (descent to Forward Well Deck)
+    box(dark, (0.0, y_cn + 0.025, -89.30), (0.58, 0.04, 0.52))
+    box(brass, (0.0, y_cn + 0.045, -89.30), (0.62, 0.025, 0.56))
+    box(dark, (0.0, y_cn + 0.052, -89.30), (0.48, 0.022, 0.42))
+    tube(brass, (-0.09, y_cn + 0.075, -89.45), (0.09, y_cn + 0.075, -89.45), 0.014, 8)
+    # Cast-brass Lookout Bell on curved wrought-iron bracket at port-forward rim (clear of dead-ahead sightline!)
+    bx = -0.62
+    tube(dark, (bx, 29.52, -90.86), (bx, 29.92, -90.86), 0.020, 8)
+    tube(dark, (bx, 29.92, -90.86), (bx + 0.14, 29.92, -90.70), 0.018, 8)
+    tube(brass, (bx + 0.14, 29.89, -90.70), (bx + 0.14, 29.80, -90.70), 0.040, 12)
+    tube(brass, (bx + 0.14, 29.80, -90.70), (bx + 0.14, 29.64, -90.70), 0.105, 14)
+    tube(brass, (bx + 0.14, 29.64, -90.70), (bx + 0.14, 29.59, -90.70), 0.122, 14)
+    tube(rope, (bx + 0.14, 29.60, -90.70), (bx + 0.14, 29.22, -90.70), 0.013, 6)
+    # Bridge telephone box on foremast column (within easy reach inside lookout)
+    box(wood, (0.38, 29.48, -90.05), (0.18, 0.34, 0.24))
+    box(brass, (0.47, 29.48, -90.05), (0.03, 0.16, 0.14))
+    tube(brass, (0.49, 29.48, -90.13), (0.53, 29.34, -90.13), 0.018, 8)
+
+
+def hull_fitted_equipment():
+    """Fit benches, lifebuoys, mushroom vents, drainage scuppers/pipes, and mooring gear across the ship."""
+    def bench(x, y, z, facing_sign):
+        # Edwardian slatted teak & iron bench aligned along Z
+        for dz in (-0.72, 0.0, 0.72):
+            box(dark, (x, y + 0.21, z + dz), (0.46, 0.42, 0.045))
+            box(dark, (x - facing_sign * 0.22, y + 0.62, z + dz), (0.045, 0.48, 0.045))
+        for i in range(3):
+            box(wood, (x + facing_sign * (-0.13 + i * 0.13), y + 0.43, z), (0.10, 0.03, 1.76))
+        for i in range(2):
+            box(wood, (x - facing_sign * 0.21, y + 0.60 + i * 0.15, z), (0.03, 0.11, 1.76))
+
+    def bollard_pair(x, y, z):
+        box(dark, (x, y + 0.05, z), (0.58, 0.10, 1.42))
+        for dz in (-0.38, 0.38):
+            tube(dark, (x, y + 0.08, z + dz), (x, y + 0.62, z + dz), 0.155, 12)
+            tube(dark, (x, y + 0.56, z + dz), (x, y + 0.66, z + dz), 0.185, 12)
+            tube(brass, (x, y + 0.66, z + dz), (x, y + 0.69, z + dz), 0.08, 10)
+
+    def coiled_hawser(x, y, z, r=0.46):
+        for layer in range(3):
+            yy = y + 0.055 + layer * 0.085
+            pts = [(x + r * cos(a), yy, z + r * sin(a)) for a in np.linspace(0, tau, 25)]
+            for p, q in zip(pts, pts[1:]):
+                tube(rope, p, q, 0.042, 6)
+
+    def mushroom_vent(x, y, z, h=0.92, r=0.22):
+        tube(ivory, (x, y, z), (x, y + h, z), r * 0.55, 10)
+        tube(dark, (x, y + h - 0.12, z), (x, y + h, z), r * 0.68, 10)
+        tube(ivory, (x, y + h - 0.02, z), (x, y + h + 0.12, z), r, 12)
+        tube(brass, (x, y + 0.02, z), (x, y + 0.08, z), r * 0.68, 10)
+
+    def lifebuoy_wall(x, y, z, axis_x=True):
+        pts = []
+        for a in np.linspace(0, tau, 33):
+            if axis_x:
+                pts.append((x, y + 0.34 * cos(a), z + 0.34 * sin(a)))
+            else:
+                pts.append((x + 0.34 * sin(a), y + 0.34 * cos(a), z))
+        for idx, (p, q) in enumerate(zip(pts, pts[1:])):
+            mat = buoy_red if (idx % 8) < 2 else ivory
+            tube(mat, p, q, 0.068, 8)
+            tube(rope, (p[0], p[1] + 0.06, p[2]), (q[0], q[1] + 0.06, q[2]), 0.012, 6)
+
+    # 1. Mooring gear & vents on Forecastle (bow) and Poop Deck (stern)
+    for s in (-1, 1):
+        # Forecastle bollards, Panama fairlead chocks, coiled hawsers & mushroom vents
+        for z, x_abs in [(-123.5, 2.7), (-115.0, 4.7), (-104.5, 6.9)]:
+            yb = deck_height(z)
+            bollard_pair(s * x_abs, yb, z)
+            # Fairlead chock near rail
+            hx = np.interp(z, *np.array(bow).T[[0, 1]]) - 0.32
+            box(dark, (s * hx, yb + 0.22, z), (0.34, 0.34, 0.88))
+        coiled_hawser(s * 3.8, deck_height(-119.0), -119.0, 0.42)
+        coiled_hawser(s * 6.0, deck_height(-100.5), -100.5, 0.48)
+        mushroom_vent(s * 5.2, deck_height(-108.5), -108.5, 0.96, 0.24)
+        lifebuoy_wall(s * 8.45, deck_height(-96.43) + 0.56, -96.45, axis_x=False)
+
+        # Poop Deck bollards, fairleads, hawsers, vents & benches
+        for z, x_abs in [(108.5, 10.2), (116.5, 8.8), (127.0, 5.8)]:
+            yp = poop_y(z)
+            bollard_pair(s * x_abs, yp, z)
+        coiled_hawser(s * 7.8, poop_y(113.0), 113.0, 0.46)
+        coiled_hawser(s * 4.2, poop_y(129.5), 129.5, 0.42)
+        mushroom_vent(s * 7.2, poop_y(106.0), 106.0, 0.92, 0.23)
+        mushroom_vent(s * 6.4, poop_y(117.5), 117.5, 0.88, 0.22)
+        bench(s * 9.3, poop_y(112.0), 112.0, -s)
+        lifebuoy_wall(s * 6.9, poop_y(123.0) + 3.7, 124.88, axis_x=False)
+
+        # 2. A-Deck Promenade furniture, drainage channels, downpipes & lifebuoys
+        for z in (-64.0, -48.0, -32.0, -14.0, 4.0, 22.0, 38.0):
+            xa = 9.88 if z < -41.0 else 9.48
+            bench(s * xa, a_deck_y(z), z, s)
+        for z in (-58.0, -24.0, 12.0, 46.0):
+            xa = 9.56 if z < -41.0 else 9.16
+            lifebuoy_wall(s * xa, a_deck_y(z) + 1.55, z, axis_x=True)
+        # Inner waterway gutter & downpipes along A-Deck Promenade
+        for z0, z1, xw in [(-76.8, -41.2, 9.55), (-41.0, 50.2, 9.14), (50.4, 65.2, 11.66)]:
+            tube(dark, (s * xw, a_deck_y(z0) + 0.05, z0), (s * xw, a_deck_y(z1) + 0.05, z1), 0.06, 6)
+            for zp in np.arange(z0 + 4.0, z1 - 2.0, 14.0):
+                ya = a_deck_y(zp)
+                tube(ivory, (s * (xw + 0.04), ya, zp), (s * (xw + 0.04), ya + 2.86, zp), 0.042, 8)
+
+        # 3. Boat Deck midship & aft drainage channels, downpipes, vents & benches
+        for z0, z1, xw in [(-28.2, -20.8, 4.24), (-20.0, 6.0, 5.54), (7.4, 14.9, 4.24), (15.6, 23.3, 5.04), (42.6, 50.1, 4.24)]:
+            tube(dark, (s * xw, deck(z0) + 0.055, z0), (s * xw, deck(z1) + 0.055, z1), 0.062, 6)
+            for zp in (z0 + 1.2, z1 - 1.2):
+                yb = deck(zp)
+                tube(ivory, (s * (xw + 0.04), yb, zp), (s * (xw + 0.04), yb + 2.55, zp), 0.042, 8)
+        for z in (-12.0, 0.0, 19.5, 46.5):
+            xw = 5.95 if z < 7.0 else (5.45 if z < 24.0 else 4.65)
+            bench(s * xw, deck(z), z, s)
+        for z in (-34.0, -16.0, 11.0, 32.0, 56.0, 68.0):
+            xv = 11.4 if z < -28.0 else (8.4 if z < 26.0 else 8.8)
+            mushroom_vent(s * xv, deck(z), z, 0.96, 0.24)
+        # Aft Boat Deck lifebuoys on Funnel 4 casing & aft skylight
+        lifebuoy_wall(s * 4.26, deck(46.2) + 1.45, 46.2, axis_x=True)
+        lifebuoy_wall(s * 5.06, deck(19.5) + 1.45, 19.5, axis_x=True)
+
+    # 4. Steam/condenser exhaust pipes rising up aft faces of working Funnels 1-3
+    for fz in (-58.6, -23.86, 11.8):
+        for s in (-1, 1):
+            tube(brass, (s * 0.42, 20.4, fz + 3.85), (s * 0.42, 40.8, fz + 4.85), 0.105, 10)
+            for h in (25.0, 31.0, 37.0):
+                t = (h - 20.4) / 20.4
+                pz = fz + 3.85 + t * 1.0
+                tube(dark, (s * 0.42, h, pz - 0.35), (s * 0.42, h, pz + 0.08), 0.045, 6)
 
 
 for side in (-1,1):
-    for spec in [(10.99,19.65,-61.8,10.87),(11.56,19.48,-53.3,11.45),(12.26,19.36,-44.8,11.85)]:
+    for spec in [
+        (10.99,19.65,-61.8,10.87),(11.56,19.48,-53.3,11.45),(12.26,19.36,-44.8,11.85),
+        (12.15,19.28,33.63,12.15),(12.15,19.28,42.13,12.15),(12.15,19.28,50.63,12.15),(12.15,19.30,59.13,12.15),
+    ]:
         lifeboat(side,*spec)
     deck_lamps(side)
 flush('BoatGear')
@@ -350,12 +756,14 @@ for face in bpy.data.objects['BoatGear_BoatCanvas'].data.polygons:
 for side in (-1,1):
     guardrails(side)
     rigging(side)
-rail([(x,17.86,75.69) for x in np.linspace(-13.75,13.75,18)])
+exterior_stairs_and_decks()
 flush('RailingsAndStays')
 for side in (-1,1):
     officers(side)
     wheelhouse(side)
 marconi()
+foremast_and_crows_nest()
+hull_fitted_equipment()
 flush('DeckhouseJoinery', .003)
 result = bpy.ops.export_scene.gltf(filepath=str(ROOT / 'assets/models/props/ship_detail.glb'),
                           export_format='GLB', export_apply=True)

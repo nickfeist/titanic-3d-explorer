@@ -317,16 +317,34 @@ def build_boat_deck_details():
     fittings.panel_door((2.66,17.87,-52), False, add_bevel_box, add_cyl,
                         m_mahogany, m_white, m_brass, m_glass, m_iron)
 
-    # 2. Brass Cage Bulkhead Lanterns along Officers' Quarters & Marconi Door
+    # Milestone 2A exterior companionway doors (reusing M1.5 panel_door craftsmanship)
+    # 1. Forward A-Deck Screen Doors (Port & Starboard, brow side facing -Z and promenade side facing +Z)
+    for side, tag in ((1, "Stbd"), (-1, "Port")):
+        fittings.panel_door((side * 10.25, 15.60, -77.55), True, add_bevel_box, add_cyl,
+                            m_mahogany, m_white, m_brass, m_glass, m_iron,
+                            name=f"ADeckScreenDoor_{tag}_Out", facing='-Z')
+        fittings.panel_door((side * 10.25, 15.60, -77.38), False, add_bevel_box, add_cyl,
+                            m_mahogany, m_white, m_brass, m_glass, m_iron,
+                            name=f"ADeckScreenDoor_{tag}_In", facing='+Z')
+    # 2. A-Deck Starboard Forward Companionway Door (cleanly between A-Deck windows 10 & 11)
+    fittings.panel_door((9.54, 15.01, -52.73), False, add_bevel_box, add_cyl,
+                        m_mahogany, m_white, m_brass, m_glass, m_iron,
+                        name="ADeckCompanionwayDoor_Stbd", facing='+X')
+
+    # 2. Brass Cage Bulkhead Lanterns along Officers' Quarters, Marconi & A-Deck Companionways
     lantern_spots = [
-        (6.646, 20.12, -68.0),
-        (6.646, 20.00, -61.0),
-        (6.646, 19.92, -55.2),
-        (2.646, 19.95, -51.1),
-        (2.646, 19.95, -52.9),
+        (6.646, 20.12, -68.0, '+X'),
+        (6.646, 20.00, -61.0, '+X'),
+        (6.646, 19.92, -55.2, '+X'),
+        (2.646, 19.95, -51.1, '+X'),
+        (2.646, 19.95, -52.9, '+X'),
+        (9.54, 17.05, -51.90, '+X'),
+        (9.54, 17.05, -53.56, '+X'),
+        (10.25, 17.72, -77.56, '-Z'),
+        (-10.25, 17.72, -77.56, '-Z'),
     ]
-    for idx, (lx, ly, lz) in enumerate(lantern_spots):
-        fittings.bulkhead_lamp((lx, ly, lz), m_brass, m_lamp_glow, add_bevel_box)
+    for lx, ly, lz, lface in lantern_spots:
+        fittings.bulkhead_lamp((lx, ly, lz), m_brass, m_lamp_glow, add_bevel_box, facing=lface)
 
     # 3. Edwardian Teak & Cast-Iron Promenade Benches along Officers' Quarters (starboard walkway)
     for b_idx, (bx, by, bz) in enumerate([(6.98, 18.14, -65.0), (6.98, 17.98, -58.2)]):

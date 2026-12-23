@@ -66,15 +66,24 @@ func _test_alignment_report_and_colliders() -> void:
 	_assert(not has_wreck, "No overlapping stern-wreck node present")
 
 	var collider_script := load("res://scripts/world/deck_collider_builder.gd")
-	var samples: Dictionary = report.get("boat_deck_top_y_by_z", {})
-	_assert(samples.size() >= 10, "Boat Deck surface height samples present (%d)" % samples.size())
-	var max_err := 0.0
-	for z_str in samples.keys():
-		var z_val := float(z_str)
-		var expected_y := float(samples[z_str])
-		var collider_y: float = collider_script.sample_boat_deck_y(z_val)
-		max_err = maxf(max_err, absf(collider_y - expected_y))
-	_assert(max_err <= 0.05, "Walkable Boat Deck collider matches visible deck within 5 cm (max err = %.4fm)" % max_err)
+	var deck_checks := [
+		["boat_deck_top_y_by_z", "sample_boat_deck_y", "Boat Deck"],
+		["a_deck_top_y_by_z", "sample_a_deck_y", "A-Deck Promenade"],
+		["forecastle_top_y_by_z", "sample_forecastle_y", "Forecastle"],
+		["fwd_well_top_y_by_z", "sample_fwd_well_y", "Forward Well Deck"],
+		["aft_well_top_y_by_z", "sample_aft_well_y", "Aft Well Deck"],
+		["poop_deck_top_y_by_z", "sample_poop_deck_y", "Poop Deck"],
+	]
+	for check in deck_checks:
+		var samples: Dictionary = report.get(check[0], {})
+		_assert(samples.size() >= 4, "%s surface height samples present (%d)" % [check[2], samples.size()])
+		var max_err := 0.0
+		for z_str in samples.keys():
+			var z_val := float(z_str)
+			var expected_y := float(samples[z_str])
+			var collider_y: float = collider_script.call(check[1], z_val)
+			max_err = maxf(max_err, absf(collider_y - expected_y))
+		_assert(max_err <= 0.05, "Walkable %s collider matches visible deck within 5 cm (max err = %.4fm)" % [check[2], max_err])
 
 
 func _test_data_integrity() -> void:
@@ -90,6 +99,11 @@ func _test_data_integrity() -> void:
 	_assert(db.has_fact("welin_davits_lifeboats"), "Welin Davits fact present")
 	_assert(db.has_fact("marconi_ice_warnings"), "Marconi Ice Warnings fact present")
 	_assert(not db.get_route("follow_a_message").is_empty(), "Optional 'Follow a Message' route present")
+	for zid in ["bow", "crows_nest", "bridge", "boat_deck", "marconi_room", "promenade", "stern"]:
+		var loc: Dictionary = db.get_location(zid)
+		_assert(not loc.is_empty(), "M2A location '%s' present in locations.json" % zid)
+		var conns: Variant = loc.get("connections", [])
+		_assert(conns is Array and not (conns as Array).is_empty(), "Location '%s' documents map connections/deck changes" % zid)
 
 
 func _test_save_persistence_and_recovery() -> void:
@@ -327,21 +341,125 @@ func _test_full_m1_route_and_systems() -> void:
 	_assert(bridge_hs != null and bridge_hs.get_node_or_null("ApproachMarker") != null and bridge_hs.get_node_or_null("FocusTarget") != null and bridge_hs.get_node_or_null("CameraPose") != null, "Bridge hotspot has ApproachMarker, FocusTarget, CameraPose")
 	_assert(davit_hs != null and davit_hs.get_node_or_null("ApproachMarker") != null and davit_hs.get_node_or_null("FocusTarget") != null and davit_hs.get_node_or_null("CameraPose") != null, "Welin Davits hotspot has ApproachMarker, FocusTarget, CameraPose")
 
-	# Verify ground contact & capsule clearance across M1 walking route waypoints
+	# Verify ground contact & capsule clearance across full M2A bow-to-stern walking route & stairs
 	var player_check := main_inst.get_node("Player") as CharacterBody3D
 	var waypoints := [
-		Vector3(8.1, 18.12, -62.5),  # Start on Starboard Boat Deck
-		Vector3(7.9, 18.30, -70.0),  # Walking forward past Officers' Quarters
-		Vector3(4.6, 18.48, -74.5),  # On Open Navigating Bridge beside Telegraph
-		Vector3(7.8, 17.98, -56.0),  # Walking aft toward Marconi House
-		Vector3(4.2, 17.92, -52.0),  # In front of Marconi Entrance Door
+		["Bow Prow", Vector3(0.0, 15.65, -129.0)],
+		["Forecastle", Vector3(2.1, 15.24, -122.0)],
+		["Forecastle Stair", Vector3(7.4, 12.20, -94.2)],
+		["Forward Well Deck", Vector3(7.4, 10.62, -90.5)],
+		["Foremast Access Platform", Vector3(1.66, 11.48, -90.5)],
+		["Crow's Nest Floor", Vector3(0.0, 28.52, -90.52)],
+		["Fwd Well Switchback Lower", Vector3(9.5, 11.65, -83.4)],
+		["Fwd Well Switchback Landing", Vector3(8.6, 13.02, -85.85)],
+		["Fwd Well Switchback Upper", Vector3(7.75, 14.40, -83.0)],
+		["Forward A-Deck Brow", Vector3(5.0, 15.72, -79.2)],
+		["A-Deck Enclosed Promenade", Vector3(10.8, 15.35, -66.0)],
+		["A-Deck Open Promenade", Vector3(11.8, 14.84, 10.0)],
+		["Aft A-Deck Terrace", Vector3(6.8, 15.10, 81.5)],
+		["Aft Boat Deck Stair", Vector3(6.8, 16.52, 78.0)],
+		["Boat Deck Start", Vector3(8.1, 18.12, -62.5)],
+		["Boat Deck Forward", Vector3(7.9, 18.30, -70.0)],
+		["Open Bridge Telegraph", Vector3(4.6, 18.48, -74.5)],
+		["Boat Deck Marconi", Vector3(4.2, 17.92, -52.0)],
+		["Boat Deck Midship", Vector3(8.5, 17.74, 0.0)],
+		["Boat Deck Aft", Vector3(6.8, 17.92, 72.0)],
+		["Aft Well Switchback Upper", Vector3(9.0, 13.85, 89.0)],
+		["Aft Well Switchback Landing", Vector3(10.1, 12.46, 91.9)],
+		["Aft Well Switchback Lower", Vector3(11.3, 11.12, 89.3)],
+		["Aft Well Deck", Vector3(9.6, 9.86, 95.0)],
+		["Poop Deck Stair", Vector3(9.6, 11.40, 100.3)],
+		["Poop Deck", Vector3(4.5, 13.18, 113.5)],
+		["Docking Bridge Stair", Vector3(5.2, 15.00, 121.0)],
+		["Docking Bridge", Vector3(0.0, 16.58, 123.97)],
+		["Stern Tip", Vector3(0.0, 13.98, 132.5)],
 	]
-	for wp in waypoints:
+	for entry in waypoints:
+		var wp_name: String = entry[0]
+		var wp: Vector3 = entry[1]
 		player_check.global_position = wp
 		player_check.velocity = Vector3.ZERO
 		for _i in range(6):
 			await physics_frame
-		_assert(player_check.is_on_floor(), "Player stands cleanly on floor at waypoint %s (y=%.2f)" % [str(wp), player_check.global_position.y])
+		_assert(player_check.is_on_floor(), "Player stands cleanly on floor at %s %s (y=%.2f)" % [wp_name, str(wp), player_check.global_position.y])
+
+	# Verify physical walking up and down a stair run in both directions (Aft Boat Deck <-> Aft A-Deck)
+	player_check.global_position = Vector3(6.8, 17.90, 75.0)
+	player_check.set_look_angles(deg_to_rad(180.0), 0.0) # Facing +Z (aft, down the stair)
+	player_check.velocity = Vector3.ZERO
+	Input.action_press("move_forward")
+	for _i in range(90):
+		await physics_frame
+	Input.action_release("move_forward")
+	_assert(player_check.global_position.z > 79.5 and player_check.global_position.y < 15.6,
+		"Player walked physically down Aft Boat Deck stairs to A-Deck (z=%.2f, y=%.2f)" % [player_check.global_position.z, player_check.global_position.y])
+
+	player_check.set_look_angles(0.0, 0.0) # Facing -Z (forward, up the stair back to Boat Deck)
+	Input.action_press("move_forward")
+	for _i in range(160):
+		await physics_frame
+	Input.action_release("move_forward")
+	_assert(player_check.global_position.z < 75.6 and player_check.global_position.y > 17.7,
+		"Player walked physically up Aft Boat Deck stairs back to Boat Deck (z=%.2f, y=%.2f)" % [player_check.global_position.z, player_check.global_position.y])
+
+	# Also verify Forecastle <-> Forward Well Deck stairs in both directions
+	player_check.global_position = Vector3(7.4, 13.70, -97.2)
+	player_check.set_look_angles(deg_to_rad(180.0), 0.0)
+	player_check.velocity = Vector3.ZERO
+	Input.action_press("move_forward")
+	for _i in range(100):
+		await physics_frame
+	Input.action_release("move_forward")
+	_assert(player_check.global_position.z > -92.0 and player_check.global_position.y < 11.2,
+		"Player walked physically down Forecastle stairs to Forward Well Deck (z=%.2f, y=%.2f)" % [player_check.global_position.z, player_check.global_position.y])
+
+	player_check.set_look_angles(0.0, 0.0)
+	Input.action_press("move_forward")
+	for _i in range(150):
+		await physics_frame
+	Input.action_release("move_forward")
+	_assert(player_check.global_position.z < -96.2 and player_check.global_position.y > 13.5,
+		"Player walked physically up Forecastle stairs back to Bow (z=%.2f, y=%.2f)" % [player_check.global_position.z, player_check.global_position.y])
+
+	# Verify exterior shortcut portals & Foremast Ladder ascent/descent
+	for pname in [
+		"ForemastClimbPortal", "CrowsNestDescentPortal",
+		"ADeckScreenPortal_Stbd_Out", "ADeckScreenPortal_Stbd_In",
+		"ADeckScreenPortal_Port_Out", "ADeckScreenPortal_Port_In",
+		"BoatToADeckShortcut_Stbd", "ADeckToBoatShortcut_Stbd"
+	]:
+		var pnode: Node = main_inst.find_child(pname, true, false)
+		_assert(pnode != null and pnode.is_in_group("door_portal") and bool(pnode.get("is_exterior_shortcut")),
+			"Exterior shortcut portal '%s' present and configured" % pname)
+
+	var climb_p: Node = main_inst.find_child("ForemastClimbPortal", true, false)
+	var descend_p: Node = main_inst.find_child("CrowsNestDescentPortal", true, false)
+	var climbed: bool = await imgr.travel_to_exterior_point(
+		str(climb_p.get("destination_zone")), climb_p.get("target_position"), float(climb_p.get("target_yaw_deg")),
+		false, true, str(climb_p.get("shortcut_sfx"))
+	)
+	for _i in range(6):
+		await physics_frame
+	_assert(climbed and player_check.global_position.y > 27.4 and player_check.is_on_floor(),
+		"Foremast Ladder ascended cleanly to Crow's Nest (y=%.2f)" % player_check.global_position.y)
+	_assert(am.get_environment_profile() == "crows_nest_exposed", "Crow's Nest acoustic profile active")
+
+	var descended: bool = await imgr.travel_to_exterior_point(
+		str(descend_p.get("destination_zone")), descend_p.get("target_position"), float(descend_p.get("target_yaw_deg")),
+		false, true, str(descend_p.get("shortcut_sfx"))
+	)
+	for _i in range(6):
+		await physics_frame
+	_assert(descended and player_check.global_position.y < 11.2 and player_check.is_on_floor(),
+		"Foremast Ladder descended cleanly to Forward Well Deck (y=%.2f)" % player_check.global_position.y)
+
+	# Verify Deck Map fast-travel round-trip across ALL 6 exterior waypoints
+	for zid in ["bow", "crows_nest", "bridge", "promenade", "stern", "boat_deck"]:
+		var ok_trip: bool = await imgr.travel_to_location(zid, false, true)
+		for _i in range(6):
+			await physics_frame
+		_assert(ok_trip and root.get_node("GameState").current_zone_id == zid and player_check.is_on_floor(),
+			"Map fast-travel arrived safely on floor at '%s' (y=%.2f)" % [zid, player_check.global_position.y])
 
 	# Verify UI panel stack open/dismiss cycle
 	var irouter := main_inst.get_node("InputRouter")

@@ -212,6 +212,19 @@ func _add_ship_lights() -> void:
 			_add_pool(Vector3(12.55 * side, 16.47, z), 2.15, 8.4)
 		for z in [-58.6, -23.86, 11.8, 47.0]:
 			_add_pool(Vector3(4.85 * side, 23.0, z), 5.7, 16.0)
+		# Milestone 2A: Forecastle, Forward Brow, Aft Terrace, Well Decks, Poop Deck & Docking Bridge
+		_add_pool(Vector3(3.3 * side, 17.5, -122.0), 1.15, 12.0)
+		_add_pool(Vector3(6.8 * side, 16.5, -106.0), 1.25, 13.0)
+		_add_pool(Vector3(7.5 * side, 13.8, -88.0), 1.35, 14.0)
+		_add_pool(Vector3(10.0 * side, 17.4, -78.2), 1.10, 9.0)
+		_add_pool(Vector3(12.6 * side, 17.4, 82.0), 1.55, 12.5)
+		_add_pool(Vector3(9.5 * side, 13.0, 94.0), 1.35, 14.0)
+		_add_pool(Vector3(10.6 * side, 15.3, 108.5), 1.35, 13.5)
+		_add_pool(Vector3(8.5 * side, 15.7, 120.0), 1.25, 12.5)
+		_add_pool(Vector3(7.0 * side, 18.4, 124.0), 1.15, 10.5)
+	# Subtle warm glow at Foremast Ladder access on Forward Well Deck & Crow's Nest telephone box
+	_add_pool(Vector3(1.5, 13.0, -90.5), 0.95, 7.5)
+	_add_pool(Vector3(0.0, 29.0, -89.8), 0.28, 4.2)
 
 
 func _add_pool(pos: Vector3, energy: float, radius: float) -> void:

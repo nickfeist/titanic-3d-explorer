@@ -251,7 +251,7 @@ func _build_ui() -> void:
 	rule.color = Color("d6b473")
 	column.add_child(rule)
 	var intro := Label.new()
-	intro.text = "Begin on the Boat Deck. Walk forward to the bridge or head aft to the Marconi Wireless Room."
+	intro.text = "Begin on the Boat Deck. Explore all 269 meters from the Forecastle prow and Crow's Nest to the A-Deck Promenade, Marconi Room, and Poop Deck."
 	intro.custom_minimum_size.x = 488
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.add_theme_constant_override("line_spacing", 6)

@@ -60,21 +60,22 @@ def grain_uvs():
                 uv.data[i].uv = (co[u]/2.3 + offset, co[v]/1.16 + offset*3)
 
 
-def panel_door(origin, inside, box, cyl, wood, frame, brass, glass, dark):
-    """1.04 m leaf. Local +X projects from the wall, +Z points to the lock."""
+def panel_door(origin, inside, box, cyl, wood, frame, brass, glass, dark, name=None, facing=None):
+    """1.04 m leaf. Local +X projects from the wall, +Z points to the lock.
+    Optional `facing` in ('+X', '-X', '+Z', '-Z') rotates the batched door cleanly around its origin."""
     old = set(bpy.context.scene.objects)
     x, y, z = origin
 
     def at(d, h, w):
         return (x+w, y+h, z-d) if inside else (x+d, y+h, z+w)
 
-    def block(name, size, pos, mat=wood, bevel=.004):
-        box(name, size[::-1] if inside else size, at(*pos), mat, bevel_w=bevel)
+    def block(bname, size, pos, mat=wood, bevel=.004):
+        box(bname, size[::-1] if inside else size, at(*pos), mat, bevel_w=bevel)
 
-    def pin(name, r, length, pos, mat=brass, axis='X', n=20):
+    def pin(pname, r, length, pos, mat=brass, axis='X', n=20):
         if inside:
             axis = dict(X='Z', Z='X', Y='Y')[axis]
-        cyl(name, r, length, at(*pos), mat, axis=axis, segs=n)
+        cyl(pname, r, length, at(*pos), mat, axis=axis, segs=n)
 
     block('Leaf', (.054, 2.09, 1.04), (.008, 1.065, 0))
     block('Header', (.163, .125, 1.29), (.013, 2.17, 0), frame, .011)
@@ -126,7 +127,19 @@ def panel_door(origin, inside, box, cyl, wood, frame, brass, glass, dark):
     for w in (-.21, .21):
         pin('Stud', .006, .008, (.09, 1.938, w), n=10)
     grain_uvs()
-    batch('ExitDoor' if inside else 'EntranceDoor', [o for o in bpy.context.scene.objects if o not in old])
+    obj_name = name if name else ('ExitDoor' if inside else 'EntranceDoor')
+    door_obj = batch(obj_name, [o for o in bpy.context.scene.objects if o not in old])
+    if facing is not None:
+        # Default inside=False faces +X (Blender +X), inside=True faces -Z (Blender +Y).
+        base_angle = math.pi / 2.0 if inside else 0.0
+        target_angle = {'+X': 0.0, '-Z': math.pi / 2.0, '-X': math.pi, '+Z': -math.pi / 2.0}[facing]
+        delta = target_angle - base_angle
+        if abs(delta) > 1e-5:
+            pivot = xyz(origin)
+            rot = Matrix.Translation(pivot) @ Matrix.Rotation(delta, 4, 'Z') @ Matrix.Translation(-pivot)
+            door_obj.matrix_world = rot @ door_obj.matrix_world
+            bpy.context.view_layer.update()
+    return door_obj
 
 
 def add_cyl(name, radius, height, center_godot, mat, axis="Y", segs=28):
@@ -145,8 +158,8 @@ def add_cyl(name, radius, height, center_godot, mat, axis="Y", segs=28):
     return obj
 
 
-def bulkhead_lamp(center, brass, opal, box):
-    """Wall shoe, opal envelope and protective wire guard, facing +X."""
+def bulkhead_lamp(center, brass, opal, box, facing='+X'):
+    """Wall shoe, opal envelope and protective wire guard. Default faces +X."""
     old = set(bpy.context.scene.objects)
     x, y, z = center
     box('LampBase', (.065,.286,.179), center, brass)
@@ -177,4 +190,11 @@ def bulkhead_lamp(center, brass, opal, box):
     bpy.ops.mesh.primitive_torus_add(major_radius=.089,minor_radius=.005,major_segments=36,
                                     minor_segments=8,location=xyz((x,y,z)))
     bpy.context.object.data.materials.append(brass)
-    batch('BulkheadLamp', [o for o in bpy.context.scene.objects if o not in old])
+    lamp_obj = batch('BulkheadLamp', [o for o in bpy.context.scene.objects if o not in old])
+    if facing != '+X':
+        angle = {'+X': 0.0, '-Z': math.pi / 2.0, '-X': math.pi, '+Z': -math.pi / 2.0}[facing]
+        pivot = xyz(center)
+        rot = Matrix.Translation(pivot) @ Matrix.Rotation(angle, 4, 'Z') @ Matrix.Translation(-pivot)
+        lamp_obj.matrix_world = rot @ lamp_obj.matrix_world
+        bpy.context.view_layer.update()
+    return lamp_obj

@@ -4,6 +4,8 @@ An interactive 1:1 scale 3D historical exploration experience of RMS *Titanic* b
 
 See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the full design and milestone roadmap, [docs/EXTERIOR_COMPARISON.md](docs/EXTERIOR_COMPARISON.md) for the Milestone 1 exterior source evaluation, and [docs/M1_PERF_BASELINE.md](docs/M1_PERF_BASELINE.md) for native Apple Silicon performance measurements.
 
+For coding agents, start with [AGENTS.md](AGENTS.md), [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md), and [docs/INTERIOR_AND_DATA_CONTRACT.md](docs/INTERIOR_AND_DATA_CONTRACT.md).
+
 See the [Milestone 1.5 benchmark](docs/M15_VISUAL_BENCHMARK.md) and open the [day/night gallery](docs/m15/index.html) locally to compare the Marconi lighting.
 
 ## Quick Start (macOS)
@@ -44,9 +46,10 @@ python3 tools/audio/generate_sfx.py
 godot --headless --import
 godot --headless --script res://tests/run.gd
 
-# 5. Capture the opening screen, deck, doors, bridge, room and orbit views
+# 5. Capture the opening screen, deck, doors, bridge, room, full exterior and orbit views
 godot --script res://tests/capture_m1_review.gd
 godot --script res://tests/capture_m15.gd -- --motion
+godot --script res://tests/capture_m2a.gd
 
 # 6. Export standalone macOS .app (requires Godot 4.8.stable export templates installed)
 godot --headless --export-release "macOS" build/RMS_Titanic_3D_Explorer.app

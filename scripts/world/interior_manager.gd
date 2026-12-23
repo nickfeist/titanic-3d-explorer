@@ -116,7 +116,7 @@ func exit_current_interior(play_door_sfx: bool = true, instant: bool = false) ->
 	return await travel_to_exterior_point("boat_deck", ret_pos, ret_yaw, play_door_sfx, instant)
 
 
-func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: float, play_door_sfx: bool = false, instant: bool = false) -> bool:
+func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: float, play_door_sfx: bool = false, instant: bool = false, sfx_key: String = "door_wood", caption: String = "") -> bool:
 	if is_transferring:
 		return false
 	is_transferring = true
@@ -125,7 +125,7 @@ func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: floa
 	if _player != null and _player.has_method("set_controls_locked"):
 		_player.set_controls_locked(true)
 	if play_door_sfx:
-		AudioManager.play_sfx("door_wood", -4.0)
+		AudioManager.play_sfx(sfx_key if not sfx_key.is_empty() else "door_wood", -4.0)
 
 	var do_fade := not instant and not GameState.is_reduced_motion()
 	if do_fade:
@@ -135,13 +135,16 @@ func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: floa
 	_set_exterior_active(true)
 	_place_player(world_pos, yaw_deg, false)
 	GameState.set_zone(zone_id)
-	AudioManager.set_environment_profile("bridge_sheltered" if zone_id == "bridge" else "exterior")
+	AudioManager.set_environment_profile(_exterior_audio_profile(zone_id))
 
 	if do_fade:
 		await _fade_to(0.0, FADE_DURATION)
 
 	if _player != null and _player.has_method("set_controls_locked"):
 		_player.set_controls_locked(false)
+
+	if not caption.is_empty():
+		GameState.post_caption(caption, 3.8)
 
 	is_transferring = false
 	active_anchors_changed.emit()
@@ -184,8 +187,18 @@ func _activate_exterior(zone_id: String, loc: Dictionary) -> bool:
 	var yaw := float(loc.get("spawn_yaw_deg", 18.0))
 	_place_player(spawn, yaw, false)
 	GameState.set_zone(zone_id)
-	AudioManager.set_environment_profile("bridge_sheltered" if zone_id == "bridge" else "exterior")
+	AudioManager.set_environment_profile(_exterior_audio_profile(zone_id))
 	return true
+
+
+func _exterior_audio_profile(zone_id: String) -> String:
+	match zone_id:
+		"bridge":
+			return "bridge_sheltered"
+		"crows_nest":
+			return "crows_nest_exposed"
+		_:
+			return "exterior"
 
 
 func _unload_interior() -> void:
