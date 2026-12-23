@@ -89,7 +89,6 @@
     {
       "id": "marconi_room",
       "map_label": "Marconi",
-      "map_offset": [0, 10],
       "map_label_below": true,
       "name": "Marconi Wireless Room",
       "deck": "Boat Deck (Officers' Quarters)",
@@ -116,7 +115,6 @@
     {
       "id": "grand_staircase",
       "map_label": "Staircase",
-      "map_offset": [14, -15],
       "name": "Grand Staircase",
       "deck": "Boat Deck to A-Deck (Forward First Class)",
       "zone_type": "interior",
@@ -215,7 +213,6 @@
     {
       "id": "second_class",
       "map_label": "2nd Class",
-      "map_offset": [0, 0],
       "map_label_below": true,
       "name": "Second-Class Library & Stateroom",
       "deck": "C-Deck & E-Deck (Aft)",
@@ -244,7 +241,7 @@
     {
       "id": "third_class",
       "map_label": "3rd Class",
-      "map_offset": [-20, 13],
+      "map_offset": [-17, 0],
       "map_label_below": true,
       "name": "Third-Class General Room & Cabin",
       "deck": "C-Deck & F-Deck (Aft)",
@@ -274,7 +271,6 @@
     {
       "id": "boiler_room",
       "map_label": "Boiler Room 6",
-      "map_offset": [-34, -8],
       "name": "Boiler Room 6",
       "deck": "Tank Top (Forward)",
       "zone_type": "interior",
