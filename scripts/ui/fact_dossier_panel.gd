@@ -1,15 +1,25 @@
 extends PanelContainer
 
-## Edwardian Archival Fact Dossier panel showing historical story, evidence badge,
-## archival plate / blueprint diagram toggle (with graceful missing-image fallback),
+## Edwardian Archival Fact Dossier panel showing historical story, evidence badge, a gallery,
 ## primary sources, and Try Interaction / Open Log actions.
+##
+## The gallery steps through one list of pictures, _items. That list is either the story's own
+## (its photographs from PhotoLibrary, then its drawing and its diagram) or, after "More from
+## this place", every other picture from the same zone. Pictures load only when shown.
 
 signal closed()
 signal open_log_requested()
 signal try_interaction_requested(interaction_id: String)
 
+const PhotoViewer := preload("res://scripts/ui/photo_viewer.gd")
+
 var _current_fact_id: String = ""
-var _showing_blueprint: bool = false
+## Pictures as {path, badge, caption, credit, rights, alt, kind}. kind is "photo", "drawing"
+## or "diagram".
+var _items: Array[Dictionary] = []
+var _index: int = 0
+## True while _items holds "More from this place".
+var _showing_place: bool = false
 
 var _meta_label: Label
 var _title_label: Label
@@ -19,19 +29,30 @@ var _body_label: Label
 var _dyk_label: Label
 var _evidence_label: Label
 var _sources_label: Label
+var _text_scroll: ScrollContainer
 var _media_rect: TextureRect
+var _media_badge: Label
 var _media_caption: Label
+var _media_credit: Label
+var _media_count: Label
+var _media_nav: HBoxContainer
 var _media_toggle_btn: Button
+var _prev_btn: Button
+var _next_btn: Button
+var _place_btn: Button
+var _zoom_btn: Button
+var _cont_btn: Button
+var _viewer: PhotoViewer
 var _try_btn: Button
 
 
 func _ready() -> void:
 	add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(EdwardianTheme.COL_NAVY_DEEP, EdwardianTheme.COL_BRASS, 12, 2, 24))
 	set_anchors_preset(Control.PRESET_CENTER)
-	offset_left = -560
-	offset_right = 560
-	offset_top = -390
-	offset_bottom = 390
+	offset_left = -680
+	offset_right = 680
+	offset_top = -450
+	offset_bottom = 450
 	visible = false
 	_build_ui()
 	GameState.settings_changed.connect(_refresh_fonts)
@@ -75,6 +96,7 @@ func _build_ui() -> void:
 	root_vb.add_child(split)
 
 	var scroll := ScrollContainer.new()
+	_text_scroll = scroll
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -113,32 +135,7 @@ func _build_ui() -> void:
 	_sources_label.add_theme_color_override("font_color", Color(0.68, 0.74, 0.82))
 	text_vb.add_child(_sources_label)
 
-	# Right Media Column
-	var media_vb := VBoxContainer.new()
-	media_vb.custom_minimum_size = Vector2(400, 0)
-	media_vb.add_theme_constant_override("separation", 10)
-	split.add_child(media_vb)
-
-	var img_frame := PanelContainer.new()
-	img_frame.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(Color(0.03, 0.05, 0.09, 1.0), EdwardianTheme.COL_BRASS, 6, 2, 6))
-	media_vb.add_child(img_frame)
-
-	_media_rect = TextureRect.new()
-	_media_rect.custom_minimum_size = Vector2(380, 235)
-	_media_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_media_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	img_frame.add_child(_media_rect)
-
-	_media_caption = Label.new()
-	_media_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_media_caption.add_theme_color_override("font_color", EdwardianTheme.COL_MUTED)
-	media_vb.add_child(_media_caption)
-
-	_media_toggle_btn = Button.new()
-	_media_toggle_btn.text = "View Blueprint Schematic"
-	EdwardianTheme.style_button(_media_toggle_btn, false)
-	_media_toggle_btn.pressed.connect(_toggle_media_view)
-	media_vb.add_child(_media_toggle_btn)
+	_build_gallery(split)
 
 	# Footer Buttons
 	var foot := HBoxContainer.new()
@@ -168,11 +165,97 @@ func _build_ui() -> void:
 	)
 	foot.add_child(log_btn)
 
-	var cont_btn := Button.new()
-	cont_btn.text = "Continue Exploring"
-	EdwardianTheme.style_button(cont_btn, true)
-	cont_btn.pressed.connect(close_dossier)
-	foot.add_child(cont_btn)
+	_cont_btn = Button.new()
+	_cont_btn.text = "Continue Exploring"
+	EdwardianTheme.style_button(_cont_btn, true)
+	_cont_btn.pressed.connect(close_dossier)
+	foot.add_child(_cont_btn)
+
+	# Tab goes round inside the dossier.
+	_cont_btn.focus_next = _cont_btn.get_path_to(close_btn)
+	close_btn.focus_previous = close_btn.get_path_to(_cont_btn)
+
+	_viewer = PhotoViewer.new()
+	add_child(_viewer)
+	_viewer.step_requested.connect(_step_picture)
+	_viewer.closed.connect(func() -> void: _zoom_btn.grab_focus())
+
+
+func _build_gallery(parent: Control) -> void:
+	var media_vb := VBoxContainer.new()
+	media_vb.custom_minimum_size = Vector2(560, 0)
+	media_vb.add_theme_constant_override("separation", 10)
+	parent.add_child(media_vb)
+
+	var img_frame := PanelContainer.new()
+	img_frame.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(Color(0.03, 0.05, 0.09, 1.0), EdwardianTheme.COL_BRASS, 6, 2, 6))
+	img_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	img_frame.size_flags_stretch_ratio = 2.6
+	media_vb.add_child(img_frame)
+
+	_media_rect = TextureRect.new()
+	_media_rect.custom_minimum_size = Vector2(380, 235)
+	_media_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_media_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_media_rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_media_rect.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_media_rect.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			_open_viewer()
+	)
+	img_frame.add_child(_media_rect)
+
+	# The badge lies on the picture, in words, so that it does not rely on colour.
+	_media_badge = Label.new()
+	_media_badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_media_badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_media_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_media_badge.add_theme_color_override("font_color", EdwardianTheme.COL_PARCHMENT)
+	_media_badge.add_theme_stylebox_override("normal", EdwardianTheme.make_panel_style(Color(0.03, 0.05, 0.09, 0.92), EdwardianTheme.COL_BRASS, 4, 1, 6))
+	img_frame.add_child(_media_badge)
+
+	_media_nav = HBoxContainer.new()
+	_media_nav.add_theme_constant_override("separation", 10)
+	media_vb.add_child(_media_nav)
+	_prev_btn = _gallery_button(_media_nav, "◀ Previous", _step_picture.bind(-1))
+	_media_count = Label.new()
+	_media_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_media_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_media_count.add_theme_color_override("font_color", EdwardianTheme.COL_PARCHMENT)
+	_media_nav.add_child(_media_count)
+	_next_btn = _gallery_button(_media_nav, "Next ▶", _step_picture.bind(1))
+
+	var caption_scroll := ScrollContainer.new()
+	caption_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	caption_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	media_vb.add_child(caption_scroll)
+	var caption_vb := VBoxContainer.new()
+	caption_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caption_scroll.add_child(caption_vb)
+	_media_caption = Label.new()
+	_media_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_media_caption.add_theme_color_override("font_color", EdwardianTheme.COL_PARCHMENT)
+	caption_vb.add_child(_media_caption)
+	_media_credit = Label.new()
+	_media_credit.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_media_credit.add_theme_color_override("font_color", EdwardianTheme.COL_MUTED)
+	caption_vb.add_child(_media_credit)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	media_vb.add_child(row)
+	_zoom_btn = _gallery_button(row, "Full Screen", _open_viewer)
+	_media_toggle_btn = _gallery_button(row, "View Diagram", _toggle_media_view)
+	_place_btn = _gallery_button(row, "More from This Place", _toggle_place_view)
+
+
+func _gallery_button(parent: Control, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	EdwardianTheme.style_button(button, false)
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
 
 
 func open_fact(fact_id: String) -> void:
@@ -180,7 +263,6 @@ func open_fact(fact_id: String) -> void:
 	if f.is_empty():
 		return
 	_current_fact_id = fact_id
-	_showing_blueprint = false
 	GameState.mark_fact_discovered(fact_id)
 
 	var loc := FactDatabase.get_location(str(f.get("zone", "")))
@@ -207,37 +289,142 @@ func open_fact(fact_id: String) -> void:
 	var iid := str(f.get("interaction_id", ""))
 	_try_btn.visible = not iid.is_empty()
 
-	_update_media_display(f)
+	_text_scroll.scroll_vertical = 0
+	_show_story_pictures()
 	_refresh_fonts()
 	visible = true
+	(_next_btn if _media_nav.visible else _cont_btn).grab_focus()
 
 
 func close_dossier() -> void:
 	if not visible:
 		return
+	_viewer.close()
 	visible = false
+	_media_rect.texture = null
 	closed.emit()
 
 
-func _toggle_media_view() -> void:
-	_showing_blueprint = not _showing_blueprint
+## Photographs of the story first, then its drawing and its diagram.
+func _story_items(fact: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for photo in PhotoLibrary.for_fact(str(fact.get("id", ""))):
+		out.append(_photo_item(photo))
+	out.append_array(_drawn_items(fact))
+	return out
+
+
+## Every other picture from the zone: photographs, then the drawings of its other stories.
+func _place_items(fact: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var zone := str(fact.get("zone", ""))
+	for photo in PhotoLibrary.for_zone(zone):
+		if fact.get("id", "") not in photo.get("fact_ids", []):
+			out.append(_photo_item(photo))
+	for other in FactDatabase.get_facts_by_zone(zone):
+		if other.get("id", "") != fact.get("id", ""):
+			out.append_array(_drawn_items(other))
+	return out
+
+
+func _photo_item(photo: Dictionary) -> Dictionary:
+	return {
+		"kind": "photo", "path": PhotoLibrary.path_of(photo), "badge": PhotoLibrary.BADGES.get(photo.get("ship", ""), ""),
+		"caption": str(photo.get("caption", "")), "alt": str(photo.get("alt", "")), "rights": str(photo.get("rights", "")),
+		"credit": "%s, %s. %s" % [photo.get("photographer", ""), photo.get("date", ""), photo.get("archive", "")],
+	}
+
+
+func _drawn_items(fact: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for spec: Array in [["drawing", "archival_image", "archival_caption", "archival_alt"], ["diagram", "blueprint_diagram", "blueprint_alt", "blueprint_alt"]]:
+		if not str(fact.get(spec[1], "")).is_empty():
+			out.append({"kind": spec[0], "path": str(fact[spec[1]]), "badge": PhotoLibrary.DRAWING_BADGE,
+				"caption": str(fact.get(spec[2], "")), "alt": str(fact.get(spec[3], "")), "credit": "", "rights": ""})
+	return out
+
+
+func _show_story_pictures(first: int = 0) -> void:
+	var fact := FactDatabase.get_fact(_current_fact_id)
+	_showing_place = false
+	_items = _story_items(fact)
+	_index = first
+	var more := _place_items(fact).size()
+	_place_btn.visible = more > 0
+	_place_btn.text = "More from This Place (%d)" % more
+	_update_media_display()
+
+
+func _toggle_place_view() -> void:
 	AudioManager.play_ui("ui_click")
-	_update_media_display(FactDatabase.get_fact(_current_fact_id))
+	if _showing_place:
+		_show_story_pictures()
+		return
+	_showing_place = true
+	_items = _place_items(FactDatabase.get_fact(_current_fact_id))
+	_index = 0
+	_place_btn.text = "Back to This Story"
+	_update_media_display()
 
 
-func _update_media_display(f: Dictionary) -> void:
-	var path := str(f.get("blueprint_diagram" if _showing_blueprint else "archival_image", ""))
-	var caption := str(f.get("blueprint_alt" if _showing_blueprint else "archival_caption", ""))
-	_media_toggle_btn.text = "View Archival Plate" if _showing_blueprint else "View Blueprint Schematic"
+## Jumps to the story's diagram, and from there back to its first picture.
+func _toggle_media_view() -> void:
+	AudioManager.play_ui("ui_click")
+	var at_diagram := _is_diagram_shown()
+	_show_story_pictures()
+	if not at_diagram:
+		_index = maxi(0, _items.find_custom(func(i: Dictionary) -> bool: return i["kind"] == "diagram"))
+		_update_media_display()
 
-	if not path.is_empty() and ResourceLoader.exists(path):
-		var tex := ResourceLoader.load(path) as Texture2D
-		_media_rect.texture = tex
-		_media_rect.visible = (tex != null)
-	else:
-		_media_rect.texture = null
-		_media_rect.visible = false
-	_media_caption.text = caption if not caption.is_empty() else "Archival illustration unavailable; full historical text remains readable."
+
+func _step_picture(by: int) -> void:
+	if _items.size() < 2:
+		return
+	_index = posmod(_index + by, _items.size())
+	AudioManager.play_ui("ui_click")
+	_update_media_display()
+
+
+func _is_diagram_shown() -> bool:
+	return not _showing_place and _index < _items.size() and _items[_index]["kind"] == "diagram"
+
+
+func _open_viewer() -> void:
+	if _media_rect.texture == null:
+		return
+	_viewer.show_item(_items[_index], _media_rect.texture, _index, _items.size())
+	_viewer.open()
+
+
+func _update_media_display() -> void:
+	var item: Dictionary = _items[_index] if _index < _items.size() else {}
+	var path := str(item.get("path", ""))
+	var texture: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_media_rect.texture = texture
+	_media_rect.accessibility_name = str(item.get("badge", ""))
+	_media_rect.accessibility_description = str(item.get("alt", ""))
+	_media_badge.text = str(item.get("badge", ""))
+	_media_badge.visible = texture != null
+	_media_caption.text = str(item.get("caption", "")) if texture != null else "Picture unavailable; full historical text remains readable."
+	_media_credit.text = str(item.get("credit", ""))
+	_media_credit.visible = not _media_credit.text.is_empty()
+	_media_nav.visible = _items.size() > 1
+	_media_count.text = "%s%d of %d" % ["More from this place: " if _showing_place else "", _index + 1, _items.size()]
+	_media_toggle_btn.visible = _items.size() > 1 and str(FactDatabase.get_fact(_current_fact_id).get("blueprint_diagram", "")) != ""
+	_media_toggle_btn.text = "View First Picture" if _is_diagram_shown() else "View Diagram"
+	_zoom_btn.visible = texture != null
+	if _viewer.visible:
+		_viewer.show_item(item, texture, _index, _items.size())
+
+
+## Page Up and Page Down scroll the story, so it can be read without a mouse.
+func _input(event: InputEvent) -> void:
+	if not visible or _viewer.visible or not (event is InputEventKey) or not event.pressed:
+		return
+	var way := int(event.keycode == KEY_PAGEDOWN) - int(event.keycode == KEY_PAGEUP)
+	if way != 0:
+		_text_scroll.scroll_vertical += int(way * _text_scroll.size.y * 0.8)
+		get_viewport().set_input_as_handled()
 
 
 func _refresh_fonts() -> void:
@@ -249,4 +436,8 @@ func _refresh_fonts() -> void:
 	_dyk_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(17))
 	_evidence_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(15))
 	_sources_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
-	_media_caption.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(15))
+	_media_caption.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(16))
+	_media_credit.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
+	_media_badge.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(15))
+	_media_count.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(15))
+	_viewer.refresh_fonts()
