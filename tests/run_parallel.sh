@@ -6,18 +6,22 @@
 # Arguments go to run.gd, for example: sh tests/run_parallel.sh --milestone-complete
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d) || exit 1
-export out
+extra="$*"
+export out extra
 start=$(date +%s)
 parts="journey_rooms journey_visits journey_reopening journey_failures journey_doors m2c rooms travel walk systems core"
 for f in tests/m3/*.gd; do
   [ -e "$f" ] && parts="$parts m3:$(basename "$f" .gd)"
 done
 # A fixed step runs walks and timers faster than real time.
-printf '%s\n' $parts | xargs -P "${JOBS:-6}" -I PART sh -c '
-  p=PART; only=""
+printf '%s\n' $parts | xargs -P "${JOBS:-6}" -n 1 sh -c '
+  p=$1; only=""
   case $p in m3:*) only="--only=${p#m3:}" ;; esac
-  godot --headless --fixed-fps 60 --script res://tests/run.gd -- --part="${p%%:*}" $only "$@" >"$out/$p.log" 2>&1
-  echo $? >"$out/$p.exit"' sh "$@"
+  # Sound is mixed in real time, so a file that measures it sets REAL_TIME.
+  step="--fixed-fps 60"
+  [ -n "$only" ] && grep -q "^const REAL_TIME := true" "tests/m3/${p#m3:}.gd" && step=""
+  godot --headless $step --script res://tests/run.gd -- --part="${p%%:*}" $only $extra >"$out/$p.log" 2>&1
+  echo $? >"$out/$p.exit"' sh
 status=0
 for p in $parts; do
   code=$(cat "$out/$p.exit")

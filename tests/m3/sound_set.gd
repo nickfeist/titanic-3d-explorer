@@ -3,6 +3,8 @@ extends RefCounted
 ## Checks for the Milestone 3 sounds and for AudioManager's overlapping voices and loops.
 ## The levels are measured in what Godot really mixes. Only a person can judge how they sound.
 
+## Sound is mixed in real time, so these checks cannot run faster.
+const REAL_TIME := true
 const DIR := "res://assets/audio/"
 const SOUNDS: Array[String] = [
 	"morse_dot", "morse_dash", "lookout_bell", "telephone_ring", "telephone_lift", "door_warning_bell",

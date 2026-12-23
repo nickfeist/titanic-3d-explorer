@@ -8,7 +8,8 @@ extends SceneTree
 ## side by side, and two worktrees can run at once.
 ## Put --fixed-fps 60 before --script, as run_parallel.sh does, to run faster than real time.
 ## Walks and timers then follow game time, but loading does not, so wait for anything that
-## loads with _until(), never for a number of frames.
+## loads with _until(), never for a number of frames. Sound does not either: a file in
+## tests/m3/ that measures it needs "const REAL_TIME := true", and fails with a fixed step.
 
 const PARTS := ["core", "systems", "walk", "travel", "rooms", "m2c", "m3", "journeys"]
 ## "journeys" walks the whole ship and makes over 200 trips. Each piece can run by itself.
@@ -1133,6 +1134,9 @@ func _test_m3() -> void:
 func _test_m3_file(main_inst: Node, id: String, spec: Object) -> void:
 	var imgr := main_inst.get_node("InteriorManager")
 	var consts: Dictionary = spec.get_script().get_script_constant_map()
+	if consts.get("REAL_TIME", false) and "--fixed-fps" in OS.get_cmdline_args():
+		_assert(false, "%s measures real time, so run it without --fixed-fps" % id)
+		return
 	root.get_node("GameState").set_setting("reduced_motion", true, false)
 	if not consts.has("LOCATION"):
 		await spec.check(self, main_inst, null)
