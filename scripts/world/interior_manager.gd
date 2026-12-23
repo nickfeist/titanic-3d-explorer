@@ -1,7 +1,11 @@
 extends Node
 
 ## Manages all exterior <-> interior door transfers, fast-travel map jumps,
-## render/physics/sun layer isolation, and indoor -> exterior orbit handoff.
+## passages between the spaces of one room, render/physics/sun layer isolation,
+## and indoor -> exterior orbit handoff.
+##
+## Every transfer is all or nothing. Nothing about the current place changes until
+## the destination is loaded and has a clear spot for the player to stand.
 
 signal transfer_started(destination_zone: String)
 signal transfer_finished(destination_zone: String, success: bool)
@@ -9,6 +13,15 @@ signal transfer_failed(message: String)
 signal active_anchors_changed()
 
 const FADE_DURATION := 0.35
+const ARRIVAL_LIFT := 0.04
+const ARRIVAL_DROP := 0.3
+## Some authored points sit a few centimetres into a deck, ramp or rail. Settling by
+## this much, sideways or up, still counts as arriving at the point itself.
+const ARRIVAL_NUDGE := 0.1
+const ARRIVAL_RINGS := [0.4, 0.8, 1.2]
+## Ring positions need a clear line at both heights, so neither a rail nor a
+## window sill can be crossed.
+const ARRIVAL_SIGHT_HEIGHTS := [0.5, 1.4]
 
 @export var ship_root_path: NodePath
 @export var interior_root_path: NodePath
@@ -18,7 +31,7 @@ const FADE_DURATION := 0.35
 
 var _ship_root: Node3D
 var _interior_root: Node3D
-var _player: Node3D
+var _player: CharacterBody3D
 var _atmosphere: Node
 var _fade_rect: ColorRect
 
@@ -26,13 +39,15 @@ var is_transferring: bool = false
 var is_indoors: bool = false
 var active_interior_id: String = ""
 var active_interior_instance: Node3D = null
+## The space the player is in: a "room_space" node, or the whole room if it has none.
+var active_space: Node3D = null
 var _orbit_preview_active: bool = false
 
 
 func _ready() -> void:
 	_ship_root = get_node_or_null(ship_root_path) as Node3D
 	_interior_root = get_node_or_null(interior_root_path) as Node3D
-	_player = get_node_or_null(player_path) as Node3D
+	_player = get_node_or_null(player_path) as CharacterBody3D
 	_atmosphere = get_node_or_null(atmosphere_path)
 	_fade_rect = get_node_or_null(fade_rect_path) as ColorRect
 	if _fade_rect != null:
@@ -48,80 +63,47 @@ func travel_to_location(zone_id: String, play_door_sfx: bool = false, instant: b
 		transfer_failed.emit("Unknown destination: %s" % zone_id)
 		return false
 
-	var is_dest_interior := str(loc.get("zone_type", "exterior")) == "interior"
-	var packed_scene: PackedScene = null
-	if is_dest_interior:
-		var sp := str(loc.get("scene_path", ""))
-		if sp.is_empty() or not ResourceLoader.exists(sp):
-			transfer_failed.emit("Could not load interior scene for %s." % str(loc.get("name", zone_id)))
+	var arrive := _arrive_on_deck.bind(
+		zone_id,
+		FactDatabase.vec3_from_array(loc.get("spawn_position", [8.1, 18.08, -62.5])),
+		float(loc.get("spawn_yaw_deg", 18.0)),
+		FactDatabase.get_fallback_spawns(loc)
+	)
+	if str(loc.get("zone_type", "exterior")) == "interior":
+		var place := str(loc.get("name", zone_id))
+		var path := str(loc.get("scene_path", ""))
+		if path.is_empty() or not ResourceLoader.exists(path):
+			transfer_failed.emit("Could not load interior scene for %s." % place)
 			return false
 		is_transferring = true
-		if _player != null and _player.has_method("set_controls_locked"):
-			_player.set_controls_locked(true)
-		packed_scene = await _load_room(sp, instant)
-		is_transferring = false
-		if packed_scene == null:
-			if _player != null and _player.has_method("set_controls_locked"):
-				_player.set_controls_locked(false)
-			transfer_failed.emit("Failed to instantiate interior %s. Click to retry." % str(loc.get("name", zone_id)))
+		_lock_player(true)
+		var room := await _load_room(path, instant)
+		if room == null:
+			_lock_player(false)
+			is_transferring = false
+			transfer_failed.emit("Failed to instantiate interior %s. Click to retry." % place)
 			return false
-
-	is_transferring = true
-	transfer_started.emit(zone_id)
-
-	var prev_pos := _player.global_position if _player != null else Vector3.ZERO
-	var prev_yaw := _player.rotation.y if _player != null else 0.0
-
-	if _player != null and _player.has_method("set_controls_locked"):
-		_player.set_controls_locked(true)
-	if play_door_sfx:
-		AudioManager.play_sfx("door_wood", -4.0)
-
-	var do_fade := not instant and not GameState.is_reduced_motion()
-	if do_fade:
-		await _fade_to(1.0, FADE_DURATION)
-
-	var ok := false
-	if is_dest_interior:
-		ok = _activate_interior(zone_id, loc, packed_scene)
-	else:
-		ok = _activate_exterior(zone_id, loc)
-
-	if not ok:
-		# Clean recovery to previous state
-		if _player != null:
-			_player.global_position = prev_pos
-			_player.rotation.y = prev_yaw
-			if _player.has_method("set_controls_locked"):
-				_player.set_controls_locked(false)
-		if do_fade:
-			await _fade_to(0.0, FADE_DURATION)
-		is_transferring = false
-		transfer_failed.emit("Transfer to %s failed; restored your previous position." % zone_id)
-		transfer_finished.emit(zone_id, false)
-		return false
-
-	if do_fade:
-		await _fade_to(0.0, FADE_DURATION)
-
-	if _player != null and _player.has_method("set_controls_locked"):
-		_player.set_controls_locked(false)
-
-	is_transferring = false
-	active_anchors_changed.emit()
-	transfer_finished.emit(zone_id, true)
-	return true
+		arrive = _arrive_in_room.bind(zone_id, loc, room)
+	return await _transfer(zone_id, arrive, "door_wood" if play_door_sfx else "", instant)
 
 
-func _load_room(path: String, instant: bool) -> PackedScene:
+func _load_room(path: String, instant: bool) -> Node3D:
 	## Load off the main thread before fading, so the picture never freezes on black.
+	var packed: PackedScene = null
 	if instant or ResourceLoader.has_cached(path):
-		return ResourceLoader.load(path) as PackedScene
-	if ResourceLoader.load_threaded_request(path) != OK:
+		packed = ResourceLoader.load(path) as PackedScene
+	elif ResourceLoader.load_threaded_request(path) == OK:
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		# Collect a failed load too, or a retry would only find the old failure.
+		packed = ResourceLoader.load_threaded_get(path) as PackedScene
+	if packed == null or not packed.can_instantiate():
 		return null
-	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		await get_tree().process_frame
-	return ResourceLoader.load_threaded_get(path) as PackedScene
+	var inst := packed.instantiate()
+	if inst != null and not (inst is Node3D):
+		inst.free()
+		return null
+	return inst as Node3D
 
 
 func exit_current_interior(play_door_sfx: bool = true, instant: bool = false) -> bool:
@@ -137,79 +119,229 @@ func exit_current_interior(play_door_sfx: bool = true, instant: bool = false) ->
 func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: float, play_door_sfx: bool = false, instant: bool = false, sfx_key: String = "door_wood", caption: String = "") -> bool:
 	if is_transferring:
 		return false
+	var sfx := ""
+	if play_door_sfx:
+		sfx = sfx_key if not sfx_key.is_empty() else "door_wood"
+	# The zone's fallback_spawns belong to its map pin, which may be far from this door.
+	var arrive := _arrive_on_deck.bind(zone_id, world_pos, yaw_deg, PackedVector3Array())
+	return await _transfer(zone_id, arrive, sfx, instant, caption)
+
+
+## Moves to a Marker3D in this room, usually in another space, without reloading.
+func travel_within_interior(target_marker: StringName, sfx_key := "door_wood", caption := "", instant := false) -> bool:
+	if is_transferring or not is_indoors or _orbit_preview_active:
+		return false
+	var marker := active_interior_instance.find_child(String(target_marker), true, false) as Marker3D
+	if marker == null:
+		transfer_failed.emit("Unknown destination: %s" % target_marker)
+		return false
+	return await _transfer(active_interior_id, _arrive_in_space.bind(marker), sfx_key, instant, caption)
+
+
+func _transfer(zone_id: String, arrive: Callable, sfx_key: String, instant: bool, caption: String = "") -> bool:
+	## Shared frame for every journey. `arrive` returns false if it changed nothing.
 	is_transferring = true
 	transfer_started.emit(zone_id)
-
-	if _player != null and _player.has_method("set_controls_locked"):
-		_player.set_controls_locked(true)
-	if play_door_sfx:
-		AudioManager.play_sfx(sfx_key if not sfx_key.is_empty() else "door_wood", -4.0)
+	_lock_player(true)
+	if not sfx_key.is_empty():
+		AudioManager.play_sfx(sfx_key, -4.0)
 
 	var do_fade := not instant and not GameState.is_reduced_motion()
 	if do_fade:
 		await _fade_to(1.0, FADE_DURATION)
+	var ok: bool = await arrive.call()
+	# Without a fade this still lifts the cover used while rooms change over.
+	await _fade_to(0.0, FADE_DURATION if do_fade else 0.0)
 
-	_unload_interior()
-	_set_exterior_active(true)
-	_place_player(world_pos, yaw_deg, false)
-	GameState.set_zone(zone_id)
-	AudioManager.set_environment_profile(_exterior_audio_profile(zone_id))
-
-	if do_fade:
-		await _fade_to(0.0, FADE_DURATION)
-
-	if _player != null and _player.has_method("set_controls_locked"):
-		_player.set_controls_locked(false)
-
-	if not caption.is_empty():
+	_lock_player(false)
+	if ok and not caption.is_empty():
 		GameState.post_caption(caption, 3.8)
-
 	is_transferring = false
-	active_anchors_changed.emit()
-	transfer_finished.emit(zone_id, true)
-	return true
+	if ok:
+		active_anchors_changed.emit()
+	else:
+		transfer_failed.emit("Transfer to %s failed; restored your previous position." % zone_id)
+	transfer_finished.emit(zone_id, ok)
+	return ok
 
 
-func _activate_interior(zone_id: String, loc: Dictionary, packed_scene: PackedScene) -> bool:
-	var inst := packed_scene.instantiate() as Node3D
-	if inst == null:
+func _lock_player(locked: bool) -> void:
+	if _player != null and _player.has_method("set_controls_locked"):
+		_player.set_controls_locked(locked)
+
+
+func _arrive_in_room(zone_id: String, loc: Dictionary, room: Node3D) -> bool:
+	# Both rooms use the same coordinates, so the old one leaves the tree while the
+	# new one is tried. It stays registered and intact in case it has to come back.
+	var previous := active_interior_instance
+	if previous != null:
+		if _fade_rect != null:
+			_fade_rect.color.a = 1.0
+		_interior_root.remove_child(previous)
+	_interior_root.add_child(room)
+	# The first signal can arrive before the colliders' first step; the second cannot.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+	var pose := _find_clear_pose(
+		FactDatabase.vec3_from_array(loc.get("spawn_position", [0.0, 0.05, 1.5])),
+		float(loc.get("spawn_yaw_deg", 0.0)), 2, FactDatabase.get_fallback_spawns(loc))
+	if pose == Vector3.INF:
+		_interior_root.remove_child(room)
+		room.free()
+		if previous != null:
+			_interior_root.add_child(previous)
+			_show_space(active_space)
 		return false
+
 	_unload_interior()
-	active_interior_instance = inst
+	active_interior_instance = room
 	active_interior_id = zone_id
 	is_indoors = true
-	if _interior_root != null:
-		_interior_root.add_child(inst)
-	MaterialEnhancer.enhance_interior_or_prop(inst)
-	for view in inst.find_children("*", "DeckView", true, false):
+	_enhance_room(room)
+	for view in room.find_children("*", "DeckView", true, false):
 		if _ship_root != null:
 			view.borrow_finishes(_ship_root)
-	_apply_render_layer_recursive(inst, 2)
+	_apply_render_layer_recursive(room, 2)
 	_set_exterior_active(false)
-
-	# Register any local window ocean horizon with atmosphere
-	var local_ocean := inst.find_child("LocalOceanHorizon", true, false)
-	if local_ocean != null and _atmosphere != null and _atmosphere.has_method("register_interior_horizon"):
-		_atmosphere.register_interior_horizon(local_ocean)
-
-	var spawn := FactDatabase.vec3_from_array(loc.get("spawn_position", [0.0, 0.05, 1.5]))
-	var yaw := float(loc.get("spawn_yaw_deg", 0.0))
-	_place_player(spawn, yaw, true)
-
+	if _atmosphere != null:
+		_atmosphere.register_room(room)
+	# Visitors arrive in the first space.
+	_show_space(RoomLighting.spaces_in(room)[0])
+	_place_player(pose, float(loc.get("spawn_yaw_deg", 0.0)), true)
 	GameState.set_zone(zone_id)
 	AudioManager.set_environment_profile(zone_id)
 	return true
 
 
-func _activate_exterior(zone_id: String, loc: Dictionary) -> bool:
+func _arrive_on_deck(zone_id: String, pos: Vector3, yaw_deg: float, fallbacks: PackedVector3Array) -> bool:
+	# The ship's colliders are always present, so check before leaving the room.
+	var pose := _find_clear_pose(pos, yaw_deg, 1, fallbacks)
+	if pose == Vector3.INF:
+		return false
 	_unload_interior()
 	_set_exterior_active(true)
-	var spawn := FactDatabase.vec3_from_array(loc.get("spawn_position", [8.1, 18.08, -62.5]))
-	var yaw := float(loc.get("spawn_yaw_deg", 18.0))
-	_place_player(spawn, yaw, false)
+	_place_player(pose, yaw_deg, false)
 	GameState.set_zone(zone_id)
 	AudioManager.set_environment_profile(_exterior_audio_profile(zone_id))
 	return true
+
+
+func _arrive_in_space(marker: Marker3D) -> bool:
+	var facing := marker.global_basis.z
+	var yaw_deg := rad_to_deg(atan2(facing.x, facing.z))
+	# No fallback_spawns here: they may belong to another space.
+	var pose := _find_clear_pose(marker.global_position, yaw_deg, 2)
+	if pose == Vector3.INF:
+		return false
+	for space in RoomLighting.spaces_in(active_interior_instance):
+		if space == marker or space.is_ancestor_of(marker):
+			_show_space(space)
+	_place_player(pose, yaw_deg, true)
+	return true
+
+
+func _show_space(space: Node3D) -> void:
+	active_space = space
+	for other in RoomLighting.spaces_in(active_interior_instance):
+		other.visible = other == space
+	if _atmosphere != null:
+		_atmosphere.set_active_space(space)
+
+
+func _enhance_room(node: Node) -> void:
+	## One call per space, because finishes and their light map are shared within a call.
+	var holds_spaces := not node.is_in_group(RoomLighting.SPACE_GROUP) and node.find_children("*", "Node3D", true, false).any(
+		func(n: Node) -> bool: return n.is_in_group(RoomLighting.SPACE_GROUP))
+	if not holds_spaces:
+		MaterialEnhancer.enhance_interior_or_prop(node)
+		return
+	for child in node.get_children():
+		_enhance_room(child)
+
+
+## Returns the authored point, a fallback, or a spot close by where the player can
+## stand, in that order. Returns Vector3.INF if there is none.
+func _find_clear_pose(pos: Vector3, yaw_deg: float, mask: int, fallbacks := PackedVector3Array()) -> Vector3:
+	if _player == null or _can_stand(pos, mask):
+		return pos
+	for lift: Vector3 in [Vector3.ZERO, Vector3.UP * ARRIVAL_NUDGE]:
+		for offset: Vector3 in [Vector3.ZERO] + Array(_ring(ARRIVAL_NUDGE, yaw_deg)):
+			if _can_stand(pos + lift + offset, mask) and _is_way_clear(pos, pos + offset, mask):
+				return pos + lift + offset
+	for spare in fallbacks:
+		if _can_stand(spare, mask):
+			return spare
+	if _is_inside_wall(pos, mask):
+		return Vector3.INF
+	for reach: float in ARRIVAL_RINGS:
+		for offset in _ring(reach, yaw_deg):
+			if _can_stand(pos + offset, mask) and _is_way_clear(pos, pos + offset, mask):
+				return pos + offset
+	return Vector3.INF
+
+
+func _ring(reach: float, yaw_deg := 0.0, count := 8) -> PackedVector3Array:
+	## Evenly spaced directions, starting with the way the visitor will face.
+	var out := PackedVector3Array()
+	for i in count:
+		out.append(Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(yaw_deg) + i * TAU / count) * reach)
+	return out
+
+
+func _can_stand(pos: Vector3, mask: int) -> bool:
+	var body: CollisionShape3D = _player.get_node("CollisionShape3D")
+	var fit := PhysicsShapeQueryParameters3D.new()
+	fit.shape = body.shape
+	fit.transform = Transform3D(Basis.IDENTITY, pos + body.position + Vector3.UP * ARRIVAL_LIFT)
+	fit.collision_mask = mask
+	fit.exclude = [_player.get_rid()]
+	if not _physics_space().intersect_shape(fit, 1).is_empty():
+		return false
+	var floor_hit := _cast(pos + Vector3.UP * 0.1, pos + Vector3.DOWN * ARRIVAL_DROP, mask)
+	return not floor_hit.is_empty() and floor_hit["normal"].angle_to(Vector3.UP) <= _player.floor_max_angle
+
+
+func _is_way_clear(from: Vector3, to: Vector3, mask: int) -> bool:
+	## A ray ignores only the shape it starts inside, so an obstacle standing on the
+	## authored point can be left on any side, but nothing beyond it can be crossed.
+	for height: float in ARRIVAL_SIGHT_HEIGHTS:
+		if not _cast(from + Vector3.UP * height, to + Vector3.UP * height, mask).is_empty():
+			return false
+	return true
+
+
+func _is_inside_wall(pos: Vector3, mask: int) -> bool:
+	## True if something at head height covers the point and runs on past the ring so
+	## that its open sides are apart. Neither side is then known to be the right one.
+	var head := pos + Vector3.UP * float(ARRIVAL_SIGHT_HEIGHTS[-1])
+	for obstacle in _shapes_at(head, mask):
+		# Close enough together to catch a partition 8 cm thick at any angle.
+		var inside: Array = Array(_ring(ARRIVAL_RINGS[-1], 0.0, 96)).map(
+			func(offset: Vector3) -> bool: return obstacle in _shapes_at(head + offset, mask))
+		var edges := 0
+		for i in inside.size():
+			if inside[i] != inside[i - 1]:
+				edges += 1
+		if edges > 2:
+			return true
+	return false
+
+
+func _shapes_at(point: Vector3, mask: int) -> Array:
+	var query := PhysicsPointQueryParameters3D.new()
+	query.position = point
+	query.collision_mask = mask
+	query.exclude = [_player.get_rid()]
+	return _physics_space().intersect_point(query).map(func(hit: Dictionary) -> Array: return [hit["rid"], hit["shape"]])
+
+
+func _cast(from: Vector3, to: Vector3, mask: int) -> Dictionary:
+	return _physics_space().intersect_ray(PhysicsRayQueryParameters3D.create(from, to, mask, [_player.get_rid()]))
+
+
+func _physics_space() -> PhysicsDirectSpaceState3D:
+	return _player.get_world_3d().direct_space_state
 
 
 func _exterior_audio_profile(zone_id: String) -> String:
@@ -224,11 +356,14 @@ func _exterior_audio_profile(zone_id: String) -> String:
 
 func _unload_interior() -> void:
 	if active_interior_instance != null:
-		var local_ocean := active_interior_instance.find_child("LocalOceanHorizon", true, false)
-		if local_ocean != null and _atmosphere != null and _atmosphere.has_method("unregister_interior_horizon"):
-			_atmosphere.unregister_interior_horizon(local_ocean)
+		if _atmosphere != null:
+			_atmosphere.unregister_room(active_interior_instance)
+		# Leave the tree now, so its colliders never overlap the next place.
+		if active_interior_instance.is_inside_tree():
+			_interior_root.remove_child(active_interior_instance)
 		active_interior_instance.queue_free()
 		active_interior_instance = null
+	active_space = null
 	active_interior_id = ""
 	is_indoors = false
 
@@ -252,8 +387,7 @@ func _place_player(pos: Vector3, yaw_deg: float, indoor_mode: bool) -> void:
 	_player.global_position = pos
 	if _player.has_method("set_look_angles"):
 		_player.set_look_angles(deg_to_rad(yaw_deg), 0.0)
-	if _player is CharacterBody3D:
-		(_player as CharacterBody3D).velocity = Vector3.ZERO
+	_player.velocity = Vector3.ZERO
 
 
 func enter_exterior_orbit_preview(instant: bool = false) -> void:

@@ -3,12 +3,15 @@ extends Node
 
 ## Lighting description for one enclosed room, placed as a "RoomLighting" child
 ## of the room root. AtmosphereController drives it with the day/night blend.
+## In a room with several spaces, each "room_space" node has its own instead,
+## and it lights only that space.
 ##
 ## Lights that change with time of day carry `day_energy` and `night_energy`
 ## metadata. Lights without them keep their authored energy.
 
 const SKY_COLOR := Color(0.88, 0.95, 1.0)
 const LAMP_COLOR := Color(1.0, 0.75, 0.46)
+const SPACE_GROUP := &"room_space"
 
 @export var probe_centers: PackedVector3Array = []
 @export var probe_sizes: PackedVector3Array = []
@@ -26,6 +29,19 @@ const LAMP_COLOR := Color(1.0, 0.75, 0.46)
 var shells: Array[ShaderMaterial] = []
 var _glowing: Array = []
 var _lights: Array[Light3D] = []
+
+
+## The separately built spaces of a room, in tree order. A room without any is
+## one space.
+static func spaces_in(room: Node3D) -> Array[Node3D]:
+	var spaces: Array[Node3D] = []
+	if not room.is_in_group(SPACE_GROUP):
+		for node: Node3D in room.find_children("*", "Node3D", true, false):
+			if node.is_in_group(SPACE_GROUP):
+				spaces.append(node)
+	if spaces.is_empty():
+		spaces.append(room)
+	return spaces
 
 
 func collect() -> void:
