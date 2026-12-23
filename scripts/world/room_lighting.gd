@@ -13,8 +13,8 @@ const SKY_COLOR := Color(0.88, 0.95, 1.0)
 const LAMP_COLOR := Color(1.0, 0.75, 0.46)
 const SPACE_GROUP := &"room_space"
 
-@export var probe_centers: PackedVector3Array = []
-@export var probe_sizes: PackedVector3Array = []
+@export var probe_centers := PackedVector3Array()
+@export var probe_sizes := PackedVector3Array()
 @export var ambient_day: float = 0.38
 @export var ambient_night: float = 0.71
 ## Let the exterior sun shine in through window openings. The room then needs

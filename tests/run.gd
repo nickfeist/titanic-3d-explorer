@@ -38,6 +38,7 @@ func _run_all() -> void:
 	var route_save := "user://test_route_save_%s.json" % tag
 	root.get_node("GameState").save_path = route_save
 	if "core" in parts:
+		_test_exportable_lists()
 		_test_alignment_report_and_colliders()
 		_test_data_integrity()
 		_test_save_persistence_and_recovery()
@@ -472,6 +473,26 @@ func _test_walk(main_inst: Node) -> void:
 	Input.action_release("move_forward")
 	_assert(player_check.global_position.z < -96.2 and player_check.global_position.y > 13.5,
 		"Player walked physically up Forecastle stairs back to Bow (z=%.2f, y=%.2f)" % [player_check.global_position.z, player_check.global_position.y])
+
+
+func _test_exportable_lists() -> void:
+	## Godot 4.8 drops a scene's values from exported builds when a packed array is
+	## declared as `@export var x: PackedVector3Array = []`. Rooms then have no floor.
+	## Editor runs never show it, so look for the pattern. Use `:= PackedVector3Array()`.
+	var pattern := RegEx.create_from_string("(?m)^@export.*:\\s*Packed\\w+Array\\s*=\\s*\\[")
+	var bad: Array[String] = []
+	var folders: Array[String] = ["res://scripts"]
+	var seen := 0
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for sub in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(sub))
+		for file in DirAccess.get_files_at(folder):
+			if file.ends_with(".gd"):
+				seen += 1
+				if pattern.search(FileAccess.get_file_as_string(folder.path_join(file))) != null:
+					bad.append(file)
+	_assert(seen > 20 and bad.is_empty(), "Exported packed arrays survive a release build %s" % [bad])
 
 
 func _test_travel_and_ui(main_inst: Node) -> void:
