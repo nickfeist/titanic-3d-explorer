@@ -116,15 +116,14 @@ class Painter:
             jaw = face * smoothstep(eye - .036, eye - .052, z + .25 * (ax - .02).clip(0)) * smoothstep(eye - .150, eye - .118, z) * (1 - on)
             jaw *= 1 - .8 * np.exp(-((z - mid - .014) / .012) ** 2 - (ax / .030) ** 2) * 0
             c = mix(c, rgb(112, 92, 82), jaw * (.30 + .30 * noise(p, .0012, 31)))
-            arm = smoothstep(.20, .42, ax)
+            arm = smoothstep(.20, .50, ax)
             grime = dirt(p, (.10, .10, .13), 41, .42, .80) * (.26 + .24 * arm) + .10 * dirt(p, .012, 42, .50, .80)
             grime += .55 * np.exp(-((z - eye - .052 - .1 * x) / .008) ** 2) * dirt(p, .03, 43, .40, .6) * face
             grime += .45 * np.exp(-(((x - .044) / .013) ** 2 + ((z - eye + .040) / .016) ** 2)) * face
             palm = np.min([np.linalg.norm(p - w, axis=1) for w in m["wrists"]], 0)
             grime += .34 * smoothstep(.26, .02, palm)
             grime *= 1 - .75 * smoothstep(.022, .008, near) * face
-            streak = smoothstep(.55, .72, noise(p * (1, 1, .12), .006, 44)) * arm * .35
-            c = mix(c, COAL * 1.25, np.clip(grime - streak, 0, .62))
+            c = mix(c, COAL * 1.25, np.clip(grime, 0, .60))
             rough = rough + .10 * np.clip(grime, 0, 1)
             h = h + .0006 * smoothstep(.55, .72, fbm(p * (1, 1, .5), .035, 2, 46)) * arm * .5
         return c, rough, h, .85 * np.ones(len(p), np.float32)

@@ -366,8 +366,11 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
     high, low = {}, {}
     for k, p in parts.items():
         high[k] = cull(p, buried[k]) if buried[k].any() else p
+        if not high[k].faces:
+            del high[k]
+            continue
         low[k] = high[k].decimate(budgets[k])
-        if k == "skin":
+        if k == "skin" and high[k].triangles() < 60000:
             high[k] = high[k].subdivide(1)
     print("parts:", {k: (parts[k].triangles(), high[k].triangles(), p.triangles()) for k, p in low.items()}, f"{time.time() - started:.0f} s")
     unwrap(low, density, size)
@@ -423,3 +426,17 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
     json.dump(info, open(info_path, "w"), indent="\t", sort_keys=True)
     open(info_path, "a").write("\n")
     print(f"{name}: {total} triangles, {len(rig.order)} bones, {height:.3f} m, {os.path.getsize(path) // 1024} KB, {time.time() - started:.0f} s")
+
+
+def contact_shadow(size=128):
+    """A soft dark patch for the floor under a figure (a decal in scripts/world/people/person.gd)."""
+    a = (np.arange(size) + .5) / size * 2 - 1
+    r = np.hypot(*np.meshgrid(a, a))
+    px = np.zeros((size, size, 4), np.float32)
+    px[..., 3] = 1 - smoothstep(.22, 1.0, r)
+    img = bpy.data.images.new("contact_shadow", size, size, alpha=True, is_data=True)
+    img.alpha_mode = "CHANNEL_PACKED"
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = os.path.join(OUT, "contact_shadow.png")
+    img.file_format = "PNG"
+    img.save()

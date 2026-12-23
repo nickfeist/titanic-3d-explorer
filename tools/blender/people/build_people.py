@@ -20,6 +20,7 @@ CLIPS = dict(woman=("stand", "walk", "sit"), fireman=("stand", "walk", "work"))
 def main():
     words = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     names = [w for w in words if not w.startswith("-")] or ["woman", "fireman"]
+    finish.contact_shadow()
     for name in names:
         kind = name.replace("own_", "")
         if name == kind:

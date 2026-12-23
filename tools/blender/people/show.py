@@ -61,7 +61,10 @@ def main():
         bpy.context.scene.frame_set(int(float(t) * bpy.context.scene.render.fps) + 1)
         head = rig.matrix_world @ rig.pose.bones["head"].tail
         path = f"{out[:-4]}_{k}.png"
-        if more:
+        if more and more[0].startswith("hand"):
+            hand = rig.matrix_world @ rig.pose.bones[more[0]].head
+            preview.shoot(path, hand, 1.0, float(yaw), .25, (620, 760), 90)
+        elif more:
             preview.shoot(path, (head.x, head.y + .03, head.z - .03 - (.1 if more[0] == "far" else 0)), {"close": 1.2, "far": 2.0}[more[0]], float(yaw), 0, (620, 760), 90)
         else:
             preview.shoot(path, (0, .1, .88), 5, float(yaw), .3, (620, 760), 78)

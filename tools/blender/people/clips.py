@@ -164,7 +164,8 @@ class Rig:
         line = target - start
         dist = np.linalg.norm(line)
         reach = min(dist, (l1 + l2) * .9985)
-        self.short = max(self.short, dist - reach)
+        if dist - reach > self.short:
+            self.short, self.worst = dist - reach, (c, len(D))
         if hinge is not None:
             self.leg_short = max(self.leg_short, dist - reach)
         d = unit(line)
@@ -409,17 +410,22 @@ def work(rig, lady):
         shovel = np.stack([np.cross(f[:, 0], f[:, 1]), f[:, 0], f[:, 1]], 1) @ rot(y=float(roll))
         feet = {"l": rig.foot("l", -.145, .20, 12, 0), "r": rig.foot("r", .185, -.17, 30, -10 * ease(1.9, 2.7, t) * (1 - ease(3.0, 3.8, t)))}
         across, _, lift = shovel[:, 0], shovel[:, 1], shovel[:, 2]
-        low = grip + d * .38
-        hands = {}
-        ra, rp = unit(d * .75 - lift * .65), unit(-lift * .75 - d * .65)
-        hands["r"] = (rig.grip("r", grip, ra, rp), ra, rp)
-        la, lp = unit(across * .92 + d * .30), lift
-        hands["l"] = (rig.grip("l", low, la, lp), la, lp)
         lean, yaw = float(lean), float(yaw)
         turn = rot(-lean * .45, 0, yaw * .45)
         place = np.array([hips[0], rig.hip[1] + hips[1], base - hips[2]])
-        return rig.solve(place, turn, (-lean * .62, 0, yaw * .6), (lean * .10 - 2, 0, -yaw * .3), (lean * .16 - 5, 0, -yaw * .4), feet, hands,
-                         (62, 62, 38, 34), {"l": (0, 0, -6), "r": (0, 0, 4)}, (shovel, grip), {"l": (-1, -.15, -.75), "r": (.8, -1, .15)})
+        ra, rp = unit(d * .75 - lift * .65), unit(-lift * .75 - d * .65)
+        la, lp = unit(across * .92 + d * .30), lift
+        # Bring the shovel within reach of both arms, instead of stretching them.
+        for _ in range(12):
+            hands = {"r": (rig.grip("r", grip, ra, rp), ra, rp), "l": (rig.grip("l", grip + d * .36, la, lp, .088, .030), la, lp)}
+            rig.short = 0
+            D, P = rig.solve(place, turn, (-lean * .62, 0, yaw * .6), (lean * .10 - 2, 0, -yaw * .3), (lean * .16 - 5, 0, -yaw * .4), feet, hands,
+                             {"r": (58, 60, 36, 34), "l": (62, 66, 40, 40)}, {"l": (0, 0, -6), "r": (0, 0, 4)}, (shovel, grip), {"l": (-1, -.15, -.75), "r": (.8, -1, .15)})
+            miss = sum(P["hand_" + s] - hands[s][0] for s in "lr")
+            if np.linalg.norm(miss) < .0015:
+                break
+            grip = grip + miss
+        return D, P
     return length, at, 0.0
 
 
@@ -431,7 +437,12 @@ def sample(rig, name, lady, fps=30):
     length, at, speed = CLIPS[name](rig, lady)
     count = round(length * fps)
     rig.short = 0
-    frames = [at(k / count * length) for k in range(count)]
+    frames = []
+    for k in range(count):
+        before = rig.short
+        frames.append(at(k / count * length))
+        if rig.short > max(before, .005):
+            print(f"  {name} at {k / fps:.2f} s: {rig.worst[0]} is {rig.short * 1000:.0f} mm short")
     print(f"{name}: {count} frames, limbs short of their targets by {rig.short * 1000:.1f} mm at most")
     if rig.skirt is not None:
         rings = np.array([rig.hang_skirt(D, P) for D, P in frames])   # frame, ring, bone, xyz

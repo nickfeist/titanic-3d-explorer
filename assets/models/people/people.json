@@ -1,0 +1,100 @@
+{
+	"fireman": {
+		"bones": 54,
+		"clips": {
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.1,
+				"speed": 1.16
+			},
+			"work": {
+				"seconds": 4.4,
+				"speed": 0.0
+			}
+		},
+		"height": 1.787,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 20272,
+			"LOD1": 6246,
+			"LOD2": 1593,
+			"Tool": 580
+		}
+	},
+	"own_fireman": {
+		"bones": 24,
+		"clips": {
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.1,
+				"speed": 1.16
+			},
+			"work": {
+				"seconds": 4.4,
+				"speed": 0.0
+			}
+		},
+		"height": 1.808,
+		"texture": 1024,
+		"triangles": {
+			"LOD0": 20334,
+			"LOD1": 6229,
+			"LOD2": 1589,
+			"Tool": 580
+		}
+	},
+	"own_woman": {
+		"bones": 47,
+		"clips": {
+			"sit": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.1,
+				"speed": 0.92
+			}
+		},
+		"height": 1.767,
+		"texture": 1024,
+		"triangles": {
+			"LOD0": 23136,
+			"LOD1": 6029,
+			"LOD2": 1541
+		}
+	},
+	"woman": {
+		"bones": 77,
+		"clips": {
+			"sit": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.1,
+				"speed": 0.92
+			}
+		},
+		"height": 1.83,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 23080,
+			"LOD1": 6038,
+			"LOD2": 1543
+		}
+	}
+}

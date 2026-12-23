@@ -15,8 +15,8 @@ def tights_mask(m):
     return m["helper-tights"]
 
 
-def make():
-    b = mpfb_body.load(MACRO, DETAILS)
+def make(b=None):
+    b = b or mpfb_body.load(MACRO, DETAILS)
     whole, m, j = b.whole, b.masks, b.joints
     skin = whole.subset("skin", m["body"])
     tights = whole.subset("tights", m["helper-tights"])

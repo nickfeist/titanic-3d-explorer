@@ -12,8 +12,8 @@ DETAILS = {"head-rectangular": .25, "nose-hump-incr": .30, "nose-width2-incr": .
            "l-eye-height2-decr": .30, "r-eye-height2-decr": .30, "l-cheek-volume-decr": .25, "r-cheek-volume-decr": .25}
 
 
-def make():
-    b = mpfb_body.load(MACRO, DETAILS)
+def make(b=None):
+    b = b or mpfb_body.load(MACRO, DETAILS)
     whole, m, j = b.whole, b.masks, b.joints
     skin = whole.subset("skin", m["body"])
     tights = whole.subset("tights", m["helper-tights"])
