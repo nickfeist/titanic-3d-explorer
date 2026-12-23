@@ -55,8 +55,14 @@ func travel_to_location(zone_id: String, play_door_sfx: bool = false, instant: b
 		if sp.is_empty() or not ResourceLoader.exists(sp):
 			transfer_failed.emit("Could not load interior scene for %s." % str(loc.get("name", zone_id)))
 			return false
-		packed_scene = ResourceLoader.load(sp) as PackedScene
+		is_transferring = true
+		if _player != null and _player.has_method("set_controls_locked"):
+			_player.set_controls_locked(true)
+		packed_scene = await _load_room(sp, instant)
+		is_transferring = false
 		if packed_scene == null:
+			if _player != null and _player.has_method("set_controls_locked"):
+				_player.set_controls_locked(false)
 			transfer_failed.emit("Failed to instantiate interior %s. Click to retry." % str(loc.get("name", zone_id)))
 			return false
 
@@ -107,16 +113,28 @@ func travel_to_location(zone_id: String, play_door_sfx: bool = false, instant: b
 	return true
 
 
+func _load_room(path: String, instant: bool) -> PackedScene:
+	## Load off the main thread before fading, so the picture never freezes on black.
+	if instant or ResourceLoader.has_cached(path):
+		return ResourceLoader.load(path) as PackedScene
+	if ResourceLoader.load_threaded_request(path) != OK:
+		return null
+	while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		await get_tree().process_frame
+	return ResourceLoader.load_threaded_get(path) as PackedScene
+
+
 func exit_current_interior(play_door_sfx: bool = true, instant: bool = false) -> bool:
 	if not is_indoors or active_interior_id.is_empty():
 		return false
 	var loc := FactDatabase.get_location(active_interior_id)
 	var ret_pos := FactDatabase.vec3_from_array(loc.get("exit_return_position", [4.2, 17.88, -52.0]))
 	var ret_yaw := float(loc.get("exit_return_yaw_deg", -90.0))
-	return await travel_to_exterior_point("boat_deck", ret_pos, ret_yaw, play_door_sfx, instant)
+	var zone := str(loc.get("exit_return_zone", "boat_deck"))
+	return await travel_to_exterior_point(zone, ret_pos, ret_yaw, play_door_sfx, instant)
 
 
-func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: float, play_door_sfx: bool = false, instant: bool = false) -> bool:
+func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: float, play_door_sfx: bool = false, instant: bool = false, sfx_key: String = "door_wood", caption: String = "") -> bool:
 	if is_transferring:
 		return false
 	is_transferring = true
@@ -125,7 +143,7 @@ func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: floa
 	if _player != null and _player.has_method("set_controls_locked"):
 		_player.set_controls_locked(true)
 	if play_door_sfx:
-		AudioManager.play_sfx("door_wood", -4.0)
+		AudioManager.play_sfx(sfx_key if not sfx_key.is_empty() else "door_wood", -4.0)
 
 	var do_fade := not instant and not GameState.is_reduced_motion()
 	if do_fade:
@@ -135,13 +153,16 @@ func travel_to_exterior_point(zone_id: String, world_pos: Vector3, yaw_deg: floa
 	_set_exterior_active(true)
 	_place_player(world_pos, yaw_deg, false)
 	GameState.set_zone(zone_id)
-	AudioManager.set_environment_profile("bridge_sheltered" if zone_id == "bridge" else "exterior")
+	AudioManager.set_environment_profile(_exterior_audio_profile(zone_id))
 
 	if do_fade:
 		await _fade_to(0.0, FADE_DURATION)
 
 	if _player != null and _player.has_method("set_controls_locked"):
 		_player.set_controls_locked(false)
+
+	if not caption.is_empty():
+		GameState.post_caption(caption, 3.8)
 
 	is_transferring = false
 	active_anchors_changed.emit()
@@ -160,6 +181,9 @@ func _activate_interior(zone_id: String, loc: Dictionary, packed_scene: PackedSc
 	if _interior_root != null:
 		_interior_root.add_child(inst)
 	MaterialEnhancer.enhance_interior_or_prop(inst)
+	for view in inst.find_children("*", "DeckView", true, false):
+		if _ship_root != null:
+			view.borrow_finishes(_ship_root)
 	_apply_render_layer_recursive(inst, 2)
 	_set_exterior_active(false)
 
@@ -184,8 +208,18 @@ func _activate_exterior(zone_id: String, loc: Dictionary) -> bool:
 	var yaw := float(loc.get("spawn_yaw_deg", 18.0))
 	_place_player(spawn, yaw, false)
 	GameState.set_zone(zone_id)
-	AudioManager.set_environment_profile("bridge_sheltered" if zone_id == "bridge" else "exterior")
+	AudioManager.set_environment_profile(_exterior_audio_profile(zone_id))
 	return true
+
+
+func _exterior_audio_profile(zone_id: String) -> String:
+	match zone_id:
+		"bridge":
+			return "bridge_sheltered"
+		"crows_nest":
+			return "crows_nest_exposed"
+		_:
+			return "exterior"
 
 
 func _unload_interior() -> void:

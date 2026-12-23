@@ -1,0 +1,197 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/interiors/grand_staircase.glb" id="1_glb"]
+[ext_resource type="Script" path="res://scripts/world/ocean_surface.gd" id="2_ocean"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="3_door"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="4_hotspot"]
+[ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="5_light"]
+[ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="6_col"]
+[ext_resource type="Script" path="res://scripts/world/ship_clock.gd" id="7_clock"]
+[ext_resource type="Texture2D" path="res://assets/textures/grand_staircase_light.png" id="8_map"]
+[ext_resource type="PackedScene" path="res://assets/models/interiors/staircase_deck_view.glb" id="9_view"]
+[ext_resource type="Script" path="res://scripts/world/deck_view.gd" id="10_view"]
+
+[sub_resource type="StandardMaterial3D" id="Blued"]
+albedo_color = Color(0.02, 0.02, 0.03, 1)
+metallic = 0.4
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="HourHand"]
+material = SubResource("Blued")
+size = Vector3(0.013, 0.12, 0.003)
+
+[sub_resource type="BoxMesh" id="MinuteHand"]
+material = SubResource("Blued")
+size = Vector3(0.008, 0.17, 0.003)
+
+[node name="GrandStaircase" type="Node3D"]
+
+[node name="RoomLighting" type="Node" parent="."]
+script = ExtResource("5_light")
+probe_centers = PackedVector3Array(0, 4.6, 0, 0, 1.45, 3.1)
+probe_sizes = PackedVector3Array(10.8, 6.4, 8.1, 10.8, 2.7, 8.0)
+ambient_day = 0.5
+ambient_night = 0.35
+live_sun = true
+sun_day = 2.1
+transfer = ExtResource("8_map")
+glow = {
+"Dome_Glass": Vector2(1.15, 0.42),
+"Lamp_Crystal": Vector2(0.9, 2.6),
+"Lamp_Flame": Vector2(1.6, 3.4)
+}
+
+[node name="GrandStaircaseMesh" parent="." instance=ExtResource("1_glb")]
+
+[node name="DeckView" type="Node3D" parent="."]
+script = ExtResource("10_view")
+room_origin = Vector3(0, 14.89, -45.53)
+
+[node name="Deck" parent="DeckView" instance=ExtResource("9_view")]
+
+[node name="InteriorColliders" type="StaticBody3D" parent="."]
+script = ExtResource("6_col")
+boxes = PackedVector3Array(0, -0.1, 3.05, 11, 0.2, 8.1, -4.425, -0.1, -2.55, 2.15, 0.2, 3.1, -4.425, 2.73, -2.55, 2.15, 0.3, 3.1, -3.725, 2.73, 0.3, 3.55, 0.3, 2.6, 4.425, -0.1, -2.55, 2.15, 0.2, 3.1, 4.425, 2.73, -2.55, 2.15, 0.3, 3.1, 3.725, 2.73, 0.3, 3.55, 0.3, 2.6, 0, 2.73, 2.825, 11, 0.3, 2.45, 0, 1.764, -3.3, 6.7, 0.2, 1.6, -5.465, 1.19, 1.5, 0.27, 2.78, 11.2, -5.465, 4.09, 0, 0.27, 3.02, 8.2, -1.9, 0.675, 0.175, 0.18, 1.35, 1.15, -1.9, 1, -0.7, 0.18, 2, 0.6, -1.9, 1.44, -1.75, 0.18, 2.88, 1.5, -1.9, 3.33, -1.375, 0.18, 1.3, 0.75, -1.9, 2.514, -2.175, 0.18, 1.3, 0.85, -1.99, 3.28, 0.31, 0.16, 1.4, 2.82, -3.41, 3.28, -2.45, 0.16, 1.4, 3.1, -3.41, 0.55, -2.45, 0.16, 1.1, 3.1, -2.675, 0.8, -0.91, 1.55, 1.6, 0.22, -3.47, 4.13, -1, 0.34, 2.5, 0.34, -3.47, 4.13, 2.55, 0.34, 2.5, 0.34, -3.47, 1.25, -1, 0.34, 2.5, 0.34, -2.15, 1.25, 1.72, 0.34, 2.5, 0.34, -2.15, 1.25, 5.24, 0.34, 2.5, 0.34, -5.03, 0.55, 2.35, 0.74, 1.1, 1.54, -4.75, 0.8, 6.45, 0.4, 1.6, 0.4, -4.85, 0.8, 0.75, 0.4, 1.6, 0.4, 5.465, 1.19, 1.5, 0.27, 2.78, 11.2, 5.465, 4.09, 0, 0.27, 3.02, 8.2, 1.9, 0.675, 0.175, 0.18, 1.35, 1.15, 1.9, 1, -0.7, 0.18, 2, 0.6, 1.9, 1.44, -1.75, 0.18, 2.88, 1.5, 1.9, 3.33, -1.375, 0.18, 1.3, 0.75, 1.9, 2.514, -2.175, 0.18, 1.3, 0.85, 1.99, 3.28, 0.31, 0.16, 1.4, 2.82, 3.41, 3.28, -2.45, 0.16, 1.4, 3.1, 3.41, 0.55, -2.45, 0.16, 1.1, 3.1, 2.675, 0.8, -0.91, 1.55, 1.6, 0.22, 3.47, 4.13, -1, 0.34, 2.5, 0.34, 3.47, 4.13, 2.55, 0.34, 2.5, 0.34, 3.47, 1.25, -1, 0.34, 2.5, 0.34, 2.15, 1.25, 1.72, 0.34, 2.5, 0.34, 2.15, 1.25, 5.24, 0.34, 2.5, 0.34, 5.03, 0.55, 2.35, 0.74, 1.1, 1.54, 4.75, 0.8, 6.45, 0.4, 1.6, 0.4, 4.85, 0.8, 0.75, 0.4, 1.6, 0.4, 0, 2.7, -4.09, 11, 5.8, 0.22, 0, 4.09, 4.065, 11, 3.02, 0.27, 0, 1.34, 7.09, 11, 3.08, 0.22, 0, 3.364, -3.9, 2.56, 3, 0.2, 0, 3.28, 1.64, 4.14, 1.4, 0.16, 0, 0.7, 0.52, 0.32, 1.4, 0.32, 0, 0.6926, 0.12, 0.12, 1.385, 0.48, 0, 0.8416, -0.36, 0.12, 1.683, 0.48, 0, 0.9907, -0.84, 0.12, 1.981, 0.48, 0, 1.14, -1.32, 0.12, 2.28, 0.48, 0, 1.289, -1.8, 0.12, 2.578, 0.48, 0, 1.438, -2.28, 0.12, 2.876, 0.48, 0, 2.464, -2.51, 0.2, 1.2, 0.22, -3.39, 2.2, -2.95, 0.1, 0.76, 2.1, 3.39, 2.2, -2.95, 0.1, 0.76, 2.1)
+ramps = PackedVector3Array(-2.4, 0, 0.8, 2.4, 0, 0.8, 2.4, 0.5082, -0.1, -2.4, 0.5082, -0.1, -1.85, 0, 0.8, 1.85, 0, 0.8, 1.85, 1.864, -2.5, -1.85, 1.864, -2.5, -3.35, 1.864, -2.8, -1.95, 1.864, -2.8, -1.95, 2.88, -1, -3.35, 2.88, -1, 1.95, 1.864, -2.8, 3.35, 1.864, -2.8, 3.35, 2.88, -1, 1.95, 2.88, -1)
+surface = "marble"
+
+[node name="InteriorLights" type="Node3D" parent="."]
+
+[node name="DomeLight" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0, 6.2, 0)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 1.6
+light_size = 0.3
+light_cull_mask = 2
+omni_range = 9
+metadata/day_energy = 0.4
+metadata/night_energy = 1.6
+
+[node name="CherubTorch" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0, 2.42, 0.52)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 0.7
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.49
+metadata/night_energy = 0.7
+
+[node name="FoyerStarboard" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(3.2, 2.35, 3.4)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.8
+light_size = 0.12
+light_cull_mask = 2
+omni_range = 6
+metadata/day_energy = 0.4
+metadata/night_energy = 0.8
+
+[node name="FoyerPort" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-3.2, 2.35, 3.4)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.8
+light_size = 0.12
+light_cull_mask = 2
+omni_range = 6
+metadata/day_energy = 0.4
+metadata/night_energy = 0.8
+
+[node name="DeckPostStarboard" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(13.41, 5.07, 9.53)
+light_color = Color(1, 0.686, 0.408, 1)
+light_energy = 1.6
+light_cull_mask = 2
+omni_range = 7.2
+omni_attenuation = 1.65
+metadata/day_energy = 0.0
+metadata/night_energy = 1.6
+
+[node name="DeckPostPort" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-13.41, 5.07, 9.53)
+light_color = Color(1, 0.686, 0.408, 1)
+light_energy = 1.6
+light_cull_mask = 2
+omni_range = 7.2
+omni_attenuation = 1.65
+metadata/day_energy = 0.0
+metadata/night_energy = 1.6
+
+[node name="DeckBulkheadStarboard" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(7.02, 5.03, -9.67)
+light_color = Color(1, 0.686, 0.408, 1)
+light_energy = 0.47
+light_cull_mask = 2
+omni_range = 5.1
+omni_attenuation = 1.65
+metadata/day_energy = 0.0
+metadata/night_energy = 0.47
+
+[node name="DeckBulkheadPort" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-7.02, 5.03, -9.67)
+light_color = Color(1, 0.686, 0.408, 1)
+light_energy = 0.47
+light_cull_mask = 2
+omni_range = 5.1
+omni_attenuation = 1.65
+metadata/day_energy = 0.0
+metadata/night_energy = 0.47
+
+[node name="ShipClock" type="Node3D" parent="."]
+position = Vector3(0, 3.7935, -3.872)
+script = ExtResource("7_clock")
+hour_hand = NodePath("Hour")
+minute_hand = NodePath("Minute")
+
+[node name="Hour" type="Node3D" parent="ShipClock"]
+
+[node name="Hand" type="MeshInstance3D" parent="ShipClock/Hour"]
+position = Vector3(0, 0.045, 0)
+mesh = SubResource("HourHand")
+
+[node name="Minute" type="Node3D" parent="ShipClock"]
+position = Vector3(0, 0, 0.005)
+
+[node name="Hand" type="MeshInstance3D" parent="ShipClock/Minute"]
+position = Vector3(0, 0.065, 0)
+mesh = SubResource("MinuteHand")
+
+[node name="LocalOceanHorizon" type="MeshInstance3D" parent="."]
+position = Vector3(0, -14.89, 0)
+layers = 2
+script = ExtResource("2_ocean")
+plane_size = Vector2(1400, 1400)
+subdivisions = 96
+wake_enabled = false
+
+[node name="StaircaseExitDoor" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 5.275, 2.88, -0.45)
+script = ExtResource("3_door")
+portal_id = "grand_staircase_exit_door"
+destination_zone = "boat_deck"
+is_exit_door = true
+plaque_text = "BOAT DECK"
+plaque_offset = Vector3(0, 2.275, 0.002)
+prompt_title = "Boat Deck (Starboard)"
+prompt_action = "Exit to Boat Deck"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2
+
+[node name="StaircaseClockHotspot" type="Node3D" parent="."]
+position = Vector3(0, 3.4135, -3.72)
+script = ExtResource("4_hotspot")
+fact_id = "staircase_clock"
+anchor_id = "staircase_clock_panel"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="StaircaseClockHotspot"]
+position = Vector3(0, 0.1, 0.35)
+
+[node name="FocusTarget" type="Marker3D" parent="StaircaseClockHotspot"]
+position = Vector3(0, 0.3, -0.1)
+
+[node name="CameraPose" type="Marker3D" parent="StaircaseClockHotspot"]
+position = Vector3(0.55, 0.35, 2.1)

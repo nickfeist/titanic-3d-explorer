@@ -16,6 +16,7 @@ All third-party 3D models, historical source texts, archival media, and audio as
   - `structure.glb`: `12e10ce808d520670afa1ce23d944e878538723c9890d2b37f53e8968d10d310`
   - `bridge.glb`: `84b604e2b0f51ebb1bac415c64b1a54f286f46bd63eedc4d9ae0381ac2cde572`
   - `lifeboats.glb`: `710e4df991574049d74aaab6302cab22a80a11d83c9d538b58e364cb10966`
+  - `grandStaircase.glb` (entrance house and dome only): `919381a0d8f0b2c4e39dfcf78ead7874a5650df88c31e472ba04f5116f298a06`
   - `deckhouses.glb`: `a698272571e5da80349c0d3142c3a715b2fdac7eed867fbf266473e17615662b`
 - **Modifications**: Decompressed via Blender 5.3.1, rotated `+90°` around `+Z` and translated `-10.54 m` vertically to align with canonical Godot ship coordinates (`-Z` bow, `+X` starboard, `Y = 0` load waterline), joined into semantic mesh groups to minimize draw calls, lightly decimated dense lifeboat/fitting geometry, excluded concealed officers' interior clutter, and exported uncompressed to `assets/models/exterior/titanic_exterior.glb` via `tools/blender/align_exterior_model.py`.
 
@@ -43,6 +44,12 @@ All third-party 3D models, historical source texts, archival media, and audio as
 
 ---
 
+- `assets/media/archival/staircase_clock_plate.svg`: original drawing for this project, after 1911 photographs of *Olympic*'s staircase. No photograph is bundled.
+- `assets/media/archival/cafe_parisien_plate.svg`: original drawing for this project, after Robert Welch's 1912 photograph of the café (National Museums NI H1733, public domain on Wikimedia Commons). The photograph is not bundled.
+- `assets/media/blueprints/staircase_section.svg` and `cafe_parisien_plan.svg`: original schematic diagrams of the reconstruction. Not to scale.
+
+---
+
 ## Audio Assets
 
 - All Milestone 1 audio files in `assets/audio/` (`ocean_wind_loop.wav`, `marconi_room_tone.wav`, `bridge_room_tone.wav`, `footstep_teak_*.wav`, `footstep_steel_*.wav`, `footstep_carpet_*.wav`, `telegraph_bell.wav`, `telegraph_reply.wav`, `door_wood_open.wav`, `ui_chime.wav`, `ui_click.wav`) are deterministically synthesized via `tools/audio/generate_sfx.py` (original project work, zero external licensing restrictions).
@@ -56,3 +63,7 @@ All third-party 3D models, historical source texts, archival media, and audio as
 ## Milestone 1.5
 
 The door assemblies, lamps, compass, telegraph scales, tackle and canvas are original procedural reconstructions built with Blender 5.3.1. The raised lettering uses Blender’s built-in font converted to mesh. The project generates the 2K roughness and weave maps with seed 1912 in `build_finishes.py`. The room irradiance and deck contact maps are generated from the project models by `bake_room.py` and `bake_deck_ao.py`. The exterior bake includes the credited KantLex model. The gallery contains in-engine captures using the sky and timber credited above.
+
+## Milestone 2B
+
+The Grand Staircase and Café Parisien interiors, their furniture, carvings, ironwork, clock, wicker and ivy are original procedural reconstructions built with Blender 5.3.1 in `build_grand_staircase.py` and `build_cafe_parisien.py`. The same scripts generate `staircase_floor.png`, `wicker_albedo.png`, `wicker_normal.png` and the two `*_light.png` maps. The oak and floorboards reuse the credited Dark Wood texture. The entrance house and dome on the Boat Deck come from the credited KantLex model. `generate_sfx.py` synthesises the two room tones and the marble footsteps.

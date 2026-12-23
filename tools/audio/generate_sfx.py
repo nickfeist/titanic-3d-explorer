@@ -160,6 +160,29 @@ def gen_ui_chime():
     write_wav("ui_chime.wav", out)
 
 
+def gen_ladder_climb():
+    rng = random.Random(19120414)
+    dur = 0.72
+    n = int(dur * SR)
+    raw = [rng.uniform(-1.0, 1.0) for _ in range(n)]
+    clang = lowpass_onepole(raw, 2100.0)
+    out = [0.0] * n
+    # Three metallic boot-on-rung steps resonating inside the hollow steel foremast
+    for step_idx, start_s in enumerate((0.04, 0.24, 0.44)):
+        s0 = int(start_s * SR)
+        base_hz = 290.0 + step_idx * 18.0
+        for i in range(s0, min(n, s0 + int(0.24 * SR))):
+            t = (i - s0) / SR
+            env = min(1.0, t / 0.003) * math.exp(-t / 0.055)
+            ring = (
+                0.55 * math.sin(2.0 * math.pi * base_hz * t)
+                + 0.35 * math.sin(2.0 * math.pi * (base_hz * 2.41) * t) * math.exp(-t / 0.03)
+                + 0.20 * math.sin(2.0 * math.pi * (base_hz * 3.87) * t) * math.exp(-t / 0.02)
+            )
+            out[i] += (0.52 * ring + 0.48 * clang[i]) * env * 0.45
+    write_wav("ladder_climb.wav", out)
+
+
 def gen_ui_click():
     n = int(0.06 * SR)
     out = []
@@ -174,6 +197,10 @@ def main():
     gen_ocean_wind()
     gen_room_tone("bridge_room_tone.wav", seed=101, hum_hz=48.0, brightness_hz=320.0, amp=0.22)
     gen_room_tone("marconi_room_tone.wav", seed=202, hum_hz=120.0, brightness_hz=580.0, amp=0.30)
+    gen_room_tone("grand_staircase_tone.wav", seed=303, hum_hz=42.0, brightness_hz=240.0, amp=0.24)
+    gen_room_tone("cafe_parisien_tone.wav", seed=404, hum_hz=54.0, brightness_hz=760.0, amp=0.20)
+    gen_footstep("footstep_marble_1.wav", seed=41, freq_hz=410.0, decay_s=0.019, metallic=False)
+    gen_footstep("footstep_marble_2.wav", seed=42, freq_hz=448.0, decay_s=0.017, metallic=False)
     gen_footstep("footstep_teak_1.wav", seed=11, freq_hz=155.0, decay_s=0.032, metallic=False)
     gen_footstep("footstep_teak_2.wav", seed=12, freq_hz=172.0, decay_s=0.028, metallic=False)
     gen_footstep("footstep_steel_1.wav", seed=21, freq_hz=260.0, decay_s=0.038, metallic=True)
@@ -183,6 +210,7 @@ def main():
     gen_brass_bell("telegraph_bell.wav", base_hz=1080.0, double_strike=True)
     gen_brass_bell("telegraph_reply.wav", base_hz=860.0, double_strike=False)
     gen_door_wood()
+    gen_ladder_climb()
     gen_ui_chime()
     gen_ui_click()
 

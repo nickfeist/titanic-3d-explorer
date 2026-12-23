@@ -41,6 +41,46 @@
       "year": 1912,
       "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php",
       "reference": "Day 2 Testimony — Marconi Room Operation, 5 kW Spark-Gap Set & Ice Warnings"
+    },
+    {
+      "id": "et_clock_debate",
+      "title": "“Honor and Glory Clock Not Installed?”",
+      "author": "Encyclopedia Titanica community discussion",
+      "year": null,
+      "url": "https://encyclopedia-titanica.org/community/threads/honor-and-glory-clock-not-installed.59948",
+      "reference": "Secondary discussion of the recollection attributed to the carver, Charles Wilson"
+    },
+    {
+      "id": "olympic_staircase_1911",
+      "title": "Olympic's 1st Class Grand Staircase, Boat Deck Level",
+      "author": "William H. Rau, 1911 (Wikimedia Commons)",
+      "year": 1911,
+      "url": "https://commons.wikimedia.org/wiki/Category:Grand_staircase_of_the_Olympic_(ship,_1911)",
+      "reference": "Photographs of the sister ship Olympic, not Titanic"
+    },
+    {
+      "id": "bot_inq_accommodation",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Decks and Accommodation",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php",
+      "reference": "Places the first-class restaurant and its pantry aft on B deck. It does not name the café"
+    },
+    {
+      "id": "titanicpages_cafe",
+      "title": "Café Parisien",
+      "author": "Titanic Pages",
+      "year": null,
+      "url": "https://www.titanicpages.com/cafeparisien",
+      "reference": "Secondary account that quotes the 1912 Shipbuilder description"
+    },
+    {
+      "id": "welch_cafe_1912",
+      "title": "Titanic café Parisien",
+      "author": "Robert Welch, 1912 (National Museums NI H1733, via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:Titanic_cafe_parisien.jpg",
+      "reference": "Photograph of the room aboard Titanic"
     }
   ]
 }

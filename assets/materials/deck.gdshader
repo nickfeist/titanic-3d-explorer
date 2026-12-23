@@ -2,10 +2,12 @@ shader_type spatial;
 
 uniform sampler2D timber : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D contact : filter_linear_mipmap, repeat_disable;
+// Added when a copy of the deck is drawn in a room's own coordinates.
+instance uniform vec3 ship_origin = vec3(0.0);
 varying vec3 ship_pos;
 
 void vertex() {
-	ship_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	ship_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin;
 }
 
 float hash(vec2 p) {

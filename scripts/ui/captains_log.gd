@@ -61,7 +61,12 @@ func _build_ui() -> void:
 	var filters := HBoxContainer.new()
 	filters.add_theme_constant_override("separation", 10)
 	vb.add_child(filters)
-	for pair in [["all", "All Zones"], ["bridge", "Bridge"], ["boat_deck", "Boat Deck"], ["marconi_room", "Marconi Room"]]:
+	var choices := [["all", "All Zones"]]
+	for loc in FactDatabase.get_all_locations():
+		var id := str(loc.get("id", ""))
+		if not FactDatabase.get_facts_by_zone(id).is_empty():
+			choices.append([id, str(loc.get("map_label", loc.get("name", id)))])
+	for pair in choices:
 		var b := Button.new()
 		b.text = pair[1]
 		EdwardianTheme.style_button(b, pair[0] == "all")

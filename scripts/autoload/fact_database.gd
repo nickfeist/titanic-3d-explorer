@@ -203,6 +203,11 @@ func validate_all() -> Array[String]:
 			var sp := str(loc.get("scene_path", ""))
 			if sp.is_empty() or not ResourceLoader.exists(sp):
 				errors.append("Interior location '%s' has missing scene_path '%s'" % [lid, sp])
+			var back := str(loc.get("exit_return_zone", ""))
+			if str(get_location(back).get("zone_type", "")) != "exterior":
+				errors.append("Interior location '%s' needs an exterior exit_return_zone, got '%s'" % [lid, back])
+		if str(loc.get("map_label", "")).is_empty():
+			errors.append("Location '%s' has no map_label" % lid)
 
 	for rid in routes_by_id.keys():
 		var route: Dictionary = routes_by_id[rid]

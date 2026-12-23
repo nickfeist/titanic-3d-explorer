@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/exterior/titanic_exterior.glb" id="1_ext"]
 [ext_resource type="Script" path="res://scripts/world/deck_collider_builder.gd" id="2_col"]
@@ -8,14 +8,28 @@
 [ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="6_hotspot"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="7_door"]
 [ext_resource type="PackedScene" path="res://assets/models/props/boat_deck_details.glb" id="8_details"]
-
 [ext_resource type="PackedScene" path="res://assets/models/props/ship_detail.glb" id="9_trim"]
 
 [sub_resource type="BoxShape3D" id="BoxShape_bridge_zone"]
-size = Vector3(23.0, 4.0, 4.6)
+size = Vector3(23.0, 3.4, 4.6)
 
 [sub_resource type="BoxShape3D" id="BoxShape_boat_zone"]
-size = Vector3(28.0, 4.5, 29.0)
+size = Vector3(28.5, 3.6, 148.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_prom_enclosed"]
+size = Vector3(28.5, 2.7, 58.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_prom_open"]
+size = Vector3(28.5, 2.7, 107.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_bow_zone"]
+size = Vector3(23.0, 9.0, 54.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape_crows_nest_zone"]
+size = Vector3(3.4, 3.2, 3.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape_stern_zone"]
+size = Vector3(27.5, 10.0, 48.0)
 
 [node name="ShipRoot" type="Node3D"]
 
@@ -42,13 +56,58 @@ audio_profile = "bridge_sheltered"
 shape = SubResource("BoxShape_bridge_zone")
 
 [node name="BoatDeckZoneArea" type="Area3D" parent="ZoneTrackers"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.4, -57.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.4, 2.0)
 script = ExtResource("3_zone")
 zone_id = "boat_deck"
 audio_profile = "exterior"
 
 [node name="BoatDeckZoneShape" type="CollisionShape3D" parent="ZoneTrackers/BoatDeckZoneArea"]
 shape = SubResource("BoxShape_boat_zone")
+
+[node name="PromenadeEnclosedZoneArea" type="Area3D" parent="ZoneTrackers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.2, -48.5)
+script = ExtResource("3_zone")
+zone_id = "promenade"
+audio_profile = "promenade_enclosed"
+
+[node name="PromenadeEnclosedShape" type="CollisionShape3D" parent="ZoneTrackers/PromenadeEnclosedZoneArea"]
+shape = SubResource("BoxShape_prom_enclosed")
+
+[node name="PromenadeOpenZoneArea" type="Area3D" parent="ZoneTrackers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.2, 33.5)
+script = ExtResource("3_zone")
+zone_id = "promenade"
+audio_profile = "exterior"
+
+[node name="PromenadeOpenShape" type="CollisionShape3D" parent="ZoneTrackers/PromenadeOpenZoneArea"]
+shape = SubResource("BoxShape_prom_open")
+
+[node name="BowZoneArea" type="Area3D" parent="ZoneTrackers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.5, -107.0)
+script = ExtResource("3_zone")
+zone_id = "bow"
+audio_profile = "exterior"
+
+[node name="BowZoneShape" type="CollisionShape3D" parent="ZoneTrackers/BowZoneArea"]
+shape = SubResource("BoxShape_bow_zone")
+
+[node name="CrowsNestZoneArea" type="Area3D" parent="ZoneTrackers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 28.8, -89.9)
+script = ExtResource("3_zone")
+zone_id = "crows_nest"
+audio_profile = "crows_nest_exposed"
+
+[node name="CrowsNestZoneShape" type="CollisionShape3D" parent="ZoneTrackers/CrowsNestZoneArea"]
+shape = SubResource("BoxShape_crows_nest_zone")
+
+[node name="SternZoneArea" type="Area3D" parent="ZoneTrackers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.8, 111.0)
+script = ExtResource("3_zone")
+zone_id = "stern"
+audio_profile = "exterior"
+
+[node name="SternZoneShape" type="CollisionShape3D" parent="ZoneTrackers/SternZoneArea"]
+shape = SubResource("BoxShape_stern_zone")
 
 [node name="OpenBridgeAssembly" type="Node3D" parent="."]
 
@@ -106,6 +165,178 @@ plaque_text = "M A R C O N I"
 prompt_title = "Marconi Wireless Room"
 prompt_action = "Enter Marconi Room"
 interaction_radius = 5.0
+interior_target = false
+render_layer = 1
+
+[node name="GrandStaircaseDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.577, 17.782, -45.98)
+script = ExtResource("7_door")
+portal_id = "grand_staircase_boat_deck_door"
+destination_zone = "grand_staircase"
+plaque_text = "FIRST CLASS"
+prompt_title = "Grand Staircase"
+prompt_question = "Enter the first-class entrance hall"
+prompt_action = "Enter Grand Staircase"
+interaction_radius = 5.0
+render_layer = 1
+
+[node name="CafeParisienDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.007, 14.783, 18.26)
+script = ExtResource("7_door")
+portal_id = "cafe_parisien_a_deck_door"
+destination_zone = "cafe_parisien"
+plaque_text = "CAFÉ PARISIEN"
+prompt_title = "Café Parisien, B-Deck"
+prompt_question = "Shortcut: aft first-class staircase, down 1 deck"
+prompt_action = "Go down to the café"
+interaction_radius = 5.0
+render_layer = 1
+
+[node name="ForemastClimbPortal" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.64, 11.40, -90.5)
+script = ExtResource("7_door")
+portal_id = "foremast_ladder_up"
+destination_zone = "crows_nest"
+is_exterior_shortcut = true
+target_position = Vector3(0.0, 28.47, -90.52)
+target_yaw_deg = 0.0
+shortcut_sfx = "ladder_climb"
+arrival_caption = "Climbed the internal foremast ladder to the Crow's Nest (28 m above waterline)."
+plaque_text = "C R O W ' S  N E S T"
+plaque_offset = Vector3(0.0, 1.56, 0.0)
+approach_height = 1.1
+prompt_title = "Foremast Lookout Ladder"
+prompt_question = "Ascend internal steel ladder to Crow's Nest (+17 m)"
+prompt_action = "Climb to Crow's Nest"
+interaction_radius = 4.6
+interior_target = false
+render_layer = 1
+
+[node name="CrowsNestDescentPortal" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.0, 28.47, -89.30)
+script = ExtResource("7_door")
+portal_id = "foremast_ladder_down"
+destination_zone = "bow"
+is_exterior_shortcut = true
+target_position = Vector3(3.6, 10.50, -90.50)
+target_yaw_deg = -90.0
+shortcut_sfx = "ladder_climb"
+arrival_caption = "Descended the foremast ladder to the Forward Well Deck."
+plaque_text = "W E L L  D E C K"
+plaque_offset = Vector3(0.0, 0.72, 0.16)
+approach_height = 0.65
+prompt_title = "Foremast Ladder Hatch"
+prompt_question = "Descend internal ladder to Forward Well Deck (−17 m)"
+prompt_action = "Descend to Well Deck"
+interaction_radius = 3.2
+interior_target = false
+render_layer = 1
+
+[node name="ADeckScreenPortal_Stbd_Out" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.25, 15.60, -77.627)
+script = ExtResource("7_door")
+portal_id = "a_deck_screen_stbd_in"
+destination_zone = "promenade"
+is_exterior_shortcut = true
+target_position = Vector3(10.45, 15.56, -75.5)
+target_yaw_deg = 180.0
+shortcut_sfx = "door_wood"
+arrival_caption = "Entered the Enclosed Forward A-Deck Promenade (Starboard)."
+plaque_text = "A - D E C K"
+prompt_title = "A-Deck Promenade (Starboard)"
+prompt_question = "Pass through the enclosed forward glass screen"
+prompt_action = "Enter A-Deck Promenade"
+interaction_radius = 4.5
+interior_target = false
+render_layer = 1
+
+[node name="ADeckScreenPortal_Stbd_In" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.25, 15.60, -77.303)
+script = ExtResource("7_door")
+portal_id = "a_deck_screen_stbd_out"
+destination_zone = "promenade"
+is_exterior_shortcut = true
+target_position = Vector3(10.10, 15.66, -79.1)
+target_yaw_deg = 0.0
+shortcut_sfx = "door_wood"
+arrival_caption = "Stepped onto the Forward A-Deck Brow overlooking the Forecastle and Bow."
+plaque_text = "F O R W A R D  D E C K"
+prompt_title = "Forward A-Deck Brow & Bow Stairs"
+prompt_question = "Step out toward the Forward Well Deck & Forecastle"
+prompt_action = "Exit to Forward Brow"
+interaction_radius = 4.5
+interior_target = false
+render_layer = 1
+
+[node name="ADeckScreenPortal_Port_Out" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -10.25, 15.60, -77.627)
+script = ExtResource("7_door")
+portal_id = "a_deck_screen_port_in"
+destination_zone = "promenade"
+is_exterior_shortcut = true
+target_position = Vector3(-10.45, 15.56, -75.5)
+target_yaw_deg = 180.0
+shortcut_sfx = "door_wood"
+arrival_caption = "Entered the Enclosed Forward A-Deck Promenade (Port)."
+plaque_text = "A - D E C K"
+prompt_title = "A-Deck Promenade (Port)"
+prompt_question = "Pass through the enclosed forward glass screen"
+prompt_action = "Enter A-Deck Promenade"
+interaction_radius = 4.5
+interior_target = false
+render_layer = 1
+
+[node name="ADeckScreenPortal_Port_In" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.25, 15.60, -77.303)
+script = ExtResource("7_door")
+portal_id = "a_deck_screen_port_out"
+destination_zone = "promenade"
+is_exterior_shortcut = true
+target_position = Vector3(-10.10, 15.66, -79.1)
+target_yaw_deg = 0.0
+shortcut_sfx = "door_wood"
+arrival_caption = "Stepped onto the Forward A-Deck Brow overlooking the Forecastle and Bow."
+plaque_text = "F O R W A R D  D E C K"
+prompt_title = "Forward A-Deck Brow & Bow Stairs"
+prompt_question = "Step out toward the Forward Well Deck & Forecastle"
+prompt_action = "Exit to Forward Brow"
+interaction_radius = 4.5
+interior_target = false
+render_layer = 1
+
+[node name="BoatToADeckShortcut_Stbd" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.50, 17.89, -53.83)
+script = ExtResource("7_door")
+portal_id = "boat_to_a_deck_fwd_shortcut"
+destination_zone = "promenade"
+is_exterior_shortcut = true
+target_position = Vector3(11.1, 15.02, -52.73)
+target_yaw_deg = 180.0
+shortcut_sfx = "door_wood"
+arrival_caption = "Companionway shortcut: Descended 1 deck to the Enclosed A-Deck Promenade."
+plaque_text = "A - D E C K  S T A I R S"
+prompt_title = "Forward Companionway (Down 1 Deck)"
+prompt_question = "Shortcut via forward stairwell to A-Deck Promenade"
+prompt_action = "Descend to A-Deck"
+interaction_radius = 4.5
+interior_target = false
+render_layer = 1
+
+[node name="ADeckToBoatShortcut_Stbd" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.617, 15.01, -52.73)
+script = ExtResource("7_door")
+portal_id = "a_deck_to_boat_fwd_shortcut"
+destination_zone = "boat_deck"
+is_exterior_shortcut = true
+target_position = Vector3(3.50, 17.90, -52.4)
+target_yaw_deg = 180.0
+shortcut_sfx = "door_wood"
+arrival_caption = "Companionway shortcut: Ascended 1 deck to the Boat Deck beside Officers' Quarters."
+plaque_text = "B O A T  D E C K"
+prompt_title = "Forward Companionway (Up 1 Deck)"
+prompt_question = "Shortcut via forward stairwell to Boat Deck"
+prompt_action = "Ascend to Boat Deck"
+interaction_radius = 4.5
 interior_target = false
 render_layer = 1
 

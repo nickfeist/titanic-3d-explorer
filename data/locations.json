@@ -1,10 +1,71 @@
 {
   "schema_version": 1,
-  "milestone": 1,
+  "milestone": "2B",
   "locations": [
     {
+      "id": "bow",
+      "map_label": "Bow",
+      "name": "Forecastle & Bow",
+      "deck": "B-Deck Forward & Forward Well Deck",
+      "zone_type": "exterior",
+      "scene_path": "",
+      "ship_position": [2.1, 15.22, -122.0],
+      "spawn_position": [2.1, 15.22, -122.0],
+      "spawn_yaw_deg": 8.0,
+      "surface": "teak",
+      "nearest_landmark": "Center Anchor Crane, Windlasses & Forward Prow Railing",
+      "connections": [
+        "Forecastle Stairs ↔ Forward Well Deck (Port & Starboard)",
+        "Foremast Internal Ladder ↔ Crow's Nest (+17 m)",
+        "Well-Deck Switchback Stairs ↔ Forward A-Deck Brow"
+      ],
+      "accessible_in_m1": false,
+      "accessible_in_m2a": true,
+      "description": "Open teak Forecastle prow with anchor cranes, mooring bollards, capstans, and Forward Well Deck below."
+    },
+    {
+      "id": "crows_nest",
+      "map_label": "Crow's Nest",
+      "name": "Crow's Nest",
+      "deck": "Foremast Lookout (28 m above waterline)",
+      "zone_type": "exterior",
+      "scene_path": "",
+      "ship_position": [0.0, 28.47, -90.52],
+      "spawn_position": [0.0, 28.47, -90.52],
+      "spawn_yaw_deg": 0.0,
+      "surface": "teak",
+      "nearest_landmark": "Foremast Lookout Basket, Brass Bell & Bridge Telephone",
+      "connections": [
+        "Foremast Internal Ladder Hatch ↔ Forward Well Deck (−17 m)"
+      ],
+      "accessible_in_m1": false,
+      "accessible_in_m2a": true,
+      "description": "Elevated steel lookout basket 28 meters above the North Atlantic, reached via the internal ladder inside the hollow foremast."
+    },
+    {
+      "id": "bridge",
+      "map_label": "Bridge",
+      "map_label_below": true,
+      "name": "Navigating Bridge & Wheelhouse",
+      "deck": "Boat Deck (Forward)",
+      "zone_type": "exterior",
+      "scene_path": "",
+      "ship_position": [4.6, 18.42, -74.3],
+      "spawn_position": [4.6, 18.42, -74.3],
+      "spawn_yaw_deg": 75.0,
+      "surface": "teak",
+      "nearest_landmark": "Starboard Bridge Wing, Binnacle Compass & Engine Order Telegraph",
+      "connections": [
+        "Seamless Walkway ↔ Boat Deck (Port & Starboard)"
+      ],
+      "accessible_in_m1": true,
+      "accessible_in_m2a": true,
+      "description": "Open-air navigating bridge and sheltered wheelhouse overlooking the bow and foremast."
+    },
+    {
       "id": "boat_deck",
-      "name": "Boat Deck (Starboard)",
+      "map_label": "Boat Deck",
+      "name": "Boat Deck & Funnels",
       "deck": "Boat Deck",
       "zone_type": "exterior",
       "scene_path": "",
@@ -12,26 +73,22 @@
       "spawn_position": [8.1, 18.08, -62.5],
       "spawn_yaw_deg": 18.0,
       "surface": "teak",
-      "nearest_landmark": "Starboard Lifeboats #1 & #3, looking forward to the Bridge",
+      "nearest_landmark": "Officers' Quarters, Welin Davits & Four Funnels",
+      "connections": [
+        "Seamless Walkway ↔ Navigating Bridge",
+        "Deckhouse Door ↔ Marconi Wireless Room",
+        "Shortcut Door (Officers' Quarters Aft) ↔ A-Deck Promenade (−1 Deck)",
+        "Aft Boat Deck Stairs (Port & Starboard) ↔ A-Deck Promenade (−1 Deck)"
+      ],
       "accessible_in_m1": true,
-      "description": "Open teak Boat Deck between Officers' Quarters and the starboard Welin davits."
-    },
-    {
-      "id": "bridge",
-      "name": "Navigating Bridge & Wheelhouse",
-      "deck": "Boat Deck",
-      "zone_type": "exterior",
-      "scene_path": "",
-      "ship_position": [4.6, 18.42, -74.3],
-      "spawn_position": [4.6, 18.42, -74.3],
-      "spawn_yaw_deg": 75.0,
-      "surface": "teak",
-      "nearest_landmark": "Starboard Bridge Wing & Engine Order Telegraph",
-      "accessible_in_m1": true,
-      "description": "Open-air navigating bridge and sheltered wheelhouse overlooking the bow."
+      "accessible_in_m2a": true,
+      "description": "Full 152-meter upper teak promenade spanning all four funnels, sixteen pairs of Welin davits, and lifeboats."
     },
     {
       "id": "marconi_room",
+      "map_label": "Marconi",
+      "map_offset": [0, 10],
+      "map_label_below": true,
       "name": "Marconi Wireless Room",
       "deck": "Boat Deck (Officers' Quarters)",
       "zone_type": "interior",
@@ -41,13 +98,116 @@
       "spawn_yaw_deg": 0.0,
       "exit_return_position": [4.2, 17.88, -52.0],
       "exit_return_yaw_deg": -90.0,
+      "exit_return_zone": "boat_deck",
       "portal_pair_id": "marconi_boat_deck_door",
       "surface": "carpet",
       "nearest_landmark": "Boat Deck Starboard Walkway, aft of Officers' Quarters",
+      "connections": [
+        "Cabin Door ↔ Boat Deck (Starboard)"
+      ],
       "window_horizon_height": 17.8,
       "window_facing_deg": 90.0,
       "accessible_in_m1": true,
+      "accessible_in_m2a": true,
       "description": "Compact Edwardian radio suite housing Titanic's 5 kW spark-gap transmitter and operator desk."
+    },
+    {
+      "id": "grand_staircase",
+      "map_label": "Staircase",
+      "map_offset": [14, -15],
+      "name": "Grand Staircase",
+      "deck": "Boat Deck to A-Deck (Forward First Class)",
+      "zone_type": "interior",
+      "scene_path": "res://scenes/interiors/grand_staircase.tscn",
+      "ship_position": [0.0, 17.77, -45.53],
+      "spawn_position": [4.3, 2.93, -0.45],
+      "spawn_yaw_deg": 90.0,
+      "exit_return_position": [7.0, 17.8, -45.98],
+      "exit_return_yaw_deg": -90.0,
+      "exit_return_zone": "boat_deck",
+      "portal_pair_id": "grand_staircase_boat_deck_door",
+      "surface": "marble",
+      "nearest_landmark": "First-Class Entrance, between the Marconi house and the Gymnasium",
+      "connections": [
+        "First-Class Entrance ↔ Boat Deck (Starboard)",
+        "Clock Landing ↔ A-Deck Foyer (−1 Deck)"
+      ],
+      "window_horizon_height": 14.89,
+      "accessible_in_m1": false,
+      "accessible_in_m2a": false,
+      "accessible_in_m2b": true,
+      "description": "Oak and wrought-iron staircase under a glass dome, open from the Boat Deck to the A-Deck foyer."
+    },
+    {
+      "id": "cafe_parisien",
+      "map_label": "Café",
+      "map_label_below": true,
+      "name": "Café Parisien",
+      "deck": "B-Deck (Starboard, Aft)",
+      "zone_type": "interior",
+      "scene_path": "res://scenes/interiors/cafe_parisien.tscn",
+      "ship_position": [11.55, 12.10, 36.07],
+      "spawn_position": [0.0, 0.05, -11.4],
+      "spawn_yaw_deg": 180.0,
+      "exit_return_position": [10.6, 14.80, 18.26],
+      "exit_return_yaw_deg": -90.0,
+      "exit_return_zone": "promenade",
+      "portal_pair_id": "cafe_parisien_a_deck_door",
+      "surface": "teak",
+      "nearest_landmark": "B-Deck starboard, beside the À la Carte Restaurant",
+      "connections": [
+        "Shortcut: Aft First-Class Staircase ↔ A-Deck Promenade (+1 Deck)"
+      ],
+      "window_horizon_height": 12.10,
+      "window_facing_deg": 90.0,
+      "accessible_in_m1": false,
+      "accessible_in_m2a": false,
+      "accessible_in_m2b": true,
+      "description": "Trellised pavement café with wicker chairs and large sea windows. On the ship, guests came in through the restaurant on B-Deck."
+    },
+    {
+      "id": "promenade",
+      "map_label": "A-Deck",
+      "map_label_below": true,
+      "name": "A-Deck Promenade",
+      "deck": "A-Deck (Enclosed Forward & Open Aft)",
+      "zone_type": "exterior",
+      "scene_path": "",
+      "ship_position": [11.8, 14.80, -14.0],
+      "spawn_position": [11.8, 14.80, -14.0],
+      "spawn_yaw_deg": 180.0,
+      "surface": "teak",
+      "nearest_landmark": "Transition from Enclosed Glass Screen to Open Teak Promenade",
+      "connections": [
+        "Forward Screen Doors ↔ Forward A-Deck Brow & Bow Stairs",
+        "Shortcut Door (Starboard) ↔ Boat Deck (+1 Deck)",
+        "Aft Boat Deck Stairs ↔ Boat Deck (+1 Deck)",
+        "Aft Switchback Stairs ↔ Aft Well Deck & Stern"
+      ],
+      "accessible_in_m1": false,
+      "accessible_in_m2a": true,
+      "description": "Sweeping First-Class promenade with Titanic's distinctive enclosed forward glass screen and open aft ocean walkway."
+    },
+    {
+      "id": "stern",
+      "map_label": "Stern",
+      "name": "Poop Deck & Stern",
+      "deck": "B-Deck Aft, Aft Well Deck & Docking Bridge",
+      "zone_type": "exterior",
+      "scene_path": "",
+      "ship_position": [4.5, 13.15, 113.5],
+      "spawn_position": [4.5, 13.15, 113.5],
+      "spawn_yaw_deg": 172.0,
+      "surface": "teak",
+      "nearest_landmark": "Third-Class Poop Deck, Docking Bridge & Stern Flagstaff",
+      "connections": [
+        "Docking Bridge Stairs ↔ Docking Bridge (+3.2 m)",
+        "Poop Deck Stairs ↔ Aft Well Deck",
+        "Aft Switchback Stairs ↔ A-Deck Promenade & Boat Deck"
+      ],
+      "accessible_in_m1": false,
+      "accessible_in_m2a": true,
+      "description": "Open aft Third-Class promenade, elevated Docking Bridge with twin telegraphs, stern mooring gear, and Atlantic wake."
     }
   ]
 }

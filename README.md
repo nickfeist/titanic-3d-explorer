@@ -4,6 +4,8 @@ An interactive 1:1 scale 3D historical exploration experience of RMS *Titanic* b
 
 See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the full design and milestone roadmap, [docs/EXTERIOR_COMPARISON.md](docs/EXTERIOR_COMPARISON.md) for the Milestone 1 exterior source evaluation, and [docs/M1_PERF_BASELINE.md](docs/M1_PERF_BASELINE.md) for native Apple Silicon performance measurements.
 
+For coding agents, start with [AGENTS.md](AGENTS.md), [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md), and [docs/INTERIOR_AND_DATA_CONTRACT.md](docs/INTERIOR_AND_DATA_CONTRACT.md).
+
 See the [Milestone 1.5 benchmark](docs/M15_VISUAL_BENCHMARK.md) and open the [day/night gallery](docs/m15/index.html) locally to compare the Marconi lighting.
 
 ## Quick Start (macOS)
@@ -28,10 +30,13 @@ godot --path .
 # 1. Align & export uncompressed exterior GLB (default: KantLex MIT source; also supports --source titanic4d)
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/align_exterior_model.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_interiors.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_grand_staircase.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_cafe_parisien.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
 
 # 2. Rebuild exterior detail and texture bakes (requires the aligned KantLex GLB)
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_ship_detail.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_deck_view.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_sea_texture.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_finishes.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_deck_ao.py
@@ -43,13 +48,17 @@ python3 tools/audio/generate_sfx.py
 # 4. Import assets & run automated headless verification suite
 godot --headless --import
 godot --headless --script res://tests/run.gd
+# or run its parts side by side
+sh tests/run_parallel.sh
 
-# 5. Capture the opening screen, deck, doors, bridge, room and orbit views
+# 5. Capture the opening screen, deck, doors, bridge, room, full exterior and orbit views
 godot --script res://tests/capture_m1_review.gd
 godot --script res://tests/capture_m15.gd -- --motion
+godot --script res://tests/capture_m2a.gd
+godot --script res://tests/capture_m2b.gd
 
 # 6. Export standalone macOS .app (requires Godot 4.8.stable export templates installed)
 godot --headless --export-release "macOS" build/RMS_Titanic_3D_Explorer.app
 ```
 
-The sky and wood maps are bundled locally and credited in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md). Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. New walkable routes and enclosed rooms remain part of Milestone 2.
+The sky and wood maps are bundled locally and credited in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md). Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. The Grand Staircase and Café Parisien are open. The second-class, third-class and boiler rooms follow in Milestone 2C.
