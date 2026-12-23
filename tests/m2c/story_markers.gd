@@ -124,6 +124,9 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 			buttons[0].pressed.emit()
 		suite._assert(closed_book and buttons.size() == 1 and main.dossier_panel.visible and main.dossier_panel._current_fact_id == id
 			and state.discovered_facts.count(id) == 1, "%s opens from the Log once found" % id)
+		var listed: String = main.dossier_panel._sources_label.text
+		suite._assert(listed.begins_with("Sources:") and not listed.contains(".0)") and sources.all(func(s: Dictionary) -> bool: return listed.contains("(%d)" % int(s["year"]))),
+			"%s lists its sources with whole years" % id)
 		main.dossier_panel.close_dossier()
 		await suite.process_frame
 		log_panel._zone_filter = "all"
