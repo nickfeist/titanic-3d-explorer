@@ -76,7 +76,7 @@ The orchestrator does this once, before any feature starts. If something has cha
 | [F12](milestone-2c/F12-deck-map.md) | Deck map below the waterline | F04 | S | Merged |
 | [F13](milestone-2c/F13-sound.md) | Room sound and footsteps | Entry check | S | Merged |
 | [F14](milestone-2c/F14-stories.md) | One sourced story per room | F05, F08, F11 | M | Merged |
-| [F15](milestone-2c/F15-integration.md) | Full verification and documentation | All others | L | In progress |
+| [F15](milestone-2c/F15-integration.md) | Full verification and documentation | All others | L | Merged |
 
 ```mermaid
 flowchart LR
@@ -221,15 +221,15 @@ To work through everything alone, use this order: F01, F02, F03, F04, F06, F05, 
 
 ## 6. 2C is complete when
 
-F15 proves each point, and the user accepts the captures.
+F15 proves each point, and the user accepts the captures. The evidence is in the [F15 handoff](milestone-2c/handoffs/F15.md). **The user has not yet accepted the captures or listened to the sound.**
 
-- [ ] All seven interiors can be reached by map and on foot.
-- [ ] All six door pairs work in both directions, and the Bridge remains seamless.
-- [ ] Travel between rooms, failed loads and blocked arrival points all behave safely.
-- [ ] Window views are correct by day and night.
-- [ ] Each room meets the [performance budget](milestone-2c/REFERENCE.md#performance-budget-per-room).
-- [ ] The packaged macOS build includes and runs the new rooms.
-- [ ] Shared documentation matches the result.
+- [x] All seven interiors can be reached by map and on foot.
+- [x] All six door pairs work in both directions, and the Bridge remains seamless.
+- [x] Travel between rooms, failed loads and blocked arrival points all behave safely.
+- [x] Window views are correct by day and night.
+- [x] Each room meets the [performance budget](milestone-2c/REFERENCE.md#performance-budget-per-room).
+- [ ] The packaged macOS build includes and runs the new rooms. *Partly proven: the content runs in a reused release engine. A build from the Godot 4.8 export templates is untested, because they are not installed.*
+- [x] Shared documentation matches the result.
 
 ---
 
