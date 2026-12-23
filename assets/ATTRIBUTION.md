@@ -72,6 +72,14 @@ The Grand Staircase and Café Parisien interiors, their furniture, carvings, iro
 
 `build_interior_textures.py` generates `sycamore.png`, `wilton.png`, `tapestry.png`, `silk.png`, `cabin_carpet.png`, `floral.png`, `pattern_tile.png`, `salmon_lino.png`, `boiler_plate.png`, `chequer_plate.png`, `chequer_plate_normal.png`, `coal.png` and `coal_normal.png`. They are original patterns with estimated colours, and copy no historical textile. Mahogany and teak reuse the credited Dark Wood texture.
 
+## Milestone 2C Boiler Room 6
+
+The hull, bunkers, boilers, furnaces, uptakes and passages are original procedural geometry built with Blender 5.3.1 in `build_boiler_room.py`, which also generates `boiler_room_light.png`. No photograph, plan or outside model is bundled.
+
+## Milestone 2C General Room
+
+The third-class General Room, its furniture, piano and clock are original procedural reconstructions built with Blender 5.3.1 in `build_third_class_general_room.py`, after the illustration in *The Shipbuilder*, Midsummer 1911 (Fig. 119, not bundled). The script also draws `general_room_papers.png` and bakes `third_class_general_room_light.png`. The two multilingual notices, three posters, sheet music and newspaper on that sheet are original drawings for this project. They copy no historical notice, poster, tune or newspaper, and the notices are marked as reconstructions.
+
 ## Milestone 2C second-class library
 
 The library, its bookcase, carving and promenade are original procedural reconstructions built with Blender 5.3.1 in `build_second_class_library.py`. The same script generates `library_wilton.png`, an original leaf pattern in estimated colours that copies no historical carpet, and `second_class_library_light.png`. The promenade planks reuse the credited Dark Wood texture. The furniture, curtains, lamps and books in `parts_library.py` are original too. That script generates `library_diaper.png`, a lozenge trellis with small stars, and `library_books.png`, a sheet of plain tooled spines without lettering. The curtains reuse `silk.png`. Photographs and a colour print of *Olympic* and *The Shipbuilder* (1911) were consulted for shapes and colours only, and none is included.

@@ -16,6 +16,7 @@ const VIEWS := [
 	["aisle", Vector3(0, 0.05, -2.0), 180, 0],
 	["aft_stokehold", Vector3(-7.5, 0.05, 4.55), -75, 0],
 	["watertight_door", Vector3(2.7, 0.05, 4.3), 180, -4],
+	["open_furnace", Vector3(-1.9, 0.05, -4.7), 192, -8],
 	["exit_door", Vector3(0, 0.05, -5.0), 0, -2],
 ]
 ## [name, points]. The player capsule walks each one in both directions.
@@ -43,6 +44,7 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 			func(light: Light3D) -> float: return light.light_energy if light.visible else 0.0))
 	state.set_night(false, false)
 	suite._assert(energies[0] == energies[1], "Boiler Room lamps ignore day and night")
+	await _check_firelight(suite, main, space, state)
 	# How much room the aisle leaves: slide sideways until something is touched.
 	var player: CharacterBody3D = main.player
 	var spare := [0.0, 0.0]
@@ -53,3 +55,137 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 			player.global_position.x += 0.01 if i else -0.01
 			spare[i] += 0.01
 	suite._assert(minf(spare[0], spare[1]) >= 0.4, "Boiler aisle leaves %.2f m to port and %.2f m to starboard" % spare)
+
+
+## Firelight settings in room_lighting.gd, and that rooms which do not set them are unchanged.
+func _check_firelight(suite: SceneTree, main: Node, space: Node3D, state: Node) -> void:
+	var lighting: RoomLighting = space.get_node("RoomLighting")
+	var plain := RoomLighting.new()
+	suite._assert(plain.fixed_blend == -1.0 and plain.primary_color == RoomLighting.PRIMARY_DEFAULT and plain.flicker == 0.0,
+		"Firelight settings are off by default")
+	plain.free()
+	_check_defaults(suite)
+
+	var paints := lighting.shells.filter(func(m: ShaderMaterial) -> bool: return m.has_meta("room_surface"))
+	var fires: Array = lighting._glowing.filter(func(e: Array) -> bool: return e[3])
+	suite._assert(lighting.fixed_blend == 0.0 and lighting.flicker > 0.0 and lighting.flicker <= 0.12 and lighting.is_processing()
+		and paints.size() > 4 and fires.size() == 3 and lighting._fires.size() == 6, "Boiler Room has firelight, glowing furnaces and six fire lights")
+	var looks: Array = []
+	for night in [false, true]:
+		state.set_night(night, false)
+		main.atmosphere._apply_blend(1.0 if night else 0.0)
+		lighting.set_fire(1.0, 0.0)
+		looks.append([lighting.ambient(1.0 if night else 0.0)] + paints.map(func(m: ShaderMaterial) -> Array: return ["night_mix", "day_gain", "day_lamp_share", "day_light"].map(
+			func(p: String) -> Variant: return m.get_shader_parameter(p))) + lighting._glowing.map(
+			func(e: Array) -> Array: return [e[0].emission, e[0].emission_energy_multiplier]))
+	state.set_night(false, false)
+	main.atmosphere._apply_blend(0.0)
+	var warm := Vector3(lighting.primary_color.r, lighting.primary_color.g, lighting.primary_color.b)
+	suite._assert(looks[0] == looks[1] and paints.all(func(m: ShaderMaterial) -> bool:
+		return m.get_shader_parameter("day_lamp_share") == 1.0 and m.get_shader_parameter("day_light") == warm), "Baked firelight and lamps are the same by day and night")
+	suite._assert(fires.all(func(e: Array) -> bool: return e[0].emission == lighting.primary_color), "Fires take the firelight colour")
+
+	# The sky must not reach the room, as ambient light or as a reflection.
+	var open_to_sky := []
+	for mi: MeshInstance3D in space.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(i)
+			if mat is BaseMaterial3D and not mat.disable_ambient_light:
+				open_to_sky.append(mat.resource_name)
+	var probes := space.find_children("*", "ReflectionProbe", true, false)
+	suite._assert(open_to_sky.is_empty() and probes.size() > 0 and probes.all(func(p: ReflectionProbe) -> bool: return p.layers == 2),
+		"No sky light or sky reflections in the Boiler Room %s" % [open_to_sky])
+
+	# A minute of flicker: gentle, centred and slow.
+	var low := 2.0
+	var high := 0.0
+	var total := 0.0
+	var turns := 0
+	var before := RoomLighting.fire_level(-1.0 / 60.0, lighting.flicker)
+	var rising := false
+	var step := 0.0
+	for i in 3600:
+		var level := RoomLighting.fire_level(i / 60.0, lighting.flicker)
+		low = minf(low, level)
+		high = maxf(high, level)
+		total += level
+		step = maxf(step, absf(level - before))
+		if (level > before) != rising:
+			turns += 1
+			rising = level > before
+		before = level
+	suite._assert(low >= 0.88 and high <= 1.12 and high - low > 0.05 and absf(total / 3600.0 - 1.0) < 0.01, "Flicker stays within 12%% (%.3f to %.3f)" % [low, high])
+	suite._assert(turns / 60.0 / 2.0 < 3.0 and step < 0.01, "Firelight never flashes: %.1f rises a second, %.2f%% a frame" % [turns / 120.0, step * 100.0])
+
+	# Paint, glow and the two nearest lights move together. The others hold still.
+	main.player.global_position = space.to_global(Vector3(0, 0.05, 4.5))
+	await suite._physics(4)
+	lighting.set_process(false)
+	lighting.set_fire(1.1, 10.0)
+	var ratios: Array = lighting._fires.map(func(l: Light3D) -> float: return l.light_energy / float(l.get_meta("fire_energy")))
+	suite._assert(ratios.count(1.0) == 4 and ratios.filter(func(r: float) -> bool: return is_equal_approx(r, 1.1)).size() == 2
+		and paints.all(func(m: ShaderMaterial) -> bool: return is_equal_approx(m.get_shader_parameter("day_gain"), RoomLighting.PRIMARY_GAIN * 1.1))
+		and fires.all(func(e: Array) -> bool: return is_equal_approx(e[0].emission_energy_multiplier, e[1].x * 1.1)), "Firelight, fires and the two nearest lights flicker together")
+	var lamp: Array = lighting._glowing.filter(func(e: Array) -> bool: return e[2])[0]
+	suite._assert(is_equal_approx(lamp[0].emission_energy_multiplier, lamp[1].x), "Electric lamps do not flicker")
+
+	# Reduced motion holds the average, whatever the clock says.
+	var was: bool = state.get_setting("reduced_motion", false)
+	lighting.set_process(true)
+	state.set_setting("reduced_motion", true, false)
+	var held := []
+	for i in 40:
+		await suite.process_frame
+		held.append(lighting.fire_strength)
+	suite._assert(held.slice(2).all(func(v: float) -> bool: return v == 1.0) and lighting._fires.all(
+		func(l: Light3D) -> bool: return is_equal_approx(l.light_energy, float(l.get_meta("fire_energy")))), "Reduced motion holds the firelight steady")
+	state.set_setting("reduced_motion", false, false)
+	held.clear()
+	for i in 40:
+		await suite.process_frame
+		held.append(lighting.fire_strength)
+	suite._assert(held.max() > held.min(), "Firelight moves again without reduced motion")
+	state.set_setting("reduced_motion", was, false)
+
+
+## A room without the settings: nothing is written to its paint, probes or materials.
+func _check_defaults(suite: SceneTree) -> void:
+	var room := Node3D.new()
+	var paint := ShaderMaterial.new()
+	paint.shader = load("res://assets/materials/room_surface.gdshader")
+	paint.set_meta("room_surface", true)
+	var plain := StandardMaterial3D.new()
+	plain.resource_name = "Plain"
+	var bulb := StandardMaterial3D.new()
+	bulb.resource_name = "Lamp_Globe"
+	var boxes: Array[MeshInstance3D] = []
+	for mat: Material in [paint, plain, bulb]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = BoxMesh.new()
+		mi.mesh.material = mat
+		boxes.append(mi)
+		room.add_child(mi)
+	var lamp := OmniLight3D.new()
+	lamp.light_energy = 1.7
+	lamp.set_meta("fire_energy", 3.0)
+	var probe := ReflectionProbe.new()
+	var lighting := RoomLighting.new()
+	lighting.glow = {"Lamp_Globe": Vector2(1, 3)}
+	for node: Node in [lamp, probe, lighting]:
+		room.add_child(node)
+	suite.root.add_child(room)
+	lighting.collect()
+	var ok := not lighting.is_processing()
+	for t: float in [0.0, 0.25, 1.0]:
+		lighting.apply(t)
+		ok = ok and paint.get_shader_parameter("night_mix") == t and is_equal_approx(lighting.ambient(t), lerpf(lighting.ambient_day, lighting.ambient_night, t))
+		ok = ok and is_equal_approx(lighting._glowing[0][0].emission_energy_multiplier, lerpf(1.0, 3.0, t))
+	for p in ["day_light", "day_gain", "day_lamp_share"]:
+		ok = ok and paint.get_shader_parameter(p) == null
+	ok = ok and boxes[1].get_active_material(0) == plain and not plain.disable_ambient_light and not lighting._glowing[0][0].disable_ambient_light
+	ok = ok and probe.layers == 1 and is_equal_approx(lamp.light_energy, 1.7)
+	suite._assert(ok, "A room without firelight settings follows day and night as before")
+	# The defaults written down in the script must match the shader's own.
+	var shader := FileAccess.get_file_as_string("res://assets/materials/room_surface.gdshaderinc")
+	suite._assert(shader.contains("day_light = vec3(.93, .97, 1.)") and shader.contains("day_gain = 1.2;"), "Firelight defaults match the shader")
+	room.free()

@@ -66,13 +66,13 @@ The orchestrator does this once, before any feature starts. If something has cha
 | [F02](milestone-2c/F02-interior-parts.md) | Shared interior parts and finishes | Entry check | L | Merged |
 | [F03](milestone-2c/F03-deck-entrances.md) | Deck entrances | Entry check | M | Merged |
 | [F04](milestone-2c/F04-walkable-skeleton.md) | Walkable skeleton of every room | F01 | L | Merged |
-| [F05](milestone-2c/F05-general-room.md) | Third-class General Room | F02, F04 | L | In progress |
+| [F05](milestone-2c/F05-general-room.md) | Third-class General Room | F02, F04 | L | Merged |
 | [F06](milestone-2c/F06-third-class-cabin.md) | Third-class cabin | F02, F04 | M | Not started |
 | [F07](milestone-2c/F07-library-structure.md) | Library structure | F02, F04 | L | Merged |
 | [F08](milestone-2c/F08-library-furnishing.md) | Library furnishing | F07 | L | In progress |
-| [F09](milestone-2c/F09-stateroom.md) | Second-class stateroom | F02, F04 | M | Not started |
-| [F10](milestone-2c/F10-boiler-structure.md) | Boiler Room structure and firelight | F02, F04 | L | In progress |
-| [F11](milestone-2c/F11-boiler-machinery.md) | Boiler Room machinery and detail | F10 | L | Not started |
+| [F09](milestone-2c/F09-stateroom.md) | Second-class stateroom | F02, F04 | M | In progress |
+| [F10](milestone-2c/F10-boiler-structure.md) | Boiler Room structure and firelight | F02, F04 | L | Merged |
+| [F11](milestone-2c/F11-boiler-machinery.md) | Boiler Room machinery and detail | F10 | L | In progress |
 | [F12](milestone-2c/F12-deck-map.md) | Deck map below the waterline | F04 | S | Not started |
 | [F13](milestone-2c/F13-sound.md) | Room sound and footsteps | Entry check | S | Merged |
 | [F14](milestone-2c/F14-stories.md) | One sourced story per room | F05, F08, F11 | M | Not started |
