@@ -18,6 +18,18 @@ const VIEWS := [
 	["watertight_door", Vector3(2.7, 0.05, 4.3), 180, -4],
 	["open_furnace", Vector3(-1.9, 0.05, -4.7), 192, -8],
 	["exit_door", Vector3(0, 0.05, -5.0), 0, -2],
+	["aisle_forward", Vector3(0, 0.05, 4.6), 0, 0],
+	["steam_lines", Vector3(0, 0.05, 2.6), 180, 40],
+	["boiler_front_close", Vector3(2.75, 0.05, -3.6), 180, -10],
+	["signals", Vector3(0, 0.05, 4.0), 180, 6],
+	["signals_close", Vector3(-0.05, 0.05, 5.02), 180, 10],
+	["door_works_close", Vector3(2.6, 0.05, 7.15), -140, 14],
+	["door_lever_close", Vector3(2.55, 0.05, 7.6), -90, -8],
+	["gauges", Vector3(1.5, 0.05, -4.2), 176, 30],
+	["door_raised", Vector3(2.7, 0.05, 6.4), 180, 30],
+	["ash_ejector", Vector3(3.3, 0.05, 4.2), -145, -10],
+	["escape_ladder", Vector3(-3.9, 0.05, 4.55), 118, 16],
+	["bunker_coal", Vector3(4.2, 0.05, -3.7), 25, -20],
 ]
 ## [name, points]. The player capsule walks each one in both directions.
 const ROUTES := [
@@ -44,6 +56,7 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 			func(light: Light3D) -> float: return light.light_energy if light.visible else 0.0))
 	state.set_night(false, false)
 	suite._assert(energies[0] == energies[1], "Boiler Room lamps ignore day and night")
+	_check_watertight_door(suite, space)
 	await _check_firelight(suite, main, space, state)
 	# How much room the aisle leaves: slide sideways until something is touched.
 	var player: CharacterBody3D = main.player
@@ -55,6 +68,67 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 			player.global_position.x += 0.01 if i else -0.01
 			spare[i] += 0.01
 	suite._assert(minf(spare[0], spare[1]) >= 0.4, "Boiler aisle leaves %.2f m to port and %.2f m to starboard" % spare)
+
+
+## The three parts that Milestone 3 will move. Each must turn or slide about its own
+## origin, and the raised leaf must have a clear drop to the plates.
+func _check_watertight_door(suite: SceneTree, space: Node3D) -> void:
+	var parts := {}
+	for part: String in ["WatertightDoorLeaf", "WatertightDoorLever", "WatertightDoorClutch"]:
+		var found := space.find_children(part, "MeshInstance3D", true, false)
+		suite._assert(found.size() == 1 and found[0].mesh.get_faces().size() > 0, "%s is one separate mesh" % part)
+		if found.size() != 1:
+			return
+		parts[part] = found[0]
+	var leaf: MeshInstance3D = parts["WatertightDoorLeaf"]
+	var to_space := space.global_transform.affine_inverse() * leaf.global_transform
+	var box := leaf.get_aabb()
+	suite._assert(to_space.basis.is_equal_approx(Basis.IDENTITY) and absf(box.position.y) < 0.002 and absf(box.get_center().x) < 0.002
+		and to_space.origin.distance_to(Vector3(2.7, 2.06, 8.212)) < 0.01, "Door leaf is raised, with its pivot in the middle of its lower edge")
+	suite._assert(box.size.x > 1.24 and box.size.y > 2.05, "Door leaf covers the opening once it is down (%.2f by %.2f m)" % [box.size.x, box.size.y])
+	var lever: MeshInstance3D = parts["WatertightDoorLever"]
+	var clutch: MeshInstance3D = parts["WatertightDoorClutch"]
+	var arm := lever.get_aabb()
+	suite._assert(arm.has_point(Vector3.ZERO) and arm.end.y > 0.45 and arm.position.y > -0.06, "Door lever turns about the boss at its foot")
+	var collar := clutch.get_aabb()
+	suite._assert(collar.has_point(Vector3.ZERO) and absf(collar.get_center().x) < 0.005 and absf(collar.get_center().y) < 0.005,
+		"Door clutch slides along the middle of its shaft")
+
+	# Follow every corner of the leaf down, then every corner of what stands still up.
+	var drop := to_space.origin.y - 0.004
+	var still := PackedVector3Array()
+	var zone := AABB(Vector3(1.9, -0.05, 7.9), Vector3(1.6, 4.6, 0.6))
+	for mi: MeshInstance3D in space.find_children("*", "MeshInstance3D", true, false):
+		if mi in parts.values():
+			continue
+		var at := space.global_transform.affine_inverse() * mi.global_transform
+		var faces := mi.mesh.get_faces()
+		for i in range(0, faces.size(), 3):
+			var tri := AABB(at * faces[i], Vector3.ZERO).expand(at * faces[i + 1]).expand(at * faces[i + 2])
+			if tri.intersects(zone):
+				for j in 3:
+					still.append(at * faces[i + j])
+	var moving := to_space * leaf.mesh.get_faces()
+	var hits := _swept_hits(moving, still, Vector3.DOWN * drop) + _swept_hits(still, moving, Vector3.UP * drop)
+	suite._assert(still.size() > 3000 and hits == 0, "Door leaf falls %.2f m clear of everything (%d hits)" % [drop, hits])
+	# The same test must notice an obstacle, or it proves nothing.
+	var bar := BoxMesh.new()
+	bar.size = Vector3(0.3, 0.02, 0.02)
+	var blocked := Transform3D(Basis.IDENTITY, Vector3(2.7, 1.0, 8.2)) * bar.get_faces()
+	suite._assert(_swept_hits(moving, blocked, Vector3.DOWN * drop) + _swept_hits(blocked, moving, Vector3.UP * drop) > 0, "The drop check notices a bar in the way")
+
+
+func _swept_hits(points: PackedVector3Array, surface: PackedVector3Array, path: Vector3) -> int:
+	var solid := TriangleMesh.new()
+	solid.create_from_faces(surface)
+	var seen := {}
+	var hits := 0
+	for p in points:
+		if not seen.has(p):
+			seen[p] = true
+			if not solid.intersect_segment(p, p + path).is_empty():
+				hits += 1
+	return hits
 
 
 ## Firelight settings in room_lighting.gd, and that rooms which do not set them are unchanged.

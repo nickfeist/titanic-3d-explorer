@@ -1,4 +1,5 @@
-"""Boiler Room 6: hull, bunkers, four boilers, uptakes and firelight. F11 adds machinery.
+"""Boiler Room 6: hull, bunkers, four boilers, uptakes and firelight.
+parts_boiler_room.py adds the machinery and says what its details rest on.
 
 Axes are the space's own, in Godot terms: metres, -Z bow, +X starboard, Y 0 on the
 floor plates. Run with "-- --quick" for a noisy preview bake.
@@ -28,13 +29,13 @@ from mathutils import Matrix, Vector
 from mathutils.geometry import tessellate_polygon
 
 sys.path.insert(0, os.path.dirname(__file__))
-from interior_kit import UP, Frame, Kit, V  # noqa: E402
+import parts_boiler_room as machinery  # noqa: E402
+from interior_kit import UP, Frame, V  # noqa: E402
 from interior_light import finish  # noqa: E402
-from interior_parts import GLOBE, IRON, REFLECT, block, board, bulkhead_lamp, floor, globe_lamp, sheet, spot  # noqa: E402
+from interior_parts import GLOBE, IRON, REFLECT, block, board, bulkhead_lamp, floor, globe_lamp, sheet, split_moving, spot  # noqa: E402
+from parts_boiler_room import COAL, D_PLATE, INK, SIGNAL, hoop, k, lip, lump, stud, studs  # noqa: E402
 
-k = Kit()
-PLATE, D_PLATE, CHEQUER = "Room_BoilerPlate", "RoomV_BoilerPlate", "Room_ChequerPlate"
-COAL, INK = "RoomV_Coal", "RoomV_Ink"
+PLATE, CHEQUER = "Room_BoilerPlate", "Room_ChequerPlate"
 # Glowing: the bed of coals, the lit crown, and what shows through the grate.
 FIRE, CROWN, GRATE = "Fire", "FireCrown", "FireGrate"
 
@@ -68,28 +69,6 @@ def flare(y):
 
 
 # --- Small parts ----------------------------------------------------------------------
-
-def stud(mat, p, n, r=.020):
-    """Rivet head in 16 triangles, for the thousands that a boiler room needs."""
-    x = n.cross(UP if abs(n.y) < .9 else V(1, 0, 0)).normalized()
-    y = n.cross(x)
-    ring = [x * math.cos(i * math.tau / 6) + y * math.sin(i * math.tau / 6) for i in range(6)]
-    verts = [p + q * r for q in ring] + [p + q * r * .66 + n * r * .52 for q in ring]
-    faces = [(i, (i + 1) % 6, 6 + (i + 1) % 6, 6 + i) for i in range(6)] + [tuple(range(6, 12))]
-    k._store(k.detail, mat, verts, faces, [[(0, 0)] * len(f) for f in faces], True)
-
-
-def studs(mat, a, b, n, pitch, r=.020, inset=.5):
-    m = max(1, round((b - a).length / pitch))
-    for i in range(m):
-        stud(mat, a.lerp(b, (i + inset) / m), n, r)
-
-
-def hoop(mat, f, u, v, profile, segs=36):
-    """Turned ring that stays open in the middle, unlike a lathe. profile: (radius, d)."""
-    rows = [[f.at(u + r * math.cos(a), v + r * math.sin(a), d) for a in [i * math.tau / segs for i in range(segs)]] for r, d in profile]
-    k._loft(mat, rows, True, True)
-
 
 def holed(mat, f, outer, holes, d=0.0):
     """Flat shell plate with holes of any shape, given as (u, v) loops."""
@@ -144,6 +123,7 @@ def furnace(f, u, v, is_open):
     for loop in (mouth, pit):
         closed = loop + loop[:1]
         tunnel(D_PLATE, f, [[f.at(a, b, d) for a, b in closed] for d in (.022, -.05)])
+        lip(D_PLATE, f, loop, .010, .004, .0232)
     # Corrugated flue, a dim ash pit under the bars, and the glow through them.
     depth = 1.9
     rings = [(-.05 - depth * i / 14, r_in - (.022 if i % 2 else 0)) for i in range(15)]
@@ -183,16 +163,8 @@ def furnace(f, u, v, is_open):
     door(f, u, v + (d0 + d1) / 2, is_open)
 
 
-def lump(p, r, rng, mat=COAL, layer=None):
-    """Broken piece of coal: a cube with its corners knocked about."""
-    rot = Matrix.Rotation(rng.uniform(0, 6), 3, (rng.random() + .1, rng.random(), rng.random()))
-    verts = [p + rot @ V(*(c * r * rng.uniform(.6, 1.1) for c in (x, y, z))) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
-    faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-    k._solid(k.detail if layer is None else layer, mat, verts, faces, [[(verts[i].x * .8, verts[i].y * 1.6 + verts[i].z) for i in q] for q in faces])
-
-
 def door(f, u, v, is_open):
-    """Furnace door, hinged on its left. F11 adds hinges and a latch."""
+    """Furnace door, hinged on its left."""
     w, h = .60, .42
     g = f
     cu = u
@@ -218,6 +190,7 @@ def door(f, u, v, is_open):
     for sx in (-1, 1):
         for sy in (-1, 1):
             stud(D_PLATE, g.at(cu + sx * w * .44, v + sy * h * .36 - .01, d + .022), g.n, .013)
+    machinery.door_iron(g, cu, v, d, is_open)
 
 
 def boiler_front(f, opened):
@@ -228,6 +201,7 @@ def boiler_front(f, opened):
     holed(PLATE, f, outline, [circle(u, v, FR, 36) for u, v in FURNACES])
     for i, (u, v) in enumerate(FURNACES):
         furnace(f, u, v, i == opened)
+        machinery.furnace_iron(f, u, v, i + 1)
     # Rivets that join the flanged end to the shell.
     for ring, r in ((lip - .045, .020), (lip - .125, .020)):
         n = round(math.tau * ring / .135)
@@ -249,6 +223,7 @@ def boiler_front(f, opened):
         block(k, IRON, f, (u - .15, u + .15), (v - .022, v + .022), (.02, .055), .008)
         k.lathe(IRON, f.at(u, v, .05), [(.032, 0), (.032, .03), (.016, .032), (.016, .05)], 6, f.n)
     smokebox(f)
+    machinery.mountings(f)
 
 
 def smokebox(f):
@@ -289,12 +264,12 @@ def boiler(b, cx):
     z0, z1 = FRONT_F, FRONT_A
     length, low, high = z1 - z0, R - .034, R - .018
     seams = (z0 + length * .345, z0 + length * .655)
-    # Radius along the length: flanged ends, and a middle strake lapped over the others.
-    path = [(z0, R - .10), (z0 + .015, R - .062), (z0 + .05, R - .041), (z0 + .10, low)]
+    # Radius along the length: flanged ends that lap a little over the end plates, and a middle strake lapped over the others.
+    path = [(z0 - .0012, R - .112), (z0 - .0012, R - .0985), (z0 + .015, R - .062), (z0 + .05, R - .041), (z0 + .10, low)]
     inner = lambda a, c, r: [(a + (c - a) * i / 6, r) for i in range(1, 6)]
     path += inner(z0 + .10, seams[0] - .1, low) + [(seams[0] - .10, low), (seams[0] - .098, high)]
     path += inner(seams[0] - .098, seams[1] + .098, high) + [(seams[1] + .098, high), (seams[1] + .10, low)]
-    path += inner(seams[1] + .1, z1 - .10, low) + [(z1 - .10, low), (z1 - .05, R - .041), (z1 - .015, R - .062), (z1, R - .10)]
+    path += inner(seams[1] + .1, z1 - .10, low) + [(z1 - .10, low), (z1 - .05, R - .041), (z1 - .015, R - .062), (z1 + .0012, R - .0985), (z1 + .0012, R - .112)]
     segs = 68
     rings = [[V(cx + r * math.sin(a), CY - r * math.cos(a), z) for a in [i * math.tau / segs for i in range(segs)]] for z, r in path]
     k._loft(D_PLATE, rings, True, False, caps=False)
@@ -464,7 +439,7 @@ def pocket(f, a, b, h):
             up = (verts[q[1]] - verts[q[0]]).cross(verts[q[3]] - verts[q[0]]).y > 0
             faces.append(q if up else q[::-1])
     k._store(k.detail, COAL, verts, faces, [[(verts[i].y, verts[i].x) for i in q] for q in faces])
-    for _ in range(34):
+    for _ in range(90):
         t = rng.random()
         lump(f.at(rng.uniform(a + .06, b - .06), slope(t) + rng.uniform(.0, .03), -.09 - (deep - .2) * t), rng.uniform(.035, .095), rng)
 
@@ -496,7 +471,7 @@ def passages():
     for x, n in ((x0, 1), (x1, -1)):
         f = Frame((x, 0, 0), (0, 0, 1), (n, 0, 0))
         k.rect(PLATE, f, BUNKER_A, AFT, 0, h)
-        for z in (6.35, 7.25):      # stops short of the bulkhead, where F11's door guides go
+        for z in (6.35, 7.25):      # stops short of the bulkhead, where the door's guides are
             k.sweep(D_PLATE, [f.at(z, 0), f.at(z, h)], [(-.035, 0), (-.035, .010), (.035, .010), (.035, 0)], f.n, step=.4)
             for q in (-.02, .02):
                 studs(D_PLATE, f.at(z + q, 0, .010), f.at(z + q, h, .010), f.n, .16, .012)
@@ -564,8 +539,18 @@ def lamps():
         out.append((globe_lamp(k, top, .085, HEIGHT - y - .12, IRON), watts, .03))
         k.tube(IRON, [top - UP * .03, V(x, y + .13, z)], .013, 8)
         k.lathe(D_PLATE, (x, y + .055, z), [(.030, .05), (.050, .045), (.165, -.010), (.170, -.018), (.160, -.014), (.045, .038)], 24)
+    # Low lamps between the boilers, so that the steel beneath them can be made out.
+    for x in (-5.55, 5.55):
+        out.append((globe_lamp(k, (x, 3.24, .2), .075, 2.05, IRON), 26, .03))
+        s = 1 if x > 0 else -1
+        out.append((bulkhead_lamp(k, Frame((s * 1.70, 0, .2), (0, 0, 1), (-s, 0, 0)), 0, .30, IRON), 15, .04))
+    # One over the shut-off valves, and a small one at each pressure gauge.
+    out.append((globe_lamp(k, (0, HEIGHT - .5, 4.05), .085, 2.35, IRON), 42, .03))
+    for cx in BOILERS:
+        for f in (spot(cx, 0, FRONT_F, 0), spot(cx, 0, FRONT_A, 180)):
+            out.append((bulkhead_lamp(k, f, 1.27, 2.80, IRON), 11, .04))
     for f, u in ((Frame((ENTRY[0], 0, 0), (0, 0, 1), (1, 0, 0)), -7.25), (Frame((WT_PASSAGE[0], 0, 0), (0, 0, 1), (1, 0, 0)), 6.80)):
-        out.append((bulkhead_lamp(k, f, u, 2.02 if u < 0 else 2.5, IRON), 16 if u < 0 else 40, .04))
+        out.append((bulkhead_lamp(k, f, u, 2.02 if u < 0 else 2.5, IRON), 16 if u < 0 else 55, .04))
     return out
 
 
@@ -580,14 +565,17 @@ def main():
     for b, cx in enumerate(BOILERS):
         assert OPEN.get((b, 0), -1) + OPEN.get((b, 1), -9) != 2, "Both ends of one flue are open"
         boiler(b, cx)
+    machinery.build(BOILERS, (BUNKER_F, BUNKER_A), HEIGHT, lambda y: side(5.55) + flare(y), (COAL_F, COAL_A), WT_DOOR, WT_PASSAGE, AFT)
+    machinery.check_drop()
     k.box("Blocker", (0, 4.25, .6), (30, 9.6, 21), 0, layer=k.bake_only)   # keeps the bake's sun out
     points = lamps()
     print("[boiler_room] lamps", [tuple(round(c, 2) for c in p) for p, *_ in points])
     # One stray bounce off a lamp shows as a bright speck on black steel. The furnaces
     # are mostly direct light: this left their average brightness unchanged.
     bpy.context.scene.cycles.sample_clamp_indirect = .5
-    reflect = {**REFLECT, "Room_BoilerPlate": .12, "Room_ChequerPlate": .14}
-    finish(k, "boiler_room", {FIRE: 60, CROWN: 22, GRATE: 9}, (points, {GLOBE: 0}), reflect, scale=(1.2, 1.5))
+    reflect = {**REFLECT, "Room_BoilerPlate": .12, "Room_ChequerPlate": .14, "Room_SignalRed": .10, "Room_SignalBlue": .10, "Room_ToolWood": .25, "Room_WornSteel": .25, "Room_SootyLagging": .28}
+    finish(k, "boiler_room", {FIRE: 60, CROWN: 22, GRATE: 9}, (points, {GLOBE: 0, SIGNAL: 0}), reflect, scale=(1.2, 1.5))
+    split_moving(k, "boiler_room")
 
 
 main()

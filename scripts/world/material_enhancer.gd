@@ -91,10 +91,15 @@ const ROOM_FINISHES := {
 	"BoilerPlate": {"diffuse": "res://assets/textures/boiler_plate.png", "repeat": Vector2(2.3, 1.16) / 2.4, "roughness": 0.50, "metallic": 0.30},
 	"Lagging": {"tint": Vector3(0.52, 0.485, 0.415), "roughness": 0.94, "relief": LINEN, "relief_depth": 0.8, "repeat": Vector2(2.3, 1.16) * 1.2},
 	"ChequerPlate": {"diffuse": "res://assets/textures/chequer_plate.png", "repeat": Vector2(2.3, 1.16) / 0.48, "roughness": 0.44, "metallic": 0.45, "relief": "res://assets/textures/chequer_plate_normal.png", "relief_depth": 0.8},
-	"Coal": {"diffuse": "res://assets/textures/coal.png", "repeat": Vector2(2.3, 1.16) / 0.9, "roughness": 0.34, "relief": "res://assets/textures/coal_normal.png", "relief_depth": 0.9},
-	"Ash": {"tint": Vector3(0.23, 0.215, 0.20), "roughness": 1.0, "relief": "res://assets/textures/coal_normal.png", "relief_depth": 0.35, "repeat": Vector2(2.3, 1.16) / 0.45},
+	"Coal": {"diffuse": "res://assets/textures/coal.png", "repeat": Vector2(2.3, 1.16) / 0.9, "roughness": 0.46, "relief": "res://assets/textures/coal_normal.png", "relief_depth": 0.35},
+	"Ash": {"tint": Vector3(0.115, 0.105, 0.095), "roughness": 1.0, "relief": "res://assets/textures/coal_normal.png", "relief_depth": 0.35, "repeat": Vector2(2.3, 1.16) / 0.45},
 	"RedLead": {"tint": Vector3(0.36, 0.075, 0.032), "roughness": 1.45, "finish": Vector4(0, 1, 0, 0)},
 	"GaugeGlass": {"tint": Vector3(0.62, 0.66, 0.64), "roughness": 0.07},
+	"SootyLagging": {"tint": Vector3(0.255, 0.232, 0.19), "roughness": 0.96, "relief": LINEN, "relief_depth": 0.8, "repeat": Vector2(2.3, 1.16) * 1.2},
+	"WornSteel": {"diffuse": "res://assets/textures/boiler_plate.png", "tint": Vector3(2.4, 2.45, 2.5), "repeat": Vector2(2.3, 1.16) / 2.4, "roughness": 0.42, "metallic": 0.45},
+	"SignalRed": {"tint": Vector3(0.20, 0.008, 0.006), "roughness": 0.14},
+	"SignalBlue": {"tint": Vector3(0.010, 0.035, 0.19), "roughness": 0.14},
+	"ToolWood": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.30, 0.19, 0.105), "roughness": 1.2, "finish": Vector4(0, 0, 0, 1)},
 }
 
 
