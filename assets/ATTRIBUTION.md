@@ -154,3 +154,8 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 - `assets/media/archival/third_class_gate_plate.svg`: original modern reconstruction after Edward Wilding's testimony to the British inquiry, 1912. It copies no historical picture.
 - `assets/media/blueprints/third_class_ways_up.svg`: original diagram of the routes described in the British inquiry's report, 1912. Not to scale.
 - The piano plays the first eight bars of "Home, Sweet Home" by Henry Bishop (1786 to 1855), used in his opera *Clari* in 1823. The notes follow song 11 of *I Hear America Singing* (C. C. Birchard & Company, Boston, 1917), listed as public domain on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:11_Home_Sweet_Home.png), moved from E flat to C. No recording or scan is included.
+
+## Milestone 3 café menus
+
+- `assets/media/archival/three_menus_plate.svg` and `assets/media/blueprints/dining_saloons_by_class.svg` (with their PNG copies): original modern drawings for this project. They copy the dishes' names, not the look of any card.
+- The menu pages in `scripts/interactions/mini_interactions/period_menu.gd` are typed from photographs of three cards dated 14 April 1912, listed as sources in `data/sources/cafe_parisien.json`. No scan, emblem or picture from a card is included, because no clear rights record was found for the scans of the second- and third-class cards.

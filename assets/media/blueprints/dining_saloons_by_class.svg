@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">WHERE THE THREE MENUS BELONG</text>
+  <text x="320" y="66" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Rooms by deck. Not to scale, and not in their order along the ship</text>
+  <text x="44" y="118" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">B-Deck</text>
+  <path d="M44 148 H596" stroke="#9BB3D1" stroke-width=".7" opacity=".6"/>
+  <rect x="112" y="86" width="234" height="55" fill="none" stroke="#9BB3D1" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="122" y="103" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Café Parisien</text>
+  <text x="122" y="118" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">First class, beside the restaurant</text>
+  <text x="122" y="133" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="bold">We have read no menu of its own</text>
+  <text x="44" y="188" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">D-Deck</text>
+  <path d="M44 218 H596" stroke="#9BB3D1" stroke-width=".7" opacity=".6"/>
+  <rect x="112" y="156" width="234" height="55" fill="#C8A252" stroke="#C8A252" stroke-width="1.5"/>
+  <text x="122" y="173" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">First-class dining saloon</text>
+  <text x="122" y="188" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">532 seats</text>
+  <text x="122" y="203" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="11" font-weight="bold">Luncheon card</text>
+  <rect x="358" y="156" width="234" height="55" fill="#C8A252" stroke="#C8A252" stroke-width="1.5"/>
+  <text x="368" y="173" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Second-class dining saloon</text>
+  <text x="368" y="188" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">394 seats</text>
+  <text x="368" y="203" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="11" font-weight="bold">Dinner card</text>
+  <text x="44" y="258" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">F-Deck</text>
+  <path d="M44 288 H596" stroke="#9BB3D1" stroke-width=".7" opacity=".6"/>
+  <rect x="112" y="226" width="234" height="55" fill="#C8A252" stroke="#C8A252" stroke-width="1.5"/>
+  <text x="122" y="243" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Third-class dining saloon</text>
+  <text x="122" y="258" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">473 seats, in two rooms</text>
+  <text x="122" y="273" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="11" font-weight="bold">Card for the whole day</text>
+  <text x="320" y="308" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Cards dated 14 April 1912. They name no room: we matched them by class.</text>
+  <text x="320" y="330" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Rooms and seats: The Shipbuilder, 1911, for Olympic and Titanic. The café was on Titanic only</text>
+</svg>
