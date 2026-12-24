@@ -4,10 +4,10 @@ extends RefCounted
 ## After a repair, the same views show whether the fault is gone. See docs/milestone-4/CLIPPING.md.
 
 ## The most faults of each sort the report may list. Lower them after a repair; never raise them.
-const LIMITS := {"cut": 111, "float": 35, "twin": 0, "flicker": 152}
+const LIMITS := {"cut": 110, "float": 33, "twin": 0, "flicker": 84}
 ## Repaired in part G2. None may come back.
 const REPAIRED: Array[String] = ["casing/funnel", "casing/funnel pipe", "funnel pipe", "lifebuoy",
-	"lifebuoy/railing", "lifebuoy/window", "deckhouse/lifebuoy", "lifebuoy/superstructure", "bench/source bench",
+	"lifebuoy/railing", "lifebuoy/window", "deckhouse/lifebuoy", "lifebuoy/superstructure", "bench/source bench", "bench", "bench/lifebuoy", "source bench", "deck chair",
 	"deck fitting/railing", "deck chair/white fitting", "cowl vent/deck chair", "cowl vent/mushroom vent",
 	"mushroom vent/white fitting", "crane jib/crane jib", "joinery/mast", "bollards/source bench",
 	"bollards/railing", "lamp/railing", "joinery", "deck fitting", "lamp", "coiled hawser", "mushroom vent", "teak fitting"]

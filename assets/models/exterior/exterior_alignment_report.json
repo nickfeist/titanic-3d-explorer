@@ -22,13 +22,155 @@
     52.923,
     134.543
   ],
-  "total_triangles": 762132,
-  "node_count": 13,
+  "total_triangles": 953384,
+  "node_count": 155,
   "nodes": [
     "Anchors",
     "BoatDeck",
     "Bridge",
     "Davits",
+    "DeckBench_000",
+    "DeckBench_001",
+    "DeckBench_002",
+    "DeckBench_003",
+    "DeckBench_004",
+    "DeckBench_005",
+    "DeckBench_006",
+    "DeckBench_007",
+    "DeckBench_008",
+    "DeckBench_009",
+    "DeckBench_010",
+    "DeckBench_011",
+    "DeckBench_012",
+    "DeckBench_013",
+    "DeckBench_014",
+    "DeckBench_015",
+    "DeckBench_016",
+    "DeckBench_017",
+    "DeckBench_018",
+    "DeckBench_019",
+    "DeckBench_020",
+    "DeckBench_021",
+    "DeckBench_022",
+    "DeckBench_023",
+    "DeckBench_024",
+    "DeckBench_025",
+    "DeckBench_026",
+    "DeckBench_027",
+    "DeckBench_028",
+    "DeckBench_029",
+    "DeckBench_030",
+    "DeckBench_031",
+    "DeckBench_032",
+    "DeckBench_033",
+    "DeckBench_034",
+    "DeckBench_035",
+    "DeckBench_036",
+    "DeckBench_037",
+    "DeckChair_000",
+    "DeckChair_001",
+    "DeckChair_002",
+    "DeckChair_003",
+    "DeckChair_004",
+    "DeckChair_005",
+    "DeckChair_006",
+    "DeckChair_007",
+    "DeckChair_008",
+    "DeckChair_009",
+    "DeckChair_010",
+    "DeckChair_011",
+    "DeckChair_012",
+    "DeckChair_013",
+    "DeckChair_014",
+    "DeckChair_015",
+    "DeckChair_016",
+    "DeckChair_017",
+    "DeckChair_018",
+    "DeckChair_019",
+    "DeckChair_020",
+    "DeckChair_021",
+    "DeckChair_022",
+    "DeckChair_023",
+    "DeckChair_024",
+    "DeckChair_025",
+    "DeckChair_026",
+    "DeckChair_027",
+    "DeckChair_028",
+    "DeckChair_029",
+    "DeckChair_030",
+    "DeckChair_031",
+    "DeckChair_032",
+    "DeckChair_033",
+    "DeckChair_034",
+    "DeckChair_035",
+    "DeckChair_036",
+    "DeckChair_037",
+    "DeckChair_038",
+    "DeckChair_039",
+    "DeckChair_040",
+    "DeckChair_041",
+    "DeckChair_042",
+    "DeckChair_043",
+    "DeckChair_044",
+    "DeckChair_045",
+    "DeckChair_046",
+    "DeckChair_047",
+    "DeckChair_048",
+    "DeckChair_049",
+    "DeckChair_050",
+    "DeckChair_051",
+    "DeckChair_052",
+    "DeckChair_053",
+    "DeckChair_054",
+    "DeckChair_055",
+    "DeckChair_056",
+    "DeckChair_057",
+    "DeckChair_058",
+    "DeckChair_059",
+    "DeckChair_060",
+    "DeckChair_061",
+    "DeckChair_062",
+    "DeckChair_063",
+    "DeckChair_064",
+    "DeckChair_065",
+    "DeckChair_066",
+    "DeckChair_067",
+    "DeckChair_068",
+    "DeckChair_069",
+    "DeckChair_070",
+    "DeckChair_071",
+    "DeckChair_072",
+    "DeckChair_073",
+    "DeckChair_074",
+    "DeckChair_075",
+    "DeckChair_076",
+    "DeckChair_077",
+    "DeckChair_078",
+    "DeckChair_079",
+    "DeckChair_080",
+    "DeckChair_081",
+    "DeckChair_082",
+    "DeckChair_083",
+    "DeckChair_084",
+    "DeckChair_085",
+    "DeckChair_086",
+    "DeckChair_087",
+    "DeckChair_088",
+    "DeckChair_089",
+    "DeckChair_090",
+    "DeckChair_091",
+    "DeckChair_092",
+    "DeckChair_093",
+    "DeckChair_094",
+    "DeckChair_095",
+    "DeckChair_096",
+    "DeckChair_097",
+    "DeckChair_098",
+    "DeckChair_099",
+    "DeckChair_100",
+    "DeckChair_101",
+    "DeckChair_102",
+    "DeckChair_103",
     "DeckFittings",
     "Deckhouses",
     "Funnel4",
@@ -79,8 +221,1321 @@
         "davit_iron"
       ]
     },
+    "DeckBench_000": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_001": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_002": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_003": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_004": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_005": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_006": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_007": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_008": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_009": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_010": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_011": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_012": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_013": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_014": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_015": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_016": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_017": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_018": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_019": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_020": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_021": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_022": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_023": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_024": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_025": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_026": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_027": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_028": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_029": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_030": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_031": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_032": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_033": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_034": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_035": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_036": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckBench_037": {
+      "triangles": 2224,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "deck_iron"
+      ]
+    },
+    "DeckChair_000": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_001": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_002": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_003": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_004": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_005": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_006": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_007": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_008": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_009": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_010": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_011": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_012": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_013": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_014": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_015": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_016": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_017": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_018": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_019": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_020": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_021": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_022": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_023": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_024": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_025": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_026": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_027": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_028": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_029": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_030": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_031": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_032": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_033": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_034": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_035": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_036": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_037": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_038": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_039": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_040": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_041": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_042": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_043": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_044": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_045": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_046": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_047": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_048": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_049": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_050": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_051": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_052": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_053": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_054": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_055": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_056": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_057": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_058": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_059": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_060": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_061": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_062": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_063": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_064": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_065": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_066": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_067": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_068": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_069": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_070": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_071": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_072": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_073": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_074": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_075": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_076": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_077": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_078": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_079": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_080": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_081": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_082": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_083": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_084": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_085": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_086": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_087": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_088": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_089": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_090": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_091": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_092": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_093": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_094": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_095": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_096": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
+    "DeckChair_097": {
+      "triangles": 2532,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug",
+        "newspaper"
+      ]
+    },
+    "DeckChair_098": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_099": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_100": {
+      "triangles": 1720,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion"
+      ]
+    },
+    "DeckChair_101": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_102": {
+      "triangles": 2112,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "deck_rug"
+      ]
+    },
+    "DeckChair_103": {
+      "triangles": 2084,
+      "materials": [
+        "Detail_Teak_Deck",
+        "Detail_Brass_Deck",
+        "straw_boater",
+        "chair_cushion",
+        "newspaper"
+      ]
+    },
     "DeckFittings": {
-      "triangles": 143116,
+      "triangles": 42388,
       "materials": [
         "fitting_white",
         "cowl_red",
@@ -90,11 +1545,7 @@
         "ensign_red",
         "crane_buff",
         "cab_glass",
-        "hatch_tarpaulin",
-        "chair_cushion",
-        "newspaper",
-        "deck_rug",
-        "straw_boater"
+        "hatch_tarpaulin"
       ]
     },
     "Deckhouses": {
@@ -270,5 +1721,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 38459884
+  "output_glb_bytes": 32894632
 }

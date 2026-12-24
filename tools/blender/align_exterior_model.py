@@ -22,6 +22,9 @@ import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deck_seats
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_GLB = os.path.join(REPO_ROOT, "assets", "models", "exterior", "titanic_exterior.glb")
 OUT_REPORT = os.path.join(REPO_ROOT, "assets", "models", "exterior", "exterior_alignment_report.json")
@@ -572,22 +575,6 @@ def fit_deck_gear(groups):
     # Chairs that shared their place with a cowl vent go to the aft end of the same row.
     for name, z in {"deck_chair_27": 2.88, "deck_chair_29": 4.32, "deck_chair_31": 5.75, "deck_chair_30": 4.32, "deck_chair_28": 4.32}.items():
         shift(named[name], (0, 0, z))
-    for obj in fittings:
-        if obj.name.startswith("deck_chair_"):
-            pieces = loose_pieces(obj)
-            if not any("deck_rug" in p[3] for p in pieces):
-                for ids, _, _, mats in pieces:
-                    if mats == {"newspaper"}:
-                        shift(obj, (0, -.036, 0), ids)
-    # The front slat of each bench lay beyond its iron legs.
-    benches = named["superBoat_benches"]
-    for ids, low, high, mats in loose_pieces(benches):
-        if mats == {"deck_iron"} and high.x - low.x > .4 and high.y - low.y < .5:
-            front = max(abs(low.x), abs(high.x))
-            for i in ids:
-                co = benches.data.vertices[i].co
-                if abs(co.x) > front - .01:
-                    co.x += math.copysign(.12, co.x)
     # A bench ran through a leg of the docking bridge.
     poop = named["deck_b_poop"]
     for ids, low, high, mats in loose_pieces(poop):
@@ -626,6 +613,70 @@ def fit_deck_gear(groups):
             turn = about @ Matrix.Rotation(lean, 4, "Z") @ about.inverted()
             for o in (crane, fittings[-1]):
                 o.data.transform(turn)
+
+
+def take_seats(groups):
+    """Remove the source's plain chairs and benches. Returns what to put in their places:
+    (sort, place, side) with the place on the deck and the side the seat faces."""
+    fittings = groups["DeckFittings"]
+    places, finishes = [], {}
+    for obj in [o for o in fittings if o.name.startswith("deck_chair_") or o.name == "superBoat_benches"]:
+        for mat in obj.data.materials:
+            finishes[mat.name.split(".")[0]] = mat
+        pieces = loose_pieces(obj)
+        if obj.name == "superBoat_benches":
+            seats = {}
+            for _, low, high, mats in pieces:
+                if mats == {"teak"} and high.y - low.y < .06:
+                    seats.setdefault((low.x > 0, round(low.z, 1)), []).append((low, high))
+            for (starboard, _), slats in seats.items():
+                x0, x1 = min(p[0].x for p in slats), max(p[1].x for p in slats)
+                spot = Vector(((x0 + x1) / 2, max(p[1].y for p in slats) - .460, (slats[0][0].z + slats[0][1].z) / 2))
+                places.append(("bench", spot, 1 if starboard else -1))
+        else:
+            wood = [p for p in pieces if p[3] == {"teak"}]
+            low = Vector([min(p[1][a] for p in wood) for a in range(3)])
+            high = Vector([max(p[2][a] for p in wood) for a in range(3)])
+            has = {m for p in pieces for m in p[3]}
+            sort = ("rug" if "deck_rug" in has else "") + ("paper" if "newspaper" in has else "") + ("hat" if "straw_boater" in has else "")
+            spot = (low + high) / 2
+            places.append((sort or "plain", Vector((spot.x, min(p[1].y for p in pieces), spot.z)), 1 if spot.x > 0 else -1))
+        fittings.remove(obj)
+        bpy.data.objects.remove(obj, do_unlink=True)
+    sorts = [p[0] for p in places]
+    if len(places) - sorts.count("bench") != 104 or sorts.count("bench") != 38:
+        raise AssertionError(f"Expected 104 chairs and 38 benches, found {len(places)} seats; the source model has changed.")
+    return sorted(places, key=lambda p: (p[1].z, p[1].x)), finishes
+
+
+def put_seats(places, finishes):
+    """The chairs and benches of deck_seats.py. Copies share one mesh for each sort."""
+    def finish(name, color, rough, metal):
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
+        shader = mat.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Base Color"].default_value = (*color, 1)
+        shader.inputs["Roughness"].default_value = rough
+        shader.inputs["Metallic"].default_value = metal
+        return mat
+
+    # "Detail_Teak" and "Brass" are names that MaterialEnhancer knows.
+    wood = finish("Detail_Teak_Deck", (.45, .30, .16), .52, 0)
+    brass = finish("Detail_Brass_Deck", (.85, .66, .25), .22, .94)
+    rug, paper, straw, cushion = (finishes[k] for k in ("deck_rug", "newspaper", "straw_boater", "chair_cushion"))
+    chair = lambda name, **extra: deck_seats.steamer_chair(name, wood, brass, straw, cushion, **extra)
+    meshes = {
+        "bench": deck_seats.bench("DeckBenchBoat", wood, finishes["deck_iron"], brass, 2.0, (-.92, .92), .460, .53, .938, .05),
+        "plain": chair("DeckChairPlain"),
+        "paper": chair("DeckChairPaper", paper=paper, cup=cushion),
+        "rug": chair("DeckChairRug", rug=rug),
+        "rugpaperhat": chair("DeckChairHat", rug=rug, paper=paper, hat=straw),
+    }
+    count = {"DeckBench": 0, "DeckChair": 0}
+    for sort, spot, side in places:
+        name = "DeckBench" if sort == "bench" else "DeckChair"
+        deck_seats.place(f"{name}_{count[name]:03d}", meshes[sort], spot, (side, 0, 0))
+        count[name] += 1
 
 
 def build_kantlex():
@@ -753,6 +804,7 @@ def build_kantlex():
 
     fit_funnels(group_objs)
     fit_deck_gear(group_objs)
+    seats = take_seats(group_objs)
 
     # Join each semantic group into one clean Godot MeshInstance3D
     final_nodes = {}
@@ -782,6 +834,7 @@ def build_kantlex():
         if k in final_nodes:
             smooth_curved_object(final_nodes[k], 38.0)
 
+    put_seats(*seats)
     clean_materials_for_godot()
     return "kantlex"
 

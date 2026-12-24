@@ -29,6 +29,8 @@ THIN = {"Hemp": .3, "BoundCanvas": .25, "BoatCanvas": .5, "davit_iron": .5, "boa
 
 
 def crop(obj, deck):
+    if obj.data.users > 1:
+        obj.data = obj.data.copy()  # Seats and life preservers share one mesh
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     bm.transform(obj.matrix_world)

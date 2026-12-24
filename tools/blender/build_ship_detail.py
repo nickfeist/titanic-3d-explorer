@@ -3,12 +3,16 @@
 Run in Blender after align_exterior_model.py. Keep the source hull unmodified
 and the swappable exterior, its trim and rigging together in ExteriorVisualSlot.
 """
+import sys
 from math import ceil, cos, sin, tau
 from pathlib import Path
 
 import bpy
 import numpy as np
 from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import deck_seats
 
 ROOT = Path(__file__).resolve().parents[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -34,6 +38,8 @@ rope = material("Hemp", (0.31, 0.22, 0.14), 0.8)
 lamp = material("Nightglow deck light", (0.86, 0.77, 0.59))
 planks = material("deck_planks", (0.39, 0.24, 0.14), 0.56)
 buoy_red = material("Detail_BuoyRed", (0.49, 0.025, 0.013), 0.55)
+buoy_canvas = material("Detail_BuoyCanvas", (0.80, 0.77, 0.69), 0.78)
+seat_teak = material("Detail_Teak_Trim", (0.45, 0.30, 0.16), 0.52)
 batches = {}
 
 
@@ -239,14 +245,6 @@ def marconi():
         box(ivory,(2.645,19.32,-52+k*1.93),(.081,2.87,.088))
     box(wood,(2.647,20.7,-52),(.11,.083,4.04))
     box(ivory,(2.714,20.185,-52),(.29,.053,1.43))
-    for y,z in ((19.38,-64.6),(19.22,-56.4)):
-        pts = [(6.69,y+(.43+.034*sin(4*a)**2)*cos(a),z+(.43+.034*sin(4*a)**2)*sin(a))
-               for a in np.linspace(0,tau,97)]
-        for p,q in zip(pts,pts[1:]):
-            tube(rope,p,q,.014)
-        for i in range(4):
-            a = i*tau/4
-            box(brass,(6.68,y+.423*cos(a),z+.423*sin(a)),(.04,.052,.052))
 
 
 def lifeboat(s, x, y, z, hook_x):
@@ -656,15 +654,16 @@ def foremast_and_crows_nest():
 
 def hull_fitted_equipment():
     """Fit benches, lifebuoys, mushroom vents, drainage scuppers/pipes, and mooring gear across the ship."""
+    bench_mesh = deck_seats.bench("DeckBenchPromenade", seat_teak, dark, brass, 1.76, (-.72, 0, .72), .445, .38, .82, .03)
+    rings = [deck_seats.life_ring(buoy_canvas, buoy_red, rope, dark, drop) for drop in (None, .471)]
+    placed = {"DeckBench": 0, "LifeRing": 0}
+
+    def put(name, *where):
+        deck_seats.place(f"{name}_Trim_{placed[name]:02d}", *where)
+        placed[name] += 1
+
     def bench(x, y, z, facing_sign):
-        # Edwardian slatted teak & iron bench aligned along Z
-        for dz in (-0.72, 0.0, 0.72):
-            box(dark, (x, y + 0.20, z + dz), (0.46, 0.44, 0.045))
-            box(dark, (x - facing_sign * 0.22, y + 0.62, z + dz), (0.045, 0.48, 0.045))
-        for i in range(3):
-            box(wood, (x + facing_sign * (-0.13 + i * 0.13), y + 0.43, z), (0.10, 0.03, 1.76))
-        for i in range(2):
-            box(wood, (x - facing_sign * 0.21, y + 0.60 + i * 0.15, z), (0.03, 0.11, 1.76))
+        put("DeckBench", bench_mesh, (x, y, z), (facing_sign, 0, 0), (a_deck_y(z + .5) - a_deck_y(z - .5)))
 
     def bollard_pair(x, y, z):
         box(dark, (x, y + 0.05, z), (0.58, 0.10, 1.42))
@@ -686,38 +685,11 @@ def hull_fitted_equipment():
         tube(ivory, (x, y + h - 0.02, z), (x, y + h + 0.12, z), r, 12)
         tube(brass, (x, y + 0.02, z), (x, y + 0.08, z), r * 0.68, 10)
 
-    def lifebuoy(x, y, z, facing, rail_drop=None):
+    def lifebuoy(x, y, z, facing, rail_drop=None, slope=0):
         """A life preserver 7 cm in front of what holds it. (x, y, z) is on the wall, or on the
-        inboard side of a rail. facing is the level direction it looks. On a rail, rail_drop is
-        the height of the top bar above the middle of the ring; it hangs there on two straps."""
-        out = Vector(facing).normalized()
-        along = Vector((-out.z, 0, out.x))
-        up = Vector((0, 1, 0))
-        back = Vector((x, y, z))
-        mid = back + out * .080
-        pts = [mid + up * (.34*cos(a)) + along * (.34*sin(a)) for a in np.linspace(0, tau, 33)]
-        for idx, (p, q) in enumerate(zip(pts, pts[1:])):
-            tube(buoy_red if (idx % 8) < 2 else ivory, p, q, 0.068, 8)
-            tube(rope, p + up * .06, q + up * .06, 0.012, 6)
-
-        def strap(low, high, depth, width=.036):
-            """An iron flat between two points given as (along, up, out) from the back."""
-            spots = [back + along * a + up * h + out * o for a, h, o in (low, high)]
-            run = (spots[1] - spots[0]).normalized()
-            thick = run.cross(along).normalized() * depth / 2
-            wide = along * width / 2
-            emit(dark, [p + i * wide + j * thick for p in spots for j in (-1, 1) for i in (-1, 1)],
-                 [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)])
-
-        for a in (-.20, .20):
-            low = -(.34**2 - a*a)**.5 - .083         # Just under the ring at this place
-            top = -.16 if rail_drop is None else rail_drop
-            strap((a, low - .002, .0045), (a, top, .0045), .008, .033)
-            strap((a, low, .0), (a, low, .160), .008)
-            strap((a, low - .002, .1545), (a, low + .075, .1545), .008, .033)
-            if rail_drop is not None:                # Hooked over the teak rail
-                strap((a, top - .003, .010), (a, top - .003, -.092), .008)
-                strap((a, top - .001, -.0865), (a, top - .07, -.0865), .008, .033)
+        inboard side of a rail, whose top bar is .471 m above the middle of the ring. facing is
+        the level direction it looks."""
+        put("LifeRing", rings[rail_drop is not None], (x, y, z), facing, slope)
 
     # 1. Mooring gear & vents on Forecastle (bow) and Poop Deck (stern)
     for s in (-1, 1):
@@ -736,7 +708,7 @@ def hull_fitted_equipment():
         posts = np.linspace(zs[0], zs[-1], ceil((zs[-1]-zs[0])/1.65) + 1)
         z = (posts[-3] + posts[-2]) / 2
         lean = (xs[-1] - xs[-2]) / (zs[-1] - zs[-2])
-        lifebuoy(s * (np.interp(z, zs, xs) - 0.115 - 0.046), deck_height(z) + 0.575, z, (-s, 0, lean), 0.471)
+        lifebuoy(s * (np.interp(z, zs, xs) - 0.115 - 0.046), deck_height(z) + 0.575, z, (-s, 0, lean), 0.471, deck_height(z + .5) - deck_height(z - .5))
 
         # Poop Deck bollards, fairleads, hawsers, vents & benches
         for z, x_abs in [(109.4, 10.2), (115.9, 8.6), (126.0, 5.9)]:
@@ -751,7 +723,8 @@ def hull_fitted_equipment():
         # 2. A-Deck Promenade furniture, drainage channels, downpipes & lifebuoys
         for z in (-64.0, -48.0, -32.0, -14.0, 4.0, 22.0, 38.0):
             xa = 9.88 if z < -41.0 else 9.48
-            bench(s * xa, a_deck_y(z), z, s)
+            # The planks lie 4 cm lower at z -48 than a_deck_y says.
+            bench(s * xa, a_deck_y(z) - (.022 if z == -48.0 else 0), z, s)
         # On bare wall, clear of the windows and downpipes
         for z, wall in ((-57.1, 9.53), (-23.77, 8.93), (11.65, 8.93), (44.87, 8.93)):
             lifebuoy(s * wall, a_deck_y(z) + 1.55, z, (s, 0, 0))
