@@ -1,6 +1,5 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/people/fireman.tscn" id="fireman"]
 [ext_resource type="PackedScene" path="res://scenes/people/girl.tscn" id="girl"]
 [ext_resource type="PackedScene" path="res://scenes/people/officer.tscn" id="officer"]
 [ext_resource type="PackedScene" path="res://scenes/people/third_class_man.tscn" id="third_class_man"]
@@ -16,17 +15,9 @@ point_count = 2
 
 [node name="SternLife" type="Node3D"]
 
-[node name="Fireman" parent="." instance=ExtResource("fireman")]
+[node name="Mate" parent="." instance=ExtResource("third_class_man")]
 transform = Transform3D(-0.1951, 0, -0.9808, 0, 1, 0, 0.9808, 0, -0.1951, 9.59, 13.196, 114.92)
 clip = &"lean_rail"
-render_layer = 1
-time_of_day = "day"
-phase = 0.3
-tint = Color(1, 1, 1, 1)
-
-[node name="Mate" parent="." instance=ExtResource("third_class_man")]
-transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, 9.28, 13.23, 116.0)
-clip = &"talk"
 render_layer = 1
 time_of_day = "day"
 phase = 2.2
