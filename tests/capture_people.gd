@@ -5,7 +5,7 @@ extends SceneTree
 ## Run with: godot --script res://tests/capture_people.gd
 ## One place: add "-- --only=boat_deck", "library" or "boiler_room".
 ## Moving pictures: add "--fixed-fps 30" before --script and "--motion" at the end.
-## Another set of figures: "--figures=own_woman,own_fireman". Fewer views: "--views=near".
+## Only some figures: "--figures=woman". Fewer views: "--views=near".
 ## Frames for the moving pictures go into folders, for tools/blender/people/review_sheets.py.
 
 ## Feet position and heading of the figure, then where the visitor stands (feet).

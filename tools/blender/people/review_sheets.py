@@ -100,12 +100,6 @@ def main():
                         row.append((f"{label}, {time}, {'sitting' if clip == 'sit' else 'shovelling'}", f"{place}_{figure}_{clip}_{time}"))
                     rows.append(row)
             sheet(os.path.join(OUT, f"{figure}_contact_sheet.png"), f"{name}: three places, day and night (in the game, made with MPFB)", rows)
-        rows = []
-        for figure, name in NAMES.items():
-            for place, label in PLACES[:2]:
-                rows.append([(f"{method}: {name}, {label}, {what}", f"{place}_{own}{figure}_{view}_day")
-                             for own, method in (("", "MPFB"), ("own_", "Own scripts")) for view, what in (("near", "2 m"), ("face", "1 m"))])
-        sheet(os.path.join(OUT, "method_comparison.png"), "Body and face from MPFB (left) and from our own scripts (right). Clothes and movements are shared", rows)
     if "films" in words:
         for figure in NAMES:
             for place, _ in PLACES:

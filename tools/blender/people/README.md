@@ -20,7 +20,7 @@ Add `--quick` for a preview; never commit one. Each figure takes about 40 second
 
 | File | What it does |
 | --- | --- |
-| `mpfb_body.py` | Body shape and skeleton. `own_body.py` is the same without MPFB, kept for the comparison in F03 |
+| `mpfb_body.py` | Body shape and skeleton, from MPFB. Every figure uses it: the user chose MPFB bodies and ruled out bodies made only by our scripts |
 | `garments.py`, `part.py` | Clothes, hats, hair and tools, with cloth simulation |
 | `woman.py`, `fireman.py` | One figure: body shape, clothes and landmarks |
 | `clips.py` | Movements. Feet and hands are placed exactly, so feet do not slide |

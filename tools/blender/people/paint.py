@@ -63,7 +63,7 @@ COAL = rgb(44, 39, 36)
 class Painter:
     def __init__(self, marks, who):
         self.m, self.who = marks, who
-        self.s = STYLE[who.replace("own_", "").replace("_own", "")]
+        self.s = STYLE[who]
         self.lady = "woman" in who
 
     def skin(self, p, n):

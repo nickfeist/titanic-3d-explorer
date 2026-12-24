@@ -1,6 +1,6 @@
 """Quick workbench-style pictures of a figure's fine parts while shaping it. Not used by the build.
 
-blender ... --python preview.py -- woman|fireman|own_woman|own_fireman OUT_FOLDER
+blender ... --python preview.py -- woman|fireman OUT_FOLDER
 """
 import importlib
 import math
