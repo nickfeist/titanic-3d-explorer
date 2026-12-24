@@ -82,7 +82,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F04](#f04-sound-set) | Sound set | Entry check | M | Light | Merged |
 | [F05](#f05-crows-nest-bell-and-telephone) | Crow's Nest: bell and telephone, 2 stories | F01, F02 | L | Heavy | In progress |
 | [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | Not started |
-| [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | Not started |
+| [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | In progress |
 | [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | In progress |
 | [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | In progress |
 | [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | Merged |
@@ -94,7 +94,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F16](#f16-guidance-and-second-route) | Guidance and second route | F01, F14 | M | Light | Not started |
 | [F17](#f17-cast) | Cast: models and movements | F03 accepted | L | Heavy | Not started |
 | [F18](#f18-routines) | Routines: how people behave | F02, F03 accepted | L | Light | Not started |
-| [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | In progress |
+| [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | Merged |
 | [F20](#f20-life-on-deck) | Life on deck | F05, F07, F11, F12, F13, F17, F18, F19 | L | Heavy | Not started |
 | [F21](#f21-life-in-first-class-and-the-marconi-room) | Life in first class and the Marconi Room | F06, F09, F14, F17, F18, F19 | M | Heavy | Not started |
 | [F22](#f22-life-in-second-class-third-class-and-the-boiler-room) | Life in second class, third class and the Boiler Room | F08, F10, F14, F17, F18, F19 | L | Heavy | Not started |
