@@ -84,7 +84,7 @@ In order of effect on the picture, so that stopping early still leaves a finishe
 | **19 Speed** | Detail levels, hidden-object culling, no first-view stutter, lower memory, tuned quality levels | 01 to 12 | import settings, `scripts/world/detail_levels.gd`, `graphics_quality.gd` | 3 (2+1+0+2) | 60 | Release timing of every view | |
 | **20 Release** | Release build timed and checked, documents, known issues, before-and-after page | all | `docs/`, `tests/benchmark_m4.gd` | 2 (0+1+1+1) | 40 | *Done when* below | |
 
-One part at a time, so the G parts can take turns with the same builder scripts. Parts 06 and 07 may run beside each other if time is short.
+**Running order:** 00, G1 to G7, U1, U2, 01 to 04, then U3 to U5 between the remaining parts. One part at a time, so the G parts can take turns with the same builder scripts. Parts 06 and 07 may run beside each other if time is short.
 
 ## Done when
 
