@@ -49,22 +49,22 @@ float density(vec3 p, float blur, bool fine) {
 	// Some areas hold tall clouds and others only scraps.
 	float groups = textureLod(shape_noise, vec3(at.x / 47000.0, 0.37, at.y / 47000.0), 2.0).r * 0.6
 		+ textureLod(shape_noise, vec3(at.y / 19300.0, 0.81, at.x / 19300.0), 2.0).r * 0.4;
-	float cover = mix(0.24, 0.60, smoothstep(0.25, 0.75, groups));
+	float cover = mix(0.17, 0.52, smoothstep(0.25, 0.75, groups));
 	// Clouds melt as they cross the sun, because the deck and the rooms stay sunlit.
 	vec2 beside = p.xz - params.sun.xz / params.sun.y * p.y;
 	cover -= 0.20 * exp(-dot(beside, beside) / 1.1e6);
 	float age = params.sun.w;
-	float lod = log2(max(blur, 1.0) / 58.0);
-	float shape = textureLod(shape_noise, vec3(at.x, p.y * 1.15 - age * 1.1, at.y) / 7400.0, lod).r;
-	float d = shape - (1.0 - cover) - 0.30 * h * sqrt(h);
+	float lod = log2(max(blur, 1.0) / 46.0);
+	float shape = textureLod(shape_noise, vec3(at.x, p.y * 1.15 - age * 1.1, at.y) / 5900.0, lod).r;
+	float d = shape - (1.0 - cover) - 0.27 * h * sqrt(h);
 	d *= smoothstep(0.0, 0.05, h);
 	if (d <= 0.0 || !fine) {
 		return clamp(d * 5.0, 0.0, 1.0);
 	}
-	float lod2 = log2(max(blur, 1.0) / 17.0);
-	float edge = textureLod(detail_noise, vec3(at.x, p.y - age * 2.2, at.y) / 1090.0, lod2).r * 0.65;
-	edge += textureLod(detail_noise, vec3(at.y, p.y - age * 3.0, at.x) / 317.0, lod2 + 1.78).r * 0.35;
-	d -= (1.0 - edge) * 0.17 * mix(0.65, 1.0, h);
+	float lod2 = log2(max(blur, 1.0) / 13.6);
+	float edge = textureLod(detail_noise, vec3(at.x, p.y - age * 2.2, at.y) / 870.0, lod2).r * 0.65;
+	edge += textureLod(detail_noise, vec3(at.y, p.y - age * 3.0, at.x) / 263.0, lod2 + 1.73).r * 0.35;
+	d -= (1.0 - edge) * 0.23 * mix(0.6, 1.0, h);
 	return clamp(d * 7.0, 0.0, 1.0);
 }
 
@@ -110,7 +110,7 @@ void draw_sky(ivec2 cell) {
 			}
 			deep *= LOSS;
 			// Light scattered many times goes deeper, and less straight ahead.
-			float sun = phase.x * exp(-deep) + 0.6 * phase.y * exp(-deep * 0.32) + 0.42 * phase.z * exp(-deep * 0.085);
+			float sun = phase.x * exp(-deep) + 0.6 * phase.y * exp(-deep * 0.28) + 0.42 * phase.z * exp(-deep * 0.085);
 			float h = clamp((p.y - BASE) / (TOP - BASE), 0.0, 1.0);
 			float sky = mix(0.50, 1.0, smoothstep(0.0, 0.55, h)) * mix(1.0, 0.72, d);
 			float part = left * (1.0 - exp(-d * LOSS * ds));

@@ -36,6 +36,7 @@ var watched := true
 ## Rows drawn so far, for tests.
 var rows_drawn := 0
 var shade := Texture2DRD.new()
+var haze := MeshInstance3D.new()
 
 var _maps := Texture2DArrayRD.new()
 var _state := Texture2DRD.new()
@@ -65,6 +66,7 @@ func setup(sky_material: ShaderMaterial, sun: Vector3) -> void:
 	material.set_shader_parameter("air", preload("res://assets/textures/sky/air.hdr"))
 	material.set_shader_parameter("cirrus", preload("res://assets/textures/sky/cirrus.png"))
 	material.set_shader_parameter("clouds_ready", false)
+	_add_haze()
 	_level = LEVELS[GraphicsQuality.level]
 	_device = RenderingServer.get_rendering_device()
 	if _device == null:
@@ -74,6 +76,33 @@ func setup(sky_material: ShaderMaterial, sun: Vector3) -> void:
 	RenderingServer.force_sync()
 	GraphicsQuality.level_changed.connect(_use_level)
 	_show_maps()
+
+
+## How much of the day there is: 1 by day, 0 at night.
+func set_day(amount: float) -> void:
+	haze.visible = amount > 0.0
+	haze.material_override.set_shader_parameter("amount", amount)
+
+
+func _add_haze() -> void:
+	var band := CylinderMesh.new()
+	band.top_radius = 1.0
+	band.bottom_radius = 1.0
+	band.height = 0.16
+	band.radial_segments = 96
+	band.rings = 1
+	band.cap_top = false
+	band.cap_bottom = false
+	var look := ShaderMaterial.new()
+	look.shader = preload("res://scripts/world/sky/horizon_haze.gdshader")
+	look.set_shader_parameter("air", preload("res://assets/textures/sky/air.hdr"))
+	look.set_shader_parameter("to_sun", to_sun)
+	haze.mesh = band
+	haze.material_override = look
+	haze.layers = 3  # The rooms' windows look out on the same sea.
+	haze.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	haze.custom_aabb = AABB(Vector3(-9000, -400, -9000), Vector3(18000, 800, 18000))
+	add_child(haze)
 
 
 ## Gives a sea the shade of the clouds.

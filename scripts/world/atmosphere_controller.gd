@@ -365,6 +365,7 @@ func _apply_blend(t: float) -> void:
 		_smoke_mat.set_shader_parameter("night_mix", t)
 	if _sky_mat != null:
 		_sky_mat.set_shader_parameter("night_mix", t)
+		day_sky.set_day(1.0 - t)
 
 	if _sun_light != null:
 		_sun_light.rotation_degrees = Vector3(-lerpf(SUN_ELEVATION, 52.0, t), SUN_AZIMUTH, 0.0)
