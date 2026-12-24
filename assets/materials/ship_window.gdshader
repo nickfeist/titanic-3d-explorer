@@ -355,7 +355,8 @@ void fragment() {
 		shine = inside ? 0.25 : 0.5;
 	}
 	ALBEDO = body;
-	EMISSION = glow;
+	// The eye takes in a whole lit window far off, not the walls inside it: brighter with distance.
+	EMISSION = glow * mix(vec3(1.0), vec3(4.3, 3.3, 2.1), lamps * smoothstep(12.0, 95.0, length(VERTEX)));
 	ROUGHNESS = rough;
 	SPECULAR = shine;
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(bend, 0.0)).xyz);
