@@ -20,7 +20,7 @@ Authoritative spatial reference for the aligned exterior model (`assets/models/e
 | **Poop Deck (Stern)** | `102.53 .. 134.30` | `12.81` → `13.96` | `12.09` → `0.55` | `POOP_DECK_SHEER`, `sample_poop_deck_y()` |
 | **Docking Bridge** | `122.97 .. 124.97` | **`16.52`** | `±7.44` | `DOCKING_BRIDGE_Y := 16.52` |
 
-> **Crow's Nest note:** The raw GLB `crows_nest_floor_y` is `27.604 m`, which puts first-person eye level below the `29.60 m` parapet rim. `build_ship_detail.py` adds a raised duckboard at **`Y = 28.45 m`** (collider `28.47 m`, spawn `[0.0, 28.47, -90.4]`). The lookout bell is mounted offset at `X = -0.62 m` (port-forward rim) so the dead-ahead bow sightline is clear.
+> **Crow's Nest note:** The raw GLB `crows_nest_floor_y` is `27.604 m`, which puts first-person eye level below the `29.60 m` parapet rim. `build_ship_detail.py` adds a raised duckboard at **`Y = 28.45 m`** (collider `28.47 m`, spawn `[0.0, 28.47, -90.4]`). The lookout bell (`build_lookout_bell.py`) is mounted offset at `(-0.42, 29.72, -90.60)` (port-forward rim) so the dead-ahead bow sightline is clear.
 
 ## Exterior Locations (`data/locations.json`)
 

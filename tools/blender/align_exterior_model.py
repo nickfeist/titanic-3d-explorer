@@ -284,6 +284,37 @@ def fit_entrance_house(obj):
             mat.name = finishes[mat.name.split(".")[0]]
 
 
+def drop_nest_bell(obj):
+    """Remove the source's oversized bell and bracket outside the Crow's Nest rim.
+    build_lookout_bell.py makes the bell that visitors ring."""
+    mw = obj.matrix_world
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    # Source frame: +X bow, +Y port, heights from the keel.
+    low, high = Vector((90.68, -.95, 29.2 + KANTLEX_DRAFT)), Vector((91.28, -.35, 29.93 + KANTLEX_DRAFT))
+    inside = lambda v: all(low[i] < (mw @ v.co)[i] < high[i] for i in range(3))
+    # Take only whole loose pieces: the rim and wall pass through the same space. The
+    # source splits vertices at hard edges, so pieces are joined by position.
+    piece = {}
+
+    def root(k):
+        while piece.setdefault(k, k) != k:
+            k = piece[k]
+        return k
+
+    key = lambda v: tuple(round(c, 4) for c in v.co)
+    for f in bm.faces:
+        for v in f.verts[1:]:
+            piece[root(key(v))] = root(key(f.verts[0]))
+    kept = {root(key(v)) for v in bm.verts if v.link_faces and not inside(v)}
+    doomed = [f for f in bm.faces if root(key(f.verts[0])) not in kept]
+    if not doomed:
+        raise AssertionError("Crow's Nest bell not found; the source model has changed.")
+    bmesh.ops.delete(bm, geom=doomed, context="FACES")
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
 def build_kantlex():
     if not os.path.isdir(KANTLEX_DIR):
         raise FileNotFoundError(f"KantLex models directory not found: {KANTLEX_DIR}")
@@ -361,6 +392,8 @@ def build_kantlex():
                     continue
                 if staircase_part and "entrance" in lname:
                     fit_entrance_house(o)
+                if lname.startswith("crowsnest_detail"):
+                    drop_nest_bell(o)
                 if any(s in lname for s in skip_substrings):
                     bpy.data.objects.remove(o, do_unlink=True)
                     continue
