@@ -1,0 +1,442 @@
+"""Turn a figure's fine parts into the game's model: one texture set, three distances, one rig."""
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+import clips
+import paint
+from part import Part, limit_weights, smoothstep
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+OUT = os.path.join(ROOT, "assets", "models", "people")
+QUICK = "--quick" in sys.argv
+
+
+def hidden(parts, skip=("wood", "blade")):
+    """For each part, the vertices that nothing outside the figure can see.
+    Views from straight below do not count, because nobody looks up a skirt or a trouser leg."""
+    from mathutils.bvhtree import BVHTree
+    co, faces, at = [], [], 0
+    for k, p in parts.items():
+        if k in skip:
+            continue
+        co += [Vector(c) for c in p.co]
+        faces += [tuple(v + at for v in f) for f in p.faces]
+        at += len(p.co)
+    tree = BVHTree.FromPolygons(co, faces)
+    n = 26
+    i = np.arange(n) + .5
+    z = 1 - 2 * i / n
+    a = math.pi * (1 + 5 ** .5) * i
+    rays = [Vector(v) for v in np.stack([np.sqrt(1 - z * z) * np.cos(a), np.sqrt(1 - z * z) * np.sin(a), z], -1)]
+    out = {}
+    for k, p in parts.items():
+        buried = np.zeros(len(p.co), bool)
+        if k not in skip:
+            for v, (c, m) in enumerate(zip(p.co, p.normals())):
+                m = Vector(m)
+                o = Vector(c) + m * .0012
+                buried[v] = all(tree.ray_cast(o, r, 2.)[0] is not None for r in rays if r.dot(m) > .08 and r.z > -.55)
+        out[k] = buried
+    return out
+
+
+def cull(part, buried, margin=2):
+    """Remove buried faces, but keep a border that movement might uncover."""
+    keep = ~buried
+    e = part.edges()
+    for _ in range(margin):
+        grow = keep.copy()
+        grow[e[:, 0]] |= keep[e[:, 1]]
+        grow[e[:, 1]] |= keep[e[:, 0]]
+        keep = grow
+    return part.of_faces(part.name, [i for i, f in enumerate(part.faces) if any(keep[v] for v in f)])
+
+
+def add(ob):
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def select(*obs):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in obs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[-1]
+
+
+def unwrap(parts, density, size):
+    """One layout for all parts. Skin keeps the body's own seams, and cloth is cut by angle."""
+    names = list(parts)
+    co, faces, owner, at = [], [], [], 0
+    for k, n in enumerate(names):
+        p = parts[n]
+        co.append(p.co)
+        faces += [tuple(v + at for v in f) for f in p.faces]
+        owner += [k] * len(p.faces)
+        at += len(p.co)
+    owner = np.array(owner)
+    me = bpy.data.meshes.new("layout")
+    me.from_pydata(np.vstack(co).tolist(), [], faces)
+    layer = me.uv_layers.new(name="UVMap")
+    flat = []
+    for n in names:
+        p = parts[n]
+        flat += [c for f in p.uv for c in f] if p.uv is not None else [(0, 0)] * sum(len(f) for f in p.faces)
+    layer.data.foreach_set("uv", np.array(flat, np.float32).ravel())
+    ob = add(bpy.data.objects.new("layout", me))
+    select(ob)
+    own = np.array([parts[n].uv is not None for n in names])[owner]
+    bpy.context.tool_settings.mesh_select_mode = (False, False, True)
+    for polygons, op in ((~own, lambda: bpy.ops.uv.smart_project(angle_limit=math.radians(86), island_margin=.002)),
+                         (np.ones(len(faces), bool), lambda: bpy.ops.uv.average_islands_scale())):
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="DESELECT")
+        bpy.ops.object.mode_set(mode="OBJECT")
+        me.polygons.foreach_set("select", polygons.tolist())
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.uv.select_all(action="SELECT")
+        op()
+        bpy.ops.object.mode_set(mode="OBJECT")
+    # Give faces more of the texture than skirts: scale each island by its mean density.
+    layer = me.uv_layers[0]
+    uv = np.empty(len(me.loops) * 2, np.float32)
+    layer.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    root = list(range(len(faces)))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+    seen = {}
+    loops = [list(p.loop_indices) for p in me.polygons]
+    for f, face in enumerate(faces):
+        for v, l in zip(face, loops[f]):
+            key = (v, round(float(uv[l, 0]), 5), round(float(uv[l, 1]), 5))
+            if key in seen:
+                root[find(f)] = find(seen[key])
+            else:
+                seen[key] = f
+    groups = {}
+    for f in range(len(faces)):
+        groups.setdefault(find(f), []).append(f)
+    centre = np.vstack(co)
+    for rows in groups.values():
+        want = np.mean([density(names[owner[f]], centre[list(faces[f])].mean(0)) for f in rows])
+        ids = [l for f in rows for l in loops[f]]
+        mid = uv[ids].mean(0)
+        uv[ids] = mid + (uv[ids] - mid) * want
+    layer.data.foreach_set("uv", uv.ravel())
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=3.0 / size, scale=True)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    layer = me.uv_layers[0]
+    layer.data.foreach_get("uv", uv.ravel())
+    out = np.empty(len(me.loops) * 2, np.float32)
+    layer.data.foreach_get("uv", out)
+    out = out.reshape(-1, 2)
+    for k, n in enumerate(names):
+        parts[n].uv = [[tuple(out[l]) for l in loops[f]] for f in np.nonzero(owner == k)[0]]
+    count = {}
+    for rows in groups.values():
+        count[names[owner[rows[0]]]] = count.get(names[owner[rows[0]]], 0) + 1
+    print("layout:", count)
+    bpy.data.objects.remove(ob)
+    bpy.data.meshes.remove(me)
+
+
+class Baker:
+    def __init__(self, size):
+        sc = bpy.context.scene
+        sc.render.engine = "CYCLES"
+        prefs = bpy.context.preferences.addons["cycles"].preferences
+        prefs.compute_device_type = "METAL"
+        prefs.get_devices()
+        for d in prefs.devices:
+            d.use = d.type == "METAL"
+        sc.cycles.device = "GPU"
+        sc.cycles.use_denoising = False
+        self.size = size
+
+    def image(self, name):
+        old = bpy.data.images.get(name)
+        if old:
+            bpy.data.images.remove(old)
+        return bpy.data.images.new(name, self.size, self.size, alpha=True, float_buffer=True, is_data=True)
+
+    def material(self, ob, image, attribute=None):
+        mat = bpy.data.materials.new("bake")
+        mat.use_nodes = True
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        node = nodes.new("ShaderNodeTexImage")
+        node.image = image
+        nodes.active = node
+        if attribute:
+            src = nodes.new("ShaderNodeAttribute")
+            src.attribute_name = attribute
+            e = nodes.new("ShaderNodeEmission")
+            links.new(src.outputs["Vector"], e.inputs[0])
+            links.new(e.outputs[0], nodes["Material Output"].inputs[0])
+        ob.data.materials.clear()
+        ob.data.materials.append(mat)
+
+    def run(self, kind, image, samples, **more):
+        bpy.context.scene.cycles.samples = samples
+        bpy.ops.object.bake(type=kind, margin=0, **more)
+        px = np.empty(self.size * self.size * 4, np.float32)
+        image.pixels.foreach_get(px)
+        return px.reshape(self.size, self.size, 4)
+
+
+def bake(low, high, size):
+    """Position, part number, normal, relief from the fine parts and contact shading, per texel."""
+    b = Baker(size)
+    names = list(low)
+    obs = []
+    for k, n in enumerate(names):
+        me = low[n].mesh()
+        co = low[n].co.astype(np.float32)
+        nrm = low[n].normals().astype(np.float32)
+        for name, data in (("where", co + 2), ("facing", nrm * .5 + .5), ("which", np.repeat(np.array([[k + 1, 0, 0]], np.float32), len(co), 0))):
+            me.attributes.new(name, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", data.ravel())
+        obs.append(add(bpy.data.objects.new("low_" + n, me)))
+    maps = {}
+    for key in ("where", "facing", "which"):
+        img = b.image(key)
+        for o in obs:
+            b.material(o, img, key)
+        select(*obs)
+        maps[key] = b.run("EMIT", img, 1)[..., :3].copy()
+    # Emission may not be negative, so both were moved above zero.
+    maps["where"] -= 2
+    maps["facing"] = maps["facing"] * 2 - 1
+    maps["id"] = np.rint(maps.pop("which")[..., 0]).astype(int)
+    img = b.image("ao")
+    for o, n in zip(obs, names):
+        b.material(o, img)
+        o.hide_render = False
+    world = bpy.context.scene.world or bpy.data.worlds.new("w")
+    bpy.context.scene.world = world
+    world.light_settings.distance = .16
+    select(*[o for o, n in zip(obs, names)])
+    maps["ao"] = b.run("AO", img, 24 if QUICK else 160)[..., 0].copy()
+    img = b.image("relief")
+    relief = np.zeros((size, size, 3), np.float32)
+    relief[..., 2] = 1
+    for o, n in zip(obs, names):
+        b.material(o, img)
+        o.hide_render = True
+    for o, n in zip(obs, names):
+        hi = add(bpy.data.objects.new("high", high[n].mesh()))
+        o.hide_render = False
+        select(hi, o)
+        px = b.run("NORMAL", img, 1, use_selected_to_active=True, cage_extrusion=.012 if n not in ("skin", "eyes") else .005, max_ray_distance=.03)
+        mine = (maps["id"] == names.index(n) + 1) & (px[..., 3] > .5)
+        relief[mine] = px[mine][:, :3] * 2 - 1
+        o.hide_render = True
+        me = hi.data
+        bpy.data.objects.remove(hi)
+        bpy.data.meshes.remove(me)
+    maps["relief"] = relief
+    for o in obs:
+        me = o.data
+        bpy.data.objects.remove(o)
+        bpy.data.meshes.remove(me)
+    return maps, names
+
+
+def spread(image, known, steps):
+    """Carry island colours over their edges, so that distant mipmaps do not pick up the background."""
+    image, known = image.copy(), known.copy()
+    for _ in range(steps):
+        total, count = np.zeros_like(image), np.zeros(known.shape, np.float32)
+        for axis, by in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            k = np.roll(known, by, axis)
+            total += np.roll(image, by, axis) * k[..., None]
+            count += k
+        new = ~known & (count > 0)
+        image[new] = total[new] / count[new, None]
+        known |= new
+    if (~known).any():
+        image[~known] = image[known].mean(0)
+    return image
+
+
+def save(name, rgba):
+    h, w = rgba.shape[:2]
+    img = bpy.data.images.new(name, w, h, alpha=True, is_data=True)
+    img.alpha_mode = "CHANNEL_PACKED"
+    img.pixels.foreach_set(rgba.astype(np.float32).ravel())
+    img.filepath_raw = os.path.join(OUT, name + ".webp")
+    img.file_format = "WEBP"
+    img.save(quality=92)
+    print(name, os.path.getsize(img.filepath_raw) // 1024, "KB")
+
+
+def armature(figure, rig):
+    data = bpy.data.armatures.new("Rig")
+    ob = add(bpy.data.objects.new("Rig", data))
+    select(ob)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for b in rig.order:
+        e = data.edit_bones.new(b)
+        head, tail = rig.rest[b]
+        e.head, e.tail = head, tail
+        if (e.tail - e.head).length < .004:
+            e.tail = e.head + Vector((0, 0, .02))
+        if rig.parents[b]:
+            e.parent = data.edit_bones[rig.parents[b]]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return ob
+
+
+def animate(ob, rig, clip_names, lady):
+    """Write each clip as one track. Bones keep their world pose, whatever their parents do."""
+    sc = bpy.context.scene
+    sc.render.fps = 30
+    rest = {b.name: b.matrix_local.copy() for b in ob.data.bones}
+    local_rest = {b: (rest[rig.parents[b]].inverted() @ rest[b]) if rig.parents[b] else rest[b] for b in rig.order}
+    speeds = {}
+    ob.animation_data_create()
+    for pb in ob.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+    for name in clip_names:
+        frames, count, speed = clips.sample(rig, name, lady)
+        speeds[name] = dict(seconds=round(count / 30, 4), speed=speed)
+        act = bpy.data.actions.new(name)
+        ob.animation_data.action = act
+        keys = {b: [] for b in rig.order}
+        last = {}
+        for D, P in frames + frames[:1]:
+            world = {}
+            for b in rig.order:
+                m = Matrix(D[b].tolist()).to_4x4() @ rest[b].to_3x3().to_4x4()
+                m.translation = Vector(P[b])
+                world[b] = m
+                up = world[rig.parents[b]] if rig.parents[b] else Matrix()
+                basis = local_rest[b].inverted() @ up.inverted() @ m
+                q = basis.to_quaternion()
+                if b in last and last[b].dot(q) < 0:
+                    q.negate()
+                last[b] = q
+                keys[b].append((*basis.translation, *q))
+        for b, rows in keys.items():
+            rows = np.array(rows)
+            pb = ob.pose.bones[b]
+            moves = np.ptp(rows[:, :3], 0).max() > 2e-4 or np.abs(rows[:, :3]).max() > 2e-4
+            for path, first, n in (("location", 0, 3), ("rotation_quaternion", 3, 4)):
+                if path == "location" and not moves:
+                    continue
+                for i in range(n):
+                    fc = act.fcurve_ensure_for_datablock(ob, f'pose.bones["{b}"].{path}', index=i)
+                    fc.keyframe_points.add(len(rows))
+                    data = np.empty(len(rows) * 2)
+                    data[::2], data[1::2] = np.arange(len(rows)), rows[:, first + i]
+                    fc.keyframe_points.foreach_set("co", data)
+                    for k in fc.keyframe_points:
+                        k.interpolation = "LINEAR"
+                    fc.update()
+            assert pb
+        track = ob.animation_data.nla_tracks.new()
+        track.name = name
+        strip = track.strips.new(name, 0, act)
+        strip.name = name
+        ob.animation_data.action = None
+        track.mute = False
+    return speeds
+
+
+def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
+    started = time.time()
+    size = 1024 if QUICK else 2048
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    parts = figure["parts"]
+    buried = hidden(parts)
+    high, low = {}, {}
+    for k, p in parts.items():
+        high[k] = cull(p, buried[k]) if buried[k].any() else p
+        if not high[k].faces:
+            del high[k]
+            continue
+        low[k] = high[k].decimate(budgets[k])
+        if k == "skin" and high[k].triangles() < 60000:
+            high[k] = high[k].subdivide(1)
+    print("parts:", {k: (parts[k].triangles(), high[k].triangles(), p.triangles()) for k, p in low.items()}, f"{time.time() - started:.0f} s")
+    unwrap(low, density, size)
+    maps, names = bake(low, high, size)
+    print(f"baked {time.time() - started:.0f} s")
+    colour, relief = paint.paint(maps, names, figure["marks"], name)
+    known = maps["id"] > 0
+    os.makedirs(OUT, exist_ok=True)
+    save(name + "_color", spread(colour, known, 12))
+    save(name + "_relief", spread(relief, known, 12))
+    print(f"painted {time.time() - started:.0f} s")
+
+    rig = clips.Rig(figure)
+    arm = armature(figure, rig)
+    mat = bpy.data.materials.new("person_" + name)
+    total = {}
+    tools = [k for k in low if k in ("wood", "blade")]
+    body = [k for k in low if k not in tools]
+    sizes = {k: low[k].triangles() for k in body}
+    whole = sum(sizes.values())
+    for level, want in enumerate((None,) + tuple(far)):
+        for group, label in ((body, f"LOD{level}"), (tools, "Tool")):
+            if not group or (label == "Tool" and level):
+                continue
+            made = []
+            for k in group:
+                p = low[k] if want is None else low[k].decimate(max(24, int(want * paint.FAR_SHARE.get(k, 1) * sizes[k] / whole)))
+                p = p.copy()
+                p.co[:, 2] += rig.rise if label != "Tool" else 0
+                made.append(limit_weights(p))
+            from part import join
+            p = join(name + "_" + label, made)
+            ob = add(bpy.data.objects.new(p.name, p.mesh()))
+            ob.data.materials.append(mat)
+            for b, w in p.weights.items():
+                vg = ob.vertex_groups.new(name=b)
+                for v in np.nonzero(w > 0)[0]:
+                    vg.add([int(v)], float(w[v]), "REPLACE")
+            ob.modifiers.new("Rig", "ARMATURE").object = arm
+            ob.parent = arm
+            total[label] = p.triangles()
+    speeds = animate(arm, rig, clip_names, lady)
+    path = os.path.join(OUT, name + ".glb")
+    select(*[o for o in bpy.data.objects])
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_animations=True,
+                              export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_optimize_animation_size=True,
+                              export_materials="EXPORT", export_image_format="NONE", export_skins=True, export_all_influences=False,
+                              export_tangents=False, export_apply=False)
+    height = float(max(p.co[:, 2].max() for k, p in low.items() if k in body) + rig.rise)
+    info_path = os.path.join(OUT, "people.json")
+    info = json.load(open(info_path)) if os.path.exists(info_path) else {}
+    info[name] = dict(triangles=total, bones=len(rig.order), height=round(height, 3), clips=speeds, texture=size)
+    json.dump(info, open(info_path, "w"), indent="\t", sort_keys=True)
+    open(info_path, "a").write("\n")
+    print(f"{name}: {total} triangles, {len(rig.order)} bones, {height:.3f} m, {os.path.getsize(path) // 1024} KB, {time.time() - started:.0f} s")
+
+
+def contact_shadow(size=128):
+    """A soft dark patch for the floor under a figure (a decal in scripts/world/people/person.gd)."""
+    a = (np.arange(size) + .5) / size * 2 - 1
+    r = np.hypot(*np.meshgrid(a, a))
+    px = np.zeros((size, size, 4), np.float32)
+    px[..., 3] = 1 - smoothstep(.22, 1.0, r)
+    img = bpy.data.images.new("contact_shadow", size, size, alpha=True, is_data=True)
+    img.alpha_mode = "CHANNEL_PACKED"
+    img.pixels.foreach_set(px.ravel())
+    img.filepath_raw = os.path.join(OUT, "contact_shadow.png")
+    img.file_format = "PNG"
+    img.save()
