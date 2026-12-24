@@ -110,8 +110,9 @@ float body(Smoke o, vec3 at, float footprint, bool fine) {
 	float broad = textureLod(shape_noise, at / 48.0, lod + 1.0).r;
 	float small = textureLod(shape_noise, at.yxz / 24.0 + 0.37, lod + 2.0).r;
 	float n = mix(broad, small, 0.35 + 0.4 * near);
+	// Far away this is too fine to be seen.
 	if (fine)
-		n = mix(n, textureLod(detail_noise, at / 8.0, lod + 2.0).r, 0.16 + 0.24 * near);
+		n = mix(n, textureLod(detail_noise, at / 8.0, lod + 2.0).r, (0.16 + 0.24 * near) * (1.0 - smoothstep(90.0, 140.0, o.s)));
 	float edge = o.inside + (n - 0.55) * mix(2.5, 2.0, near) + 0.10;
 	return smoothstep(0.0, mix(0.8, 0.3, near), edge);
 }
@@ -143,7 +144,7 @@ void main() {
 		// Mostly forward, and a little back.
 		float phase = mix(0.55, 0.42 * 0.75 / pow(1.5625 - 1.5 * mu * 0.75, 1.5) + 0.42, 0.7);
 		bool first = true;
-		for (int i = 0; i < steps && t < end && through > 0.02; i++) {
+		for (int i = 0; i < steps && t < end && through > 0.04; i++) {
 			vec3 at = p.eye.xyz + dir * t;
 			Smoke o = look(at);
 			if (o.away > 0.3) {
@@ -154,7 +155,7 @@ void main() {
 			}
 			// All rays stop at the same distances, a whole power of two apart for each size of
 			// trail. Stops that began at the smoke's edge would draw its outline again inside.
-			float ratio = exp2(floor(log2(max(0.42 * o.r, 1.0) * (1.0 + t * 0.002) / max(t, 4.0))));
+			float ratio = exp2(floor(log2(max(mix(0.42, 0.6, smoothstep(60.0, 160.0, o.s)) * o.r, 1.0) * (1.0 + t * 0.002) / max(t, 4.0))));
 			float len = t * ratio;
 			if (first) {
 				first = false;
@@ -162,7 +163,7 @@ void main() {
 				t = exp((floor(log(t) / ratio - dither) + 1.0 + dither) * ratio);
 				continue;
 			}
-			float dens = body(o, o.noise_at, max(pixel * t, len * 0.35) * 2.0, true);
+			float dens = body(o, o.noise_at, max(pixel * t, len * 0.35) * 2.0, o.s < 140.0);
 			// Nothing below the rim.
 			dens *= smoothstep(-0.5, 0.4, at.y - p.rims[0].y + 0.3 + 1e3 * step(12.0, o.s));
 			if (dens > 0.003) {

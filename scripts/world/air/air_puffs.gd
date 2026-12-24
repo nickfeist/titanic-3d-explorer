@@ -127,7 +127,7 @@ func _breathe(person: Person) -> void:
 	var turned := bones.global_basis.orthonormalized() * bones.get_bone_global_pose(head).basis.orthonormalized() * rest.orthonormalized().inverse()
 	var ahead := turned * Vector3.BACK
 	var mouth := bones.global_transform * bones.get_bone_global_pose(head).origin + turned * Vector3(0, 0.035, 0.13)
-	_exhale(mouth, ahead, 0.20)
+	_exhale(mouth, ahead, 0.25)
 
 
 func _exhale(mouth: Vector3, ahead: Vector3, cover: float) -> void:

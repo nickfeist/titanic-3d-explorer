@@ -4,18 +4,35 @@ extends RefCounted
 
 const LOCATION := "boat_deck"
 const VIEWS := [
-	["up_funnel", Vector3(8.1, 18.08, -50.0), 45, 50],
+	["up_funnel", Vector3(8.1, 18.08, -52.0), 45, 50],
+	# After a view close by, so that this person is already breathing.
+	{"name": "breath", "from": Vector3(7.4, 19.95, -64.6), "to": Vector3(8.7, 19.75, -65.8), "fov": 50.0},
 	{"name": "nest_aft", "from": Vector3(0.6, 30.1, -89.5), "to": Vector3(3.0, 52.0, -20.0), "fov": 75.0},
 	{"name": "orbit_beam", "orbit": [90.0, 9.0, 235.0]},
 	{"name": "orbit_astern", "orbit": [20.0, 14.0, 225.0]},
 	{"name": "title_bow", "from": Vector3(27, 4.0, -188), "to": Vector3(36.5, 19.5, -90), "fov": 46.0},
 	{"name": "steam", "from": Vector3(14.0, 36.0, -44.0), "to": Vector3(0.0, 43.0, -52.0), "fov": 45.0},
-	{"name": "breath", "from": Vector3(6.9, 19.95, -66.9), "to": Vector3(8.7, 19.75, -65.7), "fov": 50.0},
 ]
 
 var suite: SceneTree
 var main: Node
 var state: Node
+
+
+## Pictures of breath should not depend on luck: people breathe out again and again.
+func capture(tests: SceneTree, main_scene: Node, _space: Node3D, _time: String) -> void:
+	var puffs: AirPuffs = main_scene.exterior_effects.find_child("AirPuffs", true, false)
+	if puffs.has_node("Again"):
+		return
+	var again := Timer.new()
+	again.name = "Again"
+	again.wait_time = 1.1
+	again.autostart = true
+	again.timeout.connect(func() -> void:
+		for person: Person in puffs._due:
+			puffs._due[person] = 0.0)
+	puffs.add_child(again)
+	await tests.process_frame
 
 
 func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
