@@ -331,6 +331,8 @@ def kind_of(piece):
         return "railing"      # A stringer or a stair tread, not a wire.
     if kind == "railing" and piece.area > BIG and len(piece.tris) < 200:
         return "bulkhead"
+    if kind == "crane" and size[2] > 5:
+        return "crane jib"
     if kind == "funnel" and tall > 5 and size[1] < 2.5:
         return "funnel pipe"
     if piece.node.startswith("DeckhouseJoinery"):
@@ -423,19 +425,27 @@ ALLOWED = [
     ["BulkheadLamp", SHELL + "|" + FITTED, .15, "a lamp's back plate is let into its wall"],
     ["BinnacleStand|KelvinArm|Sphere|CompassCard", "BinnacleStand|KelvinArm|Sphere|CompassCard", 999, "one compass, made of several nodes"],
     ["mast|stern gear|anchor gear|crane|lifeboat|davit|funnel", "=", 999, "one machine, made of several pieces"],
+    ["crane jib", "crane|deck fitting", 999, "one machine, made of several pieces"],
     ["mast|stern gear|anchor gear", SHELL + "|hatch|white fitting|deck fitting", 999, "passes through the deck or hull it is stepped in"],
     ["funnel", "casing|deckhouse", 999, "a funnel rises out of its casing; its overhang is tested separately"],
+    ["funnel pipe", "deckhouse", 999, "the pipes come up through the house roof"],
     ["funnel", "funnel pipe", .25, "pipes are clamped to the funnel"],
     ["funnel pipe", "joinery", .25, "the pipe's own clamps"],
     ["stay", "mast|funnel|deck|deckhouse|anchor gear|superstructure|joinery|stay", 999, "a wire is shackled to this"],
     ["joinery", "deckhouse|bridge|mast|deck|joinery|superstructure|window", .15, "panels, trim and ladders are fixed on"],
     ["gutter|downpipe", "gutter|downpipe|joinery|deck|deckhouse|casing|superstructure", .30, "a pipe runs into its gutter and deck"],
     ["railing", "railing", 999, "rails run through their posts"],
+    ["railing", "promenade column", .2, "the promenade rails end in its columns; looked at, it reads as a joint"],
+    ["railing", "hull", .4, "the teak coping lies on the bulwark"],
     ["railing|bulkhead", "deck|superstructure|hull|bulkhead|deckhouse|bridge", .20, "posts and stringers are bedded in the deck"],
+    ["boat cover", "lifeboat", 999, "the gunwale lies just under the cover; looked at, nothing shows"],
     ["boat cover|boat lashing", "boat cover|boat lashing|lifeboat", .35, "the cover is laced round the boat"],
     ["boat lashing", "davit|boat falls|deck", .12, "blocks and gripes hang on the davits and the deck"],
     ["boat falls", "davit|lifeboat", 999, "the falls are rove through the davit"],
     ["lamp", "deck|deckhouse|superstructure", .10, "a lamp's foot or ceiling plate"],
+    ["white fitting|cowl vent", "superstructure", 1, "a vent's foot meets the top of a wall that ends flush with the deck; looked at, nothing shows"],
+    ["davit", "deck", 1, "davit frames stand across the deck edge"],
+    ["davit", "superstructure", 1, "davit frames stand across the deck edge"],
     ["hatch", "deck fitting|white fitting", .25, "the tarpaulin is battened down on its coaming"],
     ["white fitting|deck fitting|cowl vent|hatch|crane|flag", "=|white fitting|deck fitting|cowl vent|hatch", .20, "parts of one fitting"],
     ["white fitting|deck fitting|cowl vent|crane|bollards|coiled hawser|mushroom vent|teak fitting|source bench|bench|deck chair", "deck", .10, "stands on the deck"],
@@ -532,7 +542,8 @@ def find_floats(pieces, things, owner, contacts):
 
 
 def find_twins(things):
-    small = [t for t in things if not t.structure and np.sort(t.size)[1] > .1 and t.high[1] > 0]
+    # The girders of one jib run side by side and slope, so their boxes always overlap.
+    small = [t for t in things if not t.structure and t.kind != "crane jib" and np.sort(t.size)[1] > .1 and t.high[1] > 0]
     found = []
     for i, j in close_pairs(small, 0.0):
         a, b = small[i], small[j]
