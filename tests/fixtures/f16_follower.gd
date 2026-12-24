@@ -111,7 +111,7 @@ func _walk_straight(to: Vector3) -> bool:
 	_forward(false, false)
 	player.velocity = Vector3.ZERO
 	var near := _flat(to) <= 0.25
-	await suite._physics(8)
+	await suite._physics(18) # Coming off a stair can take a moment to land.
 	return near and player.is_on_floor()
 
 
@@ -133,6 +133,27 @@ func _use() -> void:
 	await suite.process_frame
 	await suite._until(func() -> bool: return not rooms.is_transferring)
 	await suite._physics(12)
+
+
+func _go_to_space(place: String) -> void:
+	if place == Guide.SHIP:
+		if rooms.is_indoors:
+			await rooms.exit_current_interior(false, true)
+		return
+	if guide._here() == place:
+		return
+	var zone := place.get_slice("/", 0)
+	if rooms.active_interior_id != zone:
+		await rooms.travel_to_location(zone, false, true)
+	if guide._here() != place:
+		for door: Dictionary in guide._doors:
+			if guide._nodes[door["to"]]["place"] == place and guide._nodes[door["from"]]["place"] == guide._here():
+				await rooms.travel_within_interior(guide._portal(door["portal"]).target_marker, "", "", true)
+	suite._assert(guide._here() == place, "%s can be reached" % place)
+
+
+func _world(at: Vector3) -> Vector3:
+	return guide._space().to_global(at) if rooms.is_indoors else at
 
 
 # --- Events ---

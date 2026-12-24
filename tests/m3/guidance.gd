@@ -3,6 +3,12 @@ extends "res://tests/fixtures/f16_follower.gd"
 ## Guidance: both routes on foot, by map and by keyboard, resuming them, the pointer, and
 ## the room on the HUD. guidance_ways.gd and guidance_stories.gd check the way itself.
 
+const LOCATION := "boat_deck"
+## [name, feet position, yaw, pitch], used for captures.
+const VIEWS := [
+	["arrival", Vector3(8.1, 18.08, -62.5), 18, -4],
+]
+
 
 func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 	_set_up(tests, main_scene)
@@ -253,3 +259,50 @@ func _check_missing_stories() -> void:
 	db.facts_by_id.erase("sample_story")
 	state.clear_route()
 	db.routes_by_id.erase("sample")
+
+
+## The HUD and the map as a visitor sees them. See tests/capture_m3.gd.
+func capture(tool: SceneTree, main_: Node, _space: Node3D, time: String) -> void:
+	_set_up(tool, main_)
+	var hud: Control = main.hud
+	for size: float in [1.0, 1.3]:
+		state.set_setting("text_scale", size, false)
+		var tag := "%s_%d" % [time, roundi(size * 100.0)]
+		await rooms.travel_to_location("boat_deck", false, true)
+		state.discovered_facts.clear()
+		state.start_route("three_classes")
+		player.set_look_angles(deg_to_rad(-35.0), deg_to_rad(-4.0))
+		await tool._settle(24)
+		await tool._capture("guide_route_" + tag)
+		main._open_map_panel()
+		await tool._settle(12)
+		await tool._capture("guide_map_" + tag)
+		main.deck_map.close_map()
+		main._open_map_panel("grand_staircase")
+		await tool._settle(12)
+		await tool._capture("guide_map_stories_" + tag)
+		main.deck_map.close_map()
+		player.global_position = Vector3(6.6, 17.85, -45.53)
+		player.set_look_angles(deg_to_rad(90.0), 0.0)
+		hud._on_caption_posted("Lookout: “Iceberg right ahead.” The bridge answers “Thank you.” The caption goes on for long enough to need two whole lines at the largest size of text, as some do.", 60.0)
+		await tool._settle(24)
+		await tool._capture("guide_door_" + tag)
+		hud._on_caption_posted("", 0.001)
+		state.discovered_facts.assign(db.get_route("follow_a_message")["stops"].map(func(s: Dictionary) -> String: return s["fact_id"]))
+		state.start_route("follow_a_message")
+		await tool._settle(12)
+		await tool._capture("guide_offer_" + tag)
+		state.clear_route()
+		await rooms.travel_to_location("grand_staircase", false, true)
+		guide.to_story("staircase_first_class_access")
+		await tool._settle(24)
+		await tool._capture("guide_room_" + tag)
+		guide.stop()
+	await rooms.travel_to_location("boat_deck", false, true)
+	state.set_setting("text_scale", 1.0, false)
+	main._show_welcome()
+	await tool._settle(24)
+	await tool._capture("guide_welcome_" + time)
+	hud.hide_welcome()
+	main.input_router.clear_panels()
+	state.discovered_facts.clear()

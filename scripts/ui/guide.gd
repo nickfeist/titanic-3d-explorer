@@ -14,10 +14,14 @@ const SHIP := "ship"
 ## How often the visitor's position is checked, in seconds.
 const INTERVAL := 0.1
 const REACHED := 0.9
-## Stairs are narrow and have posts at their ends, so their points are not cut short.
-const REACHED_STAIR := 0.35
+## Near enough to a door for its plate, and not a marker beside it, to answer to E.
+const AT_DOOR := 0.6
+## Used at stairs, which have posts at their ends, and at corners.
+const REACHED_EXACTLY := 0.35
 const STRAYED := 3.0
 const LEVEL := 1.2
+## A walk shorter than this is part of the step before or after it.
+const SHORT := 2.5
 const DOOR_COST := 4.0
 ## Added to a way that something seems to block, so it is used only if there is no other.
 const BLOCKED_COST := 60.0
@@ -200,7 +204,10 @@ func _has_strayed() -> bool:
 		return false
 	var here := _position()
 	var nearest := Geometry3D.get_closest_point_to_segment(here, _origin, _path[0]["at"])
-	return absf(nearest.y - here.y) > 2.0 or _flat(nearest, here) > STRAYED
+	var aside := _flat(nearest, here)
+	# At a stair's post, the straight way on runs into its handrail.
+	return absf(nearest.y - here.y) > 2.0 or aside > STRAYED \
+		or (_path[0]["stair"] != "" and aside > REACHED_EXACTLY and not _is_clear(here, _path[0]["at"]))
 
 
 func _pass_points() -> void:
@@ -208,7 +215,8 @@ func _pass_points() -> void:
 	while _path.size() > 1 and _path[1]["door"] == "":
 		var at: Vector3 = _path[0]["at"]
 		var onward := Geometry3D.get_closest_point_to_segment(here, at, _path[1]["at"])
-		var close := REACHED if _path[0]["stair"] + _path[1]["stair"] == "" else REACHED_STAIR
+		var open_way: bool = _path[0]["stair"] + _path[1]["stair"] == "" and _flat(at, here) < 4.0 and _is_clear(here, _path[1]["at"])
+		var close := REACHED if open_way else REACHED_EXACTLY
 		var reached := _flat(at, here) < close or (_flat(onward, here) < close and _flat(onward, at) > close)
 		if not reached or absf(onward.y - here.y) > LEVEL:
 			return
@@ -235,16 +243,23 @@ func pointer() -> Dictionary:
 	if _path.is_empty():
 		return {}
 	var first := _path[0]
-	var near := _flat(first["at"], _position()) < REACHED * 2.0
-	if near and _path.size() > 1 and _path[1]["door"] != "":
+	var left := _flat(first["at"], _position())
+	if left < AT_DOOR and _path.size() > 1 and _path[1]["door"] != "":
 		var portal := _portal(_path[1]["door"])
-		if portal != null:
+		if portal != null and _is_in_reach(portal):
 			return {"at": portal.get_approach_position(), "text": "Door: press E", "aim": true}
 	if _path.size() == 1 and is_instance_valid(_marker) and _marker.is_visible_in_tree():
-		if near or main.player.get_selected_target() == _marker:
+		if left < REACHED and _is_in_reach(_marker):
 			return {"at": _marker.get_approach_position(), "text": "Brass marker: press E", "aim": true}
 	var space := _space()
 	return {"at": space.to_global(first["at"]) if space != null else first["at"], "text": "", "aim": false}
+
+
+## True if E would work from here, once the visitor looks at the door or marker.
+func _is_in_reach(target: Node3D) -> bool:
+	var eye: Vector3 = main.player.head.global_position
+	var at: Vector3 = target.get_approach_position()
+	return eye.distance_to(at) < target.get_interaction_radius() and _sees(null, eye, at, 2 if main.interior_manager.is_indoors else 1)
 
 
 ## The metres left to the end of the present step.
@@ -262,8 +277,8 @@ func current_step() -> String:
 func steps(with_distance := false) -> Array[String]:
 	var out: Array[String] = []
 	for leg in _legs():
-		var far := ", about %d m" % (maxi(roundi(leg["length"] / 5.0), 1) * 5) if with_distance and leg["length"] > 2.5 else ""
-		out.append("%s%s." % [leg["text"], far])
+		var far := ", about %d m" % (maxi(roundi(leg["length"] / 5.0), 1) * 5) if with_distance and leg["length"] > SHORT else ""
+		out.append("%s%s%s" % [leg["text"], far, "" if str(leg["text"]).ends_with("”") else "."])
 	return out
 
 
@@ -282,21 +297,23 @@ func _legs() -> Array[Dictionary]:
 				last = {"kind": point["stair"], "length": 0.0, "from": from}
 				legs.append(last)
 			last["length"] += from.distance_to(at)
-			last["text"] = "Go %s %s to %s" % ["up" if at.y > last["from"].y else "down", _stairs[point["stair"]], point["name"]]
+			var up: bool = at.y > last["from"].y
+			var stair: Dictionary = _stairs[point["stair"]]
+			last["text"] = "Go %s %s to %s" % ["up" if up else "down", stair["name"], stair["top" if up else "bottom"]]
 		else:
 			var length := _flat(from, at)
-			if last.get("kind", "") != "walk" or (last["way"] != _way(from, at) and length > 2.5 and last["length"] > 2.5):
+			if last.get("kind", "") != "walk" or (last["way"] != _way(from, at) and length > SHORT and last["length"] > SHORT):
 				last = {"kind": "walk", "length": 0.0, "from": from}
 				legs.append(last)
 			last["length"] += length
 			last["way"] = _way(last["from"], at)
 			last["text"] = "Walk %s to %s" % [last["way"], point["name"]]
 		from = at
-	# A step of less than a pace is not worth reading, unless it is all there is.
-	legs = legs.filter(func(leg: Dictionary) -> bool: return leg["kind"] != "walk" or leg["length"] > REACHED)
+	# A few paces between two stairs or doors are not worth reading.
+	legs = legs.filter(func(leg: Dictionary) -> bool: return leg["kind"] != "walk" or leg["length"] > SHORT)
 	var to := goal()
 	if to.get("kind", "") == "story":
-		var inside := "Inside, look" if _marker == null and FactDatabase.get_location(to["zone"]).get("zone_type", "") == "interior" else "Look"
+		var inside := "Inside, look" if not legs.is_empty() and legs[-1]["kind"] == "door" else "Look"
 		legs.append({"kind": "story", "length": 0.0, "text": "%s for the brass marker, %s" % [inside, story_name(to["id"])]})
 	elif legs.is_empty():
 		legs.append({"kind": "place", "length": 0.0, "text": "You are there"})
@@ -325,8 +342,10 @@ func _plan() -> void:
 	var start := _start(left, ends)
 	if start.is_empty():
 		return
-	if start["at"].distance_to(_origin) > 0.5:
+	if _flat(start["at"], _origin) > REACHED_EXACTLY:
 		_path.append(_point(_here(), start["at"], _name_near(start), ""))
+	else:
+		_origin = start["at"]
 	if start["straight"]:
 		_finish(ends)
 		return
@@ -505,22 +524,33 @@ func _portal(portal_id: String) -> Node3D:
 	return _portals.get(portal_id) if is_instance_valid(_portals.get(portal_id)) else null
 
 
-## True if a visitor, not just a line, can pass.
+## True if a visitor, not just a line, can pass: a ball a little slimmer than they are is
+## moved along the way at knee and head height.
 func _is_clear(from: Vector3, to: Vector3) -> bool:
-	var aside := (to - from).cross(Vector3.UP).normalized() * 0.34
-	for side: Vector3 in [Vector3.ZERO, aside, -aside]:
-		for height: float in [0.5, 1.4]:
-			var up := side + Vector3.UP * height
-			if not _sees(_space(), from + up, to + up):
-				return false
+	var space := _space()
+	if space != null:
+		from = space.to_global(from)
+		to = space.to_global(to)
+	var ball := SphereShape3D.new()
+	ball.radius = 0.3
+	var move := PhysicsShapeQueryParameters3D.new()
+	move.shape = ball
+	move.motion = to - from
+	move.collision_mask = 1 if space == null else 2
+	move.exclude = [main.player.get_rid()]
+	for height: float in [0.75, 1.4]:
+		move.transform.origin = from + Vector3.UP * height
+		if main.player.get_world_3d().direct_space_state.cast_motion(move)[0] < 1.0:
+			return false
 	return true
 
 
 ## The same test as the visitor's own aim. Positions are in the space's metres, or the ship's if null.
-func _sees(space: Node3D, from: Vector3, to: Vector3) -> bool:
+func _sees(space: Node3D, from: Vector3, to: Vector3, layer := 1) -> bool:
 	if space != null:
 		from = space.to_global(from)
 		to = space.to_global(to)
-	var ray := PhysicsRayQueryParameters3D.create(from, to, 1 if space == null else 2, [main.player.get_rid()])
+		layer = 2
+	var ray := PhysicsRayQueryParameters3D.create(from, to, layer, [main.player.get_rid()])
 	var hit: Dictionary = main.player.get_world_3d().direct_space_state.intersect_ray(ray)
 	return hit.is_empty() or from.distance_to(hit["position"]) >= from.distance_to(to) - 0.35

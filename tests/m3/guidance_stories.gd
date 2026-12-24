@@ -6,10 +6,9 @@ extends "res://tests/fixtures/f16_follower.gd"
 
 func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 	_set_up(tests, main_scene)
-	Engine.time_scale = 2.0
 	await _check_every_story()
 	await _check_every_place()
-	Engine.time_scale = 1.0
+	await _check_odd_corners()
 
 
 # --- Following the pointer ---
@@ -56,3 +55,21 @@ func _check_every_place() -> void:
 			lost.append("%s: %s, in %s" % [id, problem, state.current_zone_id])
 			await rooms.travel_to_location(id, false, true)
 	suite._assert(lost.is_empty(), "The pointer leads on foot to all %d places %s" % [db.get_all_locations().size(), lost])
+
+
+## From places off the usual ways, and from the lowest rooms, back to the Bridge.
+func _check_odd_corners() -> void:
+	var lost: Array[String] = []
+	for spec: Array in [["second_class/Stateroom", Vector3(3.3, 0.1, -1.1)], ["third_class/Cabin", Vector3(1.0, 0.1, 0.0)], ["grand_staircase", Vector3(-1.2, 0.1, 6.2)],
+			["boiler_room/Boiler Room 6", Vector3(-9.6, 0.1, 4.5)], [Guide.SHIP, Vector3(12.9, 17.8, -39.0)], [Guide.SHIP, Vector3(-12.9, 17.8, 20.0)], [Guide.SHIP, Vector3(-6.5, 16.6, 123.9)],
+			[Guide.SHIP, Vector3(-1.0, 15.7, -128.0)], [Guide.SHIP, Vector3(-6.8, 16.6, 78.0)], [Guide.SHIP, Vector3(-9.0, 13.5, 89.2)], [Guide.SHIP, Vector3(0.0, 10.0, 101.6)], [Guide.SHIP, Vector3(-11.0, 14.9, -52.0)]]:
+		await _go_to_space(spec[0])
+		player.global_position = _world(spec[1])
+		player.velocity = Vector3.ZERO
+		await suite._physics(20)
+		guide.to_place("bridge")
+		var problem := await _follow("")
+		if problem != "" or state.current_zone_id != "bridge":
+			lost.append("%s: %s" % [spec, problem])
+			guide.stop()
+	suite._assert(lost.is_empty(), "The pointer leads back from odd corners of the ship %s" % [lost])

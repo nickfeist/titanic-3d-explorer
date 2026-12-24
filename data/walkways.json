@@ -131,7 +131,7 @@
     "library_stairs": {"place": "second_class/Library", "at": [0, 0.05, 4.9], "name": "the aft door"},
     "stateroom_in": {"place": "second_class/Stateroom", "at": [-0.78, 0.05, -1.1], "name": "the stateroom door"},
     "stateroom": {"place": "second_class/Stateroom", "at": [0.2, 0.05, -1.0], "name": "the middle of the stateroom"},
-    "general_in": {"place": "third_class/General Room", "at": [-4.3, 0.05, -4.3], "name": "the forward port door"},
+    "general_in": {"place": "third_class/General Room", "at": [-4.4, 0.05, -4.5], "name": "the forward port door"},
     "general_piano_turn": {"place": "third_class/General Room", "at": [-0.6, 0.05, -4.05], "name": "the piano"},
     "general_piano": {"place": "third_class/General Room", "at": [0.3, 0.05, -3.6], "name": "the piano"},
     "general_side": {"place": "third_class/General Room", "at": [-4.5, 0.05, 1.9], "name": "the port side of the room"},
@@ -144,14 +144,14 @@
     "boiler_wtd": {"place": "boiler_room/Boiler Room 6", "at": [2.7, 0.05, 5.7], "name": "the watertight door"}
   },
   "stairs": {
-    "boat_aft": "the aft Boat Deck stairs",
-    "fwd_well": "the stairs between A-Deck and the Forward Well Deck",
-    "forecastle": "the Forecastle stairs",
-    "aft_well": "the stairs between the A-Deck terrace and the Aft Well Deck",
-    "poop": "the Poop Deck stairs",
-    "docking": "the Docking Bridge stairs",
-    "upper": "the upper flight",
-    "lower": "the lower flight"
+    "boat_aft": {"name": "the stairs at the aft end of the Boat Deck", "top": "the Boat Deck", "bottom": "the A-Deck terrace"},
+    "fwd_well": {"name": "the stairs forward of the glass screen", "top": "A-Deck", "bottom": "the Forward Well Deck"},
+    "forecastle": {"name": "the Forecastle stairs", "top": "the Forecastle", "bottom": "the Forward Well Deck"},
+    "aft_well": {"name": "the stairs at the aft end of the terrace", "top": "the A-Deck terrace", "bottom": "the Aft Well Deck"},
+    "poop": {"name": "the Poop Deck stairs", "top": "the Poop Deck", "bottom": "the Aft Well Deck"},
+    "docking": {"name": "the Docking Bridge stairs", "top": "the Docking Bridge", "bottom": "the Poop Deck"},
+    "upper": {"name": "the upper flight", "top": "the Boat Deck gallery", "bottom": "the clock landing"},
+    "lower": {"name": "the lower flight", "top": "the clock landing", "bottom": "the A-Deck foyer"}
   },
   "walks": [
     ["bridge_s", "boat_fwd_s"],

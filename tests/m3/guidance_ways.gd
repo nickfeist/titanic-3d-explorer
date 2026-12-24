@@ -5,9 +5,7 @@ extends "res://tests/fixtures/f16_follower.gd"
 
 func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 	_set_up(tests, main_scene)
-	Engine.time_scale = 6.0 # Six steps of physics for each frame, to save time.
 	await _check_ways()
-	Engine.time_scale = 1.0
 
 
 # --- The ways themselves ---
@@ -28,7 +26,7 @@ func _check_ways() -> void:
 				await suite._physics(3)
 				var to := _world(guide._nodes[ends[1]]["at"])
 				if not await _walk_straight(to) or absf(player.global_position.y - to.y) > 0.35:
-					stuck.append("%s to %s: stopped at %s" % [ends[0], ends[1], player.global_position])
+					stuck.append("%s to %s: stopped at %s, %s" % [ends[0], ends[1], player.global_position, "on the floor" if player.is_on_floor() else "in the air"])
 				walked += 1
 	suite._assert(walked > 250 and stuck.is_empty(), "All %d ways can be walked %s" % [walked, stuck])
 
@@ -54,24 +52,3 @@ func _check_ways() -> void:
 		if guide._here() != guide._nodes[door["to"]]["place"] or here.distance_to(guide._nodes[door["to"]]["at"]) > 1.2:
 			wrong.append("%s leads to %s, %s" % [door["portal"], guide._here(), here])
 	suite._assert(wrong.is_empty(), "All %d doors are where the directions say, and marked as they say %s" % [guide._doors.size(), wrong])
-
-
-func _go_to_space(place: String) -> void:
-	if place == Guide.SHIP:
-		if rooms.is_indoors:
-			await rooms.exit_current_interior(false, true)
-		return
-	if guide._here() == place:
-		return
-	var zone := place.get_slice("/", 0)
-	if rooms.active_interior_id != zone:
-		await rooms.travel_to_location(zone, false, true)
-	if guide._here() != place:
-		for door: Dictionary in guide._doors:
-			if guide._nodes[door["to"]]["place"] == place and guide._nodes[door["from"]]["place"] == guide._here():
-				await rooms.travel_within_interior(guide._portal(door["portal"]).target_marker, "", "", true)
-	suite._assert(guide._here() == place, "%s can be reached" % place)
-
-
-func _world(at: Vector3) -> Vector3:
-	return guide._space().to_global(at) if rooms.is_indoors else at

@@ -16,6 +16,8 @@ var _status_label: Label
 var _profile_canvas: ShipProfileSchematic
 var _list_vb: VBoxContainer
 var _route_bar: HFlowContainer
+## The card of the place that the map was opened on.
+var _asked_for: Control
 ## Places whose stories are listed.
 var _unfolded: Dictionary = {}
 var _highlighted_zone: String = ""
@@ -345,12 +347,19 @@ func _build_ui() -> void:
 func open_map(heading_deg: float = 0.0, highlight_zone: String = "") -> void:
 	_heading_deg = heading_deg
 	_highlighted_zone = highlight_zone
+	_asked_for = null
 	_unfolded = {highlight_zone: true}
 	_populate()
 	visible = true
 	# With a goal, the map opens on the way there, unless a place was asked for.
 	if highlight_zone == "" and not _guide().goal().is_empty():
 		PanelFocus.give(self, PanelFocus.first_in(_list_vb))
+	# A place asked for goes to the top, with its stories below it. The list needs two
+	# frames: one to be laid out, and one for main.gd to move the keyboard there.
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if visible and is_instance_valid(_asked_for):
+		(_list_vb.get_parent() as ScrollContainer).scroll_vertical = int(_asked_for.position.y)
 
 
 func close_map() -> void:
@@ -395,6 +404,8 @@ func _populate() -> void:
 		var bdr := EdwardianTheme.COL_PARCHMENT if is_hl else EdwardianTheme.COL_BRASS
 		card.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(bg, bdr, 8, 2 if is_hl else 1, 12))
 		_list_vb.add_child(card)
+		if is_hl:
+			_asked_for = card
 
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)

@@ -431,7 +431,7 @@ func _refresh_fonts() -> void:
 	_atmo_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
 	_progress_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
 	_hints_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
-	_route_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
+	_route_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(15))
 	_prompt_title.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
 	_prompt_question.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(17))
 	_prompt_action.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
