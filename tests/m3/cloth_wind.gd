@@ -6,10 +6,10 @@ extends RefCounted
 const LOCATION := "stern"
 ## [name, feet position, yaw, pitch]
 const VIEWS := [
-	["ensign", Vector3(4.2, 13.6, 128.2), 212, 26],
-	["ensign_later", Vector3(4.2, 13.6, 128.2), 212, 26],
-	["ensign_side", Vector3(5.6, 13.7, 131.4), 238, 28],
-	["boats", Vector3(9.2, 18.9, -57.6), 215, -14],
+	["ensign", Vector3(4.6, 13.8, 128.5), 146, 24],
+	["ensign_later", Vector3(4.6, 13.8, 128.5), 146, 24],
+	["ensign_near", Vector3(1.6, 14.0, 130.6), 168, 42],
+	["boats", Vector3(8.1, 18.15, -57.6), 325, 0],
 ]
 
 
