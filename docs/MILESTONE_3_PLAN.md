@@ -97,7 +97,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | Merged |
 | [F20](#f20-life-on-deck) | Life on deck | F05, F07, F11, F12, F13, F17, F18, F19 | L | Heavy | Not started |
 | [F21](#f21-life-in-first-class-and-the-marconi-room) | Life in first class and the Marconi Room | F06, F09, F14, F17, F18, F19 | M | Heavy | Not started |
-| [F22](#f22-life-in-second-class-third-class-and-the-boiler-room) | Life in second class, third class and the Boiler Room | F08, F10, F14, F17, F18, F19 | L | Heavy | In progress |
+| [F22](#f22-life-in-second-class-third-class-and-the-boiler-room) | Life in second class, third class and the Boiler Room | F08, F10, F14, F17, F18, F19 | L | Heavy | Merged |
 | [F24](#f24-photograph-archive-and-gallery) | Photograph archive and gallery | Entry check | L | Light | Merged |
 | [F23](#f23-integration-and-sign-off) | Integration and sign-off | All others | L | Heavy | Not started |
 
@@ -150,9 +150,9 @@ Any agent or person may take an open part below. Each part is one place with its
 | F21a | Life on the Grand Staircase | Open |
 | F21b | Life in the Café Parisien | Open |
 | F21c | The Marconi Room operator | Open |
-| F22a | Life in the Boiler Room | Orchestrator |
-| F22b | Life in third class: General Room and cabin | Orchestrator |
-| F22c | Life in second class: library and stateroom | Orchestrator |
+| F22a | Life in the Boiler Room | Merged |
+| F22b | Life in third class: General Room and cabin | Merged |
+| F22c | Life in second class: library and stateroom | Merged |
 | F23 | Integration and sign-off | Not yet: needs every part merged |
 
 1. **Claim it.** Branch from the latest `milestone-3` as `m3-<part>-<name>`, for example `m3-f21b-cafe-life`. Open a **draft** pull request at once, into `milestone-3` and never `main`, titled `M3-F21b: Life in the Café Parisien`. The earliest open draft holds the part. A draft with no commit for two days is open again.
