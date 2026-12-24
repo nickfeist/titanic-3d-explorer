@@ -4,8 +4,8 @@ extends InteractionOverlay
 ## note and its letter. A pressed key moves down and shows a dot as well as changing colour.
 
 const Piano := preload("res://scripts/interactions/mini_interactions/piano.gd")
-const WHITE_KEY := Vector2(80, 112)
-const BLACK_KEY := Vector2(54, 62)
+const WHITE_KEY := Vector2(92, 132)
+const BLACK_KEY := Vector2(70, 72)
 const DROP := 5.0
 const LIT := Color(1.0, 0.72, 0.28)
 const INK := Color(0.08, 0.08, 0.1)

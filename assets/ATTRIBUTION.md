@@ -144,3 +144,9 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 | `olympic_dining_saloon.jpg` | olympic | Bain News Service, 1911 | [Library of Congress, 90707556](https://www.loc.gov/pictures/item/90707556/) | No known restrictions on publication (Library of Congress). | converted to JPEG | `e2b9c6541cf7fcf8` |
 | `olympic_reading_room.jpg` | olympic | William H. Rau, June 1911 | [Library of Congress, cph.3a27610](https://commons.wikimedia.org/wiki/File:Wrau-olympic-reading-room.jpg) | Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons). | resized to 2048 px | `5b4cf431cf086fd4` |
 | `olympic_smoking_room.jpg` | olympic | William H. Rau, 1911 | [Library of Congress, cph.3a27621](https://commons.wikimedia.org/wiki/File:First_Class_Smoking_Room_Olympic.jpg) | Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons). | resized to 2048 px | `a46ac95ac92a52fa` |
+
+## Milestone 3 third class
+
+- `assets/media/archival/third_class_gate_plate.svg`: original modern reconstruction after Edward Wilding's testimony to the British inquiry, 1912. It copies no historical picture.
+- `assets/media/blueprints/third_class_ways_up.svg`: original diagram of the routes described in the British inquiry's report, 1912. Not to scale.
+- The piano plays the first eight bars of "Home, Sweet Home" by Henry Bishop (1786 to 1855), used in his opera *Clari* in 1823. The notes follow song 11 of *I Hear America Singing* (C. C. Birchard & Company, Boston, 1917), listed as public domain on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:11_Home_Sweet_Home.png), moved from E flat to C. No recording or scan is included.

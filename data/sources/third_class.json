@@ -41,6 +41,102 @@
       "year": 1912,
       "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php",
       "reference": "The passage that places the third-class General Room on B-Deck"
+    },
+    {
+      "id": "sibley_home_sweet_home",
+      "title": "Home, Sweet Home Collection",
+      "author": "Mary J. Counts, Sibley Music Library, Eastman School of Music",
+      "year": 2005,
+      "url": "https://www.esm.rochester.edu/sibley/?p=1444",
+      "reference": "Finding aid: Henry Bishop's tune, printed as a 'Sicilian Air' in 1821 and used in his opera Clari in 1823"
+    },
+    {
+      "id": "hear_america_singing_1917",
+      "title": "I Hear America Singing: 55 Songs and Choruses for Community Singing",
+      "author": "Peter Dykema and others, C. C. Birchard & Company",
+      "year": 1917,
+      "url": "https://commons.wikimedia.org/wiki/File:11_Home_Sweet_Home.png",
+      "reference": "Song 11: the printed notes followed here, moved from E flat to C. Public domain"
+    },
+    {
+      "id": "bot_inq_third_class_finding",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Third Class Passengers",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRep3rdClass.php",
+      "reference": "The finding quoted here, and the reasons the report gives for the losses"
+    },
+    {
+      "id": "us_inq_buckley",
+      "title": "Testimony of Daniel Buckley (Third-Class Passenger)",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq13Buckley01.php",
+      "reference": "Day 13: the gate, the broken lock and the chance to reach the boats"
+    },
+    {
+      "id": "us_inq_abelseth",
+      "title": "Testimony of Olaus Abelseth (Third-Class Passenger)",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq13Abelseth01.php",
+      "reference": "Day 13: the shut gate, the crane, and the call for the women"
+    },
+    {
+      "id": "bot_inq_wilding_gates",
+      "title": "Testimony of Edward Wilding (Naval Architect, Harland & Wolff)",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq18Wilding01.php",
+      "reference": "Day 18, questions 19819 and 19930 to 19949: immigration law, the hinged gate and the emergency doors"
+    },
+    {
+      "id": "bot_inq_hart_barriers",
+      "title": "Testimony of John Hart (Third-Class Steward)",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq09Hart01.php",
+      "reference": "Day 9, questions 9950, 9951 and 10246: open barriers, and two groups led up"
+    },
+    {
+      "id": "bot_inq_clarke_locked",
+      "title": "Testimony of Maurice Clarke (Assistant Emigration Officer, Board of Trade)",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq25Clarke01.php",
+      "reference": "Day 25, questions 24124 to 24128: doors and barriers locked on sailing morning"
+    },
+    {
+      "id": "bot_inq_harbinson",
+      "title": "Closing Speech of Mr. Harbinson, for Relatives of Third-Class Passengers",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq29Arguments04.php",
+      "reference": "Day 29: no charge that people were kept back, but doubts about the steward's account"
+    },
+    {
+      "id": "bot_inq_witness_index",
+      "title": "Index of Witnesses",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTIndx01.php",
+      "reference": "The only passengers listed are Sir Cosmo and Lady Duff Gordon and Bruce Ismay, all first class"
+    },
+    {
+      "id": "bot_inq_third_class_saved",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Numbers Saved",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepSaved.php",
+      "reference": "Third class: 178 saved out of 706"
+    },
+    {
+      "id": "bot_inq_third_class_routes",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Decks and Accommodation",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php",
+      "reference": "The two ways from the after third-class quarters to the Boat Deck"
     }
   ]
 }
