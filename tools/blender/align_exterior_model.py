@@ -790,8 +790,9 @@ def plain_finish(name, color, rough, metal):
 def put_fittings(places, finishes):
     """The models of deck_fittings.py. Copies share one mesh for each sort."""
     white, red, iron = finishes["fitting_white"], deck_fittings.throat_red(), finishes["deck_iron"]
-    ink = plain_finish("CompassInk", (.015, .024, .035), .4, 0)
-    glass = plain_finish("InstrumentGlass", (.8, .9, .92), .06, 0)
+    ink = plain_finish("CompassInk_Deck", (.015, .024, .035), .4, 0)
+    # "WindowGlass" is clear and casts no shadow in MaterialEnhancer. No other ship model uses that name.
+    glass = plain_finish("WindowGlass", (.8, .9, .92), .06, 0)
     # Both sizes stay inside the "Vent" colliders, 1.28 m wide and 1.4 m long.
     meshes = {
         "big": deck_fittings.cowl_vent("CowlVentLarge", white, red, .390, .612, 2.24, .66, .447),
