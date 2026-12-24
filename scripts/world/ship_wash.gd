@@ -104,7 +104,7 @@ func _use_night(t: float) -> void:
 		var day := Color(2.0, 2.05, 2.1, 0.55) if i < 2 else Color(0.85, 0.95, 1.05, 0.45)
 		var material: StandardMaterial3D = spray[i].draw_pass_1.surface_get_material(0)
 		if i % 2 == 1:
-			day.a *= 0.09
+			day.a *= 0.045
 		material.albedo_color = day.lerp(Color(0.010, 0.012, 0.015, 0.05), t)
 		spray[i].amount_ratio = lerpf(1.0, 0.25, t)
 
@@ -149,7 +149,7 @@ func _make_spray(side: float, mist: bool) -> GPUParticles3D:
 	var cloud := GPUParticles3D.new()
 	cloud.name = ("Mist" if mist else "Drops") + ("Starboard" if side > 0.0 else "Port")
 	cloud.position = Vector3(side * 4.4, 1.7, -126.0)
-	cloud.amount = 36 if mist else 300
+	cloud.amount = 64 if mist else 300
 	cloud.lifetime = 1.5
 	cloud.randomness = 0.6
 	cloud.visibility_aabb = AABB(Vector3(-8, -4, -8), Vector3(16, 9, 24))

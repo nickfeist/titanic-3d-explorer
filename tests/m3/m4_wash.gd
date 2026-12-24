@@ -11,8 +11,8 @@ const VIEWS := [
 	{"name": "poop_rail", "from": Vector3(1.5, 18.1, 133.2), "to": Vector3(3, 0, 165), "fov": 70.0},
 	{"name": "wake_high", "orbit": [40.0, 32.0, 330.0]},
 	{"name": "wake_low", "orbit": [12.0, 3.0, 260.0]},
-	["crows_nest_aft", Vector3(0.0, 28.47, -90.4), 158, -12],
-	{"name": "beam", "orbit": [90.0, 9.0, 170.0]},
+	{"name": "crows_nest_aft", "from": Vector3(-1.3, 30.2, -89.2), "to": Vector3(-62, 0, 60), "fov": 75.0},
+	["poop_deck", Vector3(3.2, 16.52, 123.97), 200, -12],
 ]
 
 
