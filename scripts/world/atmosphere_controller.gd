@@ -155,9 +155,6 @@ func register_exterior_root(exterior_root: Node) -> void:
 	_windows.clear()
 	_wind_cloth.clear()
 	_scan_nightglow_materials(exterior_root)
-	if not GraphicsQuality.level_changed.is_connected(_detail_windows):
-		GraphicsQuality.level_changed.connect(_detail_windows)
-	_detail_windows(GraphicsQuality.level)
 	_add_probe(exterior_root, Vector3(7.95, 19.5, -63), Vector3(3.55, 4.6, 18.0), 1)
 	_add_probe(exterior_root, Vector3(4.96, 19.74, -74.47), Vector3(5.0, 4.2, 4.7), 1)
 	_add_probe(exterior_root, Vector3(5.61, 19.4, -51.88), Vector3(6.8, 3.4, 5.0), 1)
@@ -269,11 +266,6 @@ func _scan_nightglow_materials(node: Node) -> void:
 						_nightglow_materials.append(dup)
 	for child in node.get_children():
 		_scan_nightglow_materials(child)
-
-
-func _detail_windows(level: int) -> void:
-	for glass in _windows:
-		ShipWindows.set_simple(glass, level == GraphicsQuality.LOW)
 
 
 func _on_lighting_changed(night: bool) -> void:

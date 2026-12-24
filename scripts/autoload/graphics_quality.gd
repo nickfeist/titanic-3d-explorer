@@ -15,9 +15,9 @@ const FULL_SCREEN := "full_screen"  ## Absent until the visitor chooses.
 const SHADOWS := "rendering/lights_and_shadows/"
 ## Each level but HIGH, which is read from the project as it starts.
 const LEVELS := {
-	LOW: {"msaa": Viewport.MSAA_2X, "smaa": false, "scale": 0.7, "shadow_size": 2048, "shadow_filter": RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, "ssr": false, "ssr_steps": 24, "ssil": false, "ssao": RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, "contact": false, "air": false},
+	LOW: {"msaa": Viewport.MSAA_2X, "smaa": false, "scale": 0.7, "shadow_size": 2048, "shadow_filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "ssr": false, "ssr_steps": 24, "ssil": false, "ssao": RenderingServer.ENV_SSAO_QUALITY_VERY_LOW, "contact": false, "air": false},
 	MEDIUM: {"msaa": Viewport.MSAA_4X, "smaa": true, "scale": 0.85, "shadow_size": 2048, "shadow_filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "ssr": true, "ssr_steps": 32, "ssil": false, "ssao": RenderingServer.ENV_SSAO_QUALITY_LOW, "contact": false, "air": false},
-	ULTRA: {"msaa": Viewport.MSAA_8X, "smaa": true, "scale": 1.15, "shadow_size": 8192, "shadow_filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "ssr": true, "ssr_steps": 64, "ssil": true, "ssao": RenderingServer.ENV_SSAO_QUALITY_HIGH, "contact": true, "air": true},
+	ULTRA: {"msaa": Viewport.MSAA_8X, "smaa": true, "scale": 1.0, "shadow_size": 8192, "shadow_filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "ssr": true, "ssr_steps": 64, "ssil": true, "ssao": RenderingServer.ENV_SSAO_QUALITY_HIGH, "contact": true, "air": true},
 }
 
 var level: int = HIGH:

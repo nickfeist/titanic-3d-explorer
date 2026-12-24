@@ -39,6 +39,8 @@ void vertex() {
 	}
 }
 
+// A line of sight that misses the box asks for points beyond its end, where the power of a
+// negative number would paint the picture black.
 float lit(vec3 p) {
 	// The edge softens on the way, as the sun is a disc and the air is not still.
 	float soft = mix(0.10, 0.34, p.z);
@@ -46,7 +48,7 @@ float lit(vec3 p) {
 	float square = (1.0 - smoothstep(1.0 - soft * 2.0, 1.0, q.x)) * (1.0 - smoothstep(1.0 - soft * 2.0, 1.0, q.y));
 	float disc = 1.0 - smoothstep(1.0 - soft * 2.4, 1.0, length(q));
 	float drift = 0.86 + 0.14 * sin(p.x * 5.0 + clock * 0.11) * sin(p.y * 4.0 - p.z * 7.0 + clock * 0.17);
-	return (look.a > 0.5 ? disc : square) * smoothstep(0.0, 0.05, p.z) * pow(1.0 - p.z, 1.3) * drift;
+	return (look.a > 0.5 ? disc : square) * smoothstep(0.0, 0.05, p.z) * pow(max(1.0 - p.z, 0.0), 1.3) * drift;
 }
 
 void fragment() {

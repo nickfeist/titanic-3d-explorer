@@ -49,7 +49,7 @@ func _restyle() -> void:
 
 ## The first use of a letter in a style would otherwise make the game wait while its halo is
 ## drawn: 45 ms for the name of a place. So all of them are drawn at the start, out of sight.
-const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;'’&()–-"
+const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789é .,:;'’&()–-"
 
 
 static func warm_up(on: Node) -> void:
