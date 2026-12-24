@@ -18,8 +18,8 @@ const OUT := Vector3.RIGHT ## away from the centre line
 ## whether its fitting is missing from the models and is added here]
 ## The places are those of the fittings in build_ship_detail.py and build_hero_props.py.
 const LAMPS: Array[Array] = [
-	[POST, BOTH, 13.74, 20.04, 3.0, 9.0, [-36, -26, -16, -6, 4, 14, 24, 34, 44, 54, 64]],
-	[POST, BOTH, 13.49, 20.19, 3.0, 9.0, [74]],
+	[POST, BOTH, 13.74, 20.04, 5.0, 10.5, [-36, -26, -16, -6, 4, 14, 24, 34, 44, 54, 64]],
+	[POST, BOTH, 13.49, 20.19, 5.0, 10.5, [74]],
 	[POST, BOTH, 3.3, 17.46, 1.35, 11.0, [-122]],
 	[POST, BOTH, 6.8, 16.48, 1.45, 12.0, [-106]],
 	[POST, BOTH, 13.1, 17.42, 1.9, 12.0, [82]],
@@ -29,19 +29,19 @@ const LAMPS: Array[Array] = [
 	[BOWL, BOTH, 11.95, 18.21, 1.5, 7.0, [-69]],
 	[BOWL, BOTH, 12.76, 17.96, 1.5, 7.0, [-59]],
 	[BOWL, BOTH, 13.34, 17.78, 1.8, 7.0, [-49]],
-	[BOWL, BOTH, 11.2, 18.02, 4.2, 9.5, [-70]],
-	[BOWL, BOTH, 11.2, 17.71, 4.2, 9.5, [-58]],
-	[BOWL, BOTH, 11.8, 17.52, 5.4, 9.5, [-46]],
-	[BOWL, BOTH, 11.8, 17.42, 6.4, 9.5, [-34, -22, -10, 2, 14, 26, 38]],
-	[BOWL, BOTH, 12.6, 17.44, 6.4, 9.5, [50, 62]],
-	[WALL, [1], 7.02, 19.92, 1.3, 7.5, [-68, -61, -55.2], OUT, false],
-	[WALL, [-1], 7.02, 19.92, 1.3, 7.5, [-68, -61, -55.2], OUT, true],
-	[WALL, BOTH, 4.62, 20.05, 2.2, 10.0, [-23.86, 11.8, 47], OUT, true],
+	[BOWL, BOTH, 11.2, 18.02, 6.0, 10.0, [-70]],
+	[BOWL, BOTH, 11.2, 17.71, 6.0, 10.0, [-58]],
+	[BOWL, BOTH, 11.8, 17.52, 7.5, 10.5, [-46]],
+	[BOWL, BOTH, 11.8, 17.42, 9.5, 10.5, [-34, -22, -10, 2, 14, 26, 38]],
+	[BOWL, BOTH, 12.6, 17.44, 9.5, 10.5, [50, 62]],
+	[WALL, [1], 7.02, 19.92, 4.5, 11.0, [-68, -61, -55.2], OUT, false],
+	[WALL, [-1], 7.02, 19.92, 4.5, 11.0, [-68, -61, -55.2], OUT, true],
+	[WALL, BOTH, 4.62, 20.05, 5.0, 12.0, [-23.86, 11.8, 47], OUT, true],
 	[WALL, BOTH, 10.25, 17.50, 1.1, 9.0, [-78.15], FORWARD, false],
-	[WALL, BOTH, 7.5, 13.10, 2.8, 14.0, [-95.98], AFT, true],
-	[WALL, BOTH, 7.5, 13.00, 2.8, 14.0, [87.29], AFT, true],
-	[WALL, [1], 0.98, 13.60, 1.3, 8.0, [-90.5], OUT, true],
-	[GLOW, BOTH, 4.85, 23.0, 3.4, 16.0, [-58.6, -23.86, 11.8, 47]],
+	[WALL, BOTH, 7.5, 13.10, 6.5, 14.0, [-95.98], AFT, true],
+	[WALL, BOTH, 7.5, 13.00, 6.5, 14.0, [87.29], AFT, true],
+	[WALL, [1], 0.98, 13.60, 2.2, 8.0, [-90.5], OUT, true],
+	[GLOW, BOTH, 4.6, 23.0, 2.6, 8.0, [-58.6, -23.86, 11.8, 47]],
 	[GLOW, [1], 0.0, 29.0, 0.28, 4.2, [-89.8]],
 ]
 const LAMP_LIGHT := Color("ffaf68")
@@ -103,7 +103,9 @@ func _find_all() -> void:
 		for light: Light3D in rig.get_children():
 			if light.shadow_enabled:
 				_casters.append(light)
-			_keep(light, light.light_energy)
+			# This one has no fitting. It only stands in for light sent back by the paint, most
+			# of which the baked map has.
+			_keep(light, light.light_energy * (0.25 if light.name == "BoatDeckLampFwd" else 1.0))
 	var models := ship.get_node_or_null("ExteriorVisualSlot")
 	if models:
 		_dress(models)
@@ -143,7 +145,7 @@ func _make_lights() -> void:
 			cone.spot_range = lamp["reach"]
 			cone.spot_attenuation = 2.0
 			cone.spot_angle = 79.0
-			cone.spot_angle_attenuation = 1.7
+			cone.spot_angle_attenuation = 0.4 # A wide even beam, soft at its edge
 			var way: Vector3 = Vector3.DOWN if lamp["kind"] == BOWL else (lamp["facing"] + Vector3.DOWN).normalized()
 			cone.basis = Basis.looking_at(way, Vector3.FORWARD if lamp["kind"] == BOWL else Vector3.UP)
 			light = cone
@@ -400,7 +402,8 @@ func _use_night(t: float) -> void:
 
 ## Only the renderer is told, as in ShipLight, so the nodes keep their own finish.
 func _wear_metals() -> void:
-	var ship_light: Node = get_parent().find_child("ShipLight", false, false)
+	var siblings := get_parent().get_children().filter(func(node: Node) -> bool: return node.has_method("worn_for"))
+	var ship_light: Node = siblings[0] if siblings else null
 	for fitting in _fittings:
 		for i in fitting.mesh.get_surface_count():
 			var own := fitting.get_active_material(i)
@@ -436,8 +439,8 @@ func share_shadows(eye: Vector3, delta: float) -> void:
 	if most > 0:
 		for light in _casters:
 			var way := light.global_position - eye
-			# Lamps of another deck are behind it.
-			var far := Vector3(way.x, way.y * 2.5, way.z).length()
+			# Lamps of the decks above and below shine behind planks.
+			var far := way.length() + 6.0 * maxf(maxf(-0.9 - way.y, way.y - 2.4), 0.0)
 			if far < SHADOW_REACH:
 				near.append([far - (KEEP if light.shadow_enabled else 0.0), light])
 		near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])

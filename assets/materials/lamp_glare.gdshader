@@ -29,7 +29,7 @@ void vertex() {
 	spread = max(screen * GLASS, 0.6 / VIEWPORT_SIZE);
 	float pixel = 1.0 / (screen.y * VIEWPORT_SIZE.y); // m at the lamp
 	float size = nav ? max(0.30, pixel * 5.0) : max(0.34, pixel * 2.2);
-	float gain = nav ? 1.3 : 0.34 * pow(0.34 / size, 1.5);
+	float gain = nav ? 2.8 : 0.34 * pow(0.34 / size, 1.5);
 	// Close to, the glass itself is what one sees.
 	gain *= smoothstep(0.35, 2.5, far) * 0.75 + 0.25;
 	strength = vec4(COLOR.rgb * gain * shown * lit, float(nav));

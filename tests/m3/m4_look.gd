@@ -145,7 +145,7 @@ func _check_floor() -> void:
 				var aim := 1.0
 				if cone:
 					var off := (1.0 - (-cone.global_basis.z).dot(-away.normalized())) / (1.0 - cos(deg_to_rad(cone.spot_angle)))
-					aim = 1.0 - pow(clampf(off, 0.0001, 1.0), cone.spot_angle_attenuation)
+					aim = 1.0 - pow(clampf(off, 0.0001, 1.0), 1.0 / cone.spot_angle_attenuation)
 				if far < 1.0:
 					light += aim * lamp.light_energy * pow(1.0 - pow(far, 4.0), 2.0) * pow(maxf(away.length(), 0.001), -fall) * maxf(away.normalized().y, 0.0)
 		light *= env.tonemap_exposure

@@ -22,6 +22,7 @@ import time
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -55,6 +56,10 @@ def sheer(z):
 def load_ship():
     for path in ("exterior/titanic_exterior", "props/boat_deck_details", "props/ship_detail"):
         bpy.ops.import_scene.gltf(filepath=str(ROOT / "assets/models" / (path + ".glb")))
+    # A lamp's light starts inside its fitting, which would hold it in.
+    for ob in list(bpy.data.objects):
+        if ob.name.startswith(("LampPost", "CeilingLamp", "LampGlasses", "BulkheadLamp")):
+            bpy.data.objects.remove(ob)
     for mat in bpy.data.materials:
         name = mat.name.lower().split(".")[0]
         old = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if mat.node_tree else None
@@ -119,9 +124,13 @@ def lamps():
     """The lamps of deck_lamps.gd, read from the script so that they cannot drift apart."""
     text = (ROOT / "scripts/world/deck_lamps.gd").read_text()
     found = []
-    for row in re.findall(r"^\t\[(?:POST|BOWL|WALL|GLOW), (BOTH|\[-?1\]), ([\d.]+), ([\d.]+), ([\d.]+), [\d.]+, (\[.+?\])", text, re.M):
-        for side in [-1, 1] if row[0] == "BOTH" else eval(row[0]):
-            found += [((float(row[1]) * side, float(row[2]), z), float(row[3])) for z in eval(row[4])]
+    for row in re.findall(r"^\t\[(POST|BOWL|WALL|GLOW), (BOTH|\[-?1\]), ([\d.]+), ([\d.]+), ([\d.]+), [\d.]+, (\[.+?\])(?:, (\w+))?", text, re.M):
+        kind, sides, x, y, energy, along, facing = row
+        for side in [-1, 1] if sides == "BOTH" else eval(sides):
+            # Which way the lamp shines, as the script turns it, or None for all round.
+            out = {"OUT": (side, 0, 0), "FORWARD": (0, 0, -1), "AFT": (0, 0, 1)}.get(facing, (0, 0, 0))
+            way = (out[0], -1, out[2]) if kind in ("BOWL", "WALL") else None
+            found += [((float(x) * side, float(y), z), float(energy), way) for z in eval(along)]
     assert len(found) > 80, len(found)
     return found
 
@@ -334,8 +343,11 @@ def main():
     bpy.data.objects.remove(sun)
 
     world((0, 0, 0), (0, 0, 0))
-    for place, energy in lamps():
-        lamp = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", "POINT"))
+    for place, energy, way in lamps():
+        lamp = bpy.data.objects.new("lamp", bpy.data.lights.new("lamp", "SPOT" if way else "POINT"))
+        if way:
+            lamp.data.spot_size, lamp.data.spot_blend = math.radians(158), .8
+            lamp.rotation_euler = Vector((way[0], -way[2], way[1])).to_track_quat("-Z", "Y").to_euler()
         lamp.data.energy = energy * 4 * math.pi ** 2
         lamp.data.shadow_soft_size = .1
         lamp.location = (place[0], -place[2], place[1])
