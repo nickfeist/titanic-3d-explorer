@@ -342,6 +342,7 @@
 			"zone": "stern",
 			"fact_ids": [
 				"third_class_piano",
+				"third_class_gates",
 				"stern_third_class_deck"
 			],
 			"ship": "olympic",

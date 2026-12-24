@@ -1,7 +1,8 @@
 extends PanelContainer
 
 ## Edwardian Archival Fact Dossier panel showing historical story, evidence badge, a gallery,
-## primary sources, and Try Interaction / Open Log actions.
+## primary sources, and Try Interaction / Open Log actions. Some stories also link to the
+## comparison of the three classes.
 ##
 ## The gallery steps through one list of pictures, _items. That list is either the story's own
 ## (its photographs from PhotoLibrary, then its drawing and its diagram) or, after "More from
@@ -12,6 +13,7 @@ signal open_log_requested()
 signal try_interaction_requested(interaction_id: String)
 
 const PhotoViewer := preload("res://scripts/ui/photo_viewer.gd")
+const ClassLedger := preload("res://scripts/ui/class_ledger.gd")
 
 var _current_fact_id: String = ""
 ## Pictures as {path, badge, caption, credit, rights, alt, kind}. kind is "photo", "drawing"
@@ -44,6 +46,9 @@ var _zoom_btn: Button
 var _cont_btn: Button
 var _viewer: PhotoViewer
 var _try_btn: Button
+var _locate_btn: Button
+var _classes_btn: Button
+var _ledger: ClassLedger
 
 
 func _ready() -> void:
@@ -156,6 +161,24 @@ func _build_ui() -> void:
 	)
 	foot.add_child(_try_btn)
 
+	# Takes the place of the button above when the prop is out of reach.
+	_locate_btn = Button.new()
+	_locate_btn.text = "Locate on Map"
+	EdwardianTheme.style_button(_locate_btn, true)
+	_locate_btn.pressed.connect(func() -> void:
+		owner._open_map_panel(str(FactDatabase.get_fact(_current_fact_id).get("zone", "")))
+	)
+	foot.add_child(_locate_btn)
+
+	_classes_btn = Button.new()
+	_classes_btn.text = "Compare the Classes"
+	EdwardianTheme.style_button(_classes_btn, false)
+	_classes_btn.pressed.connect(func() -> void:
+		AudioManager.play_ui("ui_click")
+		_ledger.open(ClassComparison.topic_for_story(_current_fact_id))
+	)
+	foot.add_child(_classes_btn)
+
 	var log_btn := Button.new()
 	log_btn.text = "Captain's Log [J]"
 	EdwardianTheme.style_button(log_btn, false)
@@ -179,6 +202,10 @@ func _build_ui() -> void:
 	add_child(_viewer)
 	_viewer.step_requested.connect(_step_picture)
 	_viewer.closed.connect(func() -> void: _zoom_btn.grab_focus())
+
+	_ledger = ClassLedger.new()
+	add_child(_ledger)
+	_ledger.closed.connect(func() -> void: _classes_btn.grab_focus())
 
 
 func _build_gallery(parent: Control) -> void:
@@ -284,7 +311,11 @@ func open_fact(fact_id: String) -> void:
 	_sources_label.text = "\n".join(src_lines)
 
 	var iid := str(f.get("interaction_id", ""))
-	_try_btn.visible = not iid.is_empty()
+	# The panel belongs to the main scene, which knows where the visitor and the prop are.
+	var in_reach: bool = not iid.is_empty() and owner.can_start_interaction(iid)
+	_try_btn.visible = in_reach
+	_locate_btn.visible = not iid.is_empty() and not in_reach
+	_classes_btn.visible = not ClassComparison.topic_for_story(fact_id).is_empty()
 
 	_text_scroll.scroll_vertical = 0
 	_show_story_pictures()
@@ -297,6 +328,7 @@ func close_dossier() -> void:
 	if not visible:
 		return
 	_viewer.close()
+	_ledger.close()
 	visible = false
 	_media_rect.texture = null
 	closed.emit()
@@ -416,7 +448,7 @@ func _update_media_display() -> void:
 
 ## Page Up and Page Down scroll the story, so it can be read without a mouse.
 func _input(event: InputEvent) -> void:
-	if not visible or _viewer.visible or not (event is InputEventKey) or not event.pressed:
+	if not visible or _viewer.visible or _ledger.visible or not (event is InputEventKey) or not event.pressed:
 		return
 	var way := int(event.keycode == KEY_PAGEDOWN) - int(event.keycode == KEY_PAGEUP)
 	if way != 0:

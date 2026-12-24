@@ -9,18 +9,20 @@
       "category": "daily life",
       "anchor_id": "third_class_general_room_piano",
       "prompt_question": "Who played this piano?",
-      "prompt_action": "Inspect piano",
+      "prompt_action": "Play the piano",
       "headline_stat": "General Room • White-painted pine • Teak seats • A piano",
       "summary": "Third-class passengers had a General Room at the stern, with white-painted panelling and teak furniture. A later researcher places an upright piano against its forward wall.",
       "body": "Passengers made their own music. Eugene Daly wrote that on the last evening he played his pipes while others in steerage danced and sang. Gershon Cohen, writing aboard the rescue ship Carpathia, recalled people singing and playing the piano after the collision. The quoted passage does not say where that piano stood.\n\nThe British Inquiry counted 706 third-class passengers and described about 410 of them as foreigners. The Shipbuilder listed 222 third-class rooms in 1911. About half had four berths, like the cabin three decks below. Another 164 berths were in an open space forward on G-Deck.",
-      "did_you_know": "The piano's maker is not known, so this one carries no name.",
+      "did_you_know": "The piano's maker is not known, so this one carries no name. The tune it plays, Henry Bishop's \"Home, Sweet Home\", was used in his opera Clari in 1823. We found no record that it was played aboard.",
       "source_ids": [
         "titanicpiano_general_room",
         "titanicpiano_third_class_music",
         "shipbuilder_1911_accommodation",
         "shipbuilder_1911_plans",
         "bot_inq_crew_passengers",
-        "bot_inq_general_room"
+        "bot_inq_general_room",
+        "sibley_home_sweet_home",
+        "hear_america_singing_1917"
       ],
       "evidence": "reconstruction",
       "evidence_note": "The piano rests on a secondary source, which also describes a photograph of one in Olympic's General Room. The 1911 illustration of this room shows no piano. Its design here is a reconstruction. Both letters were read as quoted by the same researcher. The 1911 plans put the General Room on C-Deck, but one passage of the British Inquiry report says B-Deck.",
@@ -29,6 +31,39 @@
       "archival_alt": "Drawing of an upright piano with a round stool, against a white panelled wall with slatted wooden seats on both sides.",
       "blueprint_diagram": "res://assets/media/blueprints/third_class_berths.png",
       "blueprint_alt": "Modern chart of third-class rooms by size: 66 with two berths, 112 with four, 37 with six, 5 with eight and 2 with ten. Another 164 berths were in an open space.",
+      "interaction_id": "piano"
+    },
+    {
+      "id": "third_class_gates",
+      "title": "Gates in Third Class",
+      "zone": "third_class",
+      "category": "safety",
+      "anchor_id": "third_class_gates_marker",
+      "prompt_question": "Were third-class passengers held below?",
+      "prompt_action": "Read the evidence",
+      "headline_stat": "178 of 706 third-class passengers saved • Disputed evidence",
+      "summary": "This door opens on the well deck, where ladders led up to a gate into second class. In 1912, witnesses disagreed about whether gates and crew held people back.",
+      "body": "American immigration law is often given as the reason for the gates. Asked about it, Edward Wilding of the builders said its main demand was floor space. The inside doors, he said, stopped people straying into second class. They had locks, but he understood they were left unlocked at sea. The deck gate had no lock.\n\nTwo survivors told the US Senate of a closed gate. Daniel Buckley said that people were kept down at first. A man he took for a sailor locked a gate, and a passenger broke the lock. After that, he thought, third class had as good a chance as anyone. Olaus Abelseth saw a gate shut, and people climbing a crane towards the boats. An officer later called the women up, and it was opened. He did not know if it had been locked, and thought people could get up.\n\nThe British inquiry considered claims that third class was unfairly treated and kept from the boats. It found: \"There appears to have been no truth in these suggestions.\" It blamed reluctance to leave, baggage and the distance from the boats. But it heard no third-class passenger. The lawyer for some of the bereaved agreed that nobody was deliberately kept back, yet doubted parts of a steward's account.\n\nThe evidence read here does not show which gates were shut, for how long, or whether that cost lives.",
+      "did_you_know": "Steward John Hart said he led two groups from third class to the boats, and that the barriers on his way stood open.",
+      "source_ids": [
+        "bot_inq_third_class_finding",
+        "us_inq_buckley",
+        "us_inq_abelseth",
+        "bot_inq_wilding_gates",
+        "bot_inq_hart_barriers",
+        "bot_inq_clarke_locked",
+        "bot_inq_harbinson",
+        "bot_inq_witness_index",
+        "bot_inq_third_class_saved",
+        "bot_inq_third_class_routes"
+      ],
+      "evidence": "disputed",
+      "evidence_note": "This is testimony and argument from 1912, and it conflicts. Buckley and Abelseth may describe different gates. A Board of Trade officer found some emergency doors and the barriers locked on sailing morning. He said the doors were locked to control crowds. We found no rule that required locked gates.",
+      "archival_image": "res://assets/media/archival/third_class_gate_plate.png",
+      "archival_caption": "Modern reconstruction, not a historical picture. It follows Edward Wilding's words: a hinged gate that anyone could lift. The real gate's design is not known.",
+      "archival_alt": "Drawing of a steel ladder rising from the well deck to a railing on B-Deck, with a low hinged gate at the top.",
+      "blueprint_diagram": "res://assets/media/blueprints/third_class_ways_up.png",
+      "blueprint_alt": "Diagram of two ways up from third class at the stern: by the well deck and a hinged gate, or along E-Deck and through an emergency door. Both then use second-class stairs.",
       "interaction_id": ""
     }
   ]
