@@ -59,5 +59,6 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 
 | Place | Issue |
 | --- | --- |
-| Railings, cranes and lifeboats | Basic shapes with little detail |
+| Deck chairs | They are not solid, so a visitor can walk through them |
+| Cranes and lifeboats | Basic shapes with little detail |
 | Every menu | Looks like a web game. To be redesigned in parts U1 to U5 |
