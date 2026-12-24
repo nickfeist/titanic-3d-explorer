@@ -24,7 +24,7 @@ position = Vector3(0.52, 0.94, -1.31)
 script = ExtResource("hotspot")
 fact_id = "marconi_distress_calls"
 anchor_id = "marconi_distress_calls_marker"
-interaction_radius = 4.5
+interaction_radius = 2.4
 interior_target = true
 render_layer = 2
 
