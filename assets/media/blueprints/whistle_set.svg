@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">ONE SET OF WHISTLES</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Modern drawing after The Shipbuilder, 1911. Sizes from its text</text>
+  <path d="M263.57 211.58999999999997 V270" fill="none" stroke="#C8A252" stroke-width="7"/>
+  <path d="M249.41119999999998 219.58999999999997 H277.7288 L269.726 229.58999999999997 H257.414 Z" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="248.18" y="160.29" width="30.78" height="51.3" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1.2" rx="4"/>
+  <rect x="258.57" y="154.29" width="10" height="6" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M320 229.04999999999998 V270" fill="none" stroke="#C8A252" stroke-width="7"/>
+  <path d="M296.402 237.04999999999998 H343.598 L330.26 247.04999999999998 H309.74 Z" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="294.35" y="133.29" width="51.3" height="95.76" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1.2" rx="4"/>
+  <rect x="315" y="127.29" width="10" height="6" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M371.3 220.52999999999997 V270" fill="none" stroke="#C8A252" stroke-width="7"/>
+  <path d="M352.4216 228.52999999999997 H390.1784 L379.50800000000004 238.52999999999997 H363.092 Z" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="350.78" y="145.29" width="41.04" height="75.24" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1.2" rx="4"/>
+  <rect x="366.3" y="139.29" width="10" height="6" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M263.57 266 Q263.57 282 279.57 282 H355.3 Q371.3 282 371.3 266" fill="none" stroke="#C8A252" stroke-width="9"/>
+  <rect x="307" y="268" width="26" height="32" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M446 127.28999999999999 H470 M446 300 H470 M458 127.28999999999999 V300" fill="none" stroke="#F4ECD8" stroke-width="1.2"/>
+  <text x="478" y="196" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">4 ft 2½ in</text>
+  <text x="478" y="212" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">high</text>
+  <text x="263.57" y="147.29" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">9 in</text>
+  <text x="320" y="119.29" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">15 in</text>
+  <text x="371.3" y="133.29" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">12 in</text>
+  <text x="52" y="196" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">Three bells,</text>
+  <text x="52" y="212" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">measured across</text>
+  <text x="320" y="70" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">The same pattern for Olympic and Titanic</text>
+</svg>

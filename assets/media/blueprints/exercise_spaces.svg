@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">ROOM TO EXERCISE IN FIRST CLASS</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Modern chart, to scale. Lengths from The Shipbuilder, 1911</text>
+  <text x="66" y="94" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">A-Deck promenade, on each side of the ship</text>
+  <rect x="66" y="104" width="490" height="26" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="78" y="122" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="normal">Over 500 ft</text>
+  <text x="66" y="162" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">First-class space on the Boat Deck</text>
+  <rect x="66" y="172" width="196" height="26" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="272" y="190" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="normal">About 200 ft</text>
+  <text x="66" y="230" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Gymnasium</text>
+  <rect x="66" y="240" width="43.12" height="26" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="119.12" y="258" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="normal">44 ft</text>
+  <text x="320" y="302" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">The gymnasium was 18 ft wide and 9 ft 6 in high</text>
+</svg>

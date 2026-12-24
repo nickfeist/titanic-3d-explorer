@@ -159,3 +159,7 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 
 - `assets/models/props/lookout_bell.glb`: original model for this project, built by `tools/blender/build_lookout_bell.py`. The shapes and sizes are estimates, and no maker's name is shown.
 - `lookout_cage_plate` and `lookout_bell_plate` in `assets/media/archival/`, and `lookout_watches` and `lookout_signal` in `assets/media/blueprints/`: original modern drawings (SVG and PNG), after testimony and the report of the British inquiry, 1912. They copy no historical picture.
+
+## Milestone 3 Boat Deck and stern stories
+
+`third_class_open_deck_section`, `third_class_open_deck_plan`, `propellers_titanic_1912`, `centre_propeller_blades`, `whistle_set`, `whistle_funnels`, `gymnasium_machines` and `exercise_spaces` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). `welin_davit_schematic` was redrawn with corrected figures, and `welin_davits_plate` was relabelled. `whistle_set` is a simplified sketch after Fig. 71 in *The Shipbuilder* (1911). The propeller sizes and blade counts are Harland & Wolff's figures as published by Mark Chirnside. Other figures come from the 1912 British inquiry and *The Shipbuilder*.

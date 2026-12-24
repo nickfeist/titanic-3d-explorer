@@ -1,3 +1,35 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
 [node name="BoatDeckStories" type="Node3D"]
+
+[node name="boat_deck_whistle_marker" type="Node3D" parent="."]
+position = Vector3(-2.5, 19, -28.8)
+script = ExtResource("hotspot")
+fact_id = "boat_deck_whistle"
+anchor_id = "boat_deck_whistle_marker"
+interaction_radius = 5.0
+
+[node name="ApproachMarker" type="Marker3D" parent="boat_deck_whistle_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="boat_deck_whistle_marker"]
+position = Vector3(2.5, 15.5, 0)
+
+[node name="CameraPose" type="Marker3D" parent="boat_deck_whistle_marker"]
+position = Vector3(3.7, 1, -11.8)
+
+[node name="boat_deck_gymnasium_marker" type="Node3D" parent="."]
+position = Vector3(11, 18.95, -32.4)
+script = ExtResource("hotspot")
+fact_id = "boat_deck_gymnasium"
+anchor_id = "boat_deck_gymnasium_marker"
+interaction_radius = 5.0
+
+[node name="ApproachMarker" type="Marker3D" parent="boat_deck_gymnasium_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="boat_deck_gymnasium_marker"]
+position = Vector3(-0.3, 0.05, -4.1)
+
+[node name="CameraPose" type="Marker3D" parent="boat_deck_gymnasium_marker"]
+position = Vector3(1.9, 0.55, 2.2)

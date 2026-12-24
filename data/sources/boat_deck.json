@@ -4,11 +4,67 @@
   "sources": [
     {
       "id": "bot_inq_boats",
-      "title": "Report on the Loss of the 'Titanic' (S.S.) — Life-Saving Appliances (Welin Davits & Boats)",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Life-Saving Appliances",
       "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
       "year": 1912,
-      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepBoats.php",
-      "reference": "British Inquiry Report, Lifeboats: 16 wooden boats + 4 Engelhardt collapsibles (1,178 capacity)"
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepLSApp.php",
+      "reference": "14 lifeboats, 2 cutters and 4 Engelhardt collapsibles, for 1,178 persons"
+    },
+    {
+      "id": "bot_inq_board_of_trade",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Board of Trade's Administration",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepBOT.php",
+      "reference": "The rules of 1894, the 962 persons they were equal to, 2,201 aboard and 3,547 allowed"
+    },
+    {
+      "id": "bot_inq_carlisle",
+      "title": "Testimony of Alexander Carlisle",
+      "author": "Titanic Inquiry Project",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq20Carlisle01.php",
+      "reference": "Day 20, questions 21267 to 21384: his davit plans, and how many boats he thought right"
+    },
+    {
+      "id": "shipbuilder_1911_working",
+      "title": "The White Star Liners Olympic and Titanic: Working Arrangements",
+      "author": "The Shipbuilder (GG Archives)",
+      "year": 1911,
+      "url": "https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-08-WorkingArrangements.html",
+      "reference": "Sixteen sets of Welin double-acting davits, designed for two boats each, or three if desired"
+    },
+    {
+      "id": "bot_report_equipment",
+      "title": "Loss of the Steamship 'Titanic': the British report, as printed for the US Senate",
+      "author": "British Wreck Commissioner's Inquiry (Project Gutenberg)",
+      "year": 1912,
+      "url": "https://www.gutenberg.org/ebooks/39415",
+      "reference": "List of equipment, item 8: steam whistles on the two foremost funnels"
+    },
+    {
+      "id": "bot_inq_electrical",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Electrical Installation",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php",
+      "reference": "The whistles were worked electrically on the Willett Bruce system"
+    },
+    {
+      "id": "cbs_whistles_1999",
+      "title": "A Titanic Voice From The Past",
+      "author": "CBS News",
+      "year": 1999,
+      "url": "https://www.cbsnews.com/news/a-titanic-voice-from-the-past/",
+      "reference": "19 February 1999, the day before the whistles were due to be sounded. It is not a report of the event"
+    },
+    {
+      "id": "gracie_1913",
+      "title": "The Truth about the Titanic",
+      "author": "Archibald Gracie (Project Gutenberg)",
+      "year": 1913,
+      "url": "https://www.gutenberg.org/ebooks/67584",
+      "reference": "Chapter 1: the gymnasium, its instructor and the plan for the next morning"
     }
   ]
 }
