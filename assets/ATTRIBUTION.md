@@ -40,12 +40,12 @@ All third-party 3D models, historical source texts, archival media, and audio as
 - `assets/media/blueprints/telegraph_schematic.svg` — Original schematic diagram created for this project illustrating twin Engine Order Telegraph orders and Engine Room acknowledgment loop (modern educational diagram).
 - `assets/media/blueprints/welin_davit_schematic.svg` — Original schematic diagram created for this project illustrating Welin quadrant davit double-acting quadrant capacity vs. April 1912 stowed boat load (modern educational diagram).
 - `assets/media/blueprints/marconi_wireless_schematic.svg` — Original schematic diagram created for this project illustrating the 5 kW spark-gap transmitter, Silent Cabin acoustic enclosure, and April 14 ice-warning relay flow (modern educational diagram).
-- Archival 1912 photographs (`assets/media/archival/`): Milestone 1 uses clean bundled public-domain-style archival illustration cards / verified Wikimedia public-domain photos where downloaded (each entry explicitly labeled as archival 1912 photograph, *Olympic* sister-ship reference, or modern reconstruction in `data/facts.json` and `data/sources.json`).
+- Story plates (`assets/media/archival/`): original drawings for this project, not archival photographs. Each story in `data/facts/` captions its plate. Period photographs are listed under *Milestone 3 photographs*.
 
 ---
 
 - `assets/media/archival/staircase_clock_plate.svg`: original drawing for this project, after 1911 photographs of *Olympic*'s staircase. No photograph is bundled.
-- `assets/media/archival/cafe_parisien_plate.svg`: original drawing for this project, after Robert Welch's 1912 photograph of the café (National Museums NI H1733, public domain on Wikimedia Commons). The photograph is not bundled.
+- `assets/media/archival/cafe_parisien_plate.svg`: original drawing for this project, after Robert Welch's 1912 photograph of the café (National Museums NI H1733, public domain on Wikimedia Commons). The drawing contains no photograph. A copy of Welch's picture from another archive is listed under *Milestone 3 photographs*.
 - `assets/media/blueprints/staircase_section.svg` and `cafe_parisien_plan.svg`: original schematic diagrams of the reconstruction. Not to scale.
 
 ---
@@ -204,3 +204,7 @@ All eight pictures are modern, simplified drawings made for this project in SVG,
 ## Milestone 3 bow stories
 
 `centre_anchor_parts`, `centre_anchor_stowage`, `riveted_seam`, `rivet_question`, `mail_hatch_section` and `mail_sacks_loaded` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). They copy no historical picture. Their figures come from *The Shipbuilder* (1911), the 1912 British inquiry, the Black Country Living Museum, NIST report 6118 (1998), press reports of 2008 and GG Archives.
+
+## Milestone 3 everyday props
+
+The props in `assets/models/props/life/` and `scenes/props/life/` are original work for this project, built with Blender 5.3.1 by `build_life_props.py`. Their patterns and printed matter come from `life_textures.py`. The newspaper has no real title, date or news, and no pattern or print copies a historical one.

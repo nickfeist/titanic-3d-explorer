@@ -64,9 +64,9 @@ Used for non-interior exterior jumps (e.g., Foremast Ladder ↔ Crow's Nest, A-D
 
 ---
 
-## JSON Data Schemas (`data/*.json`)
+## JSON Data Schemas (`data/`)
 
-All four files are loaded on startup by `scripts/autoload/fact_database.gd`. `FactDatabase.validate_all()` checks them in `tests/run.gd` and in the packaged `benchmark_contents.gd`.
+Every file has `schema_version`. `scripts/autoload/fact_database.gd` loads the places, stories, sources and routes on startup. `FactDatabase.validate_all()` checks them in `tests/run.gd` and in the packaged `benchmark_contents.gd`. The guide, class ledger and photo library read their own files.
 
 ### `data/locations.json`
 ```json
@@ -106,23 +106,95 @@ All four files are loaded on startup by `scripts/autoload/fact_database.gd`. `Fa
 - `description`: not shown anywhere in the game yet.
 - `connections`: non-empty array of strings displayed on the Deck Map (`M`) and asserted in `tests/run.gd`.
 
-### `data/facts.json`
-Required/validated fields per entry in `"facts"`:
-- `id` (unique string), `title`, `zone` (must exist in `locations.json`), `category`, `anchor_id` (non-empty)
+### `data/facts/` and `data/sources/`
+
+Stories and sources are split into **content sets**, one pair of files per set. `data/facts/sets.json` lists the sets in display order: `{"sets": [{"id": "bow", "zone": "bow"}, ...]}`. A set is usually a place. `fourth_funnel` is a second set in the `boat_deck` zone.
+
+`data/facts/<set>.json` is `{"schema_version", "set", "facts": [...]}`. Each fact:
+- `id` (unique across all sets), `title`, `zone` (the set's zone, and in `locations.json`), `category`, `anchor_id` (non-empty)
+- `category`: one of `command`, `safety`, `communication`, `design`, `daily life`, `engineering`
 - `prompt_question`, `prompt_action`, `headline_stat`, `summary`, `body`, `did_you_know`
-- `source_ids` (non-empty array; each ID must exist in `sources.json`)
-- `evidence`: one of `"documented"`, `"estimate"`, `"reconstruction"`, `"disputed"` (plus `evidence_note`)
-- `archival_image` & `blueprint_diagram` (`res://` paths validated to exist if non-empty), plus `*_alt` / `archival_caption`
-- `interaction_id` (`""` or matching mini-interaction ID, e.g., `"engine_telegraph"`)
+- `source_ids` (non-empty; each ID must exist in some set's sources)
+- `evidence`: `"documented"`, `"estimate"`, `"reconstruction"` or `"disputed"`, with `evidence_note`
+- `archival_image` and `blueprint_diagram` (`res://` paths, checked if non-empty), with `archival_alt`, `archival_caption`, `blueprint_alt`
+- `interaction_id`: `""`, or the ID of the story's activity
+
+`data/sources/<set>.json` is `{"schema_version", "set", "sources": [...]}`. Each source has `id`, `title`, `author`, `year`, `url`, `reference`. IDs are shared by all sets, so cite another set's source without copying it.
 
 ### `data/routes.json`
-Each entry in `"routes"` has `id`, `title`, `subtitle`, `description`, and non-empty `stops` array where each stop has:
-- `fact_id` (must exist in `facts.json`)
-- `zone` (must exist in `locations.json`)
-- `direction_hint`
 
-### `data/sources.json`
-Each entry in `"sources"` has unique `id`, `title`, `author`, `year`, `url`, and `reference`.
+Each entry in `"routes"` has `id`, `title`, `subtitle`, `description` and a non-empty `stops` array. Each stop has `fact_id`, `zone` and `direction_hint` (where the stop is, true from anywhere). There are two routes, and `tests/m3/milestone.gd` expects that number.
+
+### `data/photographs.json`
+
+`"photographs"` entries: `id`, `file` (in `assets/media/photographs/`), `zone`, `fact_ids`, `ship` (`titanic`, `olympic`, `both` or `uncertain`), `identification`, `photographer`, `date`, `caption`, `alt`, `archive`, `rights`, `page` (URL).
+
+This is the only link between a picture and a story: never add one from a story file. Put *Titanic* pictures first. Copy the `.import` settings of an existing picture and credit the new one in `assets/ATTRIBUTION.md`.
+
+### `data/classes.json`
+
+The class comparison (`scripts/ui/class_comparison.gd`):
+- `topics`: `id`, `title`, `intro`, `rows`. A row has `title`, `basis` and `entries` for `first`, `second` and `third`.
+- An entry has `status` (`"found"` with a `value`, or `"not_found"`), `detail` and `source_ids`. For `not_found` the sources are where we looked.
+- `story_links`: story ID → topic ID. The story's dossier then shows "Compare the Classes".
+- `sources`: sources that no story uses, in the same form as above. A story's source with the same ID wins.
+
+### `data/walkways.json`
+
+The ways through the ship, used by `scripts/ui/guide.gd`:
+- `nodes`: ID → `{"place": "ship" or a room ID, "at": [x, y, z], "name"}`
+- `walks`: `[node_a, node_b]`, walked both ways. A third item names an entry in `stairs`.
+- `stairs`: ID → `{"name", "top", "bottom"}`
+- `doors`: one-way `{"from", "to", "portal", "say"}`. `say` must quote the door's plate.
+- `stories`: story ID → node, only where the nearest point is wrong, such as a room with two levels.
+
+The guide finds the shortest way from where the visitor stands to a place, a story or the next stop of the route, and plans again if they stray. The HUD shows the present step, a pointer and the distance. The map shows every step. A story is found by its marker, and until its room is loaded the way ends at the room's door. So a new story needs no change here, if an existing walk reaches its marker. After moving a marker run `--part=m3 --only=guidance_stories`. `guidance_ways` walks every walk and uses every door.
+
+---
+
+## Content Slots and Adding a Story
+
+Each set has `data/facts/<set>.json`, `data/sources/<set>.json`, `scenes/stories/<set>.tscn` and `tests/m3/<set>.gd`. Each place also has a life scene (below). All are already placed in the ship and rooms. A story edits only its own set's files:
+
+1. Add the fact, with `"anchor_id": "<fact_id>_marker"`, and any new sources.
+2. In the story scene add a `Node3D` named `<fact_id>_marker` with `fact_hotspot.gd`, `fact_id`, `anchor_id`, and the three child markers. On deck use ship coordinates. In a room use the space's coordinates, `interior_target = true` and `render_layer = 2`.
+3. In the test add cameras to `VIEWS` and walks to `ROUTES`, and call `check_story()` and `check_marker()` from `tests/m2c/story_markers.gd`.
+
+`tests/m3/milestone.gd` lists the planned stories and activities. Add any new one there.
+
+## Activities (mini-interactions)
+
+An activity extends `MiniInteraction` (`scripts/interactions/core/mini_interaction.gd`). Its panel extends `InteractionOverlay`. Copy `tests/fixtures/sample_activity.gd` and its scene.
+
+1. Put the node in the set's story scene. Set `interaction_id`, `fact_id` and `overlay_script`.
+2. Give the story the same `interaction_id`. `main.gd` finds the activity by that ID.
+3. Fill in `_play()`, `_reset()`, `_play_demo()` (ends with `finish_demo()`) and `handle_interaction_input()`.
+4. Make every delay, sound, loop and movement with `after()`, `play_sound()`, `start_loop()` and `animate()`, so that closing stops them all. `play_sound()` needs a caption: a visitor with the sound off must miss nothing. `animate()` respects reduced motion.
+5. Add it to `ACTIVITIES` in `milestone.gd`. To photograph its panel, add `capture()` to the test file (see `tests/capture_m3.gd`).
+
+## Life Scenes
+
+`scenes/life/<place>.tscn` holds a place's people and loose props. It sits at its parent's origin: `ShipRoot/Life/<Place>` on deck (ship coordinates, layer 1) and `Life` in each space (space coordinates, layer 2). The [life brief](milestone-3/LIFE_BRIEF.md) has the figures, clips and rules.
+
+A person is an instance of `scenes/people/<figure>.tscn` (`scripts/world/people/person.gd`), facing −Z with feet at y = 0:
+
+| Export | Use |
+| --- | --- |
+| `figure` | Model name, set by the figure's scene |
+| `clip` | `stand`, `talk`, `walk`, `sit`, `sit_read`, `lean_rail` or `work`, as the figure has them |
+| `render_layer` | 1 on deck, 2 in a room |
+| `time_of_day` | `both`, `day` or `night` |
+| `path` | A `Path3D` for `walk` |
+| `phase` | Seconds into the clip, different for neighbours |
+| `tint` | A slight colour change |
+| `find_floor` | Settles a standing person onto a floor within 0.25 m |
+
+- **Limits:** at most 12 people visible at once on deck, 8 in a room, 1 in a cabin or the Marconi Room. Per figure: 25,000 triangles close up, 6,300 from 6 m, 1,600 from 18 m, and at most 4 MB.
+- **Movement:** standing and seated people are solid. Walkers are not: they wait for visitors. Their path is at least 1.2 m long with 0.35 m free on each side. With reduced motion nobody walks, works or talks.
+- **Keep clear:** `tests/fixtures/keep_clear.gd` lists places nobody may stand in.
+- **Check:** `check_people()` in `tests/fixtures/people_checks.gd` looks by day and night at layers, numbers, floors, overlaps, walkers, routes and `walkways.json`, doors, arrival points, markers and cameras. Call it from `tests/m3/life_<place>.gd`, and never weaken it: move the person.
+- **Light:** rebuild a space's light grid (`tools/blender/people/build_light_grids.py`) after rebuilding that room.
+- **Props:** `scenes/props/life/`, built by `tools/blender/build_life_props.py`. No colliders and no lights.
 
 ---
 
