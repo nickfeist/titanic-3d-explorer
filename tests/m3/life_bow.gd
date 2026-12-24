@@ -7,7 +7,7 @@ const LOCATION := "bow"
 ## [name, feet position, yaw, pitch]
 const VIEWS := [
 	["rail", Vector3(-4.0, 14.2, -106.0), 28, -8],
-	["forecastle", Vector3(-2.2, 13.95, -102.0), 5, -6],
+	["forecastle", Vector3(-2.2, 13.9, -100.4), 5, -6],
 	["well", Vector3(-7.6, 10.25, -83.0), -3, -4],
 ]
 
