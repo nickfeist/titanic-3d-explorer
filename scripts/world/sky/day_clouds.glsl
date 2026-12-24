@@ -49,7 +49,7 @@ float density(vec3 p, float blur, bool fine) {
 	// Some areas hold tall clouds and others only scraps.
 	float groups = textureLod(shape_noise, vec3(at.x / 47000.0, 0.37, at.y / 47000.0), 2.0).r * 0.6
 		+ textureLod(shape_noise, vec3(at.y / 19300.0, 0.81, at.x / 19300.0), 2.0).r * 0.4;
-	float cover = mix(0.17, 0.52, smoothstep(0.25, 0.75, groups));
+	float cover = mix(0.14, 0.48, smoothstep(0.25, 0.75, groups));
 	// Clouds melt as they cross the sun, because the deck and the rooms stay sunlit.
 	vec2 beside = p.xz - params.sun.xz / params.sun.y * p.y;
 	cover -= 0.20 * exp(-dot(beside, beside) / 1.1e6);
@@ -74,6 +74,10 @@ float lobe(float c, float g) {
 	return (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5);
 }
 
+vec3 place(vec3 dir, float t) {
+	return dir * t + vec3(0.0, t * t * (1.0 - dir.y * dir.y) / (2.0 * EARTH), 0.0);
+}
+
 void draw_sky(ivec2 cell) {
 	vec3 dir = map_direction((vec2(cell) + 0.5) / vec2(imageSize(sky_map).xy));
 	float t0 = reach(dir.y, BASE);
@@ -91,14 +95,33 @@ void draw_sky(ivec2 cell) {
 		float ds = (t1 - t0) / float(params.steps);
 		float left = 1.0;
 		float dither = fract(52.9829189 * fract(dot(vec2(cell), vec2(0.06711056, 0.00583715))));
-		for (int i = 0; i < params.steps && left > 0.01; i++) {
-			float t = t0 + (float(i) + dither) * ds;
-			vec3 p = dir * t;
-			p.y += t * t * (1.0 - dir.y * dir.y) / (2.0 * EARTH);
-			float blur = max(t * 0.0014, ds * 0.3);
+		float t = t0 + dither * ds;
+		float pace_in = ds;
+		bool inside = false;
+		for (int i = 0; i < params.steps * 2 && t < t1 && left > 0.01; i++, t += pace_in) {
+			float blur = max(t * 0.0012, ds * 0.2);
+			vec3 p = place(dir, t);
 			float d = density(p, blur, true);
 			if (d <= 0.0) {
+				inside = false;
+				pace_in = ds;
 				continue;
+			}
+			if (!inside) {
+				// Find the surface itself, or the dither would show on it.
+				inside = true;
+				float empty = max(t - ds, t0);
+				for (int j = 0; j < 4; j++) {
+					float middle = (empty + t) * 0.5;
+					if (density(place(dir, middle), blur, true) > 0.0) {
+						t = middle;
+					} else {
+						empty = middle;
+					}
+				}
+				p = place(dir, t);
+				d = density(p, blur, true);
+				pace_in = ds * 0.5;
 			}
 			float deep = 0.0;
 			float walked = 0.0;
@@ -113,7 +136,7 @@ void draw_sky(ivec2 cell) {
 			float sun = phase.x * exp(-deep) + 0.6 * phase.y * exp(-deep * 0.28) + 0.42 * phase.z * exp(-deep * 0.085);
 			float h = clamp((p.y - BASE) / (TOP - BASE), 0.0, 1.0);
 			float sky = mix(0.50, 1.0, smoothstep(0.0, 0.55, h)) * mix(1.0, 0.72, d);
-			float part = left * (1.0 - exp(-d * LOSS * ds));
+			float part = left * (1.0 - exp(-d * LOSS * pace_in));
 			seen += vec4(sun, sky, 1.0, t * 0.001) * part;
 			left -= part;
 		}

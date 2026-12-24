@@ -38,11 +38,11 @@ vec3 day_sky(vec3 dir, bool for_radiance) {
 	float off = acos(along);
 	// A glow around the sun from haze and thin ice.
 	vec3 warm = vec3(1.0, 0.86, 0.68);
-	color += warm * (0.75 * exp(-off * 11.0) + 0.22 * exp(-off * 3.8));
+	color += warm * (0.95 * exp(-off * 10.0) + 0.24 * exp(-off * 3.8));
 	vec3 disc = vec3(0.0);
 	if (!for_radiance) {
-		color += warm * 4.0 * exp(-off * 55.0);
-		disc = vec3(40.0, 34.0, 26.0) * smoothstep(0.0056, 0.0043, off);
+		color += warm * 8.0 * exp(-off * 60.0);
+		disc = vec3(120.0, 104.0, 82.0) * smoothstep(0.0056, 0.0043, off);
 	}
 
 	vec4 now = clouds_ready ? texelFetch(sky_state, ivec2(0, 0), 0) : vec4(0.0);

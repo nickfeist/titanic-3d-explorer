@@ -24,7 +24,7 @@ void fragment() {
 	float dip = sqrt(2.0 * high / 6371000.0);
 	float below = max(-dir.y, dip);
 	float far = 2.0 * high / (below + sqrt(max(below * below - dip * dip, 0.0)));
-	float haze = 1.0 - exp(-max(far - 700.0, 0.0) / 11000.0);
+	float haze = 1.0 - exp(-max(far - 350.0, 0.0) / 5200.0);
 	haze *= exp(-max(dir.y + dip, 0.0) * 130.0);
 	haze *= smoothstep(0.075, 0.05, abs(dir.y));
 	ALBEDO = haze_color(dir);
