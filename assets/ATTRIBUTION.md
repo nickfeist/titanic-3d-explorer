@@ -106,6 +106,13 @@ These are original drawings and charts made for this project, each as an SVG wit
 - `assets/media/blueprints/third_class_berths.svg`: chart of figures from Table VI of *The Shipbuilder*, 1911, on [GG Archives](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html).
 - `assets/media/blueprints/boiler_room_6_plan.svg`: schematic of the room as built in this project. Not to scale.
 
+## People
+
+- `assets/models/people/woman.glb`, `fireman.glb` and their textures: made by `tools/blender/people/build_people.py`. Clothes, hair, tools, textures and movements are original to this project.
+- **Body**: base mesh, shape targets, UV map and skeleton weights from [MPFB](https://extensions.blender.org/add-ons/mpfb/) 2.0.18, released as **CC0** by Data Collection AB, Joel Palmius and Jonas Hauquier. The add-on itself is GPL-3.0-or-later and is a build tool only; none of its code is included.
+- **Input checksum (SHA-256)**: `add-on-mpfb-v2.0.18.zip`: `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`
+- The figures are unnamed and representative. No face is modelled on a real person.
+
 ## Milestone 3 sound
 
 `generate_sfx.py` synthesises the 28 sounds listed under *Sounds* in section 5 of `docs/MILESTONE_3_PLAN.md`: the Morse key, bells, telephone, watertight door, menu page, piano notes, whistle, voices, crockery, shovel and flag. No recording is used.

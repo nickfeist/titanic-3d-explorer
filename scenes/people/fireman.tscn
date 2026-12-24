@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/people/person.gd" id="person"]
+[ext_resource type="PackedScene" path="res://assets/models/people/fireman.glb" id="model"]
+
+[node name="Fireman" type="Node3D" groups=["own_materials", "person"]]
+script = ExtResource("person")
+figure = "fireman"
+
+[node name="Model" parent="." instance=ExtResource("model")]
