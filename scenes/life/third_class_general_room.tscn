@@ -1,3 +1,87 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/people/girl.tscn" id="girl"]
+[ext_resource type="PackedScene" path="res://scenes/people/third_class_man.tscn" id="third_class_man"]
+[ext_resource type="PackedScene" path="res://scenes/people/third_class_man_bare.tscn" id="third_class_man_bare"]
+[ext_resource type="PackedScene" path="res://scenes/people/third_class_woman.tscn" id="third_class_woman"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/enamel_mug.tscn" id="enamel_mug"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/knitting.tscn" id="knitting"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/playing_cards.tscn" id="playing_cards"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/toy_horse.tscn" id="toy_horse"]
+
 [node name="ThirdClassGeneralRoomLife" type="Node3D"]
+
+[node name="Mother" parent="." instance=ExtResource("third_class_woman")]
+transform = Transform3D(-0.25882, 0, -0.96593, 0, 1, 0, 0.96593, 0, -0.25882, -1.57, 0, -1.65)
+clip = &"sit"
+render_layer = 2
+phase = 0.2
+tint = Color(1, 1, 1, 1)
+
+[node name="Daughter" parent="." instance=ExtResource("girl")]
+transform = Transform3D(0.25882, 0, -0.96593, 0, 1, 0, 0.96593, 0, 0.25882, -1.57, 0, -2.25)
+clip = &"sit"
+render_layer = 2
+time_of_day = "day"
+phase = 1.1
+tint = Color(1, 1, 1, 1)
+
+[node name="CardPlayerForward" parent="." instance=ExtResource("third_class_man_bare")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, 2.61, 0, -2.5)
+clip = &"sit"
+render_layer = 2
+time_of_day = "day"
+phase = 2
+tint = Color(0.9, 0.88, 0.86, 1)
+
+[node name="CardPlayerAft" parent="." instance=ExtResource("third_class_man")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.61, 0, -1.3)
+clip = &"sit"
+render_layer = 2
+time_of_day = "day"
+phase = 2.9
+tint = Color(0.86, 0.88, 0.92, 1)
+
+[node name="Reader" parent="." instance=ExtResource("third_class_man_bare")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -2.98, 0, 2.5)
+clip = &"sit_read"
+render_layer = 2
+phase = 3.8
+tint = Color(0.95, 0.92, 0.86, 1)
+
+[node name="Companion" parent="." instance=ExtResource("third_class_man")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -2.98, 0, 1.3)
+clip = &"sit"
+render_layer = 2
+phase = 4.7
+tint = Color(1, 1, 1, 1)
+
+[node name="ListenerSeated" parent="." instance=ExtResource("third_class_woman")]
+transform = Transform3D(-0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, -0.90631, -1.25, 0, -5.13)
+clip = &"sit"
+render_layer = 2
+phase = 5.6
+tint = Color(0.86, 0.88, 0.92, 1)
+
+[node name="ListenerStanding" parent="." instance=ExtResource("third_class_man_bare")]
+transform = Transform3D(0.30902, 0, 0.95106, 0, 1, 0, -0.95106, 0, 0.30902, 1.68, 0, -4.5)
+clip = &"stand"
+render_layer = 2
+time_of_day = "day"
+phase = 6.5
+tint = Color(0.86, 0.88, 0.92, 1)
+
+[node name="Cards" parent="." instance=ExtResource("playing_cards")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 2.61, 0.756, -1.9)
+
+[node name="MugReader" parent="." instance=ExtResource("enamel_mug")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, -2.72, 0.756, 2.1)
+
+[node name="MugCards" parent="." instance=ExtResource("enamel_mug")]
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, 2.86, 0.756, -1.72)
+
+[node name="Knitting" parent="." instance=ExtResource("knitting")]
+transform = Transform3D(-0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, -0.08716, -1.55, 0.445, -1.05)
+
+[node name="ToyHorse" parent="." instance=ExtResource("toy_horse")]
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, -1.1, 0, -2.65)

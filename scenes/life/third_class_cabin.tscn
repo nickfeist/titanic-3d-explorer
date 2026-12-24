@@ -1,3 +1,28 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/props/life/blanket_folded.tscn" id="blanket_folded"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/boots_work.tscn" id="boots_work"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/flat_cap.tscn" id="flat_cap"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/letters_tied.tscn" id="letters_tied"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/suitcase.tscn" id="suitcase"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/travel_bag.tscn" id="travel_bag"]
+
 [node name="ThirdClassCabinLife" type="Node3D"]
+
+[node name="Bag" parent="." instance=ExtResource("travel_bag")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, 1.15, 0, -0.36)
+
+[node name="Suitcase" parent="." instance=ExtResource("suitcase")]
+transform = Transform3D(0.99756, 0, -0.06976, 0, 1, 0, 0.06976, 0, 0.99756, -0.15, 0, 0.42)
+
+[node name="Boots" parent="." instance=ExtResource("boots_work")]
+transform = Transform3D(-0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, -0.96593, 0.35, 0, -0.38)
+
+[node name="Cap" parent="." instance=ExtResource("flat_cap")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, 0.2, 0.49, 0.78)
+
+[node name="Letters" parent="." instance=ExtResource("letters_tied")]
+transform = Transform3D(0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.93969, 0.75, 0.49, -0.74)
+
+[node name="Blanket" parent="." instance=ExtResource("blanket_folded")]
+transform = Transform3D(0.99452, 0, 0.10453, 0, 1, 0, -0.10453, 0, 0.99452, -0.15, 0.49, -0.82)
