@@ -176,6 +176,35 @@
 			"Tool": 180
 		}
 	},
+	"steward": {
+		"bones": 54,
+		"clips": {
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.0667,
+				"speed": 1.1
+			},
+			"work": {
+				"seconds": 8.0,
+				"speed": 0.0
+			}
+		},
+		"height": 1.731,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 20823,
+			"LOD1": 5955,
+			"LOD2": 1534,
+			"Tool": 700
+		}
+	},
 	"third_class_man": {
 		"bones": 54,
 		"clips": {
