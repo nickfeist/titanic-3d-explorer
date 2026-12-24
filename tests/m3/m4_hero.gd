@@ -8,7 +8,7 @@ const LOCATION := "bow"
 ## cameras that nobody carries: see tests/capture_m3.gd.
 const VIEWS := [
 	["bow_prow", Vector3(2.1, 15.22, -122.0), 12, -5],
-	["bow_rail_sea", Vector3(5.4, 14.25, -106.9), 290, -4],
+	["bow_rail_sea", Vector3(5.4, 14.25, -106.9), 312, -4],
 	["well_foremast", Vector3(7.4, 10.5, -91.0), 82, 8],
 	["crows_nest", Vector3(0.0, 28.47, -90.4), 4, -8],
 	["boat_deck", Vector3(8.1, 18.08, -62.5), 18, -2],
