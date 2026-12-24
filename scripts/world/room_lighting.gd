@@ -55,8 +55,8 @@ const WEAR := preload("res://assets/textures/finish_roughness.png")
 
 var shells: Array[ShaderMaterial] = []
 var fire_strength := 1.0
-## Shafts, dust, glare and fires, if the room has them.
-var air: RoomAir
+## The room's RoomAir, if it has one. Naming the class here would load it before the autoloads.
+var air: Node3D
 var _glowing: Array = []
 var _lights: Array[Light3D] = []
 var _fires: Array[Light3D] = []
@@ -174,7 +174,7 @@ func collect() -> void:
 						seen[mat] = mat.duplicate()
 						seen[mat].disable_ambient_light = true
 					mi.set_surface_override_material(i, seen[mat])
-	air = room.get_node_or_null("RoomAir") as RoomAir
+	air = room.get_node_or_null("RoomAir") as Node3D
 	if air:
 		air.dress(self)
 

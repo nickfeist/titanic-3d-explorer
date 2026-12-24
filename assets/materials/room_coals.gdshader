@@ -54,8 +54,17 @@ void fragment() {
 		glow = mix(hue * vec3(0.7, 0.22, 0.12), hue, smoothstep(0.08, 0.5, heat)) * heat;
 		glow += vec3(0.5, 0.36, 0.12) * smoothstep(0.65, 1.2, heat);
 	} else {
-		float low = 1.0 - smoothstep(-0.05, 0.42, at.y - (at.y > 1.64 ? 1.65 : 1.15));
-		glow = mix(hue * vec3(0.75, 0.42, 0.3), hue, low) * mix(0.35, 1.3, low) * fire;
+		// Firebrick, with the lower courses in the light of the coals.
+		float up = at.y - (at.y > 1.64 ? 1.65 : 1.15);
+		float low = 1.0 - smoothstep(0.0, 0.5, up);
+		vec2 wall = vec2(at.x + at.z, up) * vec2(4.4, 13.0);
+		wall.x += 0.5 * mod(floor(wall.y), 2.0);
+		vec2 joint = abs(fract(wall) - 0.5);
+		vec2 wide = fwidth(wall);
+		float brick = 1.0 - 0.45 * max(smoothstep(0.44 - wide.x, 0.5, joint.x), smoothstep(0.38 - wide.y, 0.5, joint.y));
+		brick *= 0.75 + 0.5 * spot(floor(wall)).x;
+		float lick = 0.88 + 0.12 * sin(clock * 1.9 + at.x * 7.0 + sin(clock * 1.1 + at.z * 5.0) * 1.5);
+		glow = mix(hue * vec3(0.62, 0.30, 0.18), hue, low) * mix(0.30, 0.95, low * low) * mix(brick, 1.0, 0.25) * lick * fire;
 	}
-	EMISSION = glow * energy;
+	EMISSION = glow * energy * (coals ? 0.42 : 1.0);
 }

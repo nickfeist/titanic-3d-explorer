@@ -17,7 +17,6 @@ const EMBERS := preload("res://assets/materials/room_embers.gdshader")
 const STEAM := preload("res://assets/materials/room_steam.gdshader")
 const SHIMMER := preload("res://assets/materials/room_shimmer.gdshader")
 const SPARK := preload("res://assets/materials/room_spark.gdshader")
-const PUFFS := preload("res://assets/textures/finish_roughness.png")
 
 ## The way sunlight travels: the sun is 47 degrees from the stern to starboard and 24 up.
 const SUN_WAY := Vector3(-0.6681, -0.4067, -0.6230)
@@ -27,6 +26,8 @@ const LAYER := 2
 ## Share of the dust for each GraphicsQuality level. LOW has no dust, shafts or shimmer.
 const DUST: Array[float] = [0.0, 0.6, 1.0, 1.0]
 const EMBERS_EACH := 14
+## Share of the stoker's clip at which the shovel is farthest into the furnace.
+const STIR_AT := 0.6
 const SIDE := Vector3(1, 0, 0)
 ## Seconds for the spark to come and go, so that it cannot flash hard.
 const SPARK_EASE := 0.05
@@ -296,7 +297,7 @@ func _add_fires() -> void:
 		sheet.center_offset = Vector3(0, 0.45, 0)
 		wisp.mesh = sheet
 		wisp.position = steam_at
-		_place("steam", wisp, STEAM).set_shader_parameter("noise", PUFFS)
+		_place("steam", wisp, STEAM)
 	_find_stokers.call_deferred()
 
 
@@ -325,9 +326,6 @@ func _watch_stokers(delta: float) -> void:
 			ages[entry[1]] = 0.0
 		entry[2] = now
 	_show_ages()
-
-
-const STIR_AT := 0.45
 
 
 func _show_ages() -> void:
