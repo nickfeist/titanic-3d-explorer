@@ -86,6 +86,9 @@ const POOP_DECK_SHEER: Array[Vector2] = [
 	Vector2(134.30, 13.958),
 ]
 
+## The cranes' pedestals: 0.66 m in tools/blender/deck_machinery.py, less a little to pass them by.
+const CRANE_RADIUS := 0.60
+
 const BOW_HALF_BEAM: Array[Vector2] = [
 	Vector2(-133.55, 0.55),
 	Vector2(-129.65, 1.75),
@@ -296,15 +299,18 @@ func _build_forecastle_and_fwd_well() -> void:
 	# Break-of-Forecastle rail (Z = -96.43) with clean openings at X = ±7.40 for stairs to Forward Well Deck
 	_add_transverse_rail_with_gaps("ForecastleBreakRail", -96.43, 14.65, -8.75, 8.75, [Vector2(-8.16, -6.64), Vector2(6.64, 8.16)], 2.0)
 
-	# The centre anchor's head and the windlass (keep wide side walkways open!). The anchor's
-	# chain lies flat on the deck and is stepped over.
+	# The bollards at the prow, and the hatches with a cargo winch on each side (keep wide side
+	# walkways open!). The anchor cables lie flat on the deck and are stepped over.
 	_add_blocker("BowCenterAnchorBlock", Vector3(0.0, 16.05, -130.75), Vector3(1.1, 0.8, 1.5), "steel")
-	_add_blocker("BowWindlassBlock", Vector3(0.0, 14.9, -113.5), Vector3(3.2, 1.4, 4.2), "steel")
+	_add_blocker("BowWindlassBlock", Vector3(0.0, 14.9, -113.55), Vector3(4.0, 1.4, 4.1), "steel")
+	_add_cargo_winches("CargoWinchFwd", -113.025, 14.55, 2.0)
+	# The hatch at Z = -102.3 and its winches are not solid: the "forecastle" view of
+	# tests/m3/life_bow.gd stands among them.
 
 	# The capstans, where align_exterior_model.py puts them: outboard of the walk to the prow
 	for s in [-1, 1]:
-		_add_blocker("CapstanFwd_%d" % s, Vector3(s * 3.66, 15.4, -118.1), Vector3(1.3, 1.1, 1.3), "steel")
-		_add_blocker("CapstanAft_%d" % s, Vector3(s * 5.0, 15.0, -112.0), Vector3(1.3, 1.1, 1.3), "steel")
+		_add_drum("CapstanFwd_%d" % s, Vector3(s * 3.66, 14.85, -118.1), 0.62, 1.08)
+		_add_drum("CapstanAft_%d" % s, Vector3(s * 5.0, 14.47, -112.0), 0.62, 1.08)
 
 	# 2. Forward Well Deck floor (C-Deck Fwd, Z = -96.50 .. -80.77)
 	var fw_hw: Array[float] = [8.96, 9.15, 9.75, 10.38, 10.88, 11.00]
@@ -325,8 +331,8 @@ func _build_forecastle_and_fwd_well() -> void:
 	_add_blocker("FwdHatch1", Vector3(0.0, 10.80, -89.50), Vector3(4.95, 0.96, 4.10), "steel")
 	_add_blocker("FwdHatch2", Vector3(0.0, 10.60, -82.78), Vector3(4.95, 0.96, 3.65), "steel")
 	for s in [-1, 1]:
-		_add_blocker("FwdCraneBaseA_%d" % s, Vector3(s * 5.2, 11.9, -94.03), Vector3(1.1, 2.6, 1.1), "steel")
-		_add_blocker("FwdCraneBaseB_%d" % s, Vector3(s * 5.2, 11.4, -82.03), Vector3(0.8, 2.6, 0.8), "steel")
+		_add_drum("FwdCraneBaseA_%d" % s, Vector3(s * 5.2, 10.60, -94.03), CRANE_RADIUS, 3.2)
+		_add_drum("FwdCraneBaseB_%d" % s, Vector3(s * 5.2, 10.16, -82.03), CRANE_RADIUS, 3.2)
 	_add_blocker("ForemastShaft", Vector3(0.0, 12.5, -90.48), Vector3(1.10, 4.2, 1.10), "steel")
 
 
@@ -351,8 +357,8 @@ func _build_aft_well_and_poop_deck() -> void:
 	_add_blocker("AftHatch1", Vector3(0.0, 10.2, 93.47), Vector3(4.95, 1.0, 4.15), "steel")
 	_add_blocker("AftHatch2", Vector3(0.0, 10.35, 98.97), Vector3(4.95, 1.0, 3.15), "steel")
 	for s in [-1, 1]:
-		_add_blocker("AftCraneBaseA_%d" % s, Vector3(s * 5.2, 10.9, 88.47), Vector3(0.9, 2.6, 0.9), "steel")
-		_add_blocker("AftCraneBaseB_%d" % s, Vector3(s * 5.2, 11.2, 100.97), Vector3(1.1, 2.6, 1.1), "steel")
+		_add_drum("AftCraneBaseA_%d" % s, Vector3(s * 5.2, 9.65, 88.47), CRANE_RADIUS, 3.2)
+		_add_drum("AftCraneBaseB_%d" % s, Vector3(s * 5.2, 9.91, 100.97), CRANE_RADIUS, 3.2)
 	_add_blocker("MainmastShaft", Vector3(0.0, 11.8, 95.52), Vector3(1.10, 4.2, 1.10), "steel")
 
 	# 2. Poop Deck floor (B-Deck Aft, Z = 102.53 .. 134.30)
@@ -363,6 +369,8 @@ func _build_aft_well_and_poop_deck() -> void:
 
 	for s in [-1, 1]:
 		_add_polyline_rail("SternHullRail_%d" % s, STERN_HALF_BEAM, s, sample_poop_deck_y, 2.0)
+	_add_blocker("PoopHatch", Vector3(0.0, 13.4, 110.47), Vector3(5.0, 1.0, 4.0), "steel")
+	_add_cargo_winches("CargoWinchPoop", 110.47, 13.04, 2.5)
 	_add_blocker("SternTipStop", Vector3(0.0, 14.8, 134.15), Vector3(3.4, 2.0, 0.4), "teak")
 
 	# Break-of-Poop rail (Z = 102.53) with openings at X = ±9.60 for stairs from Aft Well Deck
@@ -649,6 +657,21 @@ func _add_cowl_vent(node_name: String, vent: Vector4) -> void:
 		col.shape = shape
 		body.add_child(col)
 	add_child(body)
+
+
+## The upright round solid of a crane's pedestal or a capstan. foot is on the deck.
+func _add_drum(node_name: String, foot: Vector3, radius: float, height: float) -> void:
+	_add_blocker(node_name, foot + Vector3(0, height / 2.0, 0), Vector3.ONE, "steel")
+	var drum := CylinderShape3D.new()
+	drum.radius = radius
+	drum.height = height
+	(get_node(node_name).get_child(0) as CollisionShape3D).shape = drum
+
+
+## The winch on each side of a hatch, at the size and place that deck_machinery.py gives it.
+func _add_cargo_winches(node_name: String, z: float, deck_y: float, half_hatch: float) -> void:
+	for s: int in [-1, 1]:
+		_add_blocker("%s_%d" % [node_name, s], Vector3(s * (half_hatch + 0.465), deck_y + 0.5, z + s * 0.42), Vector3(0.68, 1.1, 1.7), "steel")
 
 
 func _add_blocker(node_name: String, center: Vector3, size: Vector3, surface: String) -> void:
