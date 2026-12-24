@@ -1,7 +1,8 @@
 extends SceneTree
 
-## The whole cast (F17) lined up on the Boat Deck, near, at 9 m and at 20 m, by day and night;
-## then each clip, and readers in the second-class library.
+## The whole cast (F17): one line-up of everyone, rows of four near, at 9 m and at 20 m, and each
+## face and full figure, by day and evening; then each clip, and readers in the library.
+## The people are only here for the pictures. Nobody is placed in the ship.
 ## Run with: godot --script res://tests/capture_cast.gd
 ## Some of it: add "-- --only=lineup", "faces", "clips", "library" or "rail". Fewer people: "--figures=girl,steward".
 
@@ -12,6 +13,9 @@ const LIBRARY_SEAT := [Vector3(3.36, 0, 5.62), 0.0, Vector3(2.45, 0, 3.85)]
 const RAIL_AT := Vector3(12.65, 18.0, -56.8)
 const RAIL_HEADING := -90.0
 const RAIL_FROM := Vector3(-0.9, 0, 2.0)
+## An open deck wide enough for ten people, and where to look at them from.
+const OPEN_DECK := Vector3(0, 13.2, 113.0)
+const OPEN_FROM := Vector3(0, 0, -5.4)
 const DECK := Vector3(9.0, 17.9, -58.0)
 
 var main: Node
@@ -56,6 +60,8 @@ func _run() -> void:
 		state.set_night(night, false)
 		await create_timer(1.3).timeout
 		var time := "night" if night else "day"
+		if only in ["", "everyone"]:
+			await _everyone(ship, time)
 		if only in ["", "lineup"]:
 			for from in range(0, figures.size(), ROW):
 				await _lineup(ship, figures.slice(from, from + ROW), from / ROW + 1, time)
@@ -95,9 +101,6 @@ func _add(figure: String, home: Node3D, at: Vector3, heading: float, clip: Strin
 	person.position = at if clip.begins_with("sit") else _floor(home, at)
 	person.rotation.y = deg_to_rad(heading)
 	home.add_child(person)
-	# The Person of this branch shows a tool only at work. F18's shows Tool_<clip> with its clip.
-	for tool: MeshInstance3D in person._tools:
-		tool.visible = String(tool.name).ends_with("Tool" if clip == "work" else "Tool_" + clip)
 	return person
 
 
@@ -118,6 +121,17 @@ func _look(home: Node3D, from: Vector3, to: Vector3) -> void:
 	player.set_look_angles(atan2(-way.x, -way.z), atan2(way.y, Vector2(way.x, way.z).length()))
 
 
+func _everyone(ship: Node3D, time: String) -> void:
+	var people: Array[Node3D] = []
+	for i in figures.size():
+		var side := (i - (figures.size() - 1) * 0.5) * 0.72
+		people.append(_add(figures[i], ship, OPEN_DECK + Vector3(side, 0, absf(side) * -0.1), 0.0 - side * 5.0, "stand", 1.0 + i * 1.7))
+	_look(ship, OPEN_DECK + OPEN_FROM, OPEN_DECK + Vector3(0, 0.95, 0))
+	await _capture("everyone_%s" % time)
+	for person in people:
+		person.queue_free()
+
+
 func _lineup(ship: Node3D, row: PackedStringArray, number: int, time: String) -> void:
 	var people: Array[Node3D] = []
 	for i in row.size():
@@ -133,6 +147,8 @@ func _face(ship: Node3D, figure: String, time: String) -> void:
 	var person := _add(figure, ship, DECK, 200.0, "stand")
 	_look(ship, DECK + Vector3(0.1, 0, 1.0), person.position + Vector3(0, float(person.info(figure)["height"]) - 0.24, 0))
 	await _capture("face_%s_%s" % [figure, time])
+	_look(ship, DECK + Vector3(0, 0, 2.0), person.position + Vector3(0, 0.88, 0))
+	await _capture("full_%s_%s" % [figure, time])
 	person.queue_free()
 
 
