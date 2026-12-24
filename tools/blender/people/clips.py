@@ -186,12 +186,20 @@ class Rig:
         P[a], P[b], P[c] = start, joint, end
 
     def _curl(self, place, s, curl):
-        """curl: (first, middle, last joint, thumb) in degrees towards the palm."""
+        """curl: (first, middle, last joint, thumb) in degrees towards the palm, and how much
+        more each finger closes than the one before it."""
         f = self.hand[s]
+        more = curl[4] if len(curl) > 4 else .06
         axis = np.cross(f[:, 0], f[:, 1])   # Turning about this carries the fingers into the palm.
         for k, finger in enumerate(("index", "middle", "ring", "pinky")):
             for i in range(3):
-                place(f"{finger}_0{i + 1}_{s}", about(axis, curl[i] * (1 + .06 * (k - 1))))
+                bone = f"{finger}_0{i + 1}_{s}"
+                way = self.rest[bone][1] - self.head(bone)
+                turn = about(np.cross(way, f[:, 1]), curl[i] * (1 + more * (k - 1)))
+                if i == 0:   # At rest the fingers are spread. Bring them most of the way together.
+                    spread = math.degrees(math.atan2(np.dot(way, axis), np.dot(way, f[:, 0])))
+                    turn = about(f[:, 1], spread * .75) @ turn
+                place(bone, turn)
         line = self.rest[f"thumb_01_{s}"][1] - self.rest[f"thumb_01_{s}"][0]
         thumb = np.cross(line, f[:, 1])
         for i, share in enumerate((.35, .6, .8)):
@@ -262,6 +270,7 @@ class Rig:
 
 
 RELAXED = (22, 28, 18, 14)
+WALKING = (28, 42, 28, 34, .13)   # A loosely closed hand: open fingers look stiff on a swinging arm
 
 
 # --- Clips. Each returns (seconds, function of time, metres travelled per second) ---
@@ -300,7 +309,7 @@ def stand(rig, lady):
 
 
 def walk(rig, lady):
-    speed, length = (.92, 1.10) if lady else (1.16, 1.10)
+    speed, length = (.92, 1.10) if lady else (1.10, 1.08)
     stance = .62
     track = .045 if lady else .080
     strike = .5 * speed * length * stance - .030     # Ahead of the hips when the heel lands
@@ -323,39 +332,53 @@ def walk(rig, lady):
         # The lift about the ball fades out as the foot swings, so that it does not jump to the heel.
         return rig.foot(s, x, h, yaw, pitch, lift)
 
-    def body(t, drop):
+    def step(t):
         u = (t / length) % 1
         w = TAU * u
         feet = {"l": foot("l", -1, u), "r": foot("r", 1, (u + .5) % 1)}
-        # The left heel lands at u = 0. The body is lowest just after each landing.
-        bob = -.5 * (.018 if lady else .026) * math.cos(2 * (w - .45))
         shift = (.014 if lady else .020) * math.sin(w - .1)
-        hips = np.array([-shift, rig.hip[1] + .012, rig.head("foot_l")[2] + rig.leg - drop + bob])
         yaw = (4.5 if lady else 6) * math.cos(w)
         turn = rot(-1.5, -(2.4 if lady else 2.0) * math.sin(w - .2), -yaw)
-        chest = (-1.5 if lady else -3.5, 1.6 * math.sin(w - .2), yaw * 1.9)
+        return w, feet, shift, yaw, turn
+
+    def ceiling(t):
+        """The greatest height of the hips at which both feet can still be reached."""
+        _, feet, shift, _, turn = step(t)
+        out = 9.
+        for s in "lr":
+            joint = np.array([-shift, rig.hip[1] + .012, 0]) + turn @ (rig.head("thigh_" + s) - rig.hip)
+            away = feet[s][0] - joint
+            out = min(out, feet[s][0][2] + math.sqrt((rig.leg * .996) ** 2 - away[0] ** 2 - away[1] ** 2) - joint[2])
+        return out
+    # The hips rise over the straight leg and sink as the weight changes feet, like a real
+    # walk. The curve is as high as the legs allow, so knees bend no more than they must.
+    ts = np.arange(48) / 48 * length
+    top = np.array([ceiling(t) for t in ts])
+    wave = np.exp(-2j * TAU * ts / length)
+    part = 2 * np.mean(top * wave)
+    size, turn_at = min(abs(part), .018 * rig.leg / .85), np.angle(part)
+    curve = lambda t: size * math.cos(2 * TAU * t / length + turn_at)
+    base = min(z - curve(t) for z, t in zip(top, ts)) - .001
+    straight = rig.head("foot_l")[2] + rig.leg
+
+    def body(t):
+        w, feet, shift, yaw, turn = step(t)
+        height = base + curve(t)
+        lower = straight - height
+        hips = np.array([-shift, rig.hip[1] + .012, height])
+        chest = (-1.5 if lady else -2.0, 1.6 * math.sin(w - .2), yaw * 1.9)
         hands = {}
         for s, sg, ph in (("l", -1, 0), ("r", 1, math.pi)):
             sh = rig.head("upperarm_" + s)
             swing = -math.cos(w + ph - .15)      # Against the leg of the same side
             fwd = .055 + (.125 if lady else .190) * swing
             down = math.sqrt((rig.arm * (.975 - .035 * max(swing, 0))) ** 2 - fwd ** 2 - .003)
-            hands[s] = ((sh[0] + sg * (.040 if lady else .060) - sg * .03 * max(swing, 0) - shift, sh[1] + fwd, sh[2] - drop - down + bob),
-                        (-sg * .12, .12 + .22 * swing, -1), (-sg, -.10, 0))
+            hands[s] = ((sh[0] + sg * (.075 if lady else .060) - sg * .03 * max(swing, 0) - shift, sh[1] + fwd, sh[2] - lower - down),
+                        (-sg * .10, .16 + .24 * swing, -1), (-sg, -.18, 0))
         elbows = {"l": (-.35, -1, -.1), "r": (.35, -1, -.1)}
-        return rig.solve(hips, turn, chest, (1.5, 0, -yaw * .5), (1.0, -.8 * math.sin(w - .2), -yaw * .4), feet, hands, RELAXED, None, None, elbows)
-    # Lower the hips until both feet can be reached all the way round.
-    drop = .012
-    while True:
-        rig.leg_short = 0
-        for k in range(48):
-            body(k / 48 * length, drop)
-        bad = rig.leg_short
-        if bad < .0015 or drop > .10:
-            break
-        drop += .004
-    print(f"walk: hips lowered {drop * 1000:.0f} mm, {speed} m/s")
-    return length, lambda t: body(t, drop), speed
+        return rig.solve(hips, turn, chest, (1.5, 0, -yaw * .5), (1.0, -.8 * math.sin(w - .2), -yaw * .4), feet, hands, WALKING, None, None, elbows)
+    print(f"walk: hips {(straight - base) * 1000:.0f} mm below straight legs, rising and falling {size * 2000:.0f} mm, {speed} m/s")
+    return length, body, speed
 
 
 SEAT = .455

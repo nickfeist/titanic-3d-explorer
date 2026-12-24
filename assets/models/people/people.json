@@ -7,8 +7,8 @@
 				"speed": 0.0
 			},
 			"walk": {
-				"seconds": 1.1,
-				"speed": 1.16
+				"seconds": 1.0667,
+				"speed": 1.1
 			},
 			"work": {
 				"seconds": 4.4,
@@ -18,9 +18,9 @@
 		"height": 1.787,
 		"texture": 2048,
 		"triangles": {
-			"LOD0": 20272,
-			"LOD1": 6246,
-			"LOD2": 1593,
+			"LOD0": 20271,
+			"LOD1": 6245,
+			"LOD2": 1592,
 			"Tool": 580
 		}
 	},
@@ -43,9 +43,9 @@
 		"height": 1.83,
 		"texture": 2048,
 		"triangles": {
-			"LOD0": 23080,
-			"LOD1": 6038,
-			"LOD2": 1543
+			"LOD0": 23081,
+			"LOD1": 6040,
+			"LOD2": 1545
 		}
 	}
 }

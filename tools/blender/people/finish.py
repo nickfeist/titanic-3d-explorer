@@ -18,9 +18,10 @@ OUT = os.path.join(ROOT, "assets", "models", "people")
 QUICK = "--quick" in sys.argv
 
 
-def hidden(parts, skip=("wood", "blade")):
+def hidden(parts, skip=("wood", "blade"), whole=("shoes", "sash")):
     """For each part, the vertices that nothing outside the figure can see.
-    Views from straight below do not count, because nobody looks up a skirt or a trouser leg."""
+    Views from straight below do not count, because nobody looks up a skirt or a trouser leg.
+    Parts named in `whole` are kept, because walking and sitting uncover them."""
     from mathutils.bvhtree import BVHTree
     co, faces, at = [], [], 0
     for k, p in parts.items():
@@ -38,7 +39,7 @@ def hidden(parts, skip=("wood", "blade")):
     out = {}
     for k, p in parts.items():
         buried = np.zeros(len(p.co), bool)
-        if k not in skip:
+        if k not in skip + whole:
             for v, (c, m) in enumerate(zip(p.co, p.normals())):
                 m = Vector(m)
                 o = Vector(c) + m * .0012
@@ -71,9 +72,31 @@ def select(*obs):
     bpy.context.view_layer.objects.active = obs[-1]
 
 
+def weld(part, near=.004):
+    """Simplifying a mesh pulls the layout apart by hairs. Close them, or it falls into shards."""
+    at = {}
+    uv = [[list(c) for c in f] for f in part.uv]
+    for f, face in enumerate(part.faces):
+        for k, v in enumerate(face):
+            at.setdefault(v, []).append((f, k))
+    for corners in at.values():
+        todo = list(corners)
+        while todo:
+            first = np.array(uv[todo[0][0]][todo[0][1]])
+            mine = [c for c in todo if np.abs(np.array(uv[c[0]][c[1]]) - first).max() < near]
+            mean = np.mean([uv[f][k] for f, k in mine], 0)
+            for f, k in mine:
+                uv[f][k] = list(mean)
+            todo = [c for c in todo if c not in mine]
+    part.uv = [[tuple(c) for c in f] for f in uv]
+
+
 def unwrap(parts, density, size):
     """One layout for all parts. Skin keeps the body's own seams, and cloth is cut by angle."""
     names = list(parts)
+    for p in parts.values():
+        if p.uv is not None:
+            weld(p)
     co, faces, owner, at = [], [], [], 0
     for k, n in enumerate(names):
         p = parts[n]
@@ -138,7 +161,7 @@ def unwrap(parts, density, size):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=3.0 / size, scale=True)
+    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=3.0 / size, scale=True, shape_method="CONVEX")
     bpy.ops.object.mode_set(mode="OBJECT")
     layer = me.uv_layers[0]
     layer.data.foreach_get("uv", uv.ravel())
@@ -150,6 +173,7 @@ def unwrap(parts, density, size):
     count = {}
     for rows in groups.values():
         count[names[owner[rows[0]]]] = count.get(names[owner[rows[0]]], 0) + 1
+    # No two faces may share a texel, or one shows in the other's place.
     print("layout:", count)
     bpy.data.objects.remove(ob)
     bpy.data.meshes.remove(me)
@@ -253,6 +277,24 @@ def bake(low, high, size):
         bpy.data.objects.remove(o)
         bpy.data.meshes.remove(me)
     return maps, names
+
+
+def overlaps(parts, maps, names):
+    """Share of face centres whose texel was drawn by some other place on the figure."""
+    size = maps["id"].shape[0]
+    wrong, total = {}, 0
+    for k, n in enumerate(names):
+        p = parts[n]
+        mid = np.array([np.mean(f, 0) for f in p.uv])
+        co = np.array([p.co[list(f)].mean(0) for f in p.faces])
+        i = (mid * size).astype(int).clip(0, size - 1)
+        there = maps["where"][i[:, 1], i[:, 0]]
+        known = maps["id"][i[:, 1], i[:, 0]] > 0
+        off = known & (np.linalg.norm(there - co, axis=1) > .012)
+        if off.any():
+            wrong[n] = int(off.sum())
+        total += len(co)
+    return wrong, total
 
 
 def spread(image, known, steps):
@@ -366,6 +408,9 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
     high, low = {}, {}
     for k, p in parts.items():
         high[k] = cull(p, buried[k]) if buried[k].any() else p
+        if k == "skin" and "shoes" in parts:   # Feet bend a little differently from boots, and would show through
+            top = parts["shoes"].co[:, 2].max() - .035
+            high[k] = high[k].of_faces(k, [i for i, f in enumerate(high[k].faces) if high[k].co[list(f)][:, 2].max() > top])
         if not high[k].faces:
             del high[k]
             continue
@@ -375,6 +420,7 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
     print("parts:", {k: (parts[k].triangles(), high[k].triangles(), p.triangles()) for k, p in low.items()}, f"{time.time() - started:.0f} s")
     unwrap(low, density, size)
     maps, names = bake(low, high, size)
+    print("faces drawn over by others: %s of %d" % overlaps(low, maps, names))
     print(f"baked {time.time() - started:.0f} s")
     colour, relief = paint.paint(maps, names, figure["marks"], name)
     known = maps["id"] > 0

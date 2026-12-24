@@ -60,8 +60,7 @@ def shoot(path, target, distance, yaw, height, size, lens=60):
 if __name__ == "__main__":
     which, out = sys.argv[sys.argv.index("--") + 1:][:2]
     import mpfb_body
-    if not which.startswith("own"):
-        assert mpfb_body.available()
+    assert mpfb_body.available()
     fig = importlib.import_module(which).make()
     parts = fig["parts"]
     for p in parts.values():

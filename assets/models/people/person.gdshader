@@ -5,7 +5,7 @@ render_mode cull_back;
 // so people take theirs from a small grid measured from the same bake
 // (tools/blender/people/build_light_grids.py). Parameter names shared with
 // room_surface.gdshaderinc are driven by RoomLighting. Out on deck every light is live.
-uniform sampler2D color : source_color, filter_linear_mipmap_anisotropic;  // a: .25 cloth to 1 skin
+uniform sampler2D color : source_color, filter_linear_mipmap_anisotropic;  // a: .25 dyed cloth, .4 other cloth and hair, 1 skin
 uniform sampler2D relief : hint_default_white, filter_linear_mipmap_anisotropic; // rg normal, b contact, a roughness
 uniform vec3 tint = vec3(1.);
 
@@ -22,7 +22,11 @@ uniform vec3 lamp_light = vec3(1., .74, .47);
 uniform float day_gain = 1.2;
 uniform float lamp_gain = 1.75;
 uniform float day_lamp_share = .42;
-uniform float room_gain = 1.;
+// Heads stand in the open, nearer to the lamps than the floor and chairs that the grid was
+// measured from, so people get a little more light than those surfaces did.
+uniform float room_gain = 1.3;
+// White paint and pale planks send lamplight back into the shaded side of people on deck.
+uniform float deck_bounce = .34;
 
 varying vec3 place;
 
@@ -40,13 +44,13 @@ void fragment() {
 	vec4 c = texture(color, UV);
 	vec4 r = texture(relief, UV);
 	float skin = smoothstep(.45, .85, c.a);
-	ALBEDO = c.rgb * tint;
+	ALBEDO = c.rgb * mix(tint, vec3(1.), smoothstep(.29, .37, c.a)); // Dyes the main cloth only
 	vec2 slope = r.rg * 2. - 1.;
 	NORMAL_MAP = vec3(r.rg, .5 + .5 * sqrt(max(1. - dot(slope, slope), 0.)));
 	NORMAL_MAP_DEPTH = 1.;
 	ROUGHNESS = r.a;
 	SPECULAR = mix(.35, .42, skin);
-	AO = pow(r.b, .75); // Hats would hide faces in a dim room
+	AO = pow(r.b, mix(.75, .4, skin)); // Hats would hide faces in a dim room
 	AO_LIGHT_AFFECT = .25;
 	BACKLIGHT = vec3(skin, 0., 0.);
 	vec3 n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.)).xyz);
@@ -76,6 +80,9 @@ void light() {
 		// Light bleeds a little past the shadow line in skin, red furthest.
 		vec3 wrap = vec3(.34, .13, .08) * skin;
 		vec3 soft = clamp((raw + wrap) / ((1. + wrap) * (1. + wrap)), 0., 1.);
+		if (!LIGHT_IS_DIRECTIONAL) {
+			soft += deck_bounce * (.75 - .25 * raw);
+		}
 		DIFFUSE_LIGHT += soft * ATTENUATION * LIGHT_COLOR / PI;
 	}
 }

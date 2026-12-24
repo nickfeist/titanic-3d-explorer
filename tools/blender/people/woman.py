@@ -75,10 +75,13 @@ def make(b=None):
     over.hem(.008)
     under.hem(.008)
     sash = g.band("sash", bodice.co[np.abs(bodice.co[:, 0]) < .19], np.linspace(waist - .034, waist + .040, 9),
-                  .0045 + .004 * np.sin(np.linspace(0, np.pi, 9)),
+                  .0065 + .004 * np.sin(np.linspace(0, np.pi, 9)),
                   folds=lambda b, z: .0014 * np.sin(z * 520 + 2.2 * np.sin(b * 2)))
-    sash.hem()
     borrow_weights(sash, whole, smooth=6)
+    # Its lower edge moves with the skirt, which hangs from the hips, so neither cuts through the other.
+    rise = smoothstep(waist - .012, waist + .034, sash.co[:, 2])
+    sash.weights = {k: w * rise for k, w in sash.weights.items()}
+    sash.weights["pelvis"] = sash.weights.get("pelvis", 0) + 1 - rise
 
     # --- Lace frill at the top of the collar ---
     rim = bodice.co[np.unique(bodice.boundary())]

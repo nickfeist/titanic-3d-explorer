@@ -13,6 +13,8 @@ from part import bump, fbm, noise, smoothstep
 
 # Share of a distant model that each part keeps, against its share of the closest one.
 FAR_SHARE = dict(skin=1.15, eyes=.5, frill=.35, ribbon=.55, moustache=.8, scarf=.7, sash=.7, belt=.7)
+# Parts that Person.tint dyes. Skin, hair, linen, leather and trimmings keep their colour.
+DYED = ("bodice", "skirt", "overskirt", "trousers")
 STYLE = dict(
     woman=dict(skin=(226, 184, 162), blush=(214, 128, 116), lips=(178, 98, 92), hair=(64, 40, 25), shine=(142, 98, 62), iris=(86, 104, 98), brow=.62, rough=.50),
     fireman=dict(skin=(198, 146, 120), blush=(178, 92, 76), lips=(156, 92, 80), hair=(44, 33, 26), shine=(96, 74, 56), iris=(84, 70, 52), brow=.85, rough=.43),
@@ -393,7 +395,8 @@ def paint(maps, names, marks, who):
             continue
         c, r, height, skin = getattr(painter, name)(maps["where"][on].astype(np.float64), maps["facing"][on])
         colour[on, :3] = np.clip(c / 255, 0, 1)
-        colour[on, 3] = .25 + .75 * skin   # Never clear: WebP throws away the colour under clear texels
+        # Never clear: WebP throws away the colour under clear texels. Person.tint dyes only .25.
+        colour[on, 3] = np.where(skin > .01, .25 + .75 * skin, .25 if name in DYED else .40)
         rough[on], h[on] = r, height
     # Dust and wear gather in the folds.
     ao = maps["ao"]
