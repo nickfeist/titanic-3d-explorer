@@ -12,7 +12,7 @@ const ORDERS: Array[Dictionary] = [
 	{"id": "half_astern", "label": "HALF ASTERN", "angle_deg": -48.0, "reply": "Engine Room replies HALF ASTERN — easing steam astern."},
 	{"id": "slow_astern", "label": "SLOW ASTERN", "angle_deg": -24.0, "reply": "Engine Room replies SLOW ASTERN — gentle astern revolutions."},
 	{"id": "stop",        "label": "STOP",        "angle_deg": 0.0,   "reply": "Engine Room replies STOP — throttle valves shut; red STOP lamps lit in boiler rooms."},
-	{"id": "slow_ahead",  "label": "SLOW AHEAD",  "angle_deg": 24.0,  "reply": "Engine Room replies SLOW AHEAD — maneuvering speed engaged."},
+	{"id": "slow_ahead",  "label": "SLOW AHEAD",  "angle_deg": 24.0,  "reply": "Engine Room replies SLOW AHEAD — manoeuvring speed engaged."},
 	{"id": "half_ahead",  "label": "HALF AHEAD",  "angle_deg": 48.0,  "reply": "Engine Room replies HALF AHEAD — wing engines at half steam."},
 	{"id": "full_ahead",  "label": "FULL AHEAD",  "angle_deg": 72.0,  "reply": "Engine Room replies FULL AHEAD — about 21½ knots, by Lightoller's estimate."},
 ]
