@@ -26,6 +26,7 @@ const FRAMINGS := [
 ]
 const HOLD := 17.0       ## Seconds of each framing, with the cross-fade that ends it.
 const CROSS := 2.4
+const LEAVING_SCALE := 0.75 ## Resolution of the picture that fades out.
 const STEP_IN := 1.1     ## From the title to the visitor's own eyes.
 const DARKEN := 0.35
 ## The opening, in seconds: [starts, ends].
@@ -401,8 +402,10 @@ func _start_dissolve(seconds: float) -> void:
 	_dissolve_view = SubViewport.new()
 	_dissolve_view.size = get_tree().root.size
 	_dissolve_view.world_3d = screen.find_world_3d()
+	# Two whole pictures are drawn in each frame, so the one on its way out is a little plainer.
+	# Its antialiasing must be the screen's, or some 200 shaders would be compiled for it.
 	_dissolve_view.msaa_3d = screen.msaa_3d
-	_dissolve_view.scaling_3d_scale = screen.scaling_3d_scale
+	_dissolve_view.scaling_3d_scale = screen.scaling_3d_scale * LEAVING_SCALE
 	_dissolve_view.positional_shadow_atlas_size = screen.positional_shadow_atlas_size
 	_dissolve_view.mesh_lod_threshold = screen.mesh_lod_threshold
 	_dissolve_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_open else SubViewport.UPDATE_ONCE

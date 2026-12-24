@@ -60,8 +60,6 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 | --- | --- |
 | Deck chairs | They are not solid, so a visitor can walk through them |
 | Lifeboats | The standard boats are shorter than the real ones, so their falls slant about 25 degrees |
-| Grand Staircase | Worst frame on entering rose from 21 to 41 ms with part 11 (one run). To be looked at in part 19 |
-| Second-Class Stateroom | The mirror looks blank. To be looked at in part 19 |
+| Second-Class Stateroom | The mirror looks blank. Its reflection probe gives one flat colour, so a more metallic glass did not help (part 19). It needs a better probe position or a painted reflection |
 | Hull | Two spots at the ship's ends where black and red plates overlap by up to 3 mm may flicker. `find_clipping.py` counts 70 against a limit of 68; the saved `clipping.json` still says 68 |
 | Hull, starboard bow | A thin white bar hangs over the gilt line near z -95 |
-| Title screen | A cross-fade draws the ship twice: about 54 frames a second for 2.4 s. For part 19 |

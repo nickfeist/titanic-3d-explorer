@@ -136,5 +136,5 @@ func _check_levels(worn: Array[ShaderMaterial]) -> void:
 	var seen := []
 	for level: int in [quality.LOW, quality.HIGH]:
 		quality.set_level(level, false)
-		seen.append(worn.all(func(glass: ShaderMaterial) -> bool: return glass.get_shader_parameter("simple") == (level == quality.LOW)))
-	suite._assert(seen == [true, true] and not worn.is_empty(), "LOW has plain panes, and HIGH its rooms again")
+		seen.append(worn.all(func(glass: ShaderMaterial) -> bool: return not glass.get_shader_parameter("simple")))
+	suite._assert(seen == [true, true] and not worn.is_empty(), "The rooms behind the panes show at every level: plain panes saved nothing that could be measured")
