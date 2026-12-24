@@ -74,6 +74,7 @@ func _ready() -> void:
 	var groups := HBoxContainer.new()
 	groups.add_theme_constant_override("separation", 72)
 	column.add_child(groups)
+	var last: VBoxContainer
 	for group: Array in KeyBindings.GROUPS:
 		var list := VBoxContainer.new()
 		list.add_theme_constant_override("separation", 0)
@@ -84,9 +85,14 @@ func _ready() -> void:
 			rows[a[0]] = row
 			list.add_child(row)
 		groups.add_child(list)
+		last = list
 	column.add_child(_explained)
+	# Under the shortest column, so that large text still fits.
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 30.0
+	last.add_child(gap)
 	var menu := KitMenu.new()
-	column.add_child(menu)
+	last.add_child(menu)
 	_back = menu.add("Back", "Back to Settings.", close_page)
 	_reset = menu.add("Use the usual keys", "Every key as it was when you first came aboard.", func() -> void:
 		KeyBindings.reset()

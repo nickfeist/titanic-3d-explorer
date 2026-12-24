@@ -47,7 +47,7 @@ func _ready() -> void:
 	add_child(_page)
 	_page.back_requested.connect(close_menu)
 	_page.chosen.connect(_explain)
-	_page.set_window(Vector2(0.80, 0.92), Vector2(0.44, 0.44))
+	_page.set_window(Vector2(0.90, 1.04), Vector2(0.26, 0.20))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 0)
 	_page.content.add_child(columns)
@@ -155,7 +155,7 @@ func _build_settings() -> Control:
 	_sfx_slider.value_changed.connect(_save.bind("sfx_volume"))
 	_ui_slider.value_changed.connect(_save.bind("ui_volume"))
 
-	column.add_child(_space(34))
+	column.add_child(_space(22))
 	column.add_child(_explained)
 	return column
 
