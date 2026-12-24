@@ -1,0 +1,1202 @@
+{
+	"rug_folded": {
+		"title": "Travelling rug, folded",
+		"size": [
+			0.476,
+			0.091,
+			0.347
+		],
+		"triangles": 2866,
+		"rests": "seat or floor",
+		"places": "Deck chairs and benches, library, staterooms",
+		"margin": 0.041,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.2226,
+			0.0013,
+			-0.1723
+		],
+		"high": [
+			0.2536,
+			0.092,
+			0.1742
+		]
+	},
+	"blanket_folded": {
+		"title": "Wool blanket, folded",
+		"size": [
+			0.465,
+			0.102,
+			0.383
+		],
+		"triangles": 1626,
+		"rests": "seat or floor",
+		"places": "Deck chairs, third-class cabin, any berth. Dyed: set wash",
+		"margin": 0.046,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.2327,
+			0.0013,
+			-0.1904
+		],
+		"high": [
+			0.2327,
+			0.1034,
+			0.1925
+		]
+	},
+	"book_closed": {
+		"title": "Book, closed",
+		"size": [
+			0.14,
+			0.027,
+			0.198
+		],
+		"triangles": 842,
+		"rests": "table or seat",
+		"places": "Library, caf\u00e9, deck chairs, staterooms. Dyed: set wash",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.0721,
+			0.0013,
+			-0.099
+		],
+		"high": [
+			0.068,
+			0.0285,
+			0.099
+		]
+	},
+	"book_stack": {
+		"title": "Three books, stacked",
+		"size": [
+			0.175,
+			0.083,
+			0.239
+		],
+		"triangles": 2522,
+		"rests": "table",
+		"places": "Library, staterooms",
+		"margin": 0.037,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.0856,
+			0.0013,
+			-0.1191
+		],
+		"high": [
+			0.0897,
+			0.0843,
+			0.1194
+		]
+	},
+	"book_open": {
+		"title": "Book, open and face up",
+		"size": [
+			0.28,
+			0.027,
+			0.253
+		],
+		"triangles": 602,
+		"rests": "table or seat",
+		"places": "Library, caf\u00e9, benches",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.14,
+			0.0013,
+			-0.103
+		],
+		"high": [
+			0.14,
+			0.0278,
+			0.1504
+		]
+	},
+	"suitcase": {
+		"title": "Leather suitcase, standing",
+		"size": [
+			0.584,
+			0.422,
+			0.172
+		],
+		"triangles": 4906,
+		"rests": "floor",
+		"places": "Staterooms, deck entrances, General Room",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.292,
+			0.0013,
+			-0.086
+		],
+		"high": [
+			0.292,
+			0.4228,
+			0.086
+		]
+	},
+	"cabin_trunk": {
+		"title": "Cabin trunk, canvas and wood",
+		"size": [
+			0.954,
+			0.368,
+			0.53
+		],
+		"triangles": 7006,
+		"rests": "floor",
+		"places": "Third-class cabin, staterooms, General Room, deck entrances",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.477,
+			0.0013,
+			-0.2676
+		],
+		"high": [
+			0.477,
+			0.3695,
+			0.2626
+		]
+	},
+	"travel_bag": {
+		"title": "Leather travelling bag",
+		"size": [
+			0.428,
+			0.331,
+			0.221
+		],
+		"triangles": 3498,
+		"rests": "floor or seat",
+		"places": "Staterooms, deck entrances, General Room",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.2142,
+			0.0013,
+			-0.1103
+		],
+		"high": [
+			0.2142,
+			0.3321,
+			0.1103
+		]
+	},
+	"hat_box": {
+		"title": "Leather hat box",
+		"size": [
+			0.334,
+			0.244,
+			0.297
+		],
+		"triangles": 2806,
+		"rests": "floor or seat",
+		"places": "Staterooms, first-class deck entrances",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1668,
+			0.0013,
+			-0.1497
+		],
+		"high": [
+			0.1668,
+			0.2448,
+			0.1478
+		]
+	},
+	"bucket_wood": {
+		"title": "Wooden deck bucket",
+		"size": [
+			0.339,
+			0.313,
+			0.32
+		],
+		"triangles": 3282,
+		"rests": "floor",
+		"places": "All open decks",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1695,
+			0.0013,
+			-0.1733
+		],
+		"high": [
+			0.1695,
+			0.3141,
+			0.1463
+		]
+	},
+	"bucket_steel": {
+		"title": "Galvanised bucket",
+		"size": [
+			0.322,
+			0.281,
+			0.311
+		],
+		"triangles": 2316,
+		"rests": "floor",
+		"places": "Open decks, Boiler Room",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1611,
+			0.0013,
+			-0.162
+		],
+		"high": [
+			0.1611,
+			0.2823,
+			0.149
+		]
+	},
+	"rope_coil": {
+		"title": "Coil of rope",
+		"size": [
+			0.637,
+			0.072,
+			0.491
+		],
+		"triangles": 4074,
+		"rests": "floor",
+		"places": "Forecastle, well decks, poop, Boat Deck",
+		"margin": 0.032,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.2462,
+			0.0013,
+			-0.2456
+		],
+		"high": [
+			0.3905,
+			0.0728,
+			0.2455
+		]
+	},
+	"rope_quoits": {
+		"title": "Rope quoits",
+		"size": [
+			0.33,
+			0.048,
+			0.265
+		],
+		"triangles": 1526,
+		"rests": "floor or seat",
+		"places": "Boat Deck, promenades, poop",
+		"margin": 0.022,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.145,
+			0.0013,
+			-0.12
+		],
+		"high": [
+			0.185,
+			0.0497,
+			0.1449
+		]
+	},
+	"mop": {
+		"title": "Cotton mop, leaning",
+		"size": [
+			0.38,
+			1.291,
+			0.472
+		],
+		"triangles": 5854,
+		"rests": "floor",
+		"places": "Open decks, near a wall or rail",
+		"margin": 0.06,
+		"hung": false,
+		"wall": 0.3,
+		"low": [
+			-0.1871,
+			0.0013,
+			-0.1798
+		],
+		"high": [
+			0.1925,
+			1.2926,
+			0.2918
+		]
+	},
+	"deck_broom": {
+		"title": "Deck scrubbing broom, leaning",
+		"size": [
+			0.32,
+			1.321,
+			0.368
+		],
+		"triangles": 2762,
+		"rests": "floor",
+		"places": "Open decks, near a wall or rail",
+		"margin": 0.06,
+		"hung": false,
+		"wall": 0.34,
+		"low": [
+			-0.1596,
+			0.0013,
+			-0.0418
+		],
+		"high": [
+			0.1599,
+			1.3222,
+			0.3258
+		]
+	},
+	"hand_lantern": {
+		"title": "Oil hand lamp",
+		"size": [
+			0.148,
+			0.328,
+			0.148
+		],
+		"triangles": 3614,
+		"rests": "floor or table",
+		"places": "Decks, crew spaces, Boiler Room. hand_lantern_lit.tscn is the lit one",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.074,
+			0.0013,
+			-0.074
+		],
+		"high": [
+			0.074,
+			0.3288,
+			0.074
+		]
+	},
+	"newspaper_folded": {
+		"title": "Newspaper, folded",
+		"size": [
+			0.286,
+			0.027,
+			0.208
+		],
+		"triangles": 2404,
+		"rests": "table or seat",
+		"places": "Any table or seat, deck chairs",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1436,
+			0.0013,
+			-0.1035
+		],
+		"high": [
+			0.1428,
+			0.0282,
+			0.104
+		]
+	},
+	"newspaper_open": {
+		"title": "Newspaper, spread open",
+		"size": [
+			0.755,
+			0.012,
+			0.565
+		],
+		"triangles": 3106,
+		"rests": "table",
+		"places": "Library and General Room tables, 0.8 m or wider",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.3775,
+			0.0013,
+			-0.2827
+		],
+		"high": [
+			0.3775,
+			0.0131,
+			0.2827
+		]
+	},
+	"letter": {
+		"title": "Letter, envelope and pen",
+		"size": [
+			0.281,
+			0.008,
+			0.239
+		],
+		"triangles": 714,
+		"rests": "table",
+		"places": "Writing desks, library, caf\u00e9, staterooms",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1235,
+			0.0013,
+			-0.1068
+		],
+		"high": [
+			0.1579,
+			0.0097,
+			0.1326
+		]
+	},
+	"letters_tied": {
+		"title": "Letters tied with ribbon",
+		"size": [
+			0.152,
+			0.035,
+			0.108
+		],
+		"triangles": 670,
+		"rests": "table",
+		"places": "Staterooms, third-class cabin, writing desks",
+		"margin": 0.016,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.075,
+			0.0013,
+			-0.0554
+		],
+		"high": [
+			0.0768,
+			0.0358,
+			0.0526
+		]
+	},
+	"postcards": {
+		"title": "Three postcards",
+		"size": [
+			0.249,
+			0.002,
+			0.182
+		],
+		"triangles": 134,
+		"rests": "table",
+		"places": "General Room, library, staterooms, caf\u00e9",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1264,
+			0.0013,
+			-0.0869
+		],
+		"high": [
+			0.1225,
+			0.0037,
+			0.0947
+		]
+	},
+	"playing_cards": {
+		"title": "Card game in progress",
+		"size": [
+			0.276,
+			0.013,
+			0.438
+		],
+		"triangles": 1370,
+		"rests": "table",
+		"places": "General Room, library, crew tables",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1725,
+			0.0013,
+			-0.2192
+		],
+		"high": [
+			0.1031,
+			0.0139,
+			0.2192
+		]
+	},
+	"card_pack": {
+		"title": "Pack of cards",
+		"size": [
+			0.134,
+			0.018,
+			0.122
+		],
+		"triangles": 534,
+		"rests": "table",
+		"places": "General Room, library, crew tables",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.033,
+			0.0013,
+			-0.0455
+		],
+		"high": [
+			0.1011,
+			0.0192,
+			0.0765
+		]
+	},
+	"cup_saucer": {
+		"title": "Cup of tea and saucer",
+		"size": [
+			0.148,
+			0.064,
+			0.148
+		],
+		"triangles": 3322,
+		"rests": "table",
+		"places": "Caf\u00e9, library, staterooms",
+		"margin": 0.029,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.074,
+			0.0013,
+			-0.074
+		],
+		"high": [
+			0.074,
+			0.0657,
+			0.074
+		]
+	},
+	"teapot": {
+		"title": "China teapot",
+		"size": [
+			0.253,
+			0.148,
+			0.148
+		],
+		"triangles": 2846,
+		"rests": "table",
+		"places": "Caf\u00e9, library, staterooms",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1358,
+			0.0013,
+			-0.074
+		],
+		"high": [
+			0.1177,
+			0.1493,
+			0.074
+		]
+	},
+	"plate_used": {
+		"title": "Plate, knife and fork",
+		"size": [
+			0.249,
+			0.027,
+			0.249
+		],
+		"triangles": 2576,
+		"rests": "table",
+		"places": "Caf\u00e9, General Room, staterooms",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1245,
+			0.0013,
+			-0.1245
+		],
+		"high": [
+			0.1245,
+			0.0282,
+			0.1245
+		]
+	},
+	"enamel_mug": {
+		"title": "Enamel mug",
+		"size": [
+			0.118,
+			0.082,
+			0.088
+		],
+		"triangles": 1192,
+		"rests": "table or floor",
+		"places": "Boiler Room, third class, crew spaces, decks",
+		"margin": 0.037,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.044,
+			0.0013,
+			-0.044
+		],
+		"high": [
+			0.0735,
+			0.0835,
+			0.044
+		]
+	},
+	"bottle": {
+		"title": "Glass bottle, corked",
+		"size": [
+			0.074,
+			0.261,
+			0.074
+		],
+		"triangles": 1082,
+		"rests": "table or floor",
+		"places": "General Room, crew spaces, Boiler Room",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.037,
+			0.0013,
+			-0.037
+		],
+		"high": [
+			0.037,
+			0.2623,
+			0.037
+		]
+	},
+	"lunch_tin": {
+		"title": "Lunch tin",
+		"size": [
+			0.214,
+			0.103,
+			0.142
+		],
+		"triangles": 1578,
+		"rests": "table or floor",
+		"places": "Boiler Room, crew spaces, General Room",
+		"margin": 0.046,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.107,
+			0.0013,
+			-0.0705
+		],
+		"high": [
+			0.107,
+			0.1042,
+			0.0719
+		]
+	},
+	"tea_can": {
+		"title": "Tea can with a cup lid",
+		"size": [
+			0.172,
+			0.201,
+			0.133
+		],
+		"triangles": 2274,
+		"rests": "table or floor",
+		"places": "Boiler Room, crew spaces",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1,
+			0.0013,
+			-0.0666
+		],
+		"high": [
+			0.0717,
+			0.2023,
+			0.0666
+		]
+	},
+	"coat_hung": {
+		"title": "Overcoat on a brass hook",
+		"size": [
+			0.513,
+			1.093,
+			0.205
+		],
+		"triangles": 6768,
+		"rests": "wall hook",
+		"places": "Cabins, General Room and entrances, on a wall. Dyed: set wash",
+		"margin": 0.05,
+		"hung": true,
+		"wall": 0.0,
+		"low": [
+			-0.2602,
+			-1.048,
+			-0.2046
+		],
+		"high": [
+			0.2533,
+			0.045,
+			0.0
+		]
+	},
+	"coat_folded": {
+		"title": "Coat, folded over",
+		"size": [
+			0.465,
+			0.124,
+			0.348
+		],
+		"triangles": 2850,
+		"rests": "seat or floor",
+		"places": "Seats and berths in any room, deck chairs. Dyed: set wash",
+		"margin": 0.056,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.2327,
+			0.0013,
+			-0.1732
+		],
+		"high": [
+			0.2327,
+			0.1254,
+			0.1749
+		]
+	},
+	"bowler_hat": {
+		"title": "Bowler hat",
+		"size": [
+			0.259,
+			0.135,
+			0.309
+		],
+		"triangles": 2342,
+		"rests": "table or seat",
+		"places": "Tables, seats and berths, all classes",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1293,
+			0.0013,
+			-0.1546
+		],
+		"high": [
+			0.1293,
+			0.1364,
+			0.1546
+		]
+	},
+	"flat_cap": {
+		"title": "Tweed cap",
+		"size": [
+			0.219,
+			0.078,
+			0.281
+		],
+		"triangles": 1266,
+		"rests": "table or seat",
+		"places": "General Room, third-class cabin, Boiler Room, decks. Dyed: set wash",
+		"margin": 0.035,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1096,
+			0.0013,
+			-0.167
+		],
+		"high": [
+			0.1096,
+			0.0792,
+			0.114
+		]
+	},
+	"ladys_hat": {
+		"title": "Lady's wide hat with roses",
+		"size": [
+			0.423,
+			0.101,
+			0.406
+		],
+		"triangles": 6638,
+		"rests": "table or seat",
+		"places": "Staterooms, library, first-class seats",
+		"margin": 0.045,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.2115,
+			0.0013,
+			-0.203
+		],
+		"high": [
+			0.2115,
+			0.1023,
+			0.203
+		]
+	},
+	"shoes_mens": {
+		"title": "Man's shoes",
+		"size": [
+			0.205,
+			0.12,
+			0.308
+		],
+		"triangles": 3270,
+		"rests": "floor",
+		"places": "Staterooms, beside a berth",
+		"margin": 0.054,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1056,
+			0.0013,
+			-0.1546
+		],
+		"high": [
+			0.0998,
+			0.1213,
+			0.1532
+		]
+	},
+	"boots_ladys": {
+		"title": "Lady's laced boots",
+		"size": [
+			0.163,
+			0.234,
+			0.268
+		],
+		"triangles": 4958,
+		"rests": "floor",
+		"places": "Staterooms, beside a berth",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.0839,
+			0.0013,
+			-0.1281
+		],
+		"high": [
+			0.0794,
+			0.2358,
+			0.1402
+		]
+	},
+	"boots_work": {
+		"title": "Work boots",
+		"size": [
+			0.242,
+			0.171,
+			0.314
+		],
+		"triangles": 4398,
+		"rests": "floor",
+		"places": "Third-class cabin, Boiler Room, crew spaces",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1244,
+			0.0013,
+			-0.1564
+		],
+		"high": [
+			0.1172,
+			0.1728,
+			0.1575
+		]
+	},
+	"umbrella": {
+		"title": "Umbrella, leaning",
+		"size": [
+			0.101,
+			0.792,
+			0.18
+		],
+		"triangles": 1150,
+		"rests": "floor",
+		"places": "Entrances, staterooms, library. It needs a wall or seat behind",
+		"margin": 0.06,
+		"hung": false,
+		"wall": 0.2,
+		"low": [
+			-0.0796,
+			0.0013,
+			-0.0031
+		],
+		"high": [
+			0.0212,
+			0.7929,
+			0.1766
+		]
+	},
+	"spectacles": {
+		"title": "Spectacles",
+		"size": [
+			0.121,
+			0.044,
+			0.121
+		],
+		"triangles": 1238,
+		"rests": "table",
+		"places": "Beside a book or paper, any table",
+		"margin": 0.02,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.0608,
+			0.0013,
+			-0.0084
+		],
+		"high": [
+			0.0607,
+			0.0448,
+			0.1128
+		]
+	},
+	"pipe_tobacco": {
+		"title": "Pipe and tobacco tin",
+		"size": [
+			0.178,
+			0.052,
+			0.082
+		],
+		"triangles": 1862,
+		"rests": "table",
+		"places": "General Room, library, crew tables",
+		"margin": 0.023,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.0924,
+			0.0013,
+			-0.041
+		],
+		"high": [
+			0.086,
+			0.0533,
+			0.041
+		]
+	},
+	"knitting": {
+		"title": "Knitting with a ball of wool",
+		"size": [
+			0.308,
+			0.08,
+			0.143
+		],
+		"triangles": 6728,
+		"rests": "table or seat",
+		"places": "Library, General Room, deck chairs. Dyed: set wash",
+		"margin": 0.036,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1242,
+			0.0013,
+			-0.0668
+		],
+		"high": [
+			0.1842,
+			0.0811,
+			0.076
+		]
+	},
+	"teddy_bear": {
+		"title": "Teddy bear, sitting",
+		"size": [
+			0.178,
+			0.265,
+			0.198
+		],
+		"triangles": 5824,
+		"rests": "table or seat",
+		"places": "Staterooms, third-class cabin, General Room",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.0889,
+			0.0013,
+			-0.1349
+		],
+		"high": [
+			0.0889,
+			0.2662,
+			0.0635
+		]
+	},
+	"toy_horse": {
+		"title": "Wooden horse on wheels",
+		"size": [
+			0.26,
+			0.211,
+			0.151
+		],
+		"triangles": 5334,
+		"rests": "floor or table",
+		"places": "General Room, third-class cabin, staterooms, decks",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.152,
+			0.0013,
+			-0.052
+		],
+		"high": [
+			0.1075,
+			0.2121,
+			0.0991
+		]
+	},
+	"spinning_top": {
+		"title": "Spinning top, at rest",
+		"size": [
+			0.056,
+			0.059,
+			0.066
+		],
+		"triangles": 1190,
+		"rests": "floor or table",
+		"places": "General Room, third-class cabin, decks",
+		"margin": 0.026,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.0041,
+			0.0013,
+			-0.0417
+		],
+		"high": [
+			0.052,
+			0.0599,
+			0.0246
+		]
+	},
+	"toy_blocks": {
+		"title": "Alphabet blocks",
+		"size": [
+			0.164,
+			0.084,
+			0.115
+		],
+		"triangles": 1802,
+		"rests": "floor or table",
+		"places": "General Room, third-class cabin, staterooms",
+		"margin": 0.038,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.0888,
+			0.0013,
+			-0.0242
+		],
+		"high": [
+			0.0748,
+			0.0855,
+			0.0908
+		]
+	},
+	"spanner": {
+		"title": "Large open spanner",
+		"size": [
+			0.373,
+			0.011,
+			0.069
+		],
+		"triangles": 366,
+		"rests": "floor or table",
+		"places": "Boiler Room",
+		"margin": 0.014,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1821,
+			0.0013,
+			-0.0352
+		],
+		"high": [
+			0.1905,
+			0.0123,
+			0.034
+		]
+	},
+	"hammer": {
+		"title": "Hammer",
+		"size": [
+			0.316,
+			0.033,
+			0.116
+		],
+		"triangles": 602,
+		"rests": "floor or table",
+		"places": "Boiler Room, decks",
+		"margin": 0.015,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.15,
+			0.0013,
+			-0.058
+		],
+		"high": [
+			0.166,
+			0.0343,
+			0.058
+		]
+	},
+	"oil_can": {
+		"title": "Oil can with a long spout",
+		"size": [
+			0.28,
+			0.211,
+			0.114
+		],
+		"triangles": 1568,
+		"rests": "floor or table",
+		"places": "Boiler Room, decks",
+		"margin": 0.06,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1867,
+			0.0013,
+			-0.057
+		],
+		"high": [
+			0.0932,
+			0.2123,
+			0.057
+		]
+	},
+	"cotton_waste": {
+		"title": "Handful of cotton waste",
+		"size": [
+			0.24,
+			0.04,
+			0.16
+		],
+		"triangles": 6198,
+		"rests": "floor or table",
+		"places": "Boiler Room, crew spaces",
+		"margin": 0.018,
+		"hung": false,
+		"wall": null,
+		"low": [
+			-0.1245,
+			0.0013,
+			-0.0833
+		],
+		"high": [
+			0.1157,
+			0.0411,
+			0.0772
+		]
+	}
+}

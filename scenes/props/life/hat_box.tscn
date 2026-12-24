@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/life/hat_box.glb" id="model"]
+
+[node name="HatBox" instance=ExtResource("model")]
+
+[node name="Body" parent="." index="0"]
+visibility_range_end = 35.0
+
+[node name="Contact" parent="." index="1"]
+cast_shadow = 0
+visibility_range_end = 21.0
