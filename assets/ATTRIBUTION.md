@@ -208,3 +208,13 @@ All eight pictures are modern, simplified drawings made for this project in SVG,
 ## Milestone 3 everyday props
 
 The props in `assets/models/props/life/` and `scenes/props/life/` are original work for this project, built with Blender 5.3.1 by `build_life_props.py`. Their patterns and printed matter come from `life_textures.py`. The newspaper has no real title, date or news, and no pattern or print copies a historical one.
+
+## Milestone 4 fonts
+
+From [Google Fonts](https://github.com/google/fonts/tree/main/ofl), downloaded on 25 December 2026 with the user's approval. Files are unchanged. All three use the [SIL Open Font License 1.1](https://openfontlicense.org), which is also named inside each file.
+
+| File in `assets/ui/fonts/` | Copyright | SHA-256 |
+| --- | --- | --- |
+| `LibreCaslonDisplay-Regular.ttf` | 2012 The Libre Caslon Display Authors | `2340c497181e9446fcbb235e1c3780558dc62879ffe0ef47906d3f7f35cf5f35` |
+| `LibreCaslonText-Variable.ttf` | 2020 The Libre Caslon Text Project Authors | `c11809dbfd5445886293d89b32bfc2584075c80e77750cf1c284113e36b8b3f4` |
+| `LibreFranklin-Variable.ttf` | 2020 The Libre Franklin Project Authors | `2329f394b10ed1c71107df20fddc11e2bb1b68c1ecbb385f975b36fd64a971f8` |

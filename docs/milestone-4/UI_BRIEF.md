@@ -18,7 +18,7 @@ For parts U1 to U5. Read this page, `AGENTS.md` and the goal in your prompt. Ski
 
 - **World first.** Menus fill the screen over the live ship, softly blurred and darkened. Type sits straight on the picture or on one large sheet of paper, never in boxes within boxes.
 - **Focus** is a thin brass rule that slides to the chosen item, which brightens and moves 8 px. No filled buttons, apart from one main action on a page.
-- **Type:** display serif for titles, text serif for reading, plain grotesque in small capitals for labels and keys. Use U1's named styles only. Body text at least 18 px at 1080p. Lines of 55 to 75 characters.
+- **Type:** display serif for titles, text serif for reading, plain grotesque in small capitals for labels and keys. The fonts are in `assets/ui/fonts/`: Libre Caslon Display, Libre Caslon Text (upright only, so no italics) and Libre Franklin. Use U1's named styles only. Body text at least 18 px at 1080p. Lines of 55 to 75 characters.
 - **Colour:** navy, parchment and brass as now, brass for focus and little else. Paper pages are cream with dark ink.
 - **Motion:** 150 to 300 ms, eased, starting at once and never blocking a key. Reduced motion uses plain fades.
 - **Key pictures** change with the device in use. Hints appear when useful, then leave.

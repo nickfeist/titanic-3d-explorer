@@ -31,7 +31,7 @@ Seen in fresh captures from this commit, worst first.
 | # | Decision | Answer |
 | --- | --- | --- |
 | 1 | Stop for approval after the first look? | **No. The user said on 24 December 2026 to keep going.** The orchestrator judges the look and shows it at the end |
-| 2 | Download the Yale Bright Star Catalogue (`bsc5.dat.gz`, 590 KB, tdc-www.harvard.edu) | **Approved 24 December 2026.** No other download is approved |
+| 2 | Download the Yale Bright Star Catalogue (`bsc5.dat.gz`, 590 KB, tdc-www.harvard.edu) | **Approved 24 December 2026.** The user also approved Libre Caslon Display, Libre Caslon Text and Libre Franklin (416 KB, Google Fonts) on 25 December. No other download is approved |
 | 3 | History faults to fix | **Stern flag only.** Evening clothes stay on the known issues list |
 | 4 | Branches | Local `milestone-4` and part branches. Pushing, pull requests and merging into `main` need the user's own yes |
 | 5 | Models | Haiku, Sonnet and Opus. Nothing dearer |
