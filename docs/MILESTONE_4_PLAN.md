@@ -14,6 +14,7 @@ Seen in fresh captures from this commit, worst first.
 | The ship floats on the sea without pushing it: a thin foam line, no bow wave or spray | Orbit, bow, stern | Part 05 |
 | Parts cut into each other: Funnel 4's pipes pass through its casing and end in mid-air, benches stand inside other benches, life preservers pass through rails. **Reported by the user** | Boat Deck, well decks, stern | Parts G1, G2 |
 | Deck objects are coarse: life preservers are 32 straight blocks, dials have corners, benches, deck chairs, vents, railings, cranes and lifeboats are plain shapes. **Reported by the user** | Every deck | Parts G3 to G7 |
+| The menus look like a web game: bordered cards, pill buttons, a default font, long lists, hints that never leave. **Reported by the user** | Every menu and the walking view | Parts U1 to U5 |
 | Anything in shade is flat grey: promenade ceiling, deckhouse sides, under boats | Every deck | Part 08 |
 | Hull, deckhouses and funnels are plain colour, and funnels are too orange | Orbit, well decks | Part 06 |
 | Windows are flat teal by day and flat yellow by night | Every deckhouse | Part 07 |
@@ -34,11 +35,12 @@ Seen in fresh captures from this commit, worst first.
 | 3 | History faults to fix | **Stern flag only.** Evening clothes stay on the known issues list |
 | 4 | Branches | Local `milestone-4` and part branches. Pushing, pull requests and merging into `main` need the user's own yes |
 | 5 | Models | Haiku, Sonnet and Opus. Nothing dearer |
+| 7 | Interface | **A full redesign, asked for by the user:** a modern menu system in keeping with 1912 |
 | 6 | Night | Moonless, as the witnesses said. Starlight and ship's lamps only, but a visitor must still see the way |
 
 ## Shared rules
 
-- `AGENTS.md`, [EFFECT_BRIEF](milestone-4/EFFECT_BRIEF.md) for parts seen on the ship, [GEOMETRY_BRIEF](milestone-4/GEOMETRY_BRIEF.md) for models, [SYSTEM_BRIEF](milestone-4/SYSTEM_BRIEF.md) for camera, sound, menus and tools.
+- `AGENTS.md`, [EFFECT_BRIEF](milestone-4/EFFECT_BRIEF.md) for parts seen on the ship, [GEOMETRY_BRIEF](milestone-4/GEOMETRY_BRIEF.md) for models, [UI_BRIEF](milestone-4/UI_BRIEF.md) for the interface, [SYSTEM_BRIEF](milestone-4/SYSTEM_BRIEF.md) for camera, sound, menus and tools.
 - Part 00 adds the slots that let later parts work without sharing files. If a part needs a shared file changed, it reports that instead.
 - Every effect has a cheaper form at lower quality levels, and stands still with reduced motion.
 - Locks: `/tmp/titanic-m3-test.lock` and `/tmp/titanic-m3-gpu.lock`, as before.
@@ -70,11 +72,15 @@ In order of effect on the picture, so that stopping early still leaves a finishe
 | **11 Rooms** | Shafts and dust under the dome, boiler room embers, steam and heat shimmer, true reflections in polished floors | 04 | `scripts/world/room_air/`, room scenes' lighting nodes | 3 (1+1+2+2) | 60 | `m4_rooms`: each room's effects on layer 2 only | |
 | **12 People up close** | Living skin and eyes, cloth sheen, glances, blinking | 04 | `scripts/world/people/`, people shaders | 3 (2+1+2+0) | 50 | `m4_people`, existing people checks | |
 | **13 Camera and ship motion** | Weighted walk and look, eased orbit, a gentle roll, an opening flight over the ship | 00 | `scripts/player/`, `scripts/world/ship_motion.gd`, `title_flight.gd` | 3 (2+2+1+2) | 55 | `m4_camera`: reduced motion removes all of it; one active camera | |
-| **14 Settings and keys** | Quality choice, resolution scale, remappable keys, controller-friendly focus | 00, 13 | `pause_settings.gd`, `scripts/ui/key_bindings.gd` | 2 (1+2+0+1) | 45 | `m4_settings`: save, clash, reset | |
-| **15 Photo mode** | Free camera, focus, exposure, time of day, looks, hidden interface, saved pictures | 04, 14 | `scripts/ui/photo_mode.gd`, `input_router.gd` | 2 (1+1+1+1) | 45 | `m4_photo`: exits cleanly from every state | |
+| **14 Settings and keys** | Quality choice, resolution scale, remappable keys, controller-friendly focus | U2 | `pause_settings.gd`, `scripts/ui/key_bindings.gd` | 2 (1+2+0+1) | 45 | `m4_settings`: save, clash, reset | |
+| **15 Photo mode** | Free camera, focus, exposure, time of day, looks, hidden interface, saved pictures | 04, U2 | `scripts/ui/photo_mode.gd`, its entry in `input_router.gd` | 2 (1+1+1+1) | 45 | `m4_photo`: exits cleanly from every state | |
 | **16 Flag, birds and rigging** | Blue Ensign at 4.57 × 2.29 m by day and a bare staff at night, a few gulls astern, moving lines | 00 | `scripts/world/ensign.gd`, `sea_birds.gd`, flag art | 2 (1+1+1+1) | 40 | `m4_flag`, `cloth_wind` | |
 | **17 Sound** | Echo suited to each room, sea and wind placed in space, hull creaks, gusts, steps by surface | 13 | `audio_manager.gd`, `generate_sfx.py`, new sounds | 2 (1+1+2+0) | 45 | `m4_sound` | |
-| **18 Interface polish** | Title screen, transitions, panel motion, one date style | 13, 14 | `scenes/ui/`, `scripts/ui/` except parts 14 and 15 | 2 (1+1+1+1) | 45 | `m4_interface` | |
+| **U1 Design language** | The new look proved on one full-screen page: type, colour, paper, brass, focus rule, sliders, switches, tabs, key pictures, motion and menu sounds, as a kit the other pages use | 00 | `scripts/ui/kit/`, `edwardian_theme.gd`, `tools/ui/`, `assets/ui/` | 3 (2+2+2+1) | 60 | `m4_ui_kit`: contrast, focus, text scale | |
+| **U2 Title and ship's menu** | A title screen over the live ship, with Continue, Begin, Guided walks, Settings and Quit. One pause hub that joins map, log, settings and photo mode | U1 | `scripts/ui/title_screen.gd`, `ship_menu.gd`, welcome code in `hud.gd`, `input_router.gd` | 3 (2+2+1+2) | 60 | `m4_title`; `systems`; one step back from everywhere | |
+| **U3 Chart** | The map as a full-screen builder's drawing to pan and zoom. Places are marked on the ship, and one sheet tells about the chosen place | U2 | `deck_map_overlay.gd`, its art | 3 (2+1+2+1) | 60 | `m4_chart`; `guidance`; `deck_map` | |
+| **U4 Log and stories** | The log as an album of photographs that fills up. Each story as a folio: large picture, fine reading page, evidence mark. One date style | U2 | `captains_log.gd`, `class_ledger.gd`, `fact_dossier_panel.gd`, `photo_viewer.gd` | 3 (2+1+2+1) | 60 | `m4_folio`; `log_and_classes`; `photographs` | |
+| **U5 On-screen display and activities** | A clear screen while walking: place names as a brief title card, one prompt at a time, hints that leave, matching activity panels and doorway changes | U1 | `hud.gd`, `guide_pointer.gd`, activity overlays | 3 (1+2+1+2) | 60 | `m4_display`; `routes_by_keyboard`; `activity_core` | |
 | **19 Speed** | Detail levels, hidden-object culling, no first-view stutter, lower memory, tuned quality levels | 01 to 12 | import settings, `scripts/world/detail_levels.gd`, `graphics_quality.gd` | 3 (2+1+0+2) | 60 | Release timing of every view | |
 | **20 Release** | Release build timed and checked, documents, known issues, before-and-after page | all | `docs/`, `tests/benchmark_m4.gd` | 2 (0+1+1+1) | 40 | *Done when* below | |
 
@@ -103,4 +109,4 @@ The implementation plan also asks for a new visitor to be watched taking the sho
 
 ## Estimate
 
-Twenty-two level 3 parts at 1 to 1.5 million weighted tokens and six level 2 parts at 0.4 to 0.6 million: **about 24 to 37 million**. Milestones 2C and 3 used about 104 million together. The weekly limit stood at 68% used when this was written, so the work may have to pause until it renews on 29 December.
+Twenty-seven level 3 parts at 1 to 1.5 million weighted tokens and five level 2 parts at 0.4 to 0.6 million: **about 29 to 43 million**. Milestones 2C and 3 used about 104 million together. On 24 December the first 1.4 million moved the weekly limit from 68% to 69%, so the plan may fit before it renews on 29 December, but only just.
