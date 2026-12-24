@@ -73,16 +73,17 @@ In order of effect on the picture, so that stopping early still leaves a finishe
 | **12 People up close** | Living skin and eyes, cloth sheen, glances, blinking | 04 | `scripts/world/people/`, people shaders | 3 (2+1+2+0) | 50 | `m4_people`, existing people checks | |
 | **13 Camera and ship motion** | Weighted walk and look, eased orbit, a gentle roll, an opening flight over the ship | 00 | `scripts/player/`, `scripts/world/ship_motion.gd`, `title_flight.gd` | 3 (2+2+1+2) | 55 | `m4_camera`: reduced motion removes all of it; one active camera | |
 | **14 Settings and keys** | Quality choice, resolution scale, remappable keys, controller-friendly focus | U2 | `pause_settings.gd`, `scripts/ui/key_bindings.gd` | 2 (1+2+0+1) | 45 | `m4_settings`: save, clash, reset | |
-| **15 Photo mode** | Free camera, focus, exposure, time of day, looks, hidden interface, saved pictures | 04, U2 | `scripts/ui/photo_mode.gd`, its entry in `input_router.gd` | 2 (1+1+1+1) | 45 | `m4_photo`: exits cleanly from every state | |
 | **16 Flag, birds and rigging** | Blue Ensign at 4.57 × 2.29 m by day and a bare staff at night, a few gulls astern, moving lines | 00 | `scripts/world/ensign.gd`, `sea_birds.gd`, flag art | 2 (1+1+1+1) | 40 | `m4_flag`, `cloth_wind` | |
 | **17 Sound** | Echo suited to each room, sea and wind placed in space, hull creaks, gusts, steps by surface | 13 | `audio_manager.gd`, `generate_sfx.py`, new sounds | 2 (1+1+2+0) | 45 | `m4_sound` | |
 | **U1 Design language** | The new look proved on one full-screen page: type, colour, paper, brass, focus rule, sliders, switches, tabs, key pictures, motion and menu sounds, as a kit the other pages use | 00 | `scripts/ui/kit/`, `edwardian_theme.gd`, `tools/ui/`, `assets/ui/` | 3 (2+2+2+1) | 60 | `m4_ui_kit`: contrast, focus, text scale | Merged 25 Dec. Kit and Settings page |
-| **U2 Title and ship's menu** | A title screen over the live ship, with Continue, Begin, Guided walks, Settings and Quit. One pause hub that joins map, log, settings and photo mode | U1 | `scripts/ui/title_screen.gd`, `ship_menu.gd`, welcome code in `hud.gd`, `input_router.gd` | 3 (2+2+1+2) | 60 | `m4_title`; `systems`; one step back from everywhere | Merged 25 Dec. Title, opening, hub, credits |
+| **U2 Title and ship's menu** | A title screen over the live ship, with Continue, Begin, Guided walks, Settings and Quit. One pause hub that joins map, log and settings | U1 | `scripts/ui/title_screen.gd`, `ship_menu.gd`, welcome code in `hud.gd`, `input_router.gd` | 3 (2+2+1+2) | 60 | `m4_title`; `systems`; one step back from everywhere | Merged 25 Dec. Title, opening, hub, credits |
 | **U3 Chart** | The map as a full-screen builder's drawing to pan and zoom. Places are marked on the ship, and one sheet tells about the chosen place | U2 | `deck_map_overlay.gd`, its art | 3 (2+1+2+1) | 60 | `m4_chart`; `guidance`; `deck_map` | |
 | **U4 Log and stories** | The log as an album of photographs that fills up. Each story as a folio: large picture, fine reading page, evidence mark. One date style | U2 | `captains_log.gd`, `class_ledger.gd`, `fact_dossier_panel.gd`, `photo_viewer.gd` | 3 (2+1+2+1) | 60 | `m4_folio`; `log_and_classes`; `photographs` | |
 | **U5 On-screen display and activities** | A clear screen while walking: place names as a brief title card, one prompt at a time, hints that leave, matching activity panels and doorway changes | U1 | `hud.gd`, `guide_pointer.gd`, activity overlays | 3 (1+2+1+2) | 60 | `m4_display`; `routes_by_keyboard`; `activity_core` | |
 | **19 Speed** | Detail levels, hidden-object culling, no first-view stutter, shared drawing of repeated chairs, benches and rings (the chair row takes 1,640 draw calls), lower memory, tuned quality levels | 01 to 12 | import settings, `scripts/world/detail_levels.gd`, `graphics_quality.gd` | 3 (2+1+0+2) | 60 | Release timing of every view | |
 | **20 Release** | Release build timed and checked, documents, known issues, before-and-after page | all | `docs/`, `tests/benchmark_m4.gd` | 2 (0+1+1+1) | 40 | *Done when* below | |
+
+**Dropped by the user on 25 December:** part 15, photo mode.
 
 **Running order:** 00, G1 to G7, U1, U2, 01 to 04, then U3 to U5 between the remaining parts. One part at a time, so the G parts can take turns with the same builder scripts. Parts 06 and 07 may run beside each other if time is short.
 
@@ -109,4 +110,4 @@ The implementation plan also asks for a new visitor to be watched taking the sho
 
 ## Estimate
 
-Twenty-seven level 3 parts at 1 to 1.5 million weighted tokens and five level 2 parts at 0.4 to 0.6 million: **about 29 to 43 million**. Milestones 2C and 3 used about 104 million together. On 24 December the first 1.4 million moved the weekly limit from 68% to 69%, so the plan may fit before it renews on 29 December, but only just.
+Twenty-seven level 3 parts at 1 to 1.5 million weighted tokens and four level 2 parts at 0.4 to 0.6 million: **about 29 to 43 million**. Milestones 2C and 3 used about 104 million together. On 24 December the first 1.4 million moved the weekly limit from 68% to 69%, so the plan may fit before it renews on 29 December, but only just.

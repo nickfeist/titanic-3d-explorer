@@ -49,4 +49,4 @@ page.open(first)                                    # page.close() hides at once
 - Esc is one step back. The router's stack holds what is open. The ship's menu (`ship_menu.gd`) and the title stay in it, hidden, under the chart, the Log and Settings, and return when those emit `closed`. `_trail` remembers panels passed through, such as the Log on the way to a story.
 - A panel needs `visible`, a close function that emits `closed`, and its line in `_close_walking_panels()`. Steps inside a panel deal with Esc themselves, in `_input()`.
 - If a new panel is a kit page, open it with `open(first, true)` and close it with `leave()` when the ship's menu is beneath it.
-- The title never shows in tests, captures and benchmarks, or with `-- --no-title`. `main.open_title()` opens it. Photo mode has its place in `ShipMenu._build_menu()`.
+- The title never shows in tests, captures and benchmarks, or with `-- --no-title`. `main.open_title()` opens it.

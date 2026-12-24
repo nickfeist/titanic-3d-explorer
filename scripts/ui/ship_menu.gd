@@ -58,7 +58,6 @@ func _build_menu() -> Control:
 	_items["chart"] = _menu.add("Chart", "See the whole ship, travel, or ask the way.", _go.bind(chart_requested))
 	_items["log"] = _menu.add("Captain’s Log", "Read again the stories you have found.", _go.bind(log_requested))
 	_items["walks"] = _menu.add("Guided walks", "Follow a story from place to place.", _show_walks)
-	# PHOTO MODE (part 15) goes here: _items["photo"] = _menu.add("Photo mode", "…", _go.bind(photo_mode_requested))
 	_items["settings"] = _menu.add("Settings", "Looking, sound, reading and picture.", _go.bind(settings_requested))
 	_items["safe"] = _menu.add("Return to safe spot", "If you are stuck, go back to the last place you arrived at.", func() -> void:
 		close()
