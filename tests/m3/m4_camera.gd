@@ -130,15 +130,15 @@ func _walk_and_measure(brisk: bool) -> Array:
 	var dips: Array[float] = []
 	var falls: Array[int] = []
 	var sway := 0.0
-	var toggle: int = audio._step_toggle
+	var toggle: int = audio._last_step
 	var fov := 0.0
 	for i in 90:
 		await suite.physics_frame
 		dips.append(player._eye_offset.y)
 		sway = maxf(sway, absf(player._eye_offset.x))
 		fov = maxf(fov, cam.fov)
-		if audio._step_toggle != toggle:
-			toggle = audio._step_toggle
+		if audio._last_step != toggle:
+			toggle = audio._last_step
 			falls.append(i)
 	_hold("move_forward", false)
 	_hold("sprint", false)

@@ -33,6 +33,8 @@ var night_override := -1.0
 var players := {} # Loop name -> player
 var creak := AudioStreamPlayer.new()
 var echo := [0.0, 0.2, 0.5, 10.0]
+## Its own player, not one of the effect voices: it belongs to the key and stops with it.
+var spark := AudioStreamPlayer.new()
 var _gains := {}
 var _clock := 0.0
 var _creak_in := 9.0
@@ -50,6 +52,10 @@ func _ready() -> void:
 		add_child(player)
 		players[key] = player
 		_gains[key] = 0.0
+	spark.name = "SparkPlayer"
+	spark.bus = "SFX"
+	spark.volume_db = -10.0
+	add_child(spark)
 	creak.name = "CreakPlayer"
 	creak.bus = "Ambient"
 	add_child(creak)
@@ -132,7 +138,10 @@ func _process(delta: float) -> void:
 		_gains[key] = lerpf(_gains[key], target, rate)
 		var gain: float = _gains[key] * (gust if key == "deck_wind" else 1.0)
 		var player: AudioStreamPlayer = players[key]
-		if gain > SILENT:
+		# They are part of the sea: where the sea is stopped outright, so are they.
+		if not AudioManager._ocean_player.playing:
+			player.stop()
+		elif gain > SILENT:
 			player.volume_db = LAYERS[key][1] + linear_to_db(gain)
 			if not player.playing:
 				player.play(randf() * player.stream.get_length())
@@ -182,10 +191,12 @@ func _hear_key(place: String) -> void:
 			_key = found
 			_marks = (_key.get("marks") as String).length()
 			_key.morse_changed.connect(_crack)
+			_key.interaction_closed.connect(func(_open: bool) -> void: spark.stop())
 
 
 func _crack() -> void:
 	var marks: String = _key.get("marks")
 	if marks.length() > _marks:
-		AudioManager.play_sfx("spark_dot" if marks.ends_with(".") else "spark_dash", -10.0)
+		spark.stream = load("res://assets/audio/spark_%s.wav" % ("dot" if marks.ends_with(".") else "dash"))
+		spark.play()
 	_marks = marks.length()
