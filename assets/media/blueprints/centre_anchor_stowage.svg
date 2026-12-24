@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">WHERE THE CENTRE ANCHOR LAY</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Simplified side views, not to scale. Left: after The Shipbuilder, 1911. Right: this ship model</text>
+  <text x="172" y="78" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Titanic, as described in 1911</text>
+  <path d="M48 150 L302 166 V280 H84 Q62 220 48 150 Z" fill="#35577F" stroke="#F4ECD8" stroke-width="1.4"/>
+  <path d="M68 151.3 V176 H140 V155.9 Z" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path d="M78 165 H122" fill="none" stroke="#F2B87C" stroke-width="6"/>
+  <path d="M78 156 V174" fill="none" stroke="#F2B87C" stroke-width="7"/>
+  <path d="M164 157 V92 M160 155 L102 104" fill="none" stroke="#F4ECD8" stroke-width="3.4"/>
+  <path d="M164 93 L102 104 V160" fill="none" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="174" y="106" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Crane, on the</text>
+  <text x="174" y="120" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">centre line</text>
+  <text x="88" y="198" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Anchor in a well,</text>
+  <text x="88" y="212" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">just above the stem</text>
+  <text x="100" y="252" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">15½ tons</text>
+  <text x="470" y="78" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">The model you are on</text>
+  <path d="M346 150 L600 166 V280 H382 Q360 220 346 150 Z" fill="#35577F" stroke="#F4ECD8" stroke-width="1.4"/>
+  <path d="M488 154 H534" fill="none" stroke="#F2B87C" stroke-width="5"/>
+  <path d="M488 146 V161" fill="none" stroke="#F2B87C" stroke-width="7"/>
+  <path d="M360 146 L484 154" fill="none" stroke="#F4ECD8" stroke-width="2.5" stroke-dasharray="5 3"/>
+  <text x="511" y="138" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Anchor on open deck</text>
+  <text x="398" y="120" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Chain</text>
+  <text x="398" y="198" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">No crane and no well</text>
+  <text x="398" y="212" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Anchor about 12 ft long</text>
+  <text x="398" y="252" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Probably wrong</text>
+  <text x="320" y="304" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">The two side anchors weighed 7¾ tons each, and hung in the usual pipes in the hull</text>
+</svg>

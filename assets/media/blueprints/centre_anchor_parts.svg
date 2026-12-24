@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">WHO MADE THE CENTRE ANCHOR</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern simplified sketch. Length and width as the Black Country Living Museum gives them</text>
+  <path d="M84 167 L289 161 V191 L84 185 Z" fill="#4A5F78" stroke="#F4ECD8" stroke-width="1.4"/>
+  <path d="M84 176 m-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0" fill="none" stroke="#F4ECD8" stroke-width="4"/>
+  <path d="M329 146 L307 102.5 L179 116 L277 142 V210 L179 236 L307 249.5 L329 206 Z" fill="#6B4E2E" stroke="#F4ECD8" stroke-width="1.6"/>
+  <path d="M70 272 H329 M70 267 v10 M329 267 v10" fill="none" stroke="#F2B87C" stroke-width="1.2"/>
+  <text x="199.5" y="288" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">18 ft 6 in long</text>
+  <path d="M343 102.5 V249.5 M338 102.5 h10 M338 249.5 h10" fill="none" stroke="#F2B87C" stroke-width="1.2"/>
+  <text x="351" y="114" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">10 ft 6 in</text>
+  <text x="351" y="128" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">wide</text>
+  <path d="M150 163 L150 100" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="150" y="94" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Shank</text>
+  <path d="M299 106 L299 88" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="299" y="82" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Head</text>
+  <text x="412" y="150" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Shank</text>
+  <text x="412" y="165" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Forged by Walter Somers,</text>
+  <text x="412" y="179" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Halesowen</text>
+  <text x="412" y="204" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Head</text>
+  <text x="412" y="219" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Cast by John Rogerson &amp; Co.,</text>
+  <text x="412" y="233" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Newcastle upon Tyne</text>
+  <text x="412" y="258" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">The rest</text>
+  <text x="412" y="273" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Made, and all put together, by</text>
+  <text x="412" y="287" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">N. Hingley &amp; Sons, Netherton</text>
+  <text x="320" y="310" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">It left Netherton for Belfast on 1 May 1911</text>
+</svg>

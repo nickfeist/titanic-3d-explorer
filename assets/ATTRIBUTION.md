@@ -189,3 +189,7 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 ## Milestone 3 Marconi Room
 
 - `morse_key_plate` and `marconi_cabin_plate` in `assets/media/archival/`, and `marconi_distress_signs` and `marconi_wireless_schematic` in `assets/media/blueprints/`: original modern drawings for this project (SVG and PNG). `marconi_cabin_plate` and `marconi_wireless_schematic` replace earlier drawings of the same names. The two plates show this project's own model and copy no historical picture. The figures come from the 1912 British inquiry, and the code from ITU-R M.1677-1.
+
+## Milestone 3 bow stories
+
+`centre_anchor_parts`, `centre_anchor_stowage`, `riveted_seam`, `rivet_question`, `mail_hatch_section` and `mail_sacks_loaded` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). They copy no historical picture. Their figures come from *The Shipbuilder* (1911), the 1912 British inquiry, the Black Country Living Museum, NIST report 6118 (1998), press reports of 2008 and GG Archives.
