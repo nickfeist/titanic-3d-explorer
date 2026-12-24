@@ -69,6 +69,43 @@
 			"Tool": 180
 		}
 	},
+	"first_class_woman_2": {
+		"bones": 78,
+		"clips": {
+			"lean_rail": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"sit": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"sit_read": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.1,
+				"speed": 0.92
+			}
+		},
+		"height": 1.636,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 21807,
+			"LOD1": 6197,
+			"LOD2": 1569,
+			"Tool": 180
+		}
+	},
 	"girl": {
 		"bones": 78,
 		"clips": {
@@ -213,6 +250,43 @@
 			"Tool": 180
 		}
 	},
+	"second_class_woman_2": {
+		"bones": 78,
+		"clips": {
+			"lean_rail": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"sit": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"sit_read": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.1,
+				"speed": 0.92
+			}
+		},
+		"height": 1.775,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 19240,
+			"LOD1": 6227,
+			"LOD2": 1572,
+			"Tool": 180
+		}
+	},
 	"steward": {
 		"bones": 54,
 		"clips": {
@@ -312,6 +386,43 @@
 		"triangles": {
 			"LOD0": 19119,
 			"LOD1": 6200,
+			"LOD2": 1575,
+			"Tool": 180
+		}
+	},
+	"third_class_woman_2": {
+		"bones": 78,
+		"clips": {
+			"lean_rail": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"sit": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"sit_read": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.1,
+				"speed": 0.92
+			}
+		},
+		"height": 1.545,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 18820,
+			"LOD1": 6229,
 			"LOD2": 1575,
 			"Tool": 180
 		}

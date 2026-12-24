@@ -2,8 +2,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/people/girl.tscn" id="girl"]
 [ext_resource type="PackedScene" path="res://scenes/people/second_class_man_bare.tscn" id="second_class_man_bare"]
-[ext_resource type="PackedScene" path="res://scenes/people/second_class_woman.tscn" id="second_class_woman"]
 [ext_resource type="PackedScene" path="res://scenes/people/steward.tscn" id="steward"]
+[ext_resource type="PackedScene" path="res://scenes/people/second_class_woman_2.tscn" id="second_class_woman_2"]
+[ext_resource type="PackedScene" path="res://scenes/people/second_class_woman_bare.tscn" id="second_class_woman_bare"]
 [ext_resource type="PackedScene" path="res://scenes/props/life/book_stack.tscn" id="book_stack"]
 [ext_resource type="PackedScene" path="res://scenes/props/life/cup_saucer.tscn" id="cup_saucer"]
 [ext_resource type="PackedScene" path="res://scenes/props/life/letter.tscn" id="letter"]
@@ -27,7 +28,7 @@ time_of_day = "day"
 phase = 0.3
 tint = Color(0.92, 0.9, 0.86, 1)
 
-[node name="WriterStarboard" parent="." instance=ExtResource("second_class_woman")]
+[node name="WriterStarboard" parent="." instance=ExtResource("second_class_woman_2")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.87, 0, -0.32)
 clip = &"sit"
 render_layer = 2
@@ -43,7 +44,7 @@ time_of_day = "day"
 phase = 2.2
 tint = Color(0.85, 0.87, 0.93, 1)
 
-[node name="TalkerWoman" parent="." instance=ExtResource("second_class_woman")]
+[node name="TalkerWoman" parent="." instance=ExtResource("second_class_woman_bare")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 1.25, 0, 0.47)
 clip = &"sit"
 render_layer = 2
@@ -67,7 +68,7 @@ time_of_day = "day"
 phase = 4.9
 tint = Color(1, 1, 1, 1)
 
-[node name="Mother" parent="." instance=ExtResource("second_class_woman")]
+[node name="Mother" parent="." instance=ExtResource("second_class_woman_2")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -4.4, 0, -5.6)
 clip = &"sit"
 render_layer = 2
@@ -75,7 +76,7 @@ time_of_day = "day"
 phase = 5.8
 tint = Color(0.95, 0.9, 0.84, 1)
 
-[node name="NightWriter" parent="." instance=ExtResource("second_class_woman")]
+[node name="NightWriter" parent="." instance=ExtResource("second_class_woman_2")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.87, 0, -0.32)
 clip = &"sit"
 render_layer = 2
@@ -99,7 +100,7 @@ time_of_day = "night"
 phase = 4.4
 tint = Color(0.85, 0.87, 0.92, 1)
 
-[node name="NightReaderWoman" parent="." instance=ExtResource("second_class_woman")]
+[node name="NightReaderWoman" parent="." instance=ExtResource("second_class_woman_bare")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.05, 0, 5.63)
 clip = &"sit_read"
 render_layer = 2

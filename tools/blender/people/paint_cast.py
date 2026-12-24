@@ -116,6 +116,9 @@ class CastPainter(Painter):
         return c, np.full(len(p), .50, np.float32), .00006 * noise(p, .0012, 126), ZERO(p)
 
     def collar(self, p, n):
+        if self.s.get("yoke") == "lace":
+            c, thread = self.lace(p, np.arctan2(p[:, 1] - self.m["neck"][1], p[:, 0]) * .062, p[:, 2])
+            return c, np.full(len(p), .85, np.float32), .0003 * thread, ZERO(p)
         return self.linen(p, self.s.get("collar", (232, 229, 220)))
 
     def cuffs(self, p, n):
@@ -160,7 +163,8 @@ class CastPainter(Painter):
         if s.get("yoke"):       # A pale yoke with a braided edge
             edge = (z - (m["neck"][2] - .085 * w)) * .9
             on = smoothstep(-.0005, .0008, edge) * (np.abs(x) < .115 * w)
-            c = mix(c, rgb(*s["collar"]) * tone(p, .003, .04, 32, 2)[:, None], on)
+            pale = self.lace(p, np.where(np.abs(n[:, 0]) > .7, y, x), z)[0] if s["yoke"] == "lace" else rgb(*s["collar"]) * tone(p, .003, .04, 32, 2)[:, None]
+            c = mix(c, pale, on)
             c, h = self.seam(c, h, edge, np.abs(x) < .118 * w, .0040, .55, -.0008)
         else:
             c, h = self.seam(c, h, np.abs(x) - .013, fore, .0012, .74)
@@ -181,11 +185,29 @@ class CastPainter(Painter):
         for k in range(2):
             c, h = self.seam(c, h, p[:, 2] - m["hem"] - .030 - .012 * k, 1., .0016, .66)
         c = mix(c, c * rgb(.84, .82, .80), smoothstep(m["hem"] + .05, m["hem"], p[:, 2]) * .5)
+        if "apron" in s:       # A plain apron, tied at the waist
+            x, away = np.abs(p[:, 0]), m["hem"] + .10
+            on = smoothstep(.001, -.001, np.maximum(x - .170 - .05 * (m["waist"] - p[:, 2]), away - p[:, 2])) * (p[:, 1] > m["neck"][1] + .02)
+            linen = np.tile(rgb(*s["apron"]), (len(p), 1)) * tone(p, .05, .05, 45)[:, None] * tone(p, .0022, .05, 46, 2)[:, None]
+            linen, _ = self.seam(linen, h, p[:, 2] - away - .022, 1., .0016, .72)
+            c, h = mix(c, linen, on), h + .0012 * on
         return c, rough, h, ZERO(p)
+
+    def tunic(self, p, n):
+        """The upper skirt, with a border worked in silk along its hem."""
+        c, rough, h = self.cloth(p, self.s["tunic"], "serge", 47)
+        up = p[:, 2] - self.m["tunic"]
+        run = np.arctan2(p[:, 1] - self.m["neck"][1], p[:, 0]) * .19
+        stem = np.abs(up - .032 - .009 * np.sin(run * math.pi / .028)) < .0022
+        leaf = np.hypot((run + .014) % .028 - .014, (up - .032) * .8) < .0052
+        on = np.maximum.reduce([stem * 1., leaf * 1., self.line(up - .012, .0030), self.line(up - .052, .0030)])
+        return mix(c, rgb(*self.s["border"]), on * .9), rough - .25 * on, h + .0006 * on, ZERO(p)
 
     def belt(self, p, n):
         c = np.tile(rgb(*self.s["belt"]), (len(p), 1)) * tone(p, .02, .12, 42)[:, None]
         x, z = np.abs(p[:, 0]), np.abs(p[:, 2] - self.m["waist"])
+        if not self.s.get("buckle", True):
+            return c, np.full(len(p), .60, np.float32), .0010 * noise(p, (.09, .09, .0055), 48), ZERO(p)
         box = np.maximum(x / .019, z / .0150)
         on = smoothstep(1.02, .98, box) * smoothstep(.68, .74, box) * (n[:, 1] > .3)
         return mix(c, rgb(156, 140, 104), on), .50 - .2 * on, .0012 * on, ZERO(p)

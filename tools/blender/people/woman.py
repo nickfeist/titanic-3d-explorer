@@ -110,6 +110,7 @@ def make(b=None):
     ear_y, brow = ear[:, 1].mean(), eye + .058
     ring = (np.abs(hair.co[hair.co[:, 2] > eye + .055][:, 0]).max() - .006, .099)
     hat, ribbon, frame = g.lady_hat(np.array([0, ear_y + .008, eye + .060]), 11, ring)
+    free = hair.copy()
     g.tuck(hair, frame)
     shoes, rise = [], 0
     for s in "lr":
@@ -125,4 +126,5 @@ def make(b=None):
         parents[k] = "pelvis" if "_a" in k else k.replace("_b", "_a")
     parts["book"] = open_book()
     joints["prop"], parents["prop"] = (np.zeros(3), np.array([0, .3, 0])), "Root"
-    return dict(parts=parts, joints=joints, parents=parents, rise=rise, marks=marks, skirt=skirt, tools={"sit_read": ["book"]})
+    return dict(parts=parts, joints=joints, parents=parents, rise=rise, marks=marks, skirt=skirt, tools={"sit_read": ["book"]},
+                takes_off=dict(hat=("hat", "ribbon"), hair=free, scalp=scalp, knot=knot_at))

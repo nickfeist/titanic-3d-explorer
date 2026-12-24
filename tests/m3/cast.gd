@@ -17,8 +17,8 @@ const TEAR := 0.001
 ## of the trousers when seated, and the side of a skirt that reaches from one foot to the other in a stride.
 const STRETCH := 0.11
 const TIMES := 6
-## Men whose hats come off have a second model and scene, <figure>_bare, with the same textures.
-const BARE := ["first_class_man", "second_class_man", "third_class_man"]
+## People whose hats come off have a second model and scene, <figure>_bare, with the same textures.
+const BARE := ["first_class_man", "second_class_man", "third_class_man", "woman", "second_class_woman"]
 
 func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 	var cast: Dictionary = (load("res://assets/models/people/people.json") as JSON).data
@@ -28,6 +28,8 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 		_figure(suite, main, figure, cast[figure])
 	for figure: String in BARE:
 		_bare(suite, main, figure)
+	for figure: String in ["first_class_woman_2", "second_class_woman_2", "third_class_woman_2"]:
+		suite._assert(cast.has(figure) and (cast[figure]["clips"] as Dictionary).has_all(cast["woman"]["clips"].keys()), "%s is in the cast, with every clip of the first woman" % figure)
 
 
 func _figure(suite: SceneTree, main: Node, figure: String, info: Dictionary) -> void:
@@ -83,9 +85,15 @@ func _bare(suite: SceneTree, main: Node, figure: String) -> void:
 	main.get_node("ShipRoot").add_child(person)
 	var whole: Person = (load("res://scenes/people/%s.tscn" % figure) as PackedScene).instantiate()
 	main.get_node("ShipRoot").add_child(whole)
-	suite._assert(person.figure == figure and person._meshes.size() == 3, "%s without his hat uses the same textures, in three models" % figure)
-	suite._assert(person._meshes[0].mesh.get_aabb().end.y < whole._meshes[0].mesh.get_aabb().end.y - 0.005, "%s is lower without his hat" % figure)
-	suite._assert(person.player.get_animation_list() == whole.player.get_animation_list(), "%s has the same clips without his hat" % figure)
+	suite._assert(person.figure == figure and person._meshes.size() == 3, "%s without the hat uses the same textures, in three models" % figure)
+	for mesh: MeshInstance3D in person._meshes:
+		var level := int(String(mesh.name).get_slice("LOD", 1).left(1))
+		var count := 0
+		for i in mesh.mesh.get_surface_count():
+			count += mesh.mesh.surface_get_array_index_len(i) / 3
+		suite._assert(count > 0 and count <= LIMITS[level], "%s without the hat, model %d, has %d of %d triangles" % [figure, level, count, LIMITS[level]])
+	suite._assert(person._meshes[0].mesh.get_aabb().end.y < whole._meshes[0].mesh.get_aabb().end.y - 0.005, "%s is lower without the hat" % figure)
+	suite._assert(person.player.get_animation_list() == whole.player.get_animation_list(), "%s has the same clips without the hat" % figure)
 	person.free()
 	whole.free()
 
