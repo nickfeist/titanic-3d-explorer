@@ -4,6 +4,7 @@ extends "res://tests/capture_m2c.gd"
 ## Run with: godot --script res://tests/capture_m3.gd
 ## One set or place only: add "-- --only=<file name in tests/m3/>".
 ## One time of day only: add "--time=day" or "--time=night".
+## People at work or walking: add "--moving". Otherwise reduced motion keeps them standing.
 ## Another folder: add "--out=res://build/visual-review/f05".
 ##
 ## A file may also have a function that photographs its activity or story panel, called at
@@ -44,7 +45,7 @@ func _run() -> void:
 	state = root.get_node("GameState")
 	state.save_path = out.path_join("review-save-%s.json" % only)
 	state.has_completed_welcome = true
-	state.set_setting("reduced_motion", true, false)
+	state.set_setting("reduced_motion", "--moving" not in OS.get_cmdline_user_args(), false)
 	state.set_setting("marker_mode", "subtle", false)
 	state.set_night(false, false)
 	main = (load("res://scenes/main.tscn") as PackedScene).instantiate()
