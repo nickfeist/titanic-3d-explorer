@@ -18,6 +18,13 @@ var _ocean: Node
 var _ship_lights: Node3D
 const SUN_AZIMUTH := 47.0
 const SUN_ELEVATION := 24.0
+## Strength outdoors of the sun and of the sky's light.
+const DAY_SUN := 2.65
+const DAY_AMBIENT := 0.72
+## There was no moon. This is what eyes used to the dark make of stars and the glow of the
+## air, from almost overhead so that decks can be told from walls. The lamps do the rest.
+const STARLIGHT := 0.05
+const NIGHT_AMBIENT := 1.25
 
 var _smoke_mat: ShaderMaterial
 var _sky_mat: ShaderMaterial
@@ -26,6 +33,8 @@ const NIGHT_HAZE := Color(0.120, 0.146, 0.167)
 var day_sky: DaySky
 var night_stars: NightStars
 var _env: Environment
+## Exposure, colour tables and air.
+var look: ShipLook
 
 var _nightglow_materials: Array[StandardMaterial3D] = []
 var _wind_cloth: Array[ShaderMaterial] = []
@@ -103,11 +112,12 @@ func _setup_environment() -> void:
 	_env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	_env.tonemap_exposure = 1.0
 	_env.adjustment_enabled = true
-	_env.adjustment_saturation = 1.15
 	_env.ssao_enabled = true
-	_env.ssao_radius = 0.85
-	_env.ssao_intensity = 2.45
-	_env.ssao_power = 1.85
+	_env.ssao_radius = 0.7
+	_env.ssao_intensity = 2.7
+	_env.ssao_power = 1.7
+	# A little in direct light too, or things in the sun seem to float on the deck.
+	_env.ssao_light_affect = 0.12
 	_env.ssil_enabled = true
 	_env.ssil_radius = 3.2
 	_env.ssil_intensity = 0.42
@@ -119,11 +129,32 @@ func _setup_environment() -> void:
 	_env.glow_intensity = 0.42
 	_env.glow_bloom = 0.0
 	_env.glow_hdr_threshold = 1.15
+	# Small and tight: the finest levels only.
+	_env.set_glow_level(0, 0.5)
+	_env.set_glow_level(1, 0.7)
+	_env.set_glow_level(2, 0.3)
+	_env.set_glow_level(3, 0.08)
+	_env.volumetric_fog_length = 96.0
+	_env.volumetric_fog_albedo = Color(0.96, 0.98, 1.0)
+	_env.volumetric_fog_anisotropy = 0.55
+	_env.volumetric_fog_ambient_inject = 0.0
+	_env.volumetric_fog_sky_affect = 0.0
 	_env.fog_enabled = true
 	_env.fog_density = 0.00048
 	_env.fog_aerial_perspective = 0.67
 	GraphicsQuality.use_environment(_env)
 	_world_env.environment = _env
+	look = ShipLook.new()
+	look.name = "ShipLook"
+	add_child(look)
+	look.setup(_env, _sun_light)
+	if _sun_light:
+		# Metres at which each shadow map ends: 7, 26 and 90, then the whole ship.
+		_sun_light.directional_shadow_split_1 = 0.0195
+		_sun_light.directional_shadow_split_2 = 0.072
+		_sun_light.directional_shadow_split_3 = 0.25
+		_sun_light.shadow_bias = 0.03
+		_sun_light.shadow_normal_bias = 0.8
 
 
 func register_exterior_root(exterior_root: Node) -> void:
@@ -345,24 +376,27 @@ func _apply_room_light(t: float) -> void:
 	if _env:
 		# Until its own reflections are ready, a room without daylight would mirror the blue sky.
 		_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if _indoors and _room and _room.fixed_blend >= 0.0 else Environment.REFLECTION_SOURCE_BG
-		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(0.79, 1.36, t)
+		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(DAY_AMBIENT, NIGHT_AMBIENT, t)
 		# A room without daylight keeps one picture setting, whatever the time.
-		var look := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t
-		_env.adjustment_contrast = lerpf(1.075, 1.016, look)
-		_env.ambient_light_color = Color("a2bbd0").lerp(Color("405c86"), look)
+		var time := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t
+		# Outdoors the contrast is in the colour tables, and this number only fits them.
+		_env.adjustment_contrast = lerpf(1.075, 1.016, time) if _indoors else ShipLook.FIT
+		_env.ambient_light_color = Color("b0bcc8").lerp(Color("6b6e75"), time)
 		# The night's haze is the faint glow of its own air. The sky has that in it already.
-		_env.fog_light_color = Color("809cb5").lerp(NIGHT_HAZE, look)
-		_env.fog_aerial_perspective = lerpf(0.67, 0.0, look)
-		_env.fog_sky_affect = lerpf(1.0, 0.0, look)
-		_env.fog_density = lerpf(0.00031, 0.00026, look)
-		_env.glow_intensity = lerpf(0.4, 0.92, look)
+		_env.fog_light_color = Color("809cb5").lerp(NIGHT_HAZE, time)
+		_env.fog_aerial_perspective = lerpf(0.67, 0.0, time)
+		_env.fog_sky_affect = lerpf(1.0, 0.0, time)
+		_env.fog_density = lerpf(0.00031, 0.00026, time)
+		_env.glow_intensity = lerpf(0.4, 0.92, time)
 	# Keep the hull from illuminating the room through opaque walls at night.
 	if _sun_light:
 		# Cameras cull lights by their own layer, as well as by what they light.
 		_sun_light.layers = 2 if _indoors and _room and _room.live_sun else 1
-		var day_sun := _room.sun_day if _indoors and _room else 2.65
-		_sun_light.light_energy = lerpf(day_sun, 0.0 if _indoors else 0.31, t)
+		var day_sun := _room.sun_day if _indoors and _room else DAY_SUN
+		_sun_light.light_energy = lerpf(day_sun, 0.0 if _indoors else STARLIGHT, t)
 		_sun_light.shadow_enabled = _indoors or t < 0.98
+	if look:
+		look.set_place(_indoors, _room, t)
 
 
 func _apply_blend(t: float) -> void:
@@ -381,8 +415,8 @@ func _apply_blend(t: float) -> void:
 		night_stars.set_night(t)
 
 	if _sun_light != null:
-		_sun_light.rotation_degrees = Vector3(-lerpf(SUN_ELEVATION, 52.0, t), SUN_AZIMUTH, 0.0)
-		_sun_light.light_color = Color("ffdbab").lerp(Color("97b9f9"), t)
+		_sun_light.rotation_degrees = Vector3(-lerpf(SUN_ELEVATION, 74.0, t), SUN_AZIMUTH, 0.0)
+		_sun_light.light_color = Color("ffe0b8").lerp(Color("dfe5f0"), t)
 
 	if _ocean != null and _ocean.has_method("set_night_mix"):
 		_ocean.set_night_mix(t)

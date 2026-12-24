@@ -22,6 +22,8 @@ const LIVELY_FIRES := 2
 @export var probe_sizes := PackedVector3Array()
 @export var ambient_day: float = 0.38
 @export var ambient_night: float = 0.71
+## Exposure once the eyes have settled. ShipLook reads it.
+@export var exposure: float = 1.0
 ## Let the exterior sun shine in through window openings. The room then needs
 ## "Blocker" geometry outside its walls to stop it everywhere else.
 @export var live_sun: bool = false
