@@ -1,3 +1,37 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/people/second_class_man_bare.tscn" id="man"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/cup_saucer.tscn" id="cup_saucer"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/letters_tied.tscn" id="letters_tied"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/letter.tscn" id="letter"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/book_stack.tscn" id="book_stack"]
+
 [node name="MarconiRoomLife" type="Node3D"]
+
+[node name="OperatorReading" parent="." instance=ExtResource("man")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0, 1.45)
+clip = &"sit_read"
+render_layer = 2
+time_of_day = "day"
+phase = 1.4
+tint = Color(0.34, 0.42, 0.56, 1)
+
+[node name="OperatorStanding" parent="." instance=ExtResource("man")]
+transform = Transform3D(0.891, 0, 0.454, 0, 1, 0, -0.454, 0, 0.891, 1.95, 0, 0.35)
+clip = &"stand"
+render_layer = 2
+time_of_day = "night"
+phase = 3.1
+tint = Color(0.34, 0.42, 0.56, 1)
+
+[node name="Cup" parent="." instance=ExtResource("cup_saucer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.8125, -1.36)
+
+[node name="TiedLetters" parent="." instance=ExtResource("letters_tied")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.76, 0.8125, -1.82)
+
+[node name="Letter" parent="." instance=ExtResource("letter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 0.52, 1.38)
+
+[node name="Books" parent="." instance=ExtResource("book_stack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.38, 0.52, 1.45)
