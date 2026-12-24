@@ -8,6 +8,8 @@ config_version=5
 config/name="RMS Titanic 3D Explorer"
 config/description="Interactive 1:1 scale 3D historical exploration of RMS Titanic"
 run/main_scene="res://scenes/main.tscn"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [autoload]

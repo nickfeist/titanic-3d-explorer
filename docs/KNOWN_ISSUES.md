@@ -61,4 +61,6 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 | --- | --- |
 | Deck chairs | They are not solid, so a visitor can walk through them |
 | Lifeboats | The standard boats are shorter than the real ones, so their falls slant about 25 degrees |
-| Every menu | Looks like a web game. To be redesigned in parts U1 to U5 |
+| Chart, Log, stories, on-screen display | Still look like a web game. To be redesigned in parts U3 to U5 |
+| Credits | Shows the technical notes of `ATTRIBUTION.md`. Needs a readable version, in part U4 |
+| Title screen | A cross-fade draws the ship twice: about 54 frames a second for 2.4 s. For part 19 |
