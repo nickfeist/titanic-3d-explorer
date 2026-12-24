@@ -249,7 +249,9 @@ func pointer() -> Dictionary:
 		if portal != null and _is_in_reach(portal):
 			return {"at": portal.get_approach_position(), "text": "Door: press E", "aim": true}
 	if _path.size() == 1 and is_instance_valid(_marker) and _marker.is_visible_in_tree():
-		if left < REACHED and _is_in_reach(_marker):
+		# At the edge of its reach, a marker loses the visitor's eye to a neighbour with a longer one.
+		var well_within: bool = main.player.head.global_position.distance_to(_marker.get_approach_position()) < _marker.get_interaction_radius() * 0.75
+		if left < (REACHED if well_within else REACHED_EXACTLY) and _is_in_reach(_marker):
 			return {"at": _marker.get_approach_position(), "text": "Brass marker: press E", "aim": true}
 	var space := _space()
 	return {"at": space.to_global(first["at"]) if space != null else first["at"], "text": "", "aim": false}
