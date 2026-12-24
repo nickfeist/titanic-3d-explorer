@@ -302,6 +302,7 @@ KINDS = [
     [".*", "CargoWinch_.*", ".*", "cargo winch"],
     [".*", "CargoHatch_.*", ".*", "hatch"],
     [".*", "AnchorCables", ".*", "anchor cable"],
+    [".*", "CentreAnchor_.*", ".*", "anchor gear"],
     [".*", "LampPost_.*|CeilingLamp_.*|LampGlasses", ".*", "lamp"],
     ["source", "BoatDeck|Superstructure", "deck_.*|teak_margin|joint_.*", "deck"],
     ["source", "Superstructure", "super_.*", "superstructure"],
@@ -394,7 +395,7 @@ class Thing:
         return f"{self.kind} [{self.source}:{node} {'+'.join(self.materials[:3])}]"
 
 
-SEAT = re.compile("DeckChair_|DeckBench_|LifeRing_|CowlVent_|MushroomVent_|Bollards_|Hawser_|Fairlead_|DeckTelegraph_|LampPost_|CeilingLamp_|CargoCrane_|Capstan_|CargoWinch_|CargoHatch_|AnchorCables")
+SEAT = re.compile("DeckChair_|DeckBench_|LifeRing_|CowlVent_|MushroomVent_|Bollards_|Hawser_|Fairlead_|DeckTelegraph_|LampPost_|CeilingLamp_|CargoCrane_|Capstan_|CargoWinch_|CargoHatch_|AnchorCables|CentreAnchor_")
 
 
 def make_things(pieces, contacts):

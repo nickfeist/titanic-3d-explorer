@@ -575,6 +575,12 @@ CAPSTANS = {(3.60, -121.53): (5.0, -112.0), (2.605, -125.03): (3.66, -118.1)}
 # The hatches on the forecastle and the poop: middle, and size. The black wheel on each side of
 # one stood for a cargo winch.
 HATCHES = {(-113.025, 4.00, 3.01), (-102.285, 4.39, 2.49), (110.47, 5.00, 4.00)}
+# The hatches on the well decks: middle, a height near the deck, width and length of the coaming,
+# and the middle of the mast that passes through. The source's tarpaulins were domes of four
+# sides, so each was a diamond that left the corners of its white lid bare.
+WELL_HATCHES = [(-89.532, 10.3, 4.80, 4.00, -90.503), (-82.781, 10.1, 4.80, 3.50, None), (93.468, 9.7, 4.80, 4.00, 95.498), (98.970, 9.8, 4.80, 3.00, None)]
+MAST_R = .495               # At the height of the hatches
+ANCHOR_Z = -116.70          # The centre anchor's origin. 0.3 m ahead of the source's, whose ring was in the hatch.
 # The anchor cables: (x, z) of the pipes they come up from and go down by, and the z of the stopper.
 # Forward, the source's side cables lay outside the bulwark, and the middle one lay in the deck and
 # ran through the anchor's head. Each now comes up and goes below through a pipe.
@@ -626,11 +632,24 @@ def take_machinery(groups):
         bed(f"hatch{w:.0f}{l:.0f}", 0, y, z, reach=l / 2)
         for side in (-1, 1):
             bed("winch", side * (w / 2 + .075), y, z, (side, 0, 0))
+    old = bpy.data.objects["deck_c_hatches"]
+    if len(loose_pieces(old)) != 28:
+        raise AssertionError("The well decks' hatches were not found; the source model has changed.")
+    fittings.remove(old)
+    bpy.data.objects.remove(old, do_unlink=True)
+    for i, (z, y, _, l, _) in enumerate(WELL_HATCHES):
+        bed(f"well{i}", 0, y, z, reach=l / 2)
     chain = [p for p in loose_pieces(gear) if p[2].z < -125 and abs(p[1].x + p[2].x) / 2 > 1]
     drop_pieces(gear, lambda low, high: high.z < -125 and abs(low.x + high.x) / 2 > 1, len(chain))
     assert len(chain) > 20, "The anchor cables were not found; the source model has changed."
-    # Links are 0.45 m long, narrow, and in the middle. The rest of the anchor stays.
-    drop_pieces(bpy.data.objects["anchor_centre"], lambda low, high: abs(low.x + high.x) < .02 and high.x - low.x < .28 and .43 < high.z - low.z < .46, 50)
+    # The middle anchor: 50 links, and six plain pieces.
+    old = bpy.data.objects["anchor_centre"]
+    if len(loose_pieces(old)) != 56:
+        raise AssertionError("The centre anchor was not found; the source model has changed.")
+    finishes["anchor_iron"] = old.data.materials[0]
+    groups["Anchors"].remove(old)
+    bpy.data.objects.remove(old, do_unlink=True)
+    bed("anchor", 0, 14.7, ANCHOR_Z, reach=1.2)
     return places, finishes, deck_at
 
 
@@ -643,9 +662,16 @@ def put_machinery(places, finishes, deck_at):
               "winch": deck_machinery.cargo_winch(white, iron)}
     for z, w, l in HATCHES:
         meshes[f"hatch{w:.0f}{l:.0f}"] = hatch(f"CargoHatch{w:.0f}x{l:.0f}", w, l)
+    rope = next(m for m in bpy.data.materials if m.name.split(".")[0] == "rope")
+    meshes["anchor"] = deck_machinery.stockless_anchor(finishes["anchor_iron"], wood, rope)
+    slopes = {sort: slope for sort, _, _, slope in places}
+    for i, (z, _, w, l, mast) in enumerate(WELL_HATCHES):
+        # Square to the deck, a mast leans by the deck's slope.
+        through = mast and (mast - z, MAST_R, slopes[f"well{i}"], rope)
+        meshes[f"well{i}"] = deck_machinery.cargo_hatch(f"CargoHatchWell{i}", white, finishes["hatch_tarpaulin"], wood, iron, w, l, mast=through)
     count = {}
     for sort, spot, facing, slope in places:
-        name = {"crane": "CargoCrane", "capstan": "Capstan", "winch": "CargoWinch"}.get(sort, "CargoHatch")
+        name = {"crane": "CargoCrane", "capstan": "Capstan", "winch": "CargoWinch", "anchor": "CentreAnchor"}.get(sort, "CargoHatch")
         count[name] = count.get(name, -1) + 1
         deck_seats.place(f"{name}_{count[name]:02d}", meshes[sort], spot, facing, slope)
     cables = deck_machinery.anchor_cables(iron, lambda x, z: deck_at(x, 15.5, z), CABLES)

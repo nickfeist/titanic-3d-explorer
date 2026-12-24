@@ -225,7 +225,12 @@ def guardrails():
 
 def rigging(s):
     # Mast stays and shrouds, four-wire wireless aerial and downleads.
-    z = -131 if s == 1 else -115
+    # The inner forestay comes down just ahead of the centre anchor's crown.
+    z = -131 if s == 1 else -118.40
+    if s != 1:
+        y = deck_height(z)
+        tube(dark, (0, y - .02, z), (0, y + .018, z), .085, 24)
+        tube(dark, (0, y - .02, z), (0, y + .11, z + .085), .042, 20)
     stay((0,52.6,-89), (0,deck_height(z),z), .39)
     for top, base, x, y in [(-89,-91,8.5,10.48),(97,94,12,9.8)]:
         for j in range(4):
@@ -607,9 +612,13 @@ def foremast_and_crows_nest():
     # Short 3-step steel gangway over hatch margin (X=2.85 -> 0.55 at Z=-90.50)
     box(dark, (1.68, y_well + 0.88, -90.50), (2.20, 0.08, 1.04))
     box(wood, (1.68, y_well + 0.93, -90.50), (2.10, 0.025, 0.96))
-    for sx in (0.68, 2.68):
-        for sz in (-90.96, -90.04):
-            tube(ivory, (sx, y_well - 0.04, sz), (sx, y_well + 0.86, sz), 0.036, 8)
+    for sz in (-90.96, -90.04):
+        tube(ivory, (2.68, y_well - 0.04, sz), (2.68, y_well + 0.86, sz), 0.036, 24)
+    # Over the hatch it lies on timber bearers, cut to the slope of the tarpaulin.
+    for sx in (0.82, 1.90):
+        ends = [(-90.98, fwd_well_y(-90.98) + 0.790), (-90.02, fwd_well_y(-90.02) + 0.790)]
+        emit(wood, [(x, y, z) for x in (sx - 0.045, sx + 0.045) for z, low in ends for y in (low, y_well + 0.842)],
+             [(2, 3, 1, 0), (5, 7, 6, 4), (1, 5, 4, 0), (6, 7, 3, 2), (4, 6, 2, 0), (3, 7, 5, 1)])
     # Step ramp up from starboard well deck (X=3.65 -> 2.75)
     for k in range(4):
         sx = 3.55 - k * 0.24

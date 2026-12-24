@@ -304,8 +304,13 @@ func _build_forecastle_and_fwd_well() -> void:
 	_add_blocker("BowCenterAnchorBlock", Vector3(0.0, 16.05, -130.75), Vector3(1.1, 0.8, 1.5), "steel")
 	_add_blocker("BowWindlassBlock", Vector3(0.0, 14.9, -113.55), Vector3(4.0, 1.4, 4.1), "steel")
 	_add_cargo_winches("CargoWinchFwd", -113.025, 14.55, 2.0)
-	# The hatch at Z = -102.3 and its winches are not solid: the "forecastle" view of
-	# tests/m3/life_bow.gd stands among them.
+	_add_blocker("ForecastleHatch", Vector3(0.0, 14.24, -102.285), Vector3(4.39, 1.0, 2.55), "steel")
+	_add_cargo_winches("CargoWinchMid", -102.285, 13.94, 2.195)
+	# The centre anchor: its head, its shank and a fluke on each side
+	_add_blocker("CentreAnchorHead", Vector3(0.0, 15.17, -117.62), Vector3(2.5, 0.9, 0.86), "steel")
+	_add_blocker("CentreAnchorShank", Vector3(0.0, 14.9, -116.0), Vector3(0.3, 0.78, 2.4), "steel")
+	for s in [-1, 1]:
+		_add_blocker("CentreAnchorFluke_%d" % s, Vector3(s * 1.04, 15.15, -116.58), Vector3(0.74, 0.8, 1.26), "steel")
 
 	# The capstans, where align_exterior_model.py puts them: outboard of the walk to the prow
 	for s in [-1, 1]:

@@ -421,9 +421,30 @@ def cargo_winch(paint, iron):
     return m.build()
 
 
-def cargo_hatch(name, paint, canvas, wood, iron, w, l, winches=0.0):
+def mast_trunk(m, paint, canvas, rope, z, r, lean, below):
+    """What a mast wears where it passes through a hatch at z: a canvas coat bound to it with a
+    lashing. below adds the riveted steel trunk that joins the mast to the coaming, for a mast
+    that stands across the hatch's edge. lean turns the axis from square with the deck to plumb."""
+    at, axis = (0, 0, z), Vector((0, 1, lean))
+    if below:
+        m.lathe(paint, at, axis, [(r + .17, -.06), (r + .17, .014), (r + .165, .018), (r + .09, .020), (r + .082, .028), (r + .08, .05), (r + .08, .735), (r + .140, .742), (r + .145, .747), (r + .145, .772), (r - .03, .776)], 64)
+        up = axis.normalized()
+        for i in range(28):
+            a = TAU * (i + .5) / 28
+            out = Vector((math.cos(a), 0, math.sin(a)))
+            m.dome(paint, Vector(at) + out * (r + .128) + up * .018, up, .013, .009, 6)
+            m.dome(paint, Vector(at) + out * (r + .08) + up * .69, out, .012, .008, 6)
+    m.lathe(canvas, at, axis, [(r - .03, .76), (r + .155, .768), (r + .159, .778), (r + .155, .806), (r + .13, .815), (r + .10, .824), (r + .066, .842), (r + .054, .862), (r + .046, .872),
+                               (r + .050, .884), (r + .052, .892), (r + .044, .900), (r - .03, .904)], 64)
+    for k in range(2):
+        ring = [(r + .052 + .0095 * math.cos(t), .863 + .018 * k + .0095 * math.sin(t)) for t in (TAU * i / 6 for i in range(7))]
+        m.lathe(rope, at, axis, ring, 64)
+
+
+def cargo_hatch(name, paint, canvas, wood, iron, w, l, winches=0.0, mast=None):
     """A steel coaming under a tarpaulin, battened and wedged. Its top is 0.80 m above the deck.
-    winches is how far each side of the middle a winch hides the long sides' brackets."""
+    winches is how far each side of the middle a winch hides the long sides' brackets.
+    mast is (z, radius, lean, rope) of a mast that passes through, for mast_trunk()."""
     m = Machine(name)
     m.plate(paint, w, l, .14, [(0, -.06), (0, .020), (0, .600), (-.050, .604), (-.055, .612), (-.055, .626), (-.050, .634), (.010, .636)], 6)
     m.plate(canvas, w, l, .14, [(-.004, .46), (-.006, .50), (-.007, .636), (.004, .700), (.022, .735), (.060, .752), (.42, .790), (.80, .800)], 6)
@@ -431,10 +452,15 @@ def cargo_hatch(name, paint, canvas, wood, iron, w, l, winches=0.0):
     for (mx, mz), (ux, uz), (ox, oz), long in edges:
         at = lambda s, y, o: Vector((mx + ux * s + ox * o, y, mz + uz * s + oz * o))
         u, out = Vector((ux, 0, uz)), Vector((ox, 0, oz))
-        m.bar(paint, at(-long / 2 + .15, .575, .016), at(long / 2 - .15, .575, .016), .060, .012, (0, 1, 0))
+        # How far each side of the middle a mast's trunk takes this edge
+        trunk = mast[1] + .22 if mast and oz and abs(mz - mast[0]) < mast[1] else 0
+        for a, b in [(-long / 2 + .15, -trunk), (trunk, long / 2 - .15)] if trunk else [(-long / 2 + .15, long / 2 - .15)]:
+            m.bar(paint, at(a, .575, .016), at(b, .575, .016), .060, .012, (0, 1, 0))
         count = max(2, round((long - .4) / .52))
         for k in range(count + 1):
             s = -long / 2 + .2 + (long - .4) * k / count
+            if abs(s) < trunk + .12 and trunk:
+                continue
             for d in (-.045, .045):         # A cleat, and the wedge driven behind it
                 m.bar(paint, at(s + d, .528, .034), at(s + d, .592, .034), .012, .068, u, .002)
             m.bar(paint, at(s - .05, .560, .064), at(s + .05, .560, .064), .058, .010, (0, 1, 0), .002)
@@ -442,13 +468,158 @@ def cargo_hatch(name, paint, canvas, wood, iron, w, l, winches=0.0):
         count = max(2, round((long - .5) / .75))
         for k in range(count + 1):
             s = -long / 2 + .25 + (long - .5) * k / count
-            if ox and abs(s) < winches:
+            if (ox and abs(s) < winches) or (trunk and abs(s) < trunk):
                 continue
             m.prism(paint, [at(s, -.03, -.004), at(s, -.03, .13), at(s, .03, .13), at(s, .49, .022), at(s, .49, -.004)], u * .014)
         for y in (.055, .43):
-            clear = winches if ox else 0
+            clear = winches if ox else trunk
             for a, b in ([(-long / 2 + .18, -clear), (clear, long / 2 - .18)] if clear and long / 2 - .18 > clear else [(-long / 2 + .18, long / 2 - .18)] if not clear else []):
                 m.rivets(paint, at(a, y, 0), at(b, y, 0), out, .12)
+    if mast:
+        z, r, lean, rope = mast
+        mast_trunk(m, paint, canvas, rope, z, r, lean, abs(z) + r + .1 > l / 2)
+    return m.build()
+
+
+# ---- Centre anchor ---------------------------------------------------------------------------
+def rounded(a, b, p, n):
+    """A closed outline between an ellipse (p = 2) and a rectangle, a and b from its middle."""
+    power = lambda c: math.copysign(abs(c) ** (2 / p), c)
+    return [(a * power(math.cos(TAU * i / n)), b * power(math.sin(TAU * i / n))) for i in range(n)]
+
+
+def over(middle, a, b, p, r, foot):
+    """The line of a rope of radius r, drawn tight over a rounded() bar from an eye at each side:
+    (across, up) points. foot is how far each eye is from the middle, and its height."""
+    points = [(middle[0] + x, middle[1] + y) for x, y in rounded(a + r, b + r, p, 48)]
+    points = sorted(q for q in points + [(middle[0] - foot[0], foot[1]), (middle[0] + foot[0], foot[1])])
+    hull = []
+    for q in points:
+        while len(hull) > 1 and (hull[-1][0] - hull[-2][0]) * (q[1] - hull[-2][1]) >= (hull[-1][1] - hull[-2][1]) * (q[0] - hull[-2][0]):
+            hull.pop()
+        hull.append(q)
+    return hull
+
+
+# Of the anchor, along the deck from its middle: the head, the shackle's pin and its bow.
+HEAD_Z, HEAD_Y, PIN_Z, BOW_Z = -.92, .44, 1.76, 1.92
+
+
+def head_size(x):
+    """Half the depth and half the height of the head, x from its middle."""
+    t = min(1, abs(x) / 1.16)
+    return .43 - .15 * t ** 2, .37 - .15 * t ** 1.6
+
+
+def stockless_anchor(iron, wood, rope):
+    """The centre anchor, stowed on its back: a Hall pattern head with two flukes that turn on a
+    tapered shank. It lies along the deck, its crown towards the bow (-Z), in the outline of the
+    model it replaces, 2.86 m across and 3.3 m long without the shackle. Its form is that of the Hall anchors made for
+    the ship; the chocks, lashings and all smaller sizes are estimates."""
+    m = Machine("CentreAnchor")
+    # The head, one casting from side to side, with a lip where the shank goes in
+    xs = [-1.16 + 2.32 * k / 28 for k in range(29)]
+    trim = lambda x: 1 - .10 * max(0, (abs(x) - 1.08) / .08) ** 2
+    m.sweep(iron, [(x, HEAD_Y, HEAD_Z) for x in xs], lambda i: rounded(head_size(xs[i])[0] * trim(xs[i]), head_size(xs[i])[1] * trim(xs[i]), 2.7, 40), side=(0, 0, 1))
+    m.sweep(iron, [(0, HEAD_Y, HEAD_Z + z) for z in (.36, .455, .470, .475)], lambda i: rounded(.255 - (0, 0, .006, .02)[i], .275 - (0, 0, .006, .02)[i], 4, 40), side=(1, 0, 0))
+    for s in (-1, 1):
+        # The pin that the head turns on, and the tripping palm that makes the flukes bite
+        m.lathe(iron, (s * 1.13, HEAD_Y, HEAD_Z), (s, 0, 0), [(.115, 0), (.115, .040), (.105, .050), (.060, .052), (.055, .046), (0, .046)], 32)
+        lip = [(-.10, .30, .05), (0, .33, .07), (.10, .34, .062), (.17, .33, .045), (.19, .31, .022)]
+        m.sweep(iron, [(s * .56, HEAD_Y + .22 + q * .8, HEAD_Z - .20 - q * .6) for q, _, _ in lip], lambda i: rounded(lip[i][1], lip[i][2], 3.2, 32), side=(1, 0, 0))
+        # A fluke: thick where it leaves the head, broad at the palm, curved up to its bill
+        line = curve([(s * 1.00, HEAD_Y - .02, HEAD_Z + .02), (s * 1.015, HEAD_Y - .01, HEAD_Z + .42), (s * 1.020, HEAD_Y + .05, HEAD_Z + .86), (s * 1.015, HEAD_Y + .17, HEAD_Z + 1.28), (s * 1.00, HEAD_Y + .36, HEAD_Z + 1.65)], 6)
+        last = len(line) - 1
+
+        def section(i, line=line, last=last):
+            t = i / last
+            wide = .24 + .135 * math.sin(math.pi * min(1, t / .84) ** 1.2) if t < .42 else .375 * (1 - ((t - .42) / .58) ** 1.9) + .035
+            thick = .155 * (1 - t) ** 1.1 + .022
+            # A rib runs down the back, and dies away towards the bill
+            rib = .075 * math.sin(math.pi * min(1, t * 1.05))
+            return [(x, y - (rib * max(0, 1 - (x / (.42 * wide)) ** 2) ** 2 if y < 0 else 0)) for x, y in rounded(wide, thick, 2.5, 36)]
+        m.sweep(iron, line, section, side=(1, 0, 0))
+    # The shank tapers from the head to the eye for the shackle.
+    zs = [HEAD_Z, -.40, 0, .5, 1.0, 1.45, 1.62, 1.70, 1.76, 1.82, 1.865, 1.885]
+    shank = [(.155, .185), (.150, .182), (.140, .172), (.128, .158), (.117, .145), (.108, .134), (.106, .138), (.105, .141), (.104, .140), (.100, .126), (.088, .092), (.068, .055)]
+    shank_y = lambda z: HEAD_Y - .035 * (z - HEAD_Z)
+    m.sweep(iron, [(0, shank_y(z), z) for z in zs], lambda i: rounded(*shank[i], 5, 40), side=(1, 0, 0))
+
+    def girth(z):
+        k = max(i for i in range(len(zs)) if zs[i] <= z)
+        t = (z - zs[k]) / (zs[k + 1] - zs[k])
+        return tuple(a + (b - a) * t for a, b in zip(shank[k], shank[k + 1]))
+
+    # The shackle, hanging from its pin with its bow on the planks
+    pin = Vector((0, shank_y(PIN_Z), PIN_Z))
+    way = (Vector((0, .050, BOW_Z)) - pin)
+    reach, way = way.length, way.normalized()
+    bow = [pin + way * (reach - .165 + .165 * math.cos(t)) + Vector((.165 * math.sin(t), 0, 0)) for t in (math.radians(-90 + 15 * k) for k in range(13))]
+    m.sweep(iron, [pin - Vector((.165, 0, 0))] + bow + [pin + Vector((.165, 0, 0))], round_bar(.043, 20), side=Vector((1, 0, 0)).cross(way))
+    for s in (-1, 1):
+        m.lathe(iron, pin + Vector((s * .118, 0, 0)), (s, 0, 0), [(.040, -.012), (.082, -.008), (.088, 0), (.088, .082), (.080, .092), (0, .092)], 28)
+        m.lathe(iron, pin + Vector((s * .208, 0, 0)), (s, 0, 0), [(.052, 0), (.052, .026), (.044, .034), (0, .034)], 6 if s > 0 else 24)
+
+    def chock(x0, x1, z0, z1, along, cradle):
+        """A timber bed hollowed to the iron it carries, clipped to the deck. along is the axis,
+        0 for x or 2 for z, that the hollow is cut across."""
+        low, high = (x0, x1) if along == 0 else (z0, z1)
+        steps = [low + (high - low) * k / 28 for k in range(29)]
+        tops = [min(.30, cradle(q)) for q in steps]
+        outline = [(low, -.06)] + list(zip(steps, tops)) + [(high, -.06)]
+        if along == 0:
+            m.prism(wood, [(q, y, (z0 + z1) / 2) for q, y in outline], (0, 0, z1 - z0))
+        else:
+            m.prism(wood, [((x0 + x1) / 2, y, q) for q, y in outline], (x1 - x0, 0, 0))
+        for q, d in ((low, -1), (high, 1)):
+            spot = (lambda o, y, c: Vector((q + d * o, y, (z0 + z1) / 2 + c))) if along == 0 else (lambda o, y, c: Vector(((x0 + x1) / 2 + c, y, q + d * o)))
+            u, out = spot(0, 0, 1) - spot(0, 0, 0), spot(1, 0, 0) - spot(0, 0, 0)
+            m.bar(iron, spot(.006, -.01, 0), spot(.006, .13, 0), .10, .012, u, .003)
+            m.bar(iron, spot(.0, .006, 0), spot(.10, .006, 0), .10, .012, u, .003)
+            m.dome(iron, spot(.062, .012, 0), (0, 1, 0), .019, .014, 6)
+            m.dome(iron, spot(.012, .09, 0), out, .019, .014, 6)
+
+    def hollow(q, middle, y, a, b, p):
+        """The height of the underside of a rounded() bar, or of the open air beside it."""
+        t = abs(q - middle) / a
+        return y - b * (1 - t ** p) ** (1 / p) if t < 1 else .30
+    for s in (-1, 1):
+        a, b = head_size(.52)
+        chock(s * .52 - .10, s * .52 + .10, HEAD_Z - .37, HEAD_Z + .37, 2, lambda q: hollow(q, HEAD_Z, HEAD_Y, a + .004, b + .002, 2.7))
+    a, b = girth(1.20)
+    chock(-.27, .27, 1.11, 1.29, 0, lambda q: hollow(q, 0, shank_y(1.20), a + .004, b + .002, 5) if abs(q) < a + .004 else .30)
+
+    def eye(at):
+        """A ring bolt in the deck."""
+        at = Vector(at)
+        m.lathe(iron, at, (0, 1, 0), [(.062, -.03), (.062, .010), (.055, .014), (.020, .016), (.016, .04)], 20)
+        return at + Vector((0, .066, 0))
+
+    def ring(middle, side):
+        m.sweep(iron, [middle + side * .034 * math.cos(t) + Vector((0, .034 * math.sin(t), 0)) for t in (TAU * k / 16 for k in range(16))], round_bar(.011, 6), side=side.cross(Vector((0, 1, 0))), closed=True)
+    R = .013
+    # Lashings over the shank, three turns each, and over the head beside it
+    for z in (-.02, .82):
+        a, b = girth(z)
+        for s in (-1, 1):
+            ring(eye((s * .52, 0, z)), Vector((0, 0, 1)))
+        for k in (-1, 0, 1):
+            line = [Vector((x, y, z + k * .027 * min(1, .35 + (.52 - abs(x))))) for x, y in over((0, shank_y(z)), a, b, 5, R, (.52, .088))]
+            m.sweep(rope, line, round_bar(R, 8), side=(0, 0, 1))
+        # The turns are gathered by a frapping hitch on each side
+        for s in (-1, 1):
+            low, high = Vector((s * .52, .088, z)), Vector((s * a, shank_y(z) + b * .8, z))
+            d = (high - low).normalized()
+            for k in range(5):
+                m.lathe(rope, low.lerp(high, .30) + d * .024 * k, d, [(.034 + .012 * math.cos(t), .012 * math.sin(t)) for t in (TAU * i / 6 for i in range(7))], 12)
+    for s in (-1, 1):
+        x = s * .30
+        a, b = head_size(x)
+        for e in (-1, 1):
+            ring(eye((x, 0, HEAD_Z + e * .56)), Vector((1, 0, 0)))
+        for k in (-1, 0, 1):
+            line = [Vector((x + k * .027 * min(1, .35 + (.56 - abs(q - HEAD_Z))), y, q)) for q, y in over((HEAD_Z, HEAD_Y), a, b, 2.7, R, (.56, .088))]
+            m.sweep(rope, line, round_bar(R, 8), side=(1, 0, 0))
     return m.build()
 
 

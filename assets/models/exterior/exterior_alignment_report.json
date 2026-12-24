@@ -22,8 +22,8 @@
     52.923,
     134.543
   ],
-  "total_triangles": 1282886,
-  "node_count": 209,
+  "total_triangles": 1340856,
+  "node_count": 214,
   "nodes": [
     "AnchorCables",
     "Anchors",
@@ -54,12 +54,17 @@
     "CargoHatch_00",
     "CargoHatch_01",
     "CargoHatch_02",
+    "CargoHatch_03",
+    "CargoHatch_04",
+    "CargoHatch_05",
+    "CargoHatch_06",
     "CargoWinch_00",
     "CargoWinch_01",
     "CargoWinch_02",
     "CargoWinch_03",
     "CargoWinch_04",
     "CargoWinch_05",
+    "CentreAnchor_00",
     "CowlVent_00",
     "CowlVent_01",
     "CowlVent_02",
@@ -243,7 +248,7 @@
       ]
     },
     "Anchors": {
-      "triangles": 1452,
+      "triangles": 968,
       "materials": [
         "anchor_iron"
       ]
@@ -448,6 +453,40 @@
         "teak"
       ]
     },
+    "CargoHatch_03": {
+      "triangles": 11212,
+      "materials": [
+        "fitting_white",
+        "hatch_tarpaulin",
+        "teak",
+        "rope"
+      ]
+    },
+    "CargoHatch_04": {
+      "triangles": 7708,
+      "materials": [
+        "fitting_white",
+        "hatch_tarpaulin",
+        "teak"
+      ]
+    },
+    "CargoHatch_05": {
+      "triangles": 12852,
+      "materials": [
+        "fitting_white",
+        "hatch_tarpaulin",
+        "teak",
+        "rope"
+      ]
+    },
+    "CargoHatch_06": {
+      "triangles": 7276,
+      "materials": [
+        "fitting_white",
+        "hatch_tarpaulin",
+        "teak"
+      ]
+    },
     "CargoWinch_00": {
       "triangles": 6292,
       "materials": [
@@ -488,6 +527,14 @@
       "materials": [
         "fitting_white",
         "deck_iron"
+      ]
+    },
+    "CentreAnchor_00": {
+      "triangles": 19822,
+      "materials": [
+        "anchor_iron",
+        "teak",
+        "rope"
       ]
     },
     "CowlVent_00": {
@@ -1904,14 +1951,13 @@
       ]
     },
     "DeckFittings": {
-      "triangles": 1816,
+      "triangles": 1400,
       "materials": [
         "teak",
         "deck_iron",
         "fitting_white",
         "brass",
-        "ensign_red",
-        "hatch_tarpaulin"
+        "ensign_red"
       ]
     },
     "Deckhouses": {
@@ -2165,5 +2211,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 33595508
+  "output_glb_bytes": 35975244
 }
