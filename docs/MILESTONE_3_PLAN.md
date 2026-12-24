@@ -135,7 +135,7 @@ The diagram groups features. The table's Needs column is exact.
 - Wave 2 is the big opportunity: **eleven independent features**, each with its own data, scene, script and test files. Any order works. The order shown clears the way for wave 3.
 - **Limit: five agents, no more than two of them heavy.** They share one Mac with 16 GB of memory. Drop to three if tests start to time out or memory runs short.
 - The wait for the user's decision about people does not hold up any story, activity or prop.
-- Within F20 to F22, do not split work further. Each needs one person's eye for composition.
+- F20 to F22 are split into one-place parts, as listed below. The user accepted F22 and this leaner way of working on 24 December 2026.
 
 ### Taking on open work by pull request
 

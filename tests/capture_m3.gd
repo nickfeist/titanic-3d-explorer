@@ -82,6 +82,7 @@ func _place(id: String, spec: Object, times: Array) -> void:
 			failed = true
 			push_error("Could not reach " + id)
 			return
+		await create_timer(2.0).timeout  # Let the change between day and night finish.
 		var space: Node3D = imgr.active_space if imgr.is_indoors else null
 		if spec.has_method("capture"):
 			main.get_node("UILayer").show()
