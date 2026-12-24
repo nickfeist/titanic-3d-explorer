@@ -18,7 +18,7 @@ void fragment() {
 		COLOR = vec4(plain, 1.0);
 	} else {
 		vec2 pixel = SCREEN_PIXEL_SIZE;
-		float radius = 11.0 * amount * shade / (1080.0 * pixel.y);
+		float radius = 11.0 * amount * smoothstep(0.35, 1.0, shade) / (1080.0 * pixel.y);
 		vec3 blurred = vec3(0.0);
 		float total = 0.0;
 		float turn = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715)))) * 6.2831;

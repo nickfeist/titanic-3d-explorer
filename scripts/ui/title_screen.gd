@@ -20,9 +20,9 @@ enum Step { HOME, BEGIN, WALKS, CREDITS }
 ## The camera goes from `from` to `to` while it looks at `at`. The type is on the left, so
 ## each keeps the ship to the right of it.
 const FRAMINGS := [
-	{"name": "bow", "from": Vector3(30, 3.4, -194), "to": Vector3(24, 4.6, -183), "at": Vector3(32, 19, -90), "at_to": Vector3(27, 20, -90), "fov": 46.0},
+	{"name": "bow", "from": Vector3(30, 3.4, -194), "to": Vector3(24, 4.6, -183), "at": Vector3(39, 19, -90), "at_to": Vector3(34, 20, -90), "fov": 46.0},
 	{"name": "boat_deck", "from": Vector3(17.4, 22.6, -68), "to": Vector3(17.6, 23.6, -56), "at": Vector3(14.0, 20.8, -18), "at_to": Vector3(13.6, 20.4, -6), "fov": 46.0},
-	{"name": "stern", "from": Vector3(74, 8, 190), "to": Vector3(62, 7, 196), "at": Vector3(-56, 20, 88), "at_to": Vector3(-56, 20, 94), "fov": 40.0},
+	{"name": "stern", "from": Vector3(74, 8, 190), "to": Vector3(62, 7, 196), "at": Vector3(-64, 20, 86), "at_to": Vector3(-64, 20, 92), "fov": 40.0},
 ]
 const HOLD := 17.0       ## Seconds of each framing, with the cross-fade that ends it.
 const CROSS := 2.4
@@ -160,7 +160,7 @@ func _build_page() -> void:
 	for list: WalkList in [_walks, _begin_walks]:
 		list.chosen.connect(func(id: String) -> void: entered.emit(id))
 
-	column.add_child(_space(16))
+	column.add_child(_space(24))
 	column.add_child(_hint)
 
 
@@ -197,7 +197,7 @@ func _fit() -> void:
 
 func _widen(to: float) -> void:
 	_shade = to
-	_page.set_clear(to, 720.0)
+	_page.set_clear(to, 600.0)
 
 var _shade := 0.0
 var _widening: Tween
@@ -394,7 +394,8 @@ func _place_camera(camera: Camera3D, index: int, share: float) -> void:
 	camera.look_at_from_position((view["from"] as Vector3).lerp(view["to"], share), (view["at"] as Vector3).lerp(view["at_to"], share))
 
 
-## The present picture goes on in a view of its own, over the new one, and fades out.
+## The present picture goes on in a view of its own, over the new one, and fades out. On the
+## way into the ship it is drawn once and stands still, so that the first steps cost no more.
 func _start_dissolve(seconds: float) -> void:
 	_end_dissolve()
 	var screen := get_viewport()
@@ -405,7 +406,7 @@ func _start_dissolve(seconds: float) -> void:
 	_dissolve_view.scaling_3d_scale = screen.scaling_3d_scale
 	_dissolve_view.positional_shadow_atlas_size = screen.positional_shadow_atlas_size
 	_dissolve_view.mesh_lod_threshold = screen.mesh_lod_threshold
-	_dissolve_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_dissolve_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_open else SubViewport.UPDATE_ONCE
 	_dissolve_camera = Camera3D.new()
 	_dissolve_camera.far = _camera.far
 	_dissolve_camera.near = _camera.near

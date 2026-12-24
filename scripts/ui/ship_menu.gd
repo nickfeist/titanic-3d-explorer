@@ -14,7 +14,7 @@ signal title_requested()
 signal quit_requested()
 
 const LEFT_WIDTH := 700.0
-const RIGHT_WIDTH := 860.0
+const RIGHT_WIDTH := 930.0
 
 var _page := KitPage.new()
 var _menu := KitMenu.new()
@@ -37,7 +37,6 @@ func _ready() -> void:
 		if not step_back():
 			close())
 	_page.chosen.connect(_explain)
-	_page.set_window(Vector2(0.76, 0.10), Vector2(0.48, 0.46))
 	var columns := HBoxContainer.new()
 	_page.content.add_child(columns)
 	columns.add_child(_build_menu())
@@ -45,6 +44,8 @@ func _ready() -> void:
 	between.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(between)
 	columns.add_child(_build_place())
+	GameState.settings_changed.connect(_fit)
+	_fit()
 
 
 func _build_menu() -> Control:
@@ -165,10 +166,20 @@ func _show_walks() -> void:
 
 
 func _show_step(walks: bool) -> void:
-	_hint.custom_minimum_size.y = (3 if walks else 1) * (KitType.height(KitType.READING) + 6.0)
 	_menu.visible = not walks
 	_walks.visible = walks
+	_fit()
 	KitMotion.arrive(_walks if walks else _menu)
+
+
+## Keeps the lines under the menu inside its column, and room for all of them, so that the
+## menu never moves when they change.
+func _fit() -> void:
+	# A long name in large text climbs into the window of light, so the window makes room.
+	var large := Kit.text_scale() > 1.0
+	_page.set_window(Vector2(0.76, 0.05 if large else 0.12), Vector2(0.50, 0.36 if large else 0.50))
+	var lines := 1 if not _walks.visible else 4 if large else 3
+	_hint.custom_minimum_size = Vector2(minf(KitType.measure(), LEFT_WIDTH), lines * (KitType.height(KitType.READING) + 6.0))
 
 
 func _go(to: Signal) -> void:
