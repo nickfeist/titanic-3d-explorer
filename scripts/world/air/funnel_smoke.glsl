@@ -134,6 +134,11 @@ void main() {
 	float end = min(hi.x, min(hi.y, hi.z));
 	if (dir.y < 0.0)
 		end = min(end, -p.eye.y / dir.y); // the sea
+	// Smoke this near is thinned. An eye as high as the trail looks along it, so more is cleared.
+	vec2 clear = mix(vec2(6.0, 130.0), vec2(60.0, 380.0), smoothstep(32.0, 55.0, p.eye.y));
+	// So far aft, all smoke within the first distance is cleared away.
+	if (p.eye.z > 210.0)
+		t = max(t, clear.x);
 	vec4 total = vec4(0.0);
 	if (t < end) {
 		float dither = (float((cell.x & 1) * 2 + ((cell.x + cell.y) & 1)) + 0.5) / 4.0;
@@ -168,7 +173,7 @@ void main() {
 			dens *= smoothstep(-0.5, 0.4, at.y - p.rims[0].y + 0.3 + 1e3 * step(12.0, o.s));
 			if (dens > 0.003) {
 				// The trail thins around an eye that is in it, or it would only be a fog.
-				float sigma = 0.95 * o.strength * dens * mix(1.0, smoothstep(6.0, 130.0, t), smoothstep(60.0, 130.0, o.s));
+				float sigma = 0.95 * o.strength * dens * mix(1.0, smoothstep(clear.x, clear.y, t), smoothstep(60.0, 130.0, o.s));
 				float gone = 1.0 - exp(-sigma * len);
 				// Way out to the light: what is left of the round trail, and the next billow.
 				vec2 l = p.to_sun.xy;
