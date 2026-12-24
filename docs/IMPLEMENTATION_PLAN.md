@@ -321,7 +321,7 @@ Built and merged. The [plan](MILESTONE_3_PLAN.md) and [handoff notes](milestone-
 - **What the suite checks:** all 28 stories in three fixed orders, with saving and reopening. All seven activities with people present, tried by key, skipped, replayed and interrupted. Both routes by keyboard with the sound off. Every life scene clear of walks, doors, arrival points and markers. 20 visits to every room with settled node and memory counts.
 - **Measured:** frame times are recorded in the [Milestone 3 benchmark](M3_BENCHMARK.md). The photographs take 15.6 MB and the everyday props 7.48 MB.
 - **Left out:** the Crow's Nest and the third-class cabin have no people. There is no Marconi Room photograph, because none found has clear rights.
-- **Not verified:** nobody has listened to the new sounds or tried the pointer by hand with a mouse. 12 photograph pages refuse automated checks. No macOS build from the real Godot 4.8 export templates has been tested.
+- **Not verified:** nobody has listened to the new sounds or tried the pointer by hand with a mouse. 12 photograph pages refuse automated checks. A release build from the real templates opens, holds everything and meets the limit; nobody has played it through by hand.
 - **Open for the user:** people wear the same clothes by day and in the evening. The stern ensign is plain red, but the [evidence](milestone-3/handoffs/F23b.md#the-stern-ensign) points to a Blue Ensign. Dates appear in two styles.
 - **Sign-off:** awaiting the user's review.
 

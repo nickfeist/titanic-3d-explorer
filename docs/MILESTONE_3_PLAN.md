@@ -45,7 +45,7 @@ Milestone 3 brings people and everyday life aboard, completes the 28 stories and
 
 The orchestrator does this once and corrects this plan if anything has changed.
 
-- [x] The user accepted 2C's pictures and sound on 24 December 2026. A macOS build from the real Godot 4.8 export templates is still untested, and no templates are installed.
+- [x] The user accepted 2C's pictures and sound on 24 December 2026. A macOS build from the real Godot 4.8 export templates was tested on the same day, with Milestone 3.
 - [x] Create `milestone-3` from `main` at `21013dd`, which includes the fixes made after F15.
 - [x] Record the number of checks passed by `sh tests/run_parallel.sh`. **The baseline is 795 passed, 0 failed**, the same as F15 reported.
 - [x] Read F15's [handoff note](milestone-2c/handoffs/F15.md) and [estimates](milestone-2c/ESTIMATES.md). Its frame times show how much room is left for people.
@@ -99,7 +99,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F21](#f21-life-in-first-class-and-the-marconi-room) | Life in first class and the Marconi Room | F06, F09, F14, F17, F18, F19 | M | Heavy | Merged |
 | [F22](#f22-life-in-second-class-third-class-and-the-boiler-room) | Life in second class, third class and the Boiler Room | F08, F10, F14, F17, F18, F19 | L | Heavy | Merged |
 | [F24](#f24-photograph-archive-and-gallery) | Photograph archive and gallery | Entry check | L | Light | Merged |
-| [F23](#f23-integration-and-sign-off) | Integration and sign-off | All others | L | Heavy | Not started |
+| [F23](#f23-integration-and-sign-off) | Integration and sign-off | All others | L | Heavy | Merged, awaiting the user |
 
 ```mermaid
 flowchart LR
@@ -155,8 +155,8 @@ Any agent or person may take a part marked *Open* below. *Level* is the model le
 | F22c | Life in second class: library and stateroom | 2 | Merged |
 | F23a | Whole-milestone tests: stories in random orders, activities with people about, keyboard-only routes, 20 visits to each room, people fading out in the full-ship orbit. Known: `Parameter "scenario" is null` seen once; a route's highlight is missed if its room loads after the route starts; Crow's Nest mast and anchor head colliders; the Boiler Room is blue for under a second on arrival by day | 3: hunts unknown faults in shared code | Merged |
 | F23b | Content review: every source link opens and supports its text. Settle from sources which ensign *Titanic* flew (Blue or Red), its design, and whether it was struck at night: the model's is plain red | 3: facts shown to visitors; page checks can be 1 | Merged |
-| F23c | Packaged build: photographs show, every benchmark set, HUD and map looked at again | 2 | After F23a |
-| F23d | Documents: IMPLEMENTATION_PLAN, INTERIOR_AND_DATA_CONTRACT (with `walkways.json` and life scenes), AGENTS, README, the skills, ATTRIBUTION, benchmark page | 2 | Last |
+| F23c | Packaged build: photographs show, every benchmark set, HUD and map looked at again | 2 | Merged |
+| F23d | Documents: IMPLEMENTATION_PLAN, INTERIOR_AND_DATA_CONTRACT (with `walkways.json` and life scenes), AGENTS, README, the skills, ATTRIBUTION, benchmark page | 2 | Merged |
 
 1. **Claim it.** Branch from the latest `milestone-3` as `m3-<part>-<name>`, for example `m3-f21b-cafe-life`. Open a **draft** pull request at once, into `milestone-3` and never `main`, titled `M3-F21b: Life in the Café Parisien`. The earliest open draft holds the part. A draft with no commit for two days is open again.
 2. **Build it** by the brief. Change only your part's files. Do not edit this plan: the orchestrator updates the table.
@@ -897,16 +897,18 @@ For wave 2, merge as features finish. Do not wait for the whole wave.
 
 These follow the *Pass when* line in [the main plan](IMPLEMENTATION_PLAN.md#milestone-3--bring-life-aboard-and-complete-the-historical-stories).
 
-- [ ] All 28 stories can be reached on foot with people present.
-- [ ] All seven activities can be tried, skipped and replayed.
-- [ ] The Log reaches 28 unique discoveries in any order.
-- [ ] Both routes work with the keyboard and captions, with sound muted.
-- [ ] Log filters, class comparison and map guidance work.
-- [ ] People leave paths, doors and activities clear.
-- [ ] Every suitable photograph found is in the gallery, with its ship, date, photographer and rights.
-- [ ] Every story has checked sources, an evidence label and image credits.
-- [ ] Every place meets the performance limit, and a packaged macOS build runs.
-- [ ] The user accepts the look and the sound.
+- [x] All 28 stories can be reached on foot with people present. *The suite walks every place's story routes with its people in place.*
+- [x] All seven activities can be tried, skipped and replayed. *`activities_by_day` and `activities_by_night`.*
+- [x] The Log reaches 28 unique discoveries in any order. *`random_order_a`, `_b` and `_c`, with a save and reload in each.*
+- [x] Both routes work with the keyboard and captions, with sound muted. *`routes_by_keyboard`.*
+- [x] Log filters, class comparison and map guidance work. *`log_and_classes` and `guidance`; the map and route display were looked at again.*
+- [x] People leave paths, doors and activities clear. *`check_people()` in every `life_` set. The Crow's Nest is left empty.*
+- [x] Every suitable photograph found is in the gallery, with its ship, date, photographer and rights. *26 photographs; all load in the release build. Doubtful ones are left out.*
+- [x] Every story has checked sources, an evidence label and image credits. *[F23b](milestone-3/handoffs/F23b.md). It says what was not checked again, and lists 12 pages for a person to open.*
+- [x] Every place meets the performance limit, and a packaged macOS build runs. *[Benchmark](M3_BENCHMARK.md): slowest 12.5 ms. The real release build opens and closes.*
+- [ ] The user accepts the look and the sound. *Waiting for the user.*
+
+The boxes in each feature above were working lists. This list, the handoff notes and the suite are the record.
 
 ### Main risks
 
