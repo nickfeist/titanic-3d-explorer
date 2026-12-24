@@ -169,7 +169,7 @@ func _build_story() -> Control:
 	_meaning.visible = false
 	_meaning.column.add_child(_meaning_back)
 	_meaning_back.pressed.connect(_leave_meaning)
-	_meaning.column.add_theme_constant_override("separation", 8)
+	_meaning.column.add_theme_constant_override("separation", 5)
 
 	column.add_child(FolioSheet.gap(6))
 	_actions.add_theme_constant_override("h_separation", 32)
@@ -273,7 +273,7 @@ func _show_meaning() -> void:
 			_meaning.column.remove_child(old)
 			old.queue_free()
 	_meaning.column.add_child(FolioText.new("How sure is this story?", KitType.HEADING))
-	_meaning.column.add_child(FolioSheet.gap(8))
+	_meaning.column.add_child(FolioSheet.gap(2))
 	for kind: String in FolioEvidence.MEANINGS:
 		var here := kind == _evidence.kind
 		var row := HBoxContainer.new()
@@ -289,7 +289,7 @@ func _show_meaning() -> void:
 		row.add_child(words)
 		words.add_child(FolioText.new(kind.capitalize() + (", as this story is" if here else ""), KitType.ITEM, "text" if here else "quiet"))
 		words.add_child(FolioText.new(FolioEvidence.MEANINGS[kind], KitType.READING, "text" if here else "quiet"))
-		words.add_child(FolioSheet.gap(10))
+		words.add_child(FolioSheet.gap(4))
 	_meaning.column.move_child(_meaning_back, -1)
 	_story.visible = false
 	_meaning.visible = true
