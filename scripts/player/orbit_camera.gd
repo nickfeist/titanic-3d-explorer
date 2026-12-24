@@ -52,30 +52,23 @@ func handle_input(event: InputEvent) -> bool:
 		var mm := event as InputEventMouseMotion
 		orbit_by(-mm.relative.x * 0.25, mm.relative.y * 0.22)
 		return true
-	elif event is InputEventKey and event.pressed:
-		var kc := (event as InputEventKey).keycode
-		if kc == KEY_EQUAL or kc == KEY_KP_ADD:
-			zoom_by(-16.0)
-			return true
-		elif kc == KEY_MINUS or kc == KEY_KP_SUBTRACT:
-			zoom_by(16.0)
-			return true
+	elif event.is_action_pressed("chart_in", true):
+		zoom_by(-16.0)
+		return true
+	elif event.is_action_pressed("chart_out", true):
+		zoom_by(16.0)
+		return true
 	return false
 
 
 func _process(delta: float) -> void:
 	if not is_active:
 		return
-	var rot_x := 0.0
-	var rot_y := 0.0
-	if Input.is_key_pressed(KEY_LEFT) or Input.is_key_pressed(KEY_A):
-		rot_x += 58.0 * delta
-	if Input.is_key_pressed(KEY_RIGHT) or Input.is_key_pressed(KEY_D):
-		rot_x -= 58.0 * delta
-	if Input.is_key_pressed(KEY_UP) or Input.is_key_pressed(KEY_W):
-		rot_y += 42.0 * delta
-	if Input.is_key_pressed(KEY_DOWN) or Input.is_key_pressed(KEY_S):
-		rot_y -= 42.0 * delta
+	# The arrows, the walking keys and both sticks turn the ship.
+	var turn := (Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		+ Input.get_vector("move_left", "move_right", "move_forward", "move_back")).limit_length()
+	var rot_x := -turn.x * 58.0 * delta
+	var rot_y := -turn.y * 42.0 * delta
 	if absf(rot_x) > 0.001 or absf(rot_y) > 0.001:
 		orbit_by(rot_x, rot_y)
 

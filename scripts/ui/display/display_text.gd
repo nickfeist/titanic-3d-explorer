@@ -17,6 +17,12 @@ func _init(words: String = "", type_style: int = KitType.READING, color_role: St
 	autowrap_mode = TextServer.AUTOWRAP_OFF
 
 
+## The colours depend on where it hangs.
+func _enter_tree() -> void:
+	if is_node_ready():
+		_restyle()
+
+
 func write(words: String) -> void:
 	if words != text:
 		text = words
@@ -31,8 +37,9 @@ func _restyle() -> void:
 	look.font_size = KitType.size(style)
 	look.font_color = Kit.color(self, role)
 	look.line_spacing = get_theme_constant("line_spacing")
-	look.stacked_shadow_count = RINGS.size()
-	for i in RINGS.size():
+	# Dark ink on a slip of paper needs no halo.
+	look.stacked_shadow_count = 0 if Kit.color(self, "text") == Kit.ON_PAPER["text"] else RINGS.size()
+	for i in look.stacked_shadow_count:
 		look.set("stacked_shadow_%d/offset" % i, Vector2.ZERO)
 		look.set("stacked_shadow_%d/outline_size" % i, RINGS[i][0])
 		look.set("stacked_shadow_%d/color" % i, Color(HALO, RINGS[i][1]))

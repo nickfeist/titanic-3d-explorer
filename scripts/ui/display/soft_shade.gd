@@ -18,7 +18,7 @@ var reach: Vector2
 var _drawn := Rect2()
 
 
-func _init(kind: int = CLOUD, fade: Vector2 = Vector2(330, 170), dense: float = -1.0) -> void:
+func _init(kind: int = CLOUD, fade: Vector2 = Vector2(150, 72), dense: float = -1.0) -> void:
 	form = kind
 	reach = fade
 	show_behind_parent = true

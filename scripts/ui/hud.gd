@@ -7,10 +7,8 @@ extends Control
 
 signal post_discovery_open_log()
 
-## Switches the pointer, or answers the offer when a route is complete.
-const GUIDE_KEY := KEY_G
-## Held, or pressed once: where the visitor is, what they have found, and the keys.
-const RECALL_KEY := KEY_H
+## "pointer" switches the pointer, or answers the offer when a route is complete.
+## "where_am_i", held or pressed once: the place, what has been found, and the keys.
 const RECALL_HOLD := 9.0
 const TAP := 0.35
 ## How long a new direction, or the offer of another walk, stays in words.
@@ -209,11 +207,11 @@ func _refresh_route() -> void:
 		var next := Guide.next_route()
 		_route_head.write("%s: complete" % route["title"])
 		_route_label.write("" if next.is_empty() else "Next walk: %s. %s" % [next["title"], next["description"]])
-		_set_route_keys([[[GUIDE_KEY], "Finish"]] if next.is_empty() else [[[GUIDE_KEY], "Start it"], [["toggle_map"], "Other choices"]])
+		_set_route_keys([[["pointer"], "Finish"]] if next.is_empty() else [[["pointer"], "Start it"], [["toggle_map"], "Other choices"]])
 	else:
 		_route_head.write("%s, %d of %d" % [route["title"], GameState.active_route_stop + 1, route["stops"].size()] if guide.chosen_kind == "" else "To %s" % guide.goal_name())
 		_route_label.write(guide.current_step())
-		_set_route_keys([] if _pointer_on() else [[[GUIDE_KEY], "Show the pointer"]])
+		_set_route_keys([] if _pointer_on() else [[["pointer"], "Show the pointer"]])
 	_route_label.visible = _route_label.text != ""
 	if directions() != before:
 		_route_left = OFFER_HOLD if goal.is_empty() else STEP_HOLD
@@ -262,12 +260,11 @@ func is_recalling() -> bool:
 	return _recall_left > 0.0 or _recall_down >= 0.0
 
 
-func _unhandled_key_input(event: InputEvent) -> void:
-	var key := event as InputEventKey
-	if RECALL_KEY in [key.physical_keycode, key.keycode] and not key.echo:
-		_on_recall_key(key.pressed)
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action("where_am_i") and not event.is_echo():
+		_on_recall_key(event.is_pressed())
 		return
-	if not key.pressed or key.echo or GUIDE_KEY not in [key.physical_keycode, key.keycode] or not is_walking() or owner == null or not has_directions():
+	if not event.is_action_pressed("pointer") or not is_walking() or owner == null or not has_directions():
 		return
 	get_viewport().set_input_as_handled()
 	if not guide.goal().is_empty():

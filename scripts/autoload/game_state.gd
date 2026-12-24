@@ -65,6 +65,9 @@ func _default_settings() -> Dictionary:
 		"sfx_volume": 0.85,
 		"ui_volume": 0.70,
 		"graphics_quality": 2,   # GraphicsQuality.HIGH, the level it is designed for
+		"resolution": 0.0,       # GraphicsQuality.RESOLUTION; 0 is the level's own
+		"full_screen": null,     # Not chosen yet
+		"keys": {},              # KeyBindings: only the changed ones
 	}
 
 

@@ -19,12 +19,6 @@ const ROOMS := {
 }
 const SHEET_WIDTH := 480.0
 const NEAR := 2.6  ## How close the chart comes to a place it was opened for.
-## Keys of the chart itself: [action, keys, controller button]. The first key is the one shown.
-const KEYS := [
-	["chart_out", [KEY_Q, KEY_MINUS, KEY_KP_SUBTRACT], JOY_BUTTON_LEFT_SHOULDER], ["chart_in", [KEY_E, KEY_EQUAL, KEY_KP_ADD], JOY_BUTTON_RIGHT_SHOULDER],
-	["chart_up", [KEY_W], -1], ["chart_left", [KEY_A], -1], ["chart_down", [KEY_S], -1], ["chart_right", [KEY_D], -1],
-]
-
 var _page := KitPage.new(KitPage.Kind.PAPER)
 var _drawing := ChartDrawing.new()
 var _sheet := ChartSheet.new()
@@ -35,22 +29,6 @@ var _divider := Control.new()
 var _heading_deg := 0.0
 var _beneath := false  ## The ship's menu waits under the chart.
 var _leaving := false  ## The visitor has chosen where to go, so nothing beneath comes back.
-
-
-func _init() -> void:
-	for key: Array in KEYS:
-		if InputMap.has_action(key[0]):
-			continue
-		InputMap.add_action(key[0], 0.3)
-		for code: Key in key[1]:
-			var press := InputEventKey.new()
-			press.physical_keycode = code
-			InputMap.action_add_event(key[0], press)
-		if key[2] >= 0:
-			var button := InputEventJoypadButton.new()
-			button.button_index = key[2]
-			button.device = -1
-			InputMap.action_add_event(key[0], button)
 
 
 func _ready() -> void:

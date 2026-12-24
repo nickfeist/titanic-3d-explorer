@@ -19,6 +19,8 @@ func _init(wanted: Array = [], words: String = "", style: int = KitType.READING,
 
 ## The keys have the same halo as the words.
 func _draw() -> void:
+	if Kit.color(self, "text") == Kit.ON_PAPER["text"]:
+		return
 	for key in get_children():
 		if key is KitKey and key.visible:
 			var halo := StyleBoxFlat.new()

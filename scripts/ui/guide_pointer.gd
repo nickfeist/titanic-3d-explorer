@@ -31,9 +31,8 @@ class Arrow extends Control:
 	func _draw() -> void:
 		var middle := size * 0.5
 		var ring := minf(size.x, size.y) * 0.5 - 2.0
-		var brass: Color = Kit.ON_PICTURE["brass"]
-		var dark := Color(0.02, 0.04, 0.08, 0.8)
-		draw_arc(middle, ring, 0.0, TAU, 64, dark, 3.5, true)
+		var brass: Color = Kit.ON_PAPER["brass"]
+		var dark: Color = Kit.ON_PAPER["text"]
 		draw_arc(middle, ring, 0.0, TAU, 64, brass, 1.5, true)
 		for i in 24:
 			var way := Vector2.UP.rotated(i * TAU / 24.0)
@@ -41,17 +40,18 @@ class Arrow extends Control:
 		var points: Array[Vector2] = []
 		for p in SHAPE:
 			points.append(middle + p.rotated(angle) * ring)
-		draw_polyline(PackedVector2Array(points + [points[0], points[1]]), dark, 5.0, true)
+		draw_polyline(PackedVector2Array(points + [points[0], points[1]]), dark, 3.0, true)
 		for i in FACES.size():
-			draw_colored_polygon(PackedVector2Array(FACES[i].map(func(at: int) -> Vector2: return points[at])), [Color("d9b871"), Color("fff6e6")][i])
-		draw_polyline(PackedVector2Array(points + [points[0]]), Color("fff6e6"), 1.0, true)
+			draw_colored_polygon(PackedVector2Array(FACES[i].map(func(at: int) -> Vector2: return points[at])), [dark, brass][i])
+		draw_polyline(PackedVector2Array(points + [points[0]]), dark, 1.0, true)
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	add_theme_constant_override("separation", 20)
-	add_child(SoftShade.new())
+	set_meta(&"paper", true)
+	add_child(PaperSlip.new(Vector2(26, 12)))
 	_arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_arrow)
 	var words := VBoxContainer.new()
