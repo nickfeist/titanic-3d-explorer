@@ -169,7 +169,7 @@ func _step(time: float, delta: float, gain: Vector3) -> void:
 	_run(list, "fft", _sets["fft"], PackedInt32Array([0, 0, 0, 0]).to_byte_array(), Vector3i(N, LAYERS * 2, 1))
 	_run(list, "fft", _sets["fft"], PackedInt32Array([1, 0, 0, 0]).to_byte_array(), Vector3i(N, LAYERS * 2, 1))
 	# Foam: the Jacobian under which each cascade breaks, seconds, how fast it fades, and gain.
-	push = PackedFloat32Array([0.0, 0.66, 0.62, -9.0, delta, 0.42, 5.0, 0.0]).to_byte_array()
+	push = PackedFloat32Array([0.0, 0.81, 0.72, -9.0, delta, 0.38, 3.0, 0.0]).to_byte_array()
 	_run(list, "assemble", _sets["assemble"], push, Vector3i(N / 8, N / 8, LAYERS))
 	for mip in range(1, MIPS):
 		var size := N >> mip

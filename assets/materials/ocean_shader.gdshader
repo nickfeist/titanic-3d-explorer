@@ -89,21 +89,25 @@ void fragment() {
 	facing = max(dot(n, to_eye), 0.0);
 
 	// Whitecaps: young foam is dense, old foam is lace.
-	vec2 lace = texture(sea, p / 11.0).ba;
-	vec2 grain = texture(sea, p.yx / 2.9).ba;
-	float cap = clamp(b.w * smoothstep(-0.1, 0.45, crest + smoothstep(150.0, 500.0, dist) * 0.3) + c.w * 0.5, 0.0, 1.0);
-	float pattern = lace.x * 0.45 + lace.y * 0.2 + grain.x * 0.35;
-	float foam = mix(smoothstep(1.0 - cap, 1.35 - cap, pattern + 0.12), cap * 0.55, smoothstep(120.0, 700.0, dist));
+	vec2 down = vec2(dot(p, vec2(-0.53, 0.848)), dot(p, vec2(0.848, 0.53)));
+	float lace = texture(sea, down * vec2(0.055, 0.11)).b * 0.40 + texture(sea, down.yx * vec2(0.23, 0.17)).a * 0.35
+		+ texture(sea, down * vec2(0.71, 0.83)).a * 0.25;
+	lace = 0.5 + (lace - 0.5) * 2.6;
+	// Only some waves break, picked by a field that does not repeat with the waves.
+	float some = textureLod(sea, p / 211.0, 1.0).b * 0.6 + textureLod(sea, p.yx / 83.0, 1.0).a * 0.4;
+	some = smoothstep(0.52, 0.66, some + 0.05 * clamp(crest, -0.8, 1.0));
+	float cap = clamp((b.w + c.w * 0.4) * some, 0.0, 1.0);
+	float foam = mix(smoothstep(1.0 - cap, 1.75 - cap, lace) * 0.9, cap * 0.35, smoothstep(120.0, 700.0, dist));
 	if (wake_enabled && abs(rest.x) < 260.0) {
 		float wash = ship_foam(sea, at, slope * 1.2, ocean_drift) * mix(1.0, 0.34, night_mix);
 		foam = max(foam, wash);
 	}
 
-	vec3 deep = mix(vec3(0.006, 0.030, 0.043), vec3(0.0012, 0.005, 0.010), night_mix);
-	vec3 milky = mix(vec3(0.030, 0.150, 0.155), vec3(0.004, 0.014, 0.02), night_mix);
+	vec3 deep = mix(vec3(0.004, 0.021, 0.034), vec3(0.0012, 0.005, 0.010), night_mix);
+	vec3 milky = mix(vec3(0.022, 0.105, 0.120), vec3(0.004, 0.014, 0.02), night_mix);
 	// Bubbles under the foam lighten the water around it.
-	vec3 body = mix(deep, milky, clamp(sqrt(foam) * 0.6 + max(crest, 0.0) * 0.10, 0.0, 1.0));
-	scatter = vec3(0.012, 0.085, 0.072) * max(0.0, crest + 0.35) * (1.0 - foam);
+	vec3 body = mix(deep, milky, clamp(sqrt(foam) * 0.6 + max(crest, 0.0) * 0.05, 0.0, 1.0));
+	scatter = vec3(0.010, 0.062, 0.060) * max(0.0, crest + 0.25) * (1.0 - foam);
 	lit_foam = foam;
 
 	// Screen-space reflections lose the windows as they leave the frame.
@@ -150,6 +154,6 @@ void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		// Sun through a thin crest, seen from its shaded side.
 		float through = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 3.0) * pow(0.5 - 0.5 * dot(LIGHT, NORMAL), 2.0) * 3.0;
-		SPECULAR_LIGHT += arriving * scatter * (through + 0.10) / PI;
+		SPECULAR_LIGHT += arriving * scatter * (through + 0.02) / PI;
 	}
 }

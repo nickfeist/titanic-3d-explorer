@@ -23,7 +23,7 @@ const SWELL_STRENGTH := 4.7
 const CHOP := 1.12        ## How far water is drawn towards the crests.
 const PERIOD := 1024.0    ## Every wave turns a whole number of times in this many seconds.
 const AFT_SPEED := 4.6
-const KEPT_WIND := 300
+const KEPT_WIND := 700
 const KEPT_SWELL := 40
 const MASK := 0xffffffff
 
@@ -45,7 +45,7 @@ static func shared() -> OceanWaves:
 
 ## How strong the waves are, the finest ones, and the swell: x, y and z. 0 by day, 1 at night.
 static func gains(night: float) -> Vector3:
-	return Vector3(lerpf(1.0, 0.035, night), lerpf(1.0, 0.05, night), lerpf(0.8, 0.55, night))
+	return Vector3(lerpf(1.0, 0.035, night), lerpf(1.4, 0.05, night), lerpf(0.8, 0.55, night))
 
 
 func _init() -> void:

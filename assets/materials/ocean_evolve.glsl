@@ -29,6 +29,9 @@ void main() {
 	float phase = mod(w * time, TAU);
 	vec2 turn = vec2(cos(phase), -sin(phase));
 	vec2 h = mul(ha, turn) + mul(vec2(hb.x, -hb.y), vec2(turn.x, -turn.y));
+	// Textures are read at the middle of a texel, the transform gives its corner.
+	float half_texel = (k.x + k.y) * 0.5 * lengths[c] / float(N);
+	h = mul(h, vec2(cos(half_texel), sin(half_texel)));
 	vec2 ih = times_i(h);
 	vec2 dir = k / len * chop;
 	vec2 dx = ih * dir.x, dz = ih * dir.y, dxz = -h * k.x * dir.y;
