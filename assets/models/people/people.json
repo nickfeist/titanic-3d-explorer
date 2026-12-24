@@ -69,6 +69,43 @@
 			"Tool": 180
 		}
 	},
+	"second_class_man": {
+		"bones": 54,
+		"clips": {
+			"lean_rail": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"sit": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"sit_read": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.0667,
+				"speed": 1.1
+			}
+		},
+		"height": 1.806,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 21622,
+			"LOD1": 5982,
+			"LOD2": 1540,
+			"Tool": 180
+		}
+	},
 	"woman": {
 		"bones": 78,
 		"clips": {
