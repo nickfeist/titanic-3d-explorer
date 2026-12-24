@@ -245,14 +245,6 @@ def marconi():
         box(ivory,(2.645,19.32,-52+k*1.93),(.081,2.87,.088))
     box(wood,(2.647,20.7,-52),(.11,.083,4.04))
     box(ivory,(2.714,20.185,-52),(.29,.053,1.43))
-    for y,z in ((19.38,-64.6),(19.22,-56.4)):
-        pts = [(6.69,y+(.43+.034*sin(4*a)**2)*cos(a),z+(.43+.034*sin(4*a)**2)*sin(a))
-               for a in np.linspace(0,tau,97)]
-        for p,q in zip(pts,pts[1:]):
-            tube(rope,p,q,.014)
-        for i in range(4):
-            a = i*tau/4
-            box(brass,(6.68,y+.423*cos(a),z+.423*sin(a)),(.04,.052,.052))
 
 
 def lifeboat(s, x, y, z, hook_x):

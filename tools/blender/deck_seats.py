@@ -235,7 +235,7 @@ def life_ring(canvas, red, rope, iron, rail_drop=None):
         steps += [(90 * q + a, .0025) for a in (-half + 1.1, 0, half - 1.1)]
         steps += [(90 * q + half, .0035), (90 * q + half + .7, 0)]
         steps += [(90 * q + half + .7 + (90 - 2 * half - 1.4) * i / 10, 0) for i in range(1, 10)]
-    n = 14
+    n = 16
 
     def section(extra):
         out = []
@@ -280,8 +280,8 @@ def life_ring(canvas, red, rope, iron, rail_drop=None):
         away = Vector((0, math.cos(math.pi / 2 * q), math.sin(math.pi / 2 * q)))
         along = Vector((0, -away.z, away.y))
         for d in (-.009, .009):
-            turn = [Vector((OFF, 0, 0)) + along * d + (away * math.cos(math.tau * i / 12) + Vector((1, 0, 0)) * math.sin(math.tau * i / 12)) * .0750
-                    + away * RING for i in range(12)]
+            turn = [Vector((OFF, 0, 0)) + along * d + (away * math.cos(math.tau * i / 16) + Vector((1, 0, 0)) * math.sin(math.tau * i / 16)) * .0745
+                    + away * RING for i in range(16)]
             m.sweep(rope, turn, [(.0065, 0), (0, .0055), (-.0065, 0), (0, -.0055)], side=along, closed=True)
     for z in (-.20, .20):
         low = -(RING ** 2 - z * z) ** .5 - .083
@@ -369,14 +369,14 @@ def steamer_chair(name, wood, brass, cane, cushion, rug=None, paper=None, hat=No
     back = curve([(-.862, .985), (-.735, .720), (-.625, .520), (-.520, .372), (-.335, .185), (-.160, .012)], [2, 2, 1, 1, 1])
     rest = curve([(.196, .372), (.42, .352), (.66, .322), (.866, .290)], [1, 1, 1])
     # Bent wood: a level arm that rolls over in front and runs down to the seat.
-    arm = [Vector(p + (0,)) for p in ((-.715, .634), (-.36, .639), (-.055, .638), (-.018, .629), (.008, .606), (.020, .570), (.024, .50), (.024, .385))]
+    arm = [Vector(p + (0,)) for p in ((-.715, .634), (-.36, .639), (-.070, .638), (-.043, .635), (-.019, .627), (.001, .613), (.014, .592), (.021, .566), (.024, .53), (.024, .385))]
     for s in (-1, 1):
         at = lambda line, z: [Vector((p[0], p[1], s * z)) for p in line]
         m.sweep(wood, at(back, inner), flat(.024, .036, .006))
         m.sweep(wood, at([(-.545, .375), (.178, .375)], rail), oval(.024, .036))
         m.sweep(wood, at([(.120, .356), (-.480, .012)], rail), oval(.022, .034))
         m.sweep(wood, at(rest, rail), oval(.024, .032))
-        m.sweep(wood, at(arm, rail + .001), lambda i: flat(.048 if i < 5 else .034, .021, .006))
+        m.sweep(wood, at(arm, rail + .001), lambda i: flat(.048 if i < 5 else .044 - .002 * min(i - 5, 5), .021, .006))
         m.sweep(wood, at([(.690, .302), (.755, .008)], inner), oval(.022, .030))
         # Brass: pivots where the frames cross, and the plates of the leg rest's hinge.
         for x, y in ((-.236, .143), (-.52, .375), (.70, .306), (.024, .40), (-.690, .636)):
