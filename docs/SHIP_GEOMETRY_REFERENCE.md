@@ -75,11 +75,11 @@ The stair direction and step counts come from later published accounts, not a pr
 - **Second-class entrance house:** `X ∈ [-2.9, +2.9]`, `Z ∈ [63, 71]`, at the 1911 plan position, about 5.8 m wide. Built in `build_ship_detail.py`. Two cowl vents stand beside it near `X = ±4.0`, `Z = 68.5..70.5`. They have no colliders, because blocking them would also close the walkway at `X = ±3.35`.
 - **Gymnasium House (starboard):** `X ∈ [2.38, 10.62]`, `Z ∈ [-40.15, -30.41]`
 - **Funnel Casings & Fan Room:**
-  - `casing2_walls`: `X ∈ [-4.22, 4.22]`, `Z ∈ [-28.32, -20.68]`
+  - `casing2_walls`: `X ∈ [-4.22, 4.22]`, `Z ∈ [-28.32, -20.14]`; its roof overhangs forward to `-29.55`
   - `fanRoom_walls`: `X ∈ [-5.52, 5.52]`, `Z ∈ [-20.15, 6.09]`
-  - `casing3_walls`: `X ∈ [-4.22, 4.22]`, `Z ∈ [7.34, 14.98]`
+  - `casing3_walls`: `X ∈ [-4.22, 4.22]`, `Z ∈ [6.08, 15.56]`, closed against its neighbours
   - `skylightHouse_walls`: `X ∈ [-5.02, 5.02]`, `Z ∈ [15.55, 23.39]`
-  - `casing4_walls`: `X ∈ [-4.22, 4.22]`, `Z ∈ [42.54, 50.18]`
+  - `casing4_walls`: `X ∈ [-4.22, 4.22]`, `Z ∈ [41.27, 51.46]`, 1.1 m clear of the funnel all round. All three roofs are at `Y = 20.30`
 - **Boat Deck benches (starboard):** `(6.98, 18.63, -65.0)` and `(6.98, 18.44, -58.2)`
 
 ### A-Deck Promenade (`superA_walls`)

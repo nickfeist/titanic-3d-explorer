@@ -206,11 +206,11 @@ func _build_boat_deck() -> void:
 
 	# Midship & Aft Boat Deck deckhouses & funnel casings
 	_add_blocker("GymHouseBlocker", Vector3(6.50, 19.2, -35.28), Vector3(8.30, 3.0, 9.80), "steel")
-	_add_blocker("Casing2Blocker", Vector3(0.0, 19.0, -24.50), Vector3(8.50, 2.8, 7.70), "steel")
+	_add_blocker("Casing2Blocker", Vector3(0.0, 19.0, -24.25), Vector3(8.50, 2.8, 8.20), "steel")
 	_add_blocker("FanRoomBlocker", Vector3(0.0, 19.0, -7.03), Vector3(11.10, 2.8, 26.30), "steel")
-	_add_blocker("Casing3Blocker", Vector3(0.0, 19.0, 11.16), Vector3(8.50, 2.8, 7.70), "steel")
+	_add_blocker("Casing3Blocker", Vector3(0.0, 19.0, 10.82), Vector3(8.50, 2.8, 9.46), "steel")
 	_add_blocker("SkylightHouseBlocker", Vector3(0.0, 19.0, 19.47), Vector3(10.10, 2.8, 7.90), "steel")
-	_add_blocker("Casing4Blocker", Vector3(0.0, 19.0, 46.36), Vector3(8.50, 2.8, 7.70), "steel")
+	_add_blocker("Casing4Blocker", Vector3(0.0, 19.0, 46.36), Vector3(8.50, 2.8, 10.25), "steel")
 	_add_blocker("SecondEntranceBlocker", Vector3(0.0, 19.08, 67.0), Vector3(5.90, 2.9, 8.10), "steel")
 
 
@@ -281,6 +281,11 @@ func _build_forecastle_and_fwd_well() -> void:
 	# chain lies flat on the deck and is stepped over.
 	_add_blocker("BowCenterAnchorBlock", Vector3(0.0, 16.05, -130.75), Vector3(1.1, 0.8, 1.5), "steel")
 	_add_blocker("BowWindlassBlock", Vector3(0.0, 14.9, -113.5), Vector3(3.2, 1.4, 4.2), "steel")
+
+	# The capstans, where align_exterior_model.py puts them: outboard of the walk to the prow
+	for s in [-1, 1]:
+		_add_blocker("CapstanFwd_%d" % s, Vector3(s * 3.66, 15.4, -118.1), Vector3(1.3, 1.1, 1.3), "steel")
+		_add_blocker("CapstanAft_%d" % s, Vector3(s * 5.0, 15.0, -112.0), Vector3(1.3, 1.1, 1.3), "steel")
 
 	# 2. Forward Well Deck floor (C-Deck Fwd, Z = -96.50 .. -80.77)
 	var fw_hw: Array[float] = [8.96, 9.15, 9.75, 10.38, 10.88, 11.00]

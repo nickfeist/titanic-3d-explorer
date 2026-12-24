@@ -3,6 +3,15 @@ extends RefCounted
 ## Looks at the worst faults found by tools/blender/find_clipping.py, and checks its report.
 ## After a repair, the same views show whether the fault is gone. See docs/milestone-4/CLIPPING.md.
 
+## The most faults of each sort the report may list. Lower them after a repair; never raise them.
+const LIMITS := {"cut": 111, "float": 35, "twin": 0, "flicker": 152}
+## Repaired in part G2. None may come back.
+const REPAIRED: Array[String] = ["casing/funnel", "casing/funnel pipe", "funnel pipe", "lifebuoy",
+	"lifebuoy/railing", "lifebuoy/window", "deckhouse/lifebuoy", "lifebuoy/superstructure", "bench/source bench",
+	"deck fitting/railing", "deck chair/white fitting", "cowl vent/deck chair", "cowl vent/mushroom vent",
+	"mushroom vent/white fitting", "crane jib/crane jib", "joinery/mast", "bollards/source bench",
+	"bollards/railing", "lamp/railing", "joinery", "deck fitting", "lamp", "coiled hawser", "mushroom vent", "teak fitting"]
+
 const LOCATION := "boat_deck"
 const REPORT := "res://docs/milestone-4/clipping.json"
 ## The first is at eye level, for the test that visitors can stand there. The rest are free cameras.
@@ -72,3 +81,11 @@ func check(suite: SceneTree, _main: Node, _space: Node3D) -> void:
 		same = same and int(counts.get(sort, -1)) == listed[sort]
 	suite._assert(same and int(counts.get("total", 0)) == report["faults"].size(),
 		"The clipping report is present and its counts match its list %s" % [counts])
+	for sort: String in LIMITS:
+		suite._assert(listed[sort] <= LIMITS[sort], "The ship has no more parts of the sort '%s' than after the repairs: %d of %d" % [sort, listed[sort], LIMITS[sort]])
+	var back: Array[String] = []
+	for fault: Dictionary in (report["faults"] if counts else []):
+		var kinds := "/".join(PackedStringArray(fault["kinds"]))
+		if kinds in REPAIRED and fault["sort"] != "flicker":
+			back.append("%s %s at %s" % [fault["sort"], kinds, fault["place"]])
+	suite._assert(back.is_empty(), "Nothing repaired has come back: funnels, life preservers, benches, capstans, chairs and cranes %s" % [back])
