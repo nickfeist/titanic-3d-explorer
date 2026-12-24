@@ -50,3 +50,7 @@ page.open(first)                                    # page.close() hides at once
 - A panel needs `visible`, a close function that emits `closed`, and its line in `_close_walking_panels()`. Steps inside a panel deal with Esc themselves, in `_input()`.
 - If a new panel is a kit page, open it with `open(first, true)` and close it with `leave()` when the ship's menu is beneath it.
 - The title never shows in tests, captures and benchmarks, or with `-- --no-title`. `main.open_title()` opens it.
+
+## Gaps found by the Chart
+
+`KitText` in the READING style forces the page's width, the footer takes only actions, and `KitAction` cannot light up without focus. `scripts/ui/chart/chart_text.gd` shows a way round the first.
