@@ -1,5 +1,54 @@
 {
   "schema_version": 1,
   "set": "fourth_funnel",
-  "sources": []
+  "sources": [
+    {
+      "id": "shipbuilder_1911_fourth_funnel",
+      "title": "The White Star Triple-Screw Atlantic Liners Olympic and Titanic",
+      "author": "The Shipbuilder, special number",
+      "year": 1911,
+      "url": "https://archive.org/details/the_shipbuilder_special_numbers_images_201909/page/n235/mode/1up",
+      "reference": "Page 44: the first three funnels for the boiler rooms, the fourth for ventilation and the galley chimney. Page 66: the shaft from the turbine room under the fourth funnel, and the main engine room's own shaft"
+    },
+    {
+      "id": "shipbuilder_1911_engine_rooms_plate",
+      "title": "Elevation of Engine Rooms, and Deck Plans",
+      "author": "The Shipbuilder, special number",
+      "year": 1911,
+      "url": "https://archive.org/details/the_shipbuilder_special_numbers_images_201909/page/n324/mode/1up",
+      "reference": "Plate VII draws a pipe and two trunks, all unlabelled, in the turbine room's shaft. Plate IV shows the galley beside that shaft on D-Deck"
+    },
+    {
+      "id": "bot_inq_ranger_dummy_funnel",
+      "title": "British Wreck Commissioner's Inquiry, Day 5: Thomas Ranger",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq05Ranger01.php",
+      "reference": "Questions 4027 to 4033 and 4109, with the Attorney-General's remarks at question 4029"
+    },
+    {
+      "id": "bot_inq_wilding_funnel_ladders",
+      "title": "British Wreck Commissioner's Inquiry, Day 18: Edward Wilding",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq18Wilding01.php",
+      "reference": "Question 19922: ladders from the turbine engine room up the base of the dummy funnel"
+    },
+    {
+      "id": "titanic_connections_funnels",
+      "title": "Titanic Tours: The Funnels",
+      "author": "Titanic Connections",
+      "year": 2020,
+      "url": "https://web.archive.org/web/2024/https://titanicconnections.com/tag/funnels/",
+      "reference": "Secondary, cites no source. Adds the restaurant, the first-class smoking room and other spaces. The year is the site's copyright date"
+    },
+    {
+      "id": "balogh_fourth_funnel",
+      "title": "Fourth Funnel of Olympic-Class Liners",
+      "author": "Tamás Balogh, Hungarian Ship History society blog (hajosnep.hu)",
+      "year": 2022,
+      "url": "https://hajosnep.hu/blog/fourth-funnel-of-olympic-class-liners",
+      "reference": "Secondary. Names the engine room, the kitchens, the ship's medical rooms and the smoking room's fireplace"
+    }
+  ]
 }

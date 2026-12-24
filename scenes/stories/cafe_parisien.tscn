@@ -1,3 +1,32 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/period_menu.gd" id="menu"]
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/period_menu_overlay.gd" id="menu_overlay"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
 [node name="CafeParisienStories" type="Node3D"]
+
+[node name="PeriodMenu" type="Node3D" parent="." groups=["own_materials"]]
+position = Vector3(1.80, 0.7405, -3.68)
+script = ExtResource("menu")
+interaction_id = "period_menu"
+fact_id = "cafe_parisien_menus"
+overlay_script = ExtResource("menu_overlay")
+
+[node name="cafe_parisien_menus_marker" type="Node3D" parent="."]
+position = Vector3(1.5, 0.78, -3.875)
+script = ExtResource("hotspot")
+fact_id = "cafe_parisien_menus"
+anchor_id = "cafe_parisien_menus_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="cafe_parisien_menus_marker"]
+position = Vector3(0.2, 0.12, 0.15)
+
+[node name="FocusTarget" type="Marker3D" parent="cafe_parisien_menus_marker"]
+position = Vector3(0.3, 0.06, 0.19)
+
+[node name="CameraPose" type="Marker3D" parent="cafe_parisien_menus_marker"]
+position = Vector3(-0.75, 0.75, -0.55)

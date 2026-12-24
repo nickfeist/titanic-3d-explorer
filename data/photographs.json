@@ -323,8 +323,7 @@
 			"file": "olympic_boiler_lifted_aboard.jpg",
 			"zone": "boiler_room",
 			"fact_ids": [
-				"boiler_room_coal",
-				"boiler_room_watertight_doors"
+				"boiler_room_coal"
 			],
 			"ship": "olympic",
 			"identification": "The Shipbuilder names Olympic, and the hull has the pale paint that only she was launched in.",
