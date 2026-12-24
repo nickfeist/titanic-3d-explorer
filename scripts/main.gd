@@ -24,6 +24,8 @@ extends Node3D
 ## The bridge telegraph's panel. The other activities' panels are made when they start.
 var telegraph_overlay: PanelContainer
 var exterior_effects: ExteriorEffects
+## The names of places, and the veil between them.
+var passage: Passage
 
 const DEFAULT_REACH := 3.0
 
@@ -68,6 +70,9 @@ func _ready() -> void:
 		telegraph_overlay = _overlay_for(telegraph)
 		telegraph_overlay.name = "TelegraphOverlay"
 
+	passage = Passage.new()
+	$UILayer.add_child(passage)
+	passage.set_up(self, $UILayer/FadeRect)
 	_connect_signals()
 
 	if TitleScreen.wanted(self):
@@ -119,7 +124,7 @@ func _enter_ship(route_id: String) -> void:
 	if route_id != "":
 		WalkList.start(route_id, hud.guide)
 		if is_new and route_id == "follow_a_message":
-			GameState.post_caption("Route started: Follow a Message — walk forward onto the Navigating Bridge.", 4.5)
+			hud.notify("Follow a Message begins. Walk forward to the bridge.")
 	GameState.save_state()
 	title_screen.close()
 	input_router.clear_panels()
@@ -172,6 +177,7 @@ func _connect_signals() -> void:
 	input_router.toggle_pause_requested.connect(_on_toggle_pause)
 	input_router.close_top_panel_requested.connect(_on_close_top_panel)
 	input_router.exit_interaction_requested.connect(_on_exit_interaction)
+	input_router.time_of_day_changed.connect(func() -> void: hud.notify("Night, 14 April 1912" if GameState.is_night else "Afternoon, 14 April 1912", "time"))
 
 	GameState.zone_changed.connect(_keep_saved_place)
 	title_screen.entered.connect(_enter_ship)
@@ -219,7 +225,7 @@ func _connect_signals() -> void:
 	)
 
 	interior_manager.transfer_failed.connect(func(msg: String) -> void:
-		GameState.post_caption(msg, 4.5)
+		hud.notify(msg)
 	)
 
 
@@ -229,6 +235,7 @@ func _on_interact_requested() -> void:
 		return
 	if target.is_in_group("door_portal"):
 		if bool(target.get("is_room_passage")):
+			passage.name_next(str(target.get("prompt_title")))
 			interior_manager.travel_within_interior(
 				target.get("target_marker"),
 				str(target.get("shortcut_sfx")),
@@ -274,7 +281,7 @@ func _start_interaction_by_id(interaction_id: String, hotspot: Node = null) -> v
 	var activity := _find_interaction(interaction_id)
 	# A marker in hand has already been aimed at. The dossier can be read from anywhere.
 	if activity == null or hotspot == null and not can_start_interaction(interaction_id):
-		GameState.post_caption("Walk up to the exhibit to try it.", 3.5)
+		hud.notify("Walk up to it to try it.")
 		return
 	_on_exit_interaction()
 	_active_interaction = activity

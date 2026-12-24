@@ -4,7 +4,7 @@ extends InteractionOverlay
 ## timing. A table of the code can be opened above them.
 
 const Morse := preload("res://scripts/interactions/mini_interactions/morse_key.gd")
-const TABLE_COLUMNS := 6
+const TABLE_COLUMNS := 9
 
 var _marks: Label
 var _text: Label
@@ -15,7 +15,7 @@ var _table_button: Button
 
 
 func get_title() -> String:
-	return "The Marconi Room Morse key"
+	return "The Morse key"
 
 
 func first_focus() -> Control:
@@ -26,20 +26,19 @@ func _build_controls(area: VBoxContainer) -> void:
 	interaction.panel = self
 	_table = GridContainer.new()
 	_table.columns = TABLE_COLUMNS
-	_table.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_table.add_theme_constant_override("h_separation", 34)
+	_table.add_theme_constant_override("h_separation", 30)
 	_table.add_theme_constant_override("v_separation", 2)
-	area.add_child(_table)
+	_column.add_child(_table) # Over the whole width, above the rest.
+	_column.move_child(_table, 0)
 	for sign_name: String in Morse.CODE:
 		if sign_name.length() == 1:
-			var entry := add_label(_table, "%s    %s" % [sign_name, Morse.written(Morse.CODE[sign_name])], 12, EdwardianTheme.COL_PARCHMENT)
+			var entry := add_label(_table, "%s    %s" % [sign_name, Morse.written(Morse.CODE[sign_name])], 18, Kit.ON_PICTURE["text"])
 			entry.autowrap_mode = TextServer.AUTOWRAP_OFF
-			entry.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 
-	_marks = add_label(area, "", 20, EdwardianTheme.COL_BRASS)
-	_text = add_label(area, "", 16, EdwardianTheme.COL_PARCHMENT)
+	_marks = add_label(area, "", 28, Kit.ON_PICTURE["brass"])
+	_text = add_label(area, "", 23, Kit.ON_PICTURE["text"])
 
-	var row := _add_row(area)
+	var row := add_row(area)
 	_tap_button = add_button(row, "Key [%s]" % Morse.key_label(Morse.TAP_KEY), func() -> void: pass, true)
 	_tap_button.button_down.connect(func() -> void: interaction.key_down("button"))
 	_tap_button.button_up.connect(func() -> void: interaction.key_up("button"))
@@ -48,21 +47,13 @@ func _build_controls(area: VBoxContainer) -> void:
 	add_button(row, "Next letter [%s]" % Morse.key_label(Morse.NEXT_KEY), interaction.next_letter)
 	add_button(row, "Erase [%s]" % Morse.key_label(Morse.ERASE_KEY), interaction.erase)
 
-	row = _add_row(area)
+	row = add_row(area)
 	add_button(row, "Hear CQD [%s]" % Morse.key_label(Morse.CQD_KEY), interaction.play_example.bind("CQD"))
 	add_button(row, "Hear SOS [%s]" % Morse.key_label(Morse.SOS_KEY), interaction.play_example.bind("SOS"))
 	_pace_button = add_button(row, "", interaction.toggle_pace)
 	_table_button = add_button(row, "", interaction.toggle_table)
 	interaction.morse_changed.connect(_refresh)
 	_refresh()
-
-
-func _add_row(area: VBoxContainer) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
-	area.add_child(row)
-	return row
 
 
 func _refresh() -> void:

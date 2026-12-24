@@ -211,7 +211,7 @@ func _check_telegraph() -> void:
 	main._start_interaction_by_id("engine_telegraph", marker)
 	await suite.process_frame
 	await suite.process_frame
-	suite._assert(_focus() != null and _focus().text == "FULL\nAHEAD", "Telegraph: the keyboard starts on the current order")
+	suite._assert(_focus() != null and _focus().words() == "FULL\nAHEAD" and _focus().is_on(), "Telegraph: the keyboard starts on the current order")
 	await _tap(KEY_RIGHT)
 	suite._assert(telegraph.get_current_order_label() == "HALF AHEAD" and telegraph.get_reply_order_label() == "FULL AHEAD", "Telegraph: arrow keys still move the lever")
 	await suite.create_timer(1.1).timeout

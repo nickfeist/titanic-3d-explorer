@@ -10,7 +10,7 @@ var _order_buttons: Array[Button] = []
 
 
 func get_title() -> String:
-	return "Bridge Engine Order Telegraph  —  drag, arrow keys, or select order"
+	return "Engine order telegraph"
 
 
 func first_focus() -> Control:
@@ -18,18 +18,25 @@ func first_focus() -> Control:
 
 
 func _build_controls(area: VBoxContainer) -> void:
-	_reply_label = add_label(area, "", 14, Color(0.95, 0.78, 0.65))
+	_reply_label = add_label(area, "", 23, Kit.ON_PICTURE["text"])
 	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 6)
+	row.add_theme_constant_override("separation", 30)
 	area.add_child(row)
 	# The inspection camera faces the starboard dial, with AHEAD on the left.
 	for i in range(SHORT_NAMES.size() - 1, -1, -1):
 		var button := add_button(row, SHORT_NAMES[i], interaction.set_order_index.bind(i), i == 3)
-		button.custom_minimum_size = Vector2(96, 46)
+		button.style = KitType.LABEL
 		_order_buttons.push_front(button)
-	interaction.order_sent.connect(func(_order: String, reply: String) -> void: _reply_label.text = reply)
+	interaction.order_sent.connect(func(_order: String, reply: String) -> void: 
+		_reply_label.text = reply
+		_mark())
 
 
 func _refresh() -> void:
-	_reply_label.text = "Select any order to ring the Engine Room and watch the red reply pointer respond."
+	_reply_label.text = "Drag the lever, press the arrow keys or choose an order to ring the Engine Room, and watch the red reply pointer respond."
+	_mark()
+
+
+func _mark() -> void:
+	for i in _order_buttons.size():
+		_order_buttons[i].text = ("● " if i == interaction.get_current_order_index() else "") + SHORT_NAMES[i]

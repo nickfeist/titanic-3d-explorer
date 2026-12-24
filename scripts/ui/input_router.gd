@@ -10,6 +10,7 @@ signal toggle_log_requested()
 signal toggle_pause_requested()
 signal close_top_panel_requested()
 signal exit_interaction_requested()
+signal time_of_day_changed()
 
 @export var player_path: NodePath
 @export var orbit_rig_path: NodePath
@@ -181,8 +182,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_night"):
 		get_viewport().set_input_as_handled()
 		GameState.toggle_night()
-		var mode_txt := "Night — April 14, 1912" if GameState.is_night else "Late Afternoon — North Atlantic"
-		GameState.post_caption("Atmosphere: %s" % mode_txt, 2.5)
+		time_of_day_changed.emit()
 		return
 
 	if event.is_action_pressed("toggle_map"):

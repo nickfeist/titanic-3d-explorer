@@ -33,15 +33,15 @@ func _check_routes_on_foot() -> void:
 	await _tap(KEY_ENTER)
 	suite._assert(state.active_route_id == "follow_a_message", "By keyboard: the welcome starts Follow a Message")
 	await _finish_route("follow_a_message", "By keyboard")
-	var strip: String = main.hud._route_label.text
+	var strip: String = main.hud.directions()
 	suite._assert(strip.contains("Follow a Message: complete") and strip.contains("Next walk: Three Classes") and not main.hud._pointer.visible,
 		"The end of the first route offers the second %s" % strip)
 	await _tap(KEY_G)
 	suite._assert(state.active_route_id == "three_classes" and state.active_route_stop == 0, "By keyboard: G accepts it")
 	await _finish_route("three_classes", "By keyboard")
-	suite._assert(main.hud._route_label.text.contains("Three Classes: complete") and not main.hud._route_label.text.contains("Next walk"), "The end of both offers nothing more")
+	suite._assert(main.hud.directions().contains("Three Classes: complete") and not main.hud.directions().contains("Next walk"), "The end of both offers nothing more")
 	await _tap(KEY_G)
-	suite._assert(state.active_route_id == "" and not main.hud._route_panel.visible, "By keyboard: G closes it")
+	suite._assert(state.active_route_id == "" and not main.hud.has_directions(), "By keyboard: G closes it")
 
 	# The second route can also be chosen first.
 	state.discovered_facts.clear()
@@ -146,7 +146,7 @@ func _check_resuming() -> void:
 		state._apply_loaded_dict(save.duplicate(true))
 		await suite.process_frame
 		await suite.process_frame
-		suite._assert(state.active_route_id == "" and guide.goal().is_empty() and not main.hud._route_panel.visible and not main.hud._pointer.visible and state.get_setting("guide_pointer"),
+		suite._assert(state.active_route_id == "" and guide.goal().is_empty() and not main.hud.has_directions() and not main.hud._pointer.visible and state.get_setting("guide_pointer"),
 			"A save with no route shows no directions")
 		main._open_map_panel()
 		await suite.process_frame
@@ -189,7 +189,7 @@ func _check_pointer() -> void:
 	suite._assert(angles.size() == 1, "With reduced motion the arrow holds still for small turns %s" % [angles.keys()])
 	# Easy to switch off, and remembered.
 	await _tap(KEY_G)
-	suite._assert(not pointer.visible and not state.get_setting("guide_pointer") and main.hud._route_panel.visible and main.hud._route_label.text.contains("Show pointer"), "G hides the pointer and keeps the directions")
+	suite._assert(not pointer.visible and not state.get_setting("guide_pointer") and main.hud._route_panel.visible and main.hud._route_keys.get_child(0).label.text == "Show the pointer", "G hides the pointer and keeps the directions")
 	await _tap(KEY_M)
 	await _press_button("Guided walks")
 	await _press_button("Pointer while walking")
@@ -209,12 +209,13 @@ func _check_pointer() -> void:
 	await _tap(KEY_M)
 	await _press_button("Stop Guiding")
 	await suite.process_frame
-	suite._assert(not pointer.visible and not main.hud._route_panel.visible, "Stop Guiding ends it")
+	suite._assert(not pointer.visible and not main.hud.has_directions(), "Stop Guiding ends it")
 
 
 ## Nothing on the HUD leaves the screen or covers anything else, at any text size.
 func _check_layout() -> void:
 	var hud: Control = main.hud
+	hud._notice.forget()
 	var long := "Lookout: “Iceberg right ahead.” The bridge answers “Thank you.” The caption goes on for long enough to need two whole lines at the largest size of text, as some do."
 	var clashes: Array[String] = []
 	var tallest := 0.0
@@ -224,10 +225,12 @@ func _check_layout() -> void:
 		hud.update_target_prompt(main._find_hotspot_by_fact("welin_davits_lifeboats"))
 		hud._on_discovery_added("welin_davits_lifeboats")
 		hud._on_caption_posted(long, 60.0)
-		for i in 4:
+		for i in 60: # The news before it leaves, and the rest fade in.
 			await suite.process_frame
 		hud.update_target_prompt(main._find_hotspot_by_fact("welin_davits_lifeboats"))
-		var shown := {"status": hud._status_card, "hints": hud._hints_card, "directions": hud._route_panel, "pointer": hud._pointer, "prompt": hud._prompt_panel, "caption": hud._caption_panel, "toast": hud._toast_panel}
+		main.passage.card.announce("Second-Class Library & Stateroom", "C-Deck & E-Deck, Aft")
+		await suite._until(func() -> bool: return main.passage.card.modulate.a >= 1.0)
+		var shown := {"place": main.passage.card, "directions": hud._route_panel, "pointer": hud._pointer, "prompt": hud._prompt_panel, "caption": hud._caption_panel, "news": hud._notice}
 		tallest = hud._caption_panel.size.y
 		for a: String in shown:
 			var box: Rect2 = shown[a].get_global_rect()
@@ -240,7 +243,7 @@ func _check_layout() -> void:
 	state.set_setting("text_scale", 1.0, false)
 	hud._on_caption_posted("", 0.001)
 	hud.update_target_prompt(null)
-	suite._assert(hud._hints_label.text.contains("Arrows   Look"), "The hints name the arrow keys")
+	suite._assert(RecallSheet.WALKING.any(func(row: Array) -> bool: return row[0] == ["look_left", "look_right", "look_up", "look_down"] and row[1].begins_with("Look")), "The list of keys names the arrow keys")
 
 
 ## A story or stop whose data has not arrived is not offered, and does no harm.
