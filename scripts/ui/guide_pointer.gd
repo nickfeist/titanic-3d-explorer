@@ -26,12 +26,12 @@ class Arrow extends Control:
 				queue_redraw()
 
 	func _draw() -> void:
-		if minf(size.x, size.y) < 1.0:
-			return # Not laid out yet. It is drawn again when it is.
 		var points := PackedVector2Array()
 		for p in SHAPE:
 			points.append(size * 0.5 + p.rotated(angle) * minf(size.x, size.y) * 0.5)
-		draw_colored_polygon(points, Color("fff6e6"))
+		# Head and shaft apart: at some angles the whole outline cannot be filled, and it vanished.
+		draw_colored_polygon(PackedVector2Array([points[0], points[1], points[6]]), Color("fff6e6"))
+		draw_colored_polygon(points.slice(2, 6), Color("fff6e6"))
 		points.append(points[0])
 		draw_polyline(points, Color("04111d"), 2.0, true)
 
