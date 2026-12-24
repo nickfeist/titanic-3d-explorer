@@ -287,6 +287,10 @@ def in_view(place):
 # [source, node, material, kind]: the first line that matches the whole of each wins. A kind that
 # starts with "?" can be part of any small object it touches, and takes that object's kind.
 KINDS = [
+    [".*", "DeckChair_.*", ".*", "deck chair"],
+    ["source", "DeckBench_.*", ".*", "source bench"],
+    [".*", "DeckBench_.*", ".*", "bench"],
+    [".*", "LifeRing_.*", ".*", "lifebuoy"],
     ["source", "BoatDeck|Superstructure", "deck_.*|teak_margin|joint_.*", "deck"],
     ["source", "Superstructure", "super_.*", "superstructure"],
     ["source", "Superstructure", "promenade_column", "promenade column"],
@@ -386,22 +390,25 @@ class Thing:
         return f"{self.kind} [{self.source}:{node} {'+'.join(self.materials[:3])}]"
 
 
+SEAT = re.compile("DeckChair_|DeckBench_|LifeRing_")
+
+
 def make_things(pieces, contacts):
     kinds = [kind_of(p) for p in pieces]
     a, b = [], []
     for (i, j), (touching, *_rest) in contacts.items():
         p, q = pieces[i], pieces[j]
         same_kind = kinds[i] == kinds[j] or "?" in (kinds[i][0], kinds[j][0])
-        if touching and p.source == q.source and same_kind and p.area < BIG and q.area < BIG \
+        if touching and p.source == q.source and same_kind and not (SEAT.match(p.node) or SEAT.match(q.node)) and p.area < BIG and q.area < BIG \
                 and (p.source != "trim" or p.node.split("_")[0] == q.node.split("_")[0]) \
                 and (p.source != "source" or p.node == q.node):
             a.append(i)
             b.append(j)
-    # Each node of the detail model is one object already.
+    # Each node of the detail model, and each seat or life preserver, is one object already.
     first = {}
     for i, p in enumerate(pieces):
-        if p.source in ("details", "telegraph"):
-            a.append(first.setdefault((p.source, p.node if p.source == "details" else ""), i))
+        if p.source in ("details", "telegraph") or SEAT.match(p.node):
+            a.append(first.setdefault((p.source, p.node if p.source != "telegraph" else ""), i))
             b.append(i)
     label = components(len(pieces), np.array(a), np.array(b))
     members = defaultdict(list)
