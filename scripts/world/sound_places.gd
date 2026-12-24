@@ -91,8 +91,8 @@ static func levels(at: Vector3, place: String, night: float) -> Dictionary:
 	for pipe in AirPuffs.STEAM:
 		out.steam_hiss = maxf(out.steam_hiss, shelter * _near(at.distance_to(pipe), 14.0, 42.0))
 	# A night at sea is calm.
-	out.wash_hull *= 1.0 - 0.25 * night
-	out.deck_wind *= 1.0 - 0.3 * night
+	out.wash_hull *= 1.0 - 0.45 * night
+	out.deck_wind *= 1.0 - 0.6 * night
 	return out
 
 
@@ -130,6 +130,7 @@ func _process(delta: float) -> void:
 	var rate := clampf(delta * 2.5, 0.0, 1.0)
 	_clock += delta
 	sea_lift = sea_lift_at(at, place) if at != null else 0.0
+	sea_lift -= 4.0 * night # The sea of that night was flat calm.
 	var wanted := levels(at, place, night) if at != null else {}
 	# Slow gusts that never quite repeat.
 	var gust := 0.75 + 0.17 * sin(_clock * 0.43) + 0.08 * sin(_clock * 1.13 + 2.0)
