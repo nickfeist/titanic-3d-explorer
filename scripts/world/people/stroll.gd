@@ -16,6 +16,9 @@ const ROUND_LINE := 6
 const ROUND_RING := 3
 ## The floor is looked for this far above and below the drawn path.
 const REACH := 1.0
+## Heights found sooner than this are not kept: the decks may not be built yet, and the ray
+## then finds the ship's structure under them.
+const SETTLED := 10
 const KEPT := &"stroll"
 
 var points := PackedVector3Array()
@@ -23,6 +26,7 @@ var length := 0.0
 var walkers: Array[Person] = []
 var _track: Path3D
 var _floor := PackedFloat32Array()
+var _made := Engine.get_physics_frames()
 
 
 ## The round for this path, or null if the path is too short to walk.
@@ -142,6 +146,8 @@ func _on_floor(i: int) -> Vector3:
 		var hit := Person.floor_under(_track, place, REACH, walkers[0].render_layer if walkers else 1)
 		if hit == Vector3.INF:
 			return place # No floor yet, as in the first frames. Look again next time.
+		if Engine.get_physics_frames() - _made < SETTLED:
+			return Vector3(place.x, hit.y, place.z)
 		_floor[i] = hit.y
 	place.y = _floor[i]
 	return place

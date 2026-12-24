@@ -15,7 +15,7 @@ Change nothing else. If a script, model or room needs a change, stop and report 
 
 - **People:** only the figures below, which have MPFB bodies and faces. Make no other body, not even for the distance. They are unnamed and stand for no real person.
 - **Time:** by day, an afternoon at sea. By night, April 14 at about 10:20 pm: ordinary evening life. Never show the collision or the evacuation.
-- **Numbers:** at most 12 people at one time on deck, 8 in a room, 1 in a cabin or the Marconi Room. Fewer is often better.
+- **Numbers:** at most 12 people visible at once on deck, 8 in a room, 1 in a cabin or the Marconi Room. Fewer is often better.
 - Someone's clothes and work must suit the place and class. A historical claim needs a source you have opened.
 
 ## A person
