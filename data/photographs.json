@@ -6,7 +6,8 @@
 			"file": "titanic_ready_for_launch.jpg",
 			"zone": "bow",
 			"fact_ids": [
-				"bow_riveted_hull"
+				"bow_riveted_hull",
+				"bow_centre_anchor"
 			],
 			"ship": "titanic",
 			"identification": "The name TITANIC is on the bow. Welch negative H1560 in the Harland & Wolff collection shows the same view.",
@@ -23,7 +24,8 @@
 			"file": "titanic_afloat_after_launch.jpg",
 			"zone": "bow",
 			"fact_ids": [
-				"bow_riveted_hull"
+				"bow_riveted_hull",
+				"bow_centre_anchor"
 			],
 			"ship": "titanic",
 			"identification": "Handwritten TITANIC on the print. The hull is dark: Olympic was launched in pale paint.",

@@ -1,5 +1,134 @@
 {
   "schema_version": 1,
   "set": "bow",
-  "sources": []
+  "sources": [
+    {
+      "id": "bclm_anchor_2021",
+      "title": "From Land to Sea: The Journey of Titanic's Anchor",
+      "author": "Black Country Living Museum",
+      "year": 2021,
+      "url": "https://bclm.com/our-museum/blog/from-land-to-sea-the-journey-of-titanic-s-anchor/",
+      "reference": "Secondary. It draws on the Dudley Chronicle of 1911 for the weight, the makers, the horses and the journey"
+    },
+    {
+      "id": "ipo_anchor_2025",
+      "title": "RMS Titanic: Putting the IP in Ship",
+      "author": "UK Intellectual Property Office",
+      "year": 2025,
+      "url": "https://ipo.blog.gov.uk/2025/04/15/rms-titanic-putting-the-ip-in-ship/",
+      "reference": "Secondary. Hall's patent, the three firms that shared the work, and a weight of 15 tons"
+    },
+    {
+      "id": "shipbuilder_1911_hulls",
+      "title": "The White Star Liners Olympic and Titanic: Building the Hulls",
+      "author": "The Shipbuilder (reproduced by GG Archives)",
+      "year": 1911,
+      "url": "https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-03-BuildingTheHulls.html",
+      "reference": "About three million rivets in each ship, their weight, and where hydraulic riveting was used"
+    },
+    {
+      "id": "nist_metallurgy_1998",
+      "title": "Metallurgy of the RMS Titanic (NIST-IR 6118)",
+      "author": "Tim Foecke, National Institute of Standards and Technology",
+      "year": 1998,
+      "url": "https://archive.org/details/metallurgyofrmst6118foec",
+      "reference": "Two hull rivets and a piece of hull plate, tested and discussed. Conclusions near the end"
+    },
+    {
+      "id": "nist_wrought_iron_2003",
+      "title": "Metallurgical Analysis of Wrought Iron from the RMS Titanic",
+      "author": "J. J. Hooper, T. J. Foecke, L. Graham and T. P. Weihs",
+      "year": 2003,
+      "url": "https://www.nist.gov/publications/metallurgical-analysis-wrought-iron-rms-titanic",
+      "reference": "Read in its published summary only: the steel was state of the art for 1911, and the rivets may matter more"
+    },
+    {
+      "id": "ap_rivets_2008",
+      "title": "Metallurgists' Book Blames Rivets for Titanic Tragedy",
+      "author": "Associated Press (Live Science)",
+      "year": 2008,
+      "url": "https://www.livescience.com/2456-metallurgists-book-blames-rivets-titanic-tragedy.html",
+      "reference": "Reports the book by McCarty and Foecke, and the answers of Harland & Wolff and David Livingstone"
+    },
+    {
+      "id": "bot_inq_damage_extent",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Extent of the Damage",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepExtent.php",
+      "reference": "Damage over about 300 feet of the starboard side"
+    },
+    {
+      "id": "bot_inq_wilding_opening",
+      "title": "Testimony of Edward Wilding (Naval Architect, Harland & Wolff), continued",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq19Wilding03.php",
+      "reference": "Day 19, questions 20422 to 20425: about 12 square feet in all, and not a continuous rip"
+    },
+    {
+      "id": "bot_inq_gradual_flooding",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Gradual Effect of the Damage",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepGradEff.php",
+      "reference": "Mail room afloat in about 20 minutes, with the water then within 2 feet of G-Deck"
+    },
+    {
+      "id": "nyt_cargo_1912",
+      "title": "Cargo of Titanic Valued at $420,000",
+      "author": "The New York Times, 21 April 1912 (reproduced by GG Archives)",
+      "year": 1912,
+      "url": "https://www.ggarchives.com/OT/Titanic/04-Provisions.html",
+      "reference": "The manifest as printed, with the value and weight of the cargo"
+    },
+    {
+      "id": "gg_postal_clerks",
+      "title": "RMS Titanic Sea Postal Clerks",
+      "author": "GG Archives",
+      "year": 2023,
+      "url": "https://www.ggarchives.com/OT/Titanic/03-Crew/SeaPostalClerks.html",
+      "reference": "Secondary. Counts 3,364 sacks by port, and describes the sorting room above the mail store"
+    },
+    {
+      "id": "nara_sea_post_2012",
+      "title": "RMS Titanic: Letters from a Lost Liner",
+      "author": "U.S. National Archives, Pieces of History",
+      "year": 2012,
+      "url": "https://prologue.blogs.archives.gov/2012/02/07/rms-titanic-letters-from-a-lost-liner/",
+      "reference": "Secondary. Counts 3,243 sacks, and five postal clerks, all lost"
+    },
+    {
+      "id": "us_inq_boxhall_mail",
+      "title": "Testimony of Joseph Boxhall, Fourth Officer",
+      "author": "United States Senate Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq03Boxhall04.php",
+      "reference": "Day 3: clerks at the racks, the water below them, and bags of mail floating"
+    },
+    {
+      "id": "bot_inq_boxhall_mail",
+      "title": "Testimony of Joseph Boxhall, Fourth Officer",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq13Boxhall01.php",
+      "reference": "Day 13, questions 15371 to 15377: a mail clerk, and the water rising in the mail hold"
+    },
+    {
+      "id": "bot_inq_wheat_mail",
+      "title": "Testimony of Joseph Wheat, Assistant Second Steward",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat01.php",
+      "reference": "Day 9, question 10910: mail men dragging up bags"
+    },
+    {
+      "id": "hansard_registered_letters_1912",
+      "title": "Loss of SS. 'Titanic' (Registered Letters)",
+      "author": "House of Commons, Hansard",
+      "year": 1912,
+      "url": "https://api.parliament.uk/historic-hansard/commons/1912/nov/04/loss-of-as-titanic-registered-letters",
+      "reference": "4 November 1912: no compensation for registered letters sent abroad, but payment for insured ones"
+    }
+  ]
 }

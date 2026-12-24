@@ -163,3 +163,7 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 ## Milestone 3 Boat Deck and stern stories
 
 `third_class_open_deck_section`, `third_class_open_deck_plan`, `propellers_titanic_1912`, `centre_propeller_blades`, `whistle_set`, `whistle_funnels`, `gymnasium_machines` and `exercise_spaces` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). `welin_davit_schematic` was redrawn with corrected figures, and `welin_davits_plate` was relabelled. `whistle_set` is a simplified sketch after Fig. 71 in *The Shipbuilder* (1911). The propeller sizes and blade counts are Harland & Wolff's figures as published by Mark Chirnside. Other figures come from the 1912 British inquiry and *The Shipbuilder*.
+
+## Milestone 3 bow stories
+
+`centre_anchor_parts`, `centre_anchor_stowage`, `riveted_seam`, `rivet_question`, `mail_hatch_section` and `mail_sacks_loaded` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). They copy no historical picture. Their figures come from *The Shipbuilder* (1911), the 1912 British inquiry, the Black Country Living Museum, NIST report 6118 (1998), press reports of 2008 and GG Archives.

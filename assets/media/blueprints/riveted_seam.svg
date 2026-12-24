@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">HOW A RIVET HOLDS TWO PLATES</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern simplified section, not to scale</text>
+  <path d="M60 150 H210 V172 H60 Z" fill="#4A6A8C" stroke="#F4ECD8" stroke-width="1.3"/>
+  <path d="M110 172 H270 V194 H110 Z" fill="#35577F" stroke="#F4ECD8" stroke-width="1.3"/>
+  <rect x="150" y="150" width="18" height="44" fill="#F2B87C" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path d="M142 150 Q159 128 176 150 Z" fill="#F2B87C" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path d="M142 194 Q159 216 176 194 Z" fill="#F2B87C" stroke="#F4ECD8" stroke-width="1.2"/>
+  <text x="165" y="88" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Sound joint</text>
+  <text x="165" y="104" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Plates overlap, and a head at each</text>
+  <text x="165" y="118" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">end of the rivet clamps them</text>
+  <path d="M365 145 H515 V167 H365 Z" fill="#4A6A8C" stroke="#F4ECD8" stroke-width="1.3"/>
+  <path d="M415 177 H575 V199 H415 Z" fill="#35577F" stroke="#F4ECD8" stroke-width="1.3"/>
+  <rect x="455" y="145" width="18" height="54" fill="#F2B87C" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path d="M447 145 Q464 123 481 145 Z" fill="#F2B87C" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path d="M447 216 Q464 238 481 216 Z" fill="#F2B87C" stroke="#F4ECD8" stroke-width="1.2"/>
+  <text x="470" y="88" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">If a head breaks off</text>
+  <text x="470" y="104" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">The joint can open, and the load</text>
+  <text x="470" y="118" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">moves to the rivets beside it</text>
+  <path d="M345 172 H408 M400 167 L409 172 L400 177" fill="none" stroke="#9BB3D1" stroke-width="2"/>
+  <text x="338" y="190" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Water</text>
+  <text x="320" y="266" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">About three million rivets in each ship, weighing about 1,200 tons in all</text>
+  <text x="320" y="286" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">The largest were 1¼ inches in diameter</text>
+</svg>
