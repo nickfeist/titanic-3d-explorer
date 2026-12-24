@@ -3,21 +3,51 @@ extends Node3D
 
 ## One person placed in a life scene: a figure from scenes/people/, playing one clip.
 ## They face -Z with the floor at y = 0. A seated person's hips are over the origin.
-## People have no solid body here. Strollers never collide, and F18 adds colliders for others.
+##
+## Standing and seated people are solid. Someone with the clip `walk` and a path is not, so
+## that they can never trap a visitor: they wait when one comes near. Check every life scene
+## with check_people() in tests/fixtures/people_checks.gd.
 
 const FIGURES := "res://assets/models/people/people.json"
 ## Metres at which the next, simpler model takes over, and the last one goes.
 const DISTANCES := [6.0, 18.0, 110.0]
-const OVERLAP := 0.6
-## Beyond this, the skeleton moves less often.
-const FAR_MOTION := 25.0
+## The new model fades in over twice this distance, and only then does the old one fade out.
+const BLEND := 0.3
+## The last model fades away over this distance on each side of its limit.
+const LAST_BLEND := 12.0
+## [distance from the camera, seconds between movements]. Closer people move every frame.
+const SLOWER := [[60.0, 0.12], [25.0, 0.05]]
+## Walkers out of view only change place, this often, so that they are never found too far on.
+const UNSEEN_STEP := 0.25
 const FOOT_SHADE := 0.8
 const SHADOW := "res://assets/models/people/contact_shadow.png"
+
+## Used while a figure has no clip of that name. Someone told to sit is never left standing
+## in a chair: if they cannot sit at all, they are not shown.
+const INSTEAD := {&"talk": &"stand", &"lean_rail": &"stand", &"work": &"stand", &"walk": &"stand", &"sit_read": &"sit", &"sit": &"sit_read"}
+const SEATED := [&"sit", &"sit_read"]
+## Too lively for reduced motion.
+const LIVELY := [&"walk", &"work", &"talk"]
+
+## A walker waits for a visitor this close, and goes on when they are farther than the second.
+const WAIT_WITHIN := 1.2
+const WAIT_UNTIL := 1.6
+## Share of full walking speed gained or lost in a second.
+const PACE_CHANGE := 2.5
+## Below this pace they come to a stand instead of taking ever slower steps.
+const SHUFFLE := 0.35
+## A visitor can walk through a walker, who fades between these distances.
+const THROUGH := Vector2(0.35, 0.75)
+## Seconds for one set of people to fade out, and then for the next to fade in.
+const FADE := 0.7
+## Nobody appears this close to a visitor, or they could be shut in a corner.
+const ROOM_TO_ARRIVE := 1.5
+const FLOOR_REACH := 0.25
 
 ## Name of the model and textures in assets/models/people/.
 @export var figure: String = "woman"
 @export var clip: StringName = &"stand"
-## 1 on deck, 2 in a room.
+## 1 on deck, 2 in a room. Their solid body is on the physics layer of the same number.
 @export_flags_3d_render var render_layer: int = 1
 @export_enum("both", "day", "night") var time_of_day: String = "both"
 ## A Path3D to stroll along. Only the `walk` clip moves along it.
@@ -25,26 +55,58 @@ const SHADOW := "res://assets/models/people/contact_shadow.png"
 ## Seconds into the clip at the start, so that neighbours do not move together.
 @export var phase: float = 0.0
 @export var tint := Color.WHITE
+## Moves a standing person up or down onto the floor, if it is within 0.25 m.
+@export var find_floor := true
 
 static var _info: Dictionary = {}
+static var _told: Dictionary = {} # Missing clips already warned about
 
 var player: AnimationPlayer
+## Metres walked along the path.
 var travelled := 0.0
+## Whether this person belongs to the present time of day and has arrived.
+var here := false
+## Share of full walking speed, from 0 to 1.
+var pace := 1.0
+## Solid body, or null for a walker.
+var body: StaticBody3D
 var _meshes: Array[MeshInstance3D] = []
 var _tools: Array[MeshInstance3D] = []
 var _shadow: Decal
 var _feet: Array[Decal] = []
+var _foot_bones: Array[Vector2i] = []
 var _skeleton: Skeleton3D
 var _track: Path3D
+var _round: Stroll
+var _solid_for := &""
 var _still := false
 var _seen := true
 var _owed := 0.0
+var _waiting := false
+var _presence := 1.0 # Below 0 while the people of the other time of day fade out
+var _shown := 1.0
+var _tries := 60
 
 
 static func info(name_of: String) -> Dictionary:
 	if _info.is_empty():
 		_info = (load(FIGURES) as JSON).data # As a resource, so that exports include it
 	return _info.get(name_of, {})
+
+
+## The floor within `reach` above or below a place, or Vector3.INF. People are not a floor.
+static func floor_under(node: Node3D, place: Vector3, reach: float, layer: int) -> Vector3:
+	var ray := PhysicsRayQueryParameters3D.create(place + Vector3.UP * reach, place + Vector3.DOWN * reach, layer)
+	var skip: Array[RID] = []
+	for person: Person in node.get_tree().get_nodes_in_group(&"person"):
+		if person.body:
+			skip.append(person.body.get_rid())
+	var visitor := node.get_tree().get_first_node_in_group(&"player") as CollisionObject3D
+	if visitor:
+		skip.append(visitor.get_rid())
+	ray.exclude = skip
+	var hit := node.get_world_3d().direct_space_state.intersect_ray(ray)
+	return hit["position"] if hit else Vector3.INF
 
 
 func _init() -> void:
@@ -61,7 +123,6 @@ func _ready() -> void:
 	_ground()
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	GameState.settings_changed.connect(_choose)
-	GameState.lighting_changed.connect(func(_night: bool) -> void: _show_for_time())
 	var watch := VisibleOnScreenNotifier3D.new()
 	watch.layers = render_layer
 	watch.aabb = AABB(Vector3(-0.8, 0, -1.3), Vector3(1.6, 1.95, 2.1))
@@ -72,8 +133,35 @@ func _ready() -> void:
 	_choose()
 
 
+func _exit_tree() -> void:
+	if _round:
+		_round.walkers.erase(self)
+
+
+func _enter_tree() -> void:
+	if is_node_ready():
+		_join_stroll()
+
+
 func _clip_info(which: StringName) -> Dictionary:
 	return info(figure).get("clips", {}).get(String(which), {})
+
+
+## The clip that this figure can play for `which`, or an empty name.
+func playable(which: StringName) -> StringName:
+	if player.has_animation(which):
+		return which
+	var other: StringName = INSTEAD.get(which, &"")
+	return other if other and player.has_animation(other) else &""
+
+
+func is_walker() -> bool:
+	return clip == &"walk"
+
+
+## The round this person walks, or null.
+func get_stroll() -> Stroll:
+	return _round
 
 
 func _dress() -> void:
@@ -86,16 +174,21 @@ func _dress() -> void:
 		mesh.material_override = mat
 		# Bounds of the resting pose. Every clip stays inside them.
 		mesh.custom_aabb = AABB(Vector3(-0.8, -0.05, -1.4), Vector3(1.6, 2.0, 2.3))
+		mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		if "Tool" in mesh.name:
 			_tools.append(mesh)
 			mesh.visibility_range_end = DISTANCES[1]
+			mesh.visibility_range_end_margin = BLEND
 			continue
 		_meshes.append(mesh)
+		# One of the two models is always solid, so nobody turns glassy at the change.
 		var level := int(String(mesh.name).get_slice("LOD", 1).left(1))
-		mesh.visibility_range_begin = 0.0 if level == 0 else DISTANCES[level - 1]
-		mesh.visibility_range_begin_margin = 0.0 if level == 0 else OVERLAP
-		mesh.visibility_range_end = DISTANCES[level]
-		mesh.visibility_range_end_margin = OVERLAP
+		if level > 0:
+			mesh.visibility_range_begin = DISTANCES[level - 1] - BLEND
+			mesh.visibility_range_begin_margin = BLEND
+		var last := level == DISTANCES.size() - 1
+		mesh.visibility_range_end = DISTANCES[level] + (0.0 if last else BLEND)
+		mesh.visibility_range_end_margin = LAST_BLEND if last else BLEND
 		mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 
 
@@ -104,8 +197,9 @@ func _dress() -> void:
 func _ground() -> void:
 	_shadow = _patch(Vector3(1.30, 0.5, 1.15), 0.60 if _skeleton.find_bone("skirt_a00") >= 0 else 0.42)
 	if _skeleton.find_bone("skirt_a00") < 0:
-		for side in 2:
+		for side in ["l", "r"]:
 			_feet.append(_patch(Vector3(0.27, 0.5, 0.50), FOOT_SHADE))
+			_foot_bones.append(Vector2i(_skeleton.find_bone("foot_" + side), _skeleton.find_bone("ball_" + side)))
 
 
 func _patch(size: Vector3, strength: float) -> Decal:
@@ -113,6 +207,7 @@ func _patch(size: Vector3, strength: float) -> Decal:
 	patch.texture_albedo = load(SHADOW)
 	patch.size = size
 	patch.modulate = Color(0, 0, 0, strength)
+	patch.set_meta(&"strength", strength)
 	patch.cull_mask = render_layer
 	patch.layers = render_layer # What sees the decal, as well as what it falls on
 	patch.normal_fade = 0.7 # Floors only, not the boots or skirt
@@ -125,69 +220,250 @@ func _patch(size: Vector3, strength: float) -> Decal:
 	return patch
 
 
+# --- Day and evening ---
+
+
+func _belongs() -> bool:
+	var now := time_of_day == "both" or (time_of_day == "night") == GameState.is_night
+	return now and playable(clip) != &""
+
+
+## Puts the right people in place at once.
 func _show_for_time() -> void:
-	visible = time_of_day == "both" or (time_of_day == "night") == GameState.is_night
+	here = _belongs()
+	_presence = 1.0 if here else 0.0
+	_appear()
+
+
+func _appear() -> void:
+	visible = _presence > 0.0
+	if body:
+		for shape: CollisionShape3D in body.get_children():
+			shape.disabled = not here
+	_fade_to(clampf(_presence, 0.0, 1.0))
+
+
+## Watches the time itself, so that a loaded save counts as well as a night change.
+func _keep_time(delta: float) -> void:
+	var due := _belongs()
+	if due != here:
+		if due and _visitor_distance() < ROOM_TO_ARRIVE:
+			return
+		here = due
+		if GameState.is_reduced_motion() or not _in_view():
+			_show_for_time()
+			return
+		if here:
+			_presence -= 1.0
+		_appear()
+	if _presence != (1.0 if here else 0.0):
+		_presence = move_toward(_presence, 1.0 if here else 0.0, delta / FADE)
+		_appear()
+
+
+## Whether any camera could see this person if they were there. Walls are not considered.
+func _in_view() -> bool:
+	var parent := get_parent() as Node3D
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or (parent and not parent.is_visible_in_tree()):
+		return false
+	var side := camera.global_basis.x * 0.6
+	var middle := global_position + Vector3.UP
+	return camera.global_position.distance_to(middle) < DISTANCES[-1] + LAST_BLEND and [middle, middle + side, middle - side, middle + Vector3.UP * 0.8, global_position].any(camera.is_position_in_frustum)
+
+
+func _fade_to(share: float) -> void:
+	if is_equal_approx(share, _shown):
+		return
+	_shown = share
+	for mesh in _meshes + _tools:
+		mesh.transparency = 1.0 - share
+	for patch: Decal in [_shadow] + _feet:
+		patch.modulate.a = float(patch.get_meta(&"strength")) * share
+
+
+# --- Bodies ---
+
+
+## Shapes are a little slimmer than the figure, so that visitors are not held up.
+func _make_solid() -> void:
+	if _solid_for == clip:
+		return
+	_solid_for = clip
+	if body:
+		remove_child(body)
+		body.queue_free()
+		body = null
+	if is_walker():
+		return
+	var height := float(info(figure).get("height", 1.75))
+	var size := height / 1.75
+	body = StaticBody3D.new()
+	body.name = "Body"
+	body.collision_layer = render_layer
+	body.collision_mask = 0
+	if clip in SEATED:
+		var trunk := CapsuleShape3D.new()
+		trunk.radius = 0.2 * size
+		trunk.height = 0.455 + 0.50 * height
+		_add_shape(trunk, Vector3(0, trunk.height * 0.5, 0))
+		var legs := BoxShape3D.new()
+		legs.size = Vector3(0.42, 0.60, 0.50 * size)
+		_add_shape(legs, Vector3(0, 0.30, -0.25 * size))
+	else:
+		var whole := CapsuleShape3D.new()
+		whole.radius = (0.30 if clip == &"work" else 0.24) * clampf(size, 0.7, 1.0)
+		whole.height = height
+		_add_shape(whole, Vector3(0, height * 0.5, 0))
+	add_child(body)
+
+
+func _add_shape(shape: Shape3D, at: Vector3) -> void:
+	var holder := CollisionShape3D.new()
+	holder.shape = shape
+	holder.position = at
+	holder.disabled = not here
+	body.add_child(holder)
+
+
+func _visitor_distance() -> float:
+	var visitor := get_tree().get_first_node_in_group(&"player") as CharacterBody3D
+	if visitor == null or visitor.collision_layer & render_layer == 0:
+		return INF # In a room, while this person is on deck
+	var away := visitor.global_position - global_position
+	return Vector2(away.x, away.z).length() if absf(away.y) < 1.5 else INF
+
+
+# --- Movement ---
 
 
 ## Reduced motion keeps people in place, with only slight movement.
 func _choose() -> void:
 	_still = GameState.is_reduced_motion()
-	var now := clip
-	if _still and clip in [&"walk", &"work"]:
+	_make_solid()
+	_join_stroll()
+	var now := playable(clip)
+	if now != clip and not _told.has([figure, clip]):
+		_told[[figure, clip]] = true
+		push_warning("%s has no clip '%s'%s" % [figure, clip, ", so '%s' is used" % now if now else " and is not shown"])
+	if now == &"":
+		_show_for_time()
+		now = player.get_animation_list()[0]
+	if _still and now in LIVELY or is_walker() and _waiting:
 		now = &"stand"
-	if not player.has_animation(now):
-		push_warning("%s has no clip '%s'" % [figure, now])
-		now = &"stand"
-	player.get_animation(now).loop_mode = Animation.LOOP_LINEAR
+	if is_walker() and not _waiting:
+		pace = 1.0
 	if player.current_animation != now:
-		player.play(now)
+		_play(now)
 		player.seek(fposmod(phase, player.current_animation_length), true)
 	for tool in _tools:
-		tool.visible = now == &"work"
+		# "Tool" is held at work, and "Tool_sit_read" while reading.
+		var held_in := String(tool.name).get_slice("Tool", 1).trim_prefix("_")
+		tool.visible = now == (StringName(held_in) if INSTEAD.has(StringName(held_in)) else &"work")
 	_step(0.0)
 
 
+func _play(which: StringName, blend := 0.0) -> void:
+	player.get_animation(which).loop_mode = Animation.LOOP_LINEAR
+	player.play(which, blend)
+
+
+func _join_stroll() -> void:
+	if _round:
+		_round.walkers.erase(self)
+	_round = Stroll.along(_track) if is_walker() and is_instance_valid(_track) else null
+	if _round:
+		_round.walkers.append(self)
+
+
 func _process(delta: float) -> void:
+	_keep_time(delta)
 	if not is_visible_in_tree():
 		return
-	if _track and clip == &"walk" and not _still:
-		travelled += delta * float(_clip_info(&"walk").get("speed", 0.0))
+	if _round and _presence >= 1.0:
+		_fade_to(smoothstep(THROUGH.x, THROUGH.y, _visitor_distance()))
+	_owed += delta
 	if not _seen:
-		_owed += delta # Nobody is looking. Catch up when they do.
+		# Nobody is looking, so the body rests. A walker only changes place.
+		if _round and _owed >= UNSEEN_STEP:
+			_walk(_owed)
+			_place()
+			_owed = 0.0
 		return
 	var camera := get_viewport().get_camera_3d()
-	_owed += delta
-	if camera and camera.global_position.distance_squared_to(global_position) > FAR_MOTION * FAR_MOTION and _owed < 0.05:
-		return
+	if camera:
+		var far := camera.global_position.distance_to(global_position)
+		for limit: Array in SLOWER:
+			if far > limit[0]:
+				if _owed < limit[1]:
+					return
+				break
+	if _round:
+		_walk(_owed)
 	_step(_owed)
 	_owed = 0.0
 
 
+## Moves a walker on, unless a visitor or another walker is in the way.
+func _walk(delta: float) -> void:
+	var speed := float(_clip_info(&"walk").get("speed", 0.0)) if player.has_animation(&"walk") else 0.0
+	if _still or speed <= 0.0:
+		return
+	var visitor := _visitor_distance()
+	_waiting = visitor < (WAIT_UNTIL if _waiting else WAIT_WITHIN)
+	var want := 0.0 if _waiting else 1.0
+	var ahead := _round.next_ahead(self)
+	if ahead[0] < 1.5 and not _waiting:
+		var other: Person = ahead[1]
+		var theirs := other.pace * float(other._clip_info(&"walk").get("speed", speed))
+		want = 0.0 if ahead[0] < 0.9 else minf(1.0, theirs / speed)
+	var before := pace
+	pace = move_toward(pace, want, delta * PACE_CHANGE)
+	travelled += delta * speed * (before + pace) * 0.5
+	if pace < SHUFFLE and want < SHUFFLE:
+		if player.current_animation != &"stand":
+			_play(&"stand", 0.4)
+	elif player.current_animation != &"walk":
+		_play(&"walk", 0.4)
+
+
+func _place() -> void:
+	global_position = _round.at(travelled)
+	var way := _round.way(travelled)
+	if way.length_squared() > 0.5:
+		global_basis = Basis.looking_at(way)
+
+
+## Decks slope and scenes are placed by eye, so standing people look for the floor.
+func _settle() -> void:
+	if _tries <= 0 or not find_floor or is_walker() or clip in SEATED:
+		return
+	_tries -= 1
+	var hit := floor_under(self, global_position, FLOOR_REACH, render_layer)
+	if hit != Vector3.INF:
+		global_position.y = hit.y
+		_tries = 0
+
+
 func _step(delta: float) -> void:
-	player.advance(delta * (0.4 if _still else 1.0))
-	if _track and clip == &"walk":
-		_stroll()
+	# Steps are as slow as the walk, so that feet do not slide.
+	var rate := 0.4 if _still else 1.0
+	if player.current_animation == &"walk" and not _still:
+		rate = maxf(pace, SHUFFLE)
+	player.advance(delta * rate)
+	if delta > 0.0:
+		_settle()
+	if _round:
+		_place()
+	if _feet.is_empty():
+		return
+	var to_me := global_transform.affine_inverse() * _skeleton.global_transform
 	for side in _feet.size():
-		var bone := _skeleton.find_bone(["foot_l", "foot_r"][side])
-		var ball := _skeleton.find_bone(["ball_l", "ball_r"][side])
-		var to_me := global_transform.affine_inverse() * _skeleton.global_transform
-		var ankle := to_me * _skeleton.get_bone_global_pose(bone).origin
-		var toe := to_me * _skeleton.get_bone_global_pose(ball).origin
+		var ankle := to_me * _skeleton.get_bone_global_pose(_foot_bones[side].x).origin
+		var toe := to_me * _skeleton.get_bone_global_pose(_foot_bones[side].y).origin
 		var patch := _feet[side]
 		patch.position = Vector3((ankle.x + toe.x) * 0.5, 0.0, (ankle.z + toe.z) * 0.5)
 		patch.rotation.y = atan2(ankle.x - toe.x, ankle.z - toe.z)
-		patch.modulate.a = FOOT_SHADE * clampf(1.0 - (minf(ankle.y - 0.10, toe.y) - 0.01) * 9.0, 0.15, 1.0)
-
-
-func _stroll() -> void:
-	var curve := _track.curve
-	var length := curve.get_baked_length()
-	if length < 0.1:
-		return
-	var at := fposmod(travelled, length)
-	var here := curve.sample_baked(at, true)
-	var ahead := curve.sample_baked(fposmod(at + 0.25, length), true)
-	global_position = _track.to_global(here)
-	var way := (_track.to_global(ahead) - global_position) * Vector3(1, 0, 1)
-	if way.length_squared() > 1e-5:
-		global_basis = Basis.looking_at(way.normalized())
+		var strength := FOOT_SHADE * clampf(1.0 - (minf(ankle.y - 0.10, toe.y) - 0.01) * 9.0, 0.15, 1.0)
+		patch.set_meta(&"strength", strength)
+		patch.modulate.a = strength * _shown

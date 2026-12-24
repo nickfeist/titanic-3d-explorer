@@ -44,7 +44,7 @@ func _figure(suite: SceneTree, main: Node, state: Node, figure: String) -> void:
 	for i: int in levels:
 		var mesh: MeshInstance3D = levels[i][1]
 		suite._assert(levels[i][0] > 0 and levels[i][0] <= LIMITS[i], "%s model %d has %d of %d triangles" % [figure, i, levels[i][0], LIMITS[i]])
-		suite._assert(i == 0 or is_equal_approx(mesh.visibility_range_begin, (levels[i - 1][1] as MeshInstance3D).visibility_range_end), "%s model %d takes over where the last one ends" % [figure, i])
+		suite._assert(i == 0 or mesh.visibility_range_begin < (levels[i - 1][1] as MeshInstance3D).visibility_range_end, "%s model %d takes over before the last one ends" % [figure, i])
 	suite._assert(person.find_children("*", "Light3D", true, false).is_empty(), "%s adds no lights" % figure)
 
 	var skeleton: Skeleton3D = person.find_child("Skeleton3D", true, false)
@@ -73,6 +73,7 @@ func _figure(suite: SceneTree, main: Node, state: Node, figure: String) -> void:
 	person._show_for_time()
 	suite._assert(not person.visible, "%s for the night is away by day" % figure)
 	state.set_night(true, false)
+	person._show_for_time()
 	suite._assert(person.visible, "%s for the night is there by night" % figure)
 	state.set_night(false, false)
 	person.free()
@@ -93,7 +94,7 @@ func _stroll(suite: SceneTree, main: Node, state: Node) -> void:
 		person._process(0.1)
 	person._step(0.0)
 	suite._assert(absf(person.travelled - from - 0.92) < 0.15, "The woman walks about 0.92 m in a second (%.2f)" % (person.travelled - from))
-	suite._assert(absf(person.global_position.z - (track.to_global(Vector3(0, 0, -66)).z + person.travelled)) < 0.05, "She is that far along her path")
+	suite._assert(absf(person.global_position.z - (track.to_global(Vector3(0, 0, -66)).z + Stroll.LANE + person.travelled)) < 0.1, "She is that far along her path")
 	suite._assert((-person.global_basis.z).dot(Vector3.BACK) > 0.99, "She faces the way she goes")
 	state.set_setting("reduced_motion", true, false)
 	var before := person.travelled
