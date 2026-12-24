@@ -13,7 +13,7 @@
       "spawn_position": [2.1, 15.22, -122.0],
       "spawn_yaw_deg": 8.0,
       "surface": "teak",
-      "nearest_landmark": "Center Anchor Crane, Windlasses & Forward Prow Railing",
+      "nearest_landmark": "Center Anchor, Windlasses & Forward Prow Railing",
       "connections": [
         "Forecastle Stairs ↔ Forward Well Deck (Port & Starboard)",
         "Foremast Internal Ladder ↔ Crow's Nest (+17 m)",

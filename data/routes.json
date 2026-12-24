@@ -1,27 +1,50 @@
 {
   "schema_version": 1,
-  "milestone": 1,
+  "milestone": 3,
   "routes": [
     {
       "id": "follow_a_message",
       "title": "Follow a Message",
       "subtitle": "Bridge Telegraph → Boat Deck Davits → Marconi Wireless Room",
-      "description": "A short guided walk across the Boat Deck tracing how orders, warnings, and safety decisions moved between the Bridge and the Wireless Room.",
+      "description": "A short walk along the Boat Deck, from the Bridge to the Wireless Room. It traces how orders, warnings and safety decisions moved between them.",
       "stops": [
         {
           "fact_id": "bridge_engine_telegraphs",
           "zone": "bridge",
-          "direction_hint": "Walk forward along the starboard Boat Deck onto the Bridge Wing to inspect the brass Engine Order Telegraph."
+          "direction_hint": "On the starboard side of the Bridge, at the forward end of the Boat Deck: the brass engine order telegraph."
         },
         {
           "fact_id": "welin_davits_lifeboats",
           "zone": "boat_deck",
-          "direction_hint": "Step aft from the Bridge along the starboard railing toward Lifeboats #1 and #3 to examine the Welin quadrant davits."
+          "direction_hint": "On the starboard side of the Boat Deck, just aft of the Bridge: the davits that lowered the lifeboats."
         },
         {
           "fact_id": "marconi_ice_warnings",
           "zone": "marconi_room",
-          "direction_hint": "Continue aft past Officers' Quarters and open the brass-plaqued Marconi Wireless Room door to inspect the April 14 ice warnings."
+          "direction_hint": "Behind the door marked MARCONI, on the Boat Deck aft of the Officers' Quarters: the wireless desk."
+        }
+      ]
+    },
+    {
+      "id": "three_classes",
+      "title": "Three Classes",
+      "subtitle": "Grand Staircase → Second-Class Library → Third-Class General Room",
+      "description": "The same ship on three tickets. Compare a first-class staircase, a second-class library and a third-class general room.",
+      "stops": [
+        {
+          "fact_id": "staircase_first_class_access",
+          "zone": "grand_staircase",
+          "direction_hint": "In the Grand Staircase, one deck below the entrance, at the foot of the stairs in the A-Deck foyer: what first class cost."
+        },
+        {
+          "fact_id": "second_class_library_sunday",
+          "zone": "second_class",
+          "direction_hint": "Behind the door marked SECOND CLASS, near the aft end of the Boat Deck: the bookcase in the Library, on C-Deck."
+        },
+        {
+          "fact_id": "third_class_piano",
+          "zone": "third_class",
+          "direction_hint": "Behind the door marked THIRD CLASS, on the Aft Well Deck under the Poop Deck: the piano in the General Room."
         }
       ]
     }

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">WHERE THE MAIL CAME ABOARD</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern chart, to scale. Figures as a later account gives them, not from a 1912 record</text>
+  <text x="66" y="84" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Southampton</text>
+  <rect x="66" y="92" width="421.9" height="24" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="497.9" y="109" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="normal">1,758 sacks</text>
+  <text x="66" y="146" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Cherbourg</text>
+  <rect x="66" y="154" width="338.9" height="24" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="414.9" y="171" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="normal">1,412 sacks</text>
+  <text x="66" y="208" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Queenstown</text>
+  <rect x="66" y="216" width="46.6" height="24" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="122.6" y="233" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="normal">194 sacks</text>
+  <text x="320" y="276" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="13.5" font-weight="bold">3,364 sacks in all</text>
+  <text x="320" y="298" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Another account gives 3,243. We found no official count.</text>
+</svg>
