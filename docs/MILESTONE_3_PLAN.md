@@ -92,7 +92,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F14](#f14-staircase-and-second-class-stories) | Staircase and second class: 3 stories | F02 | M | Light | Merged |
 | [F15](#f15-log-filters-and-class-comparison) | Log filters and class comparison | F01, F02, F24 | M | Light | Merged |
 | [F16](#f16-guidance-and-second-route) | Guidance and second route | F01, F14 | M | Light | Merged |
-| [F17](#f17-cast) | Cast: models and movements | F03 accepted | L | Heavy | In progress |
+| [F17](#f17-cast) | Cast: models and movements | F03 accepted | L | Heavy | Merged |
 | [F18](#f18-routines) | Routines: how people behave | F02, F03 accepted | L | Light | Merged |
 | [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | Merged |
 | [F20](#f20-life-on-deck) | Life on deck | F05, F07, F11, F12, F13, F17, F18, F19 | L | Heavy | Not started |

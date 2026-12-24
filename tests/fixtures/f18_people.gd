@@ -39,6 +39,20 @@ const PLACES := {
 }
 
 
+## For the benchmark: takes everyone from the whole cast in turn, so that a crowd holds as many
+## different figures as it can. Each still does what is asked.
+static var mixed := false
+const CAST := ["first_class_man", "woman", "second_class_man", "second_class_woman", "third_class_man", "third_class_woman", "girl", "steward", "officer", "fireman"]
+
+
+static func _cast_for(clip: String, from: int) -> String:
+	for i in CAST.size():
+		var figure: String = CAST[(from + i) % CAST.size()]
+		if Person.info(figure)["clips"].has(clip):
+			return figure
+	return ""
+
+
 static func build(place: String, parent: Node3D, time := "") -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "TrialPeople"
@@ -59,7 +73,7 @@ static func build(place: String, parent: Node3D, time := "") -> Node3D:
 
 
 static func add(holder: Node3D, entry: Array, layer: int, track: Path3D = null) -> Node3D:
-	var person: Node3D = (load("res://scenes/people/%s.tscn" % entry[1]) as PackedScene).instantiate()
+	var person: Node3D = (load("res://scenes/people/%s.tscn" % (_cast_for(entry[2], holder.find_children("*", "Person", true, false).size()) if mixed else entry[1])) as PackedScene).instantiate()
 	person.name = entry[0]
 	person.clip = entry[2]
 	person.position = entry[3]

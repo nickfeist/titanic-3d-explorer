@@ -26,6 +26,7 @@ const PLACES := {
 
 func _run() -> void:
 	_setup()
+	Trial.mixed = true
 	await get_tree().create_timer(1.0).timeout
 	for place: String in PLACES:
 		var spec: Array = PLACES[place]
@@ -52,7 +53,10 @@ func _run() -> void:
 			await get_tree().create_timer(2.0).timeout
 			var in_view := everyone.filter(func(p: Person) -> bool: return p.visible and p._in_view()).size()
 			_check(in_view >= spec[3] or place != "boat_deck", "Only %d people in view" % in_view)
-			await _sample("%s, %d people in view, %s" % [place, in_view, "night" if night else "day"], 6.0)
+			var figures := {}
+			for person: Person in everyone:
+				figures[person.figure] = true
+			await _sample("%s, %d people in view, %d figures, %s" % [place, in_view, figures.size(), "night" if night else "day"], 6.0)
 		# The cost of the scripts alone, for everyone together.
 		var start := Time.get_ticks_usec()
 		for i in 200:
