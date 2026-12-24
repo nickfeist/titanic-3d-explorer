@@ -1,3 +1,114 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/people/first_class_man.tscn" id="first_class_man"]
+[ext_resource type="PackedScene" path="res://scenes/people/first_class_man_bare.tscn" id="first_class_man_bare"]
+[ext_resource type="PackedScene" path="res://scenes/people/first_class_woman_2.tscn" id="first_class_woman_2"]
+[ext_resource type="PackedScene" path="res://scenes/people/steward.tscn" id="steward"]
+[ext_resource type="PackedScene" path="res://scenes/people/woman_bare.tscn" id="woman_bare"]
+
+[sub_resource type="Curve3D" id="walk"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -3.4, 0, 1.5, 0, 0, 0, 0, 0, 0, -3.4, 0, 4.4),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
 [node name="GrandStaircaseLife" type="Node3D"]
+
+[node name="GalleryMan" parent="." instance=ExtResource("first_class_man")]
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -2.72, 2.88, 0.75)
+clip = &"talk"
+render_layer = 2
+time_of_day = "day"
+phase = 0.3
+tint = Color(0.92, 0.92, 0.95, 1)
+
+[node name="GalleryWoman" parent="." instance=ExtResource("woman_bare")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -2.72, 2.88, 1.65)
+clip = &"talk"
+render_layer = 2
+time_of_day = "day"
+phase = 2.1
+tint = Color(1, 0.95, 0.9, 1)
+
+[node name="Balustrade" parent="." instance=ExtResource("first_class_woman_2")]
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -0.7, 2.88, 2.05)
+clip = &"stand"
+render_layer = 2
+time_of_day = "day"
+phase = 1.2
+tint = Color(1, 1, 1, 1)
+
+[node name="CornerMan" parent="." instance=ExtResource("first_class_man_bare")]
+transform = Transform3D(-0.50702, 0, -0.86193, 0, 1, 0, 0.86193, 0, -0.50702, -3.95, 0, 5.85)
+clip = &"talk"
+render_layer = 2
+time_of_day = "day"
+phase = 3.4
+tint = Color(0.88, 0.86, 0.84, 1)
+
+[node name="CornerWoman" parent="." instance=ExtResource("woman_bare")]
+transform = Transform3D(0.50702, 0, 0.86193, 0, 1, 0, -0.86193, 0, 0.50702, -3.1, 0, 6.35)
+clip = &"stand"
+render_layer = 2
+time_of_day = "day"
+phase = 4.3
+tint = Color(0.85, 0.9, 1, 1)
+
+[node name="Reader" parent="." instance=ExtResource("first_class_man_bare")]
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -4.9, 0, 2.35)
+clip = &"sit_read"
+render_layer = 2
+time_of_day = "day"
+phase = 5.2
+tint = Color(1, 0.96, 0.9, 1)
+
+[node name="NightReader" parent="." instance=ExtResource("first_class_woman_2")]
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -4.9, 0, 2.0)
+clip = &"sit_read"
+render_layer = 2
+time_of_day = "night"
+phase = 0.9
+tint = Color(0.92, 0.9, 0.92, 1)
+
+[node name="NightGalleryMan" parent="." instance=ExtResource("first_class_man_bare")]
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -1.35, 2.88, 2.3)
+clip = &"talk"
+render_layer = 2
+time_of_day = "night"
+phase = 1.8
+tint = Color(0.9, 0.9, 0.92, 1)
+
+[node name="NightGalleryWoman" parent="." instance=ExtResource("woman_bare")]
+transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, -0.45, 2.88, 2.3)
+clip = &"talk"
+render_layer = 2
+time_of_day = "night"
+phase = 3.9
+tint = Color(0.95, 0.9, 0.95, 1)
+
+[node name="NightSteward" parent="." instance=ExtResource("steward")]
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -3.2, 0, 4.3)
+clip = &"stand"
+render_layer = 2
+time_of_day = "night"
+phase = 2.7
+tint = Color(1, 1, 1, 1)
+
+[node name="NightLate" parent="." instance=ExtResource("first_class_man_bare")]
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -2.7, 2.88, 0.85)
+clip = &"stand"
+render_layer = 2
+time_of_day = "night"
+phase = 4.8
+tint = Color(0.82, 0.82, 0.86, 1)
+
+[node name="Walk" type="Path3D" parent="."]
+curve = SubResource("walk")
+
+[node name="Steward" parent="." instance=ExtResource("steward")]
+clip = &"walk"
+render_layer = 2
+time_of_day = "day"
+phase = 1.7
+path = NodePath("../Walk")
