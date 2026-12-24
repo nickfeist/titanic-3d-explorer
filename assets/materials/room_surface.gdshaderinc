@@ -44,9 +44,8 @@ void fragment() {
 	ROUGHNESS = clamp(worn * roughness, .06, 1.);
 	if (wear > 0.) {
 		vec3 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.)).xyz;
-		float broad = texture(wear_map, at.xz * .19 + at.y * .1).r;
-		float fine = texture(wear_map, at.zx * .83 + .37).r;
-		ROUGHNESS = clamp(ROUGHNESS * (1. + wear * 2.2 * smoothstep(.35, .8, broad * .6 + fine * .4)), .06, 1.);
+		vec2 worn_away = texture(wear_map, at.xz * .31 + at.y * .1).ra;
+		ROUGHNESS = clamp(ROUGHNESS * (1. + wear * 2.2 * smoothstep(.35, .8, worn_away.x * .6 + worn_away.y * .4)), .06, 1.);
 	}
 	METALLIC = metallic;
 	SPECULAR = wear > 0. ? .62 : .42;

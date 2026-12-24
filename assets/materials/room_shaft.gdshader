@@ -21,7 +21,7 @@ varying vec3 world_at;
 varying vec3 at;
 varying flat float inside;
 
-const int STEPS = 5;
+const int STEPS = 3;
 
 void vertex() {
 	mat4 to_box = inverse(MODEL_MATRIX);
@@ -47,7 +47,7 @@ float lit(vec3 p) {
 	float square = (1.0 - smoothstep(1.0 - soft * 2.0, 1.0, q.x)) * (1.0 - smoothstep(1.0 - soft * 2.0, 1.0, q.y));
 	float disc = 1.0 - smoothstep(1.0 - soft * 2.4, 1.0, length(q));
 	float drift = 0.86 + 0.14 * sin(p.x * 5.0 + clock * 0.11) * sin(p.y * 4.0 - p.z * 7.0 + clock * 0.17);
-	return mix(square, disc, look.a) * smoothstep(0.0, 0.05, p.z) * pow(1.0 - p.z, 1.3) * drift;
+	return (look.a > 0.5 ? disc : square) * smoothstep(0.0, 0.05, p.z) * pow(1.0 - p.z, 1.3) * drift;
 }
 
 void fragment() {
