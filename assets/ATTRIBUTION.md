@@ -154,3 +154,8 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 - `assets/media/archival/third_class_gate_plate.svg`: original modern reconstruction after Edward Wilding's testimony to the British inquiry, 1912. It copies no historical picture.
 - `assets/media/blueprints/third_class_ways_up.svg`: original diagram of the routes described in the British inquiry's report, 1912. Not to scale.
 - The piano plays the first eight bars of "Home, Sweet Home" by Henry Bishop (1786 to 1855), used in his opera *Clari* in 1823. The notes follow song 11 of *I Hear America Singing* (C. C. Birchard & Company, Boston, 1917), listed as public domain on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:11_Home_Sweet_Home.png), moved from E flat to C. No recording or scan is included.
+
+## Milestone 3 Boiler Room
+
+- `assets/media/archival/watertight_door_plate.svg`: original modern drawing after the British inquiry's report, 1912, and figure 21 of *The Shipbuilder*, 1911. It copies no historical picture.
+- `assets/media/blueprints/watertight_bulkheads.svg`: original diagram of the table "Watertight compartments" in the British inquiry's report, 1912. Heights are not to scale.
