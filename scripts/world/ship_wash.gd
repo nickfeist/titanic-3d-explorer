@@ -72,8 +72,9 @@ func _ready() -> void:
 	sheet.visible = OceanSimulation.shared().ready
 	add_child(sheet)
 	for side: float in [1.0, -1.0]:
-		spray.append(_make_spray(side))
-		add_child(spray[-1])
+		for mist: bool in [false, true]:
+			spray.append(_make_spray(side, mist))
+			add_child(spray[-1])
 	_find_sea.call_deferred()
 
 
@@ -98,11 +99,13 @@ func _set_maps(material: ShaderMaterial) -> void:
 
 func _use_night(t: float) -> void:
 	_sheet_mat.set_shader_parameter("night_mix", t)
-	for i in 2:
+	for i in spray.size():
 		# The sun is to starboard, ahead. The port side is in the ship's shade.
-		var day := Color(0.92, 0.94, 0.95, 0.5) if i == 0 else Color(0.50, 0.57, 0.64, 0.42)
+		var day := Color(2.0, 2.05, 2.1, 0.55) if i < 2 else Color(0.85, 0.95, 1.05, 0.45)
 		var material: StandardMaterial3D = spray[i].draw_pass_1.surface_get_material(0)
-		material.albedo_color = day.lerp(Color(0.010, 0.012, 0.015, 0.10), t)
+		if i % 2 == 1:
+			day.a *= 0.09
+		material.albedo_color = day.lerp(Color(0.010, 0.012, 0.015, 0.05), t)
 		spray[i].amount_ratio = lerpf(1.0, 0.25, t)
 
 
@@ -142,11 +145,11 @@ func _sheet_mesh() -> ArrayMesh:
 
 
 ## A little mist and a few drops thrown off the crest, falling back within two seconds.
-func _make_spray(side: float) -> GPUParticles3D:
+func _make_spray(side: float, mist: bool) -> GPUParticles3D:
 	var cloud := GPUParticles3D.new()
-	cloud.name = "SprayStarboard" if side > 0.0 else "SprayPort"
-	cloud.position = Vector3(side * 4.4, 1.9, -126.0)
-	cloud.amount = 110
+	cloud.name = ("Mist" if mist else "Drops") + ("Starboard" if side > 0.0 else "Port")
+	cloud.position = Vector3(side * 4.4, 1.7, -126.0)
+	cloud.amount = 36 if mist else 300
 	cloud.lifetime = 1.5
 	cloud.randomness = 0.6
 	cloud.visibility_aabb = AABB(Vector3(-8, -4, -8), Vector3(16, 9, 24))
@@ -159,8 +162,8 @@ func _make_spray(side: float) -> GPUParticles3D:
 	moves.initial_velocity_min = 2.0
 	moves.initial_velocity_max = 5.2
 	moves.gravity = Vector3(0, -5.5, 1.5)
-	moves.scale_min = 0.05
-	moves.scale_max = 1.0
+	moves.scale_min = 1.2 if mist else 0.03
+	moves.scale_max = 2.8 if mist else 0.13
 	var sizes := Curve.new()
 	sizes.add_point(Vector2(0.0, 0.35))
 	sizes.add_point(Vector2(1.0, 1.0))
@@ -180,8 +183,8 @@ func _make_spray(side: float) -> GPUParticles3D:
 	soft.fill_from = Vector2(0.5, 0.5)
 	soft.fill_to = Vector2(1.0, 0.5)
 	soft.gradient = Gradient.new()
-	soft.gradient.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
-	soft.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.4), Color(1, 1, 1, 0)])
+	soft.gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
+	soft.gradient.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.22), Color(1, 1, 1, 0)])
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

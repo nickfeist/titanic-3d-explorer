@@ -78,7 +78,7 @@ ShipWater ship_water(sampler2D sea_map, vec2 at, vec2 flow, float drift, float n
 		map += (1.0 - near) * textureGrad(wash_far, uv, dx / size, dy / size);
 	}
 	// Far waves are drawn steeper than they stand, or the sea's own would hide them.
-	w.slope = vec2(map.y * sign(at.x) * smoothstep(0.0, 2.0, x), map.z) * mix(1.0, 0.72, night) * mix(2.4, 1.0, near);
+	w.slope = vec2(map.y * sign(at.x) * smoothstep(0.0, 2.0, x), map.z) * mix(1.0, 0.72, night) * mix(3.0, 1.0, near);
 
 	float wide = 8.5 + 0.55 * sqrt(max(run, 0.0));
 	float lane = (1.0 - smoothstep(0.65, 1.1, abs(p.x) / wide)) * smoothstep(0.0, 25.0, run);

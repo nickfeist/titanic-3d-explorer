@@ -110,7 +110,7 @@ def water(x, zz):
     aft = zz - STEM
     s = x - np.interp(zz, HULL_Z, HULL_X, left=0, right=0)  # from the plating
     run = zz - 118.0
-    h = bilinear(x, zz) * WAVE_GAIN * (1 - step(1500, 2300, zz)) * (1 + step(150, 700, zz))
+    h = bilinear(x, zz) * WAVE_GAIN * (1 - step(1500, 2300, zz)) * (1 + 2.6 * step(20, 330, x + 0.4 * np.maximum(zz, 0)))
     h = np.tanh(h / 1.5) * 1.5
     # The bow wave: steep in front, long behind, and it peels away from the plating.
     out = x - crest_x(aft)
@@ -118,6 +118,14 @@ def water(x, zz):
     ridge = np.where(out > 0, np.exp(-(out / (wide * 0.55)) ** 2), np.exp(-(out / (wide * 1.5)) ** 2))
     tall = step(-1.5, 5, aft) * np.exp(-np.maximum(aft - 5, 0) / 30)
     h += 1.25 * tall * ridge
+    # One long crest spreads from the bow and one from the stern, and each breaks in places.
+    lines = 0
+    for start in (aft, run - 6):
+        off = x - crest_x(start)
+        thick = 0.9 + 0.012 * np.maximum(start, 0)
+        line = np.exp(-(off / np.where(off > 0, thick, 2.6 * thick)) ** 2) * step(12, 45, start) * np.exp(-np.maximum(start, 0) / 210)
+        h += 0.55 * line
+        lines = lines + line
     # Water piles up on the plating behind the stem, falls away, and rises again aft.
     h += 0.55 * np.exp(-((aft - 7) / 8) ** 2) * np.exp(-np.maximum(s, 0) / 1.3)
     h -= 0.35 * np.exp(-((aft - 50) / 22) ** 2) * np.exp(-np.maximum(s, 0) / 5)
@@ -128,7 +136,7 @@ def water(x, zz):
     made = (np.maximum(x - 0.55, 0) / 0.44) ** (1 / 0.97)
     age = aft - made
     born = np.exp(-(made / 40) ** 2) * step(-1, 2, aft)
-    trail = born * step(-1.6, 0.6, age) * (0.40 * np.exp(-np.maximum(age, 0) / 50) + 0.95 * np.exp(-np.maximum(age, 0) / (6 + made * 0.3)))
+    trail = born * step(-1.6, 0.6, age) * (0.62 * np.exp(-np.maximum(age, 0) / 60) + 0.95 * np.exp(-np.maximum(age, 0) / (9 + made * 0.4)))
     beside = step(-1, 5, aft) * (1 - step(125, 150, zz))
     band = beside * (0.36 + 0.55 * np.exp(-np.maximum(aft, 0) / 70)) * np.exp(-(np.maximum(s, 0) / (0.9 + aft.clip(0) * 0.007)) ** 1.3)
     shed = beside * 0.24 * step(20, 90, aft) * np.exp(-(np.maximum(s, 0) / (2.0 + aft.clip(0) * 0.018)) ** 2)
@@ -137,7 +145,9 @@ def water(x, zz):
     edge = np.exp(-((x / width - 0.88) / 0.17) ** 2)
     boil = step(4, 22, run) * inside * (0.76 * np.exp(-np.maximum(run - 25, 0) / 85) + 0.20 * np.exp(-np.maximum(run, 0) / 420))
     rim = step(8, 40, run) * edge * 0.42 * np.exp(-np.maximum(run, 0) / 620)
-    foam = 1 - (1 - trail) * (1 - band) * (1 - shed) * (1 - boil) * (1 - rim)
+    # The spreading waves break here and there along their crests.
+    arms = 0.85 * step(0.25, 0.75, h) * step(12, 24, s) * step(10, 60, aft) * np.exp(-np.maximum(aft, 0) / 420)
+    foam = 1 - (1 - 0.62 * np.minimum(lines, 1)) * (1 - arms) * (1 - trail) * (1 - band) * (1 - shed) * (1 - boil) * (1 - rim)
     foam *= 1 - step(1500, 2350, zz)
     return h, np.clip(foam, 0, 0.98)
 
