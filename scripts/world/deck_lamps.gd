@@ -18,8 +18,8 @@ const OUT := Vector3.RIGHT ## away from the centre line
 ## whether its fitting is missing from the models and is added here]
 ## The places are those of the fittings in build_ship_detail.py and build_hero_props.py.
 const LAMPS: Array[Array] = [
-	[POST, BOTH, 13.74, 20.04, 5.0, 10.5, [-36, -26, -16, -6, 4, 14, 24, 34, 44, 54, 64]],
-	[POST, BOTH, 13.49, 20.19, 5.0, 10.5, [74]],
+	[POST, BOTH, 13.74, 20.04, 5.0, 10.0, [-36, -26, -16, -6, 4, 14, 24, 34, 44, 54, 64]],
+	[POST, BOTH, 13.49, 20.19, 5.0, 10.0, [74]],
 	[POST, BOTH, 3.3, 17.46, 1.35, 11.0, [-122]],
 	[POST, BOTH, 6.8, 16.48, 1.45, 12.0, [-106]],
 	[POST, BOTH, 13.1, 17.42, 1.9, 12.0, [82]],
@@ -29,11 +29,11 @@ const LAMPS: Array[Array] = [
 	[BOWL, BOTH, 11.95, 18.21, 1.5, 7.0, [-69]],
 	[BOWL, BOTH, 12.76, 17.96, 1.5, 7.0, [-59]],
 	[BOWL, BOTH, 13.34, 17.78, 1.8, 7.0, [-49]],
-	[BOWL, BOTH, 11.2, 18.02, 6.0, 10.0, [-70]],
-	[BOWL, BOTH, 11.2, 17.71, 6.0, 10.0, [-58]],
-	[BOWL, BOTH, 11.8, 17.52, 7.5, 10.5, [-46]],
-	[BOWL, BOTH, 11.8, 17.42, 9.5, 10.5, [-34, -22, -10, 2, 14, 26, 38]],
-	[BOWL, BOTH, 12.6, 17.44, 9.5, 10.5, [50, 62]],
+	[BOWL, BOTH, 11.2, 18.02, 6.0, 9.3, [-70]],
+	[BOWL, BOTH, 11.2, 17.71, 6.0, 9.3, [-58]],
+	[BOWL, BOTH, 11.8, 17.52, 7.5, 9.3, [-46]],
+	[BOWL, BOTH, 11.8, 17.42, 9.5, 9.3, [-34, -22, -10, 2, 14, 26, 38]],
+	[BOWL, BOTH, 12.6, 17.44, 9.5, 9.3, [50, 62]],
 	[WALL, [1], 7.02, 19.92, 4.5, 11.0, [-68, -61, -55.2], OUT, false],
 	[WALL, [-1], 7.02, 19.92, 4.5, 11.0, [-68, -61, -55.2], OUT, true],
 	[WALL, BOTH, 4.62, 20.05, 5.0, 12.0, [-23.86, 11.8, 47], OUT, true],
@@ -138,7 +138,7 @@ func _make_lights() -> void:
 			var round_light := OmniLight3D.new()
 			round_light.omni_range = lamp["reach"]
 			round_light.omni_attenuation = 1.65 if lamp["kind"] == GLOW else 2.0
-			round_light.omni_shadow_mode = OmniLight3D.SHADOW_CUBE
+			round_light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID # Half the cost of a cube
 			light = round_light
 		else:
 			var cone := SpotLight3D.new()
@@ -150,6 +150,7 @@ func _make_lights() -> void:
 			cone.basis = Basis.looking_at(way, Vector3.FORWARD if lamp["kind"] == BOWL else Vector3.UP)
 			light = cone
 		light.position = lamp["at"]
+		light.set_meta("kind", lamp["kind"])
 		# No two carbon filaments were quite alike.
 		light.light_color = LAMP_LIGHT.lerp(Color("ffa253") if chance.randf() < 0.5 else Color("ffbd80"), chance.randf() * 0.6)
 		light.light_cull_mask = 1
@@ -164,7 +165,9 @@ func _keep(light: Light3D, energy: float) -> void:
 	light.shadow_enabled = false
 	light.visible = false
 	if light in _casters:
-		light.light_size = 0.07
+		# Shadows that soften with distance. Under the low promenade they would show little.
+		light.light_size = 0.0 if light.get_meta("kind", "") == BOWL else 0.07
+		light.shadow_blur = 1.5 if light.light_size == 0.0 else 1.0
 		light.shadow_opacity = 0.0
 		light.shadow_bias = 0.04
 		light.shadow_normal_bias = 1.0
