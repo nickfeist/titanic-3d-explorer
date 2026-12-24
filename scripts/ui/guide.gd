@@ -23,8 +23,9 @@ const LEVEL := 1.2
 ## A walk shorter than this is part of the step before or after it.
 const SHORT := 2.5
 const DOOR_COST := 4.0
-## Added to a way that something seems to block, so it is used only if there is no other.
-const BLOCKED_COST := 60.0
+## Added to a way that something seems to block, so it is used only if there is no other. It is
+## longer than any walk on the ship: from one Bridge wing round to the other is over 70 m.
+const BLOCKED_COST := 1000.0
 const EYE := 1.6
 
 ## The main scene. Set before this node enters the tree.

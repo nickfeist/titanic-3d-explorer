@@ -28,6 +28,9 @@ var _eye_step := Vector3.ZERO
 var _bob_time: float = 0.0
 var _bob_amplitude := 0.0
 var _step_timer: float = 0.0
+## Within 2.5 degrees of the middle of the view.
+const LOOKING_STRAIGHT_AT := 0.99905
+
 var _selected_target: Node = null
 var _target_scan_accum: float = 0.0
 
@@ -231,6 +234,8 @@ func _scan_interactables() -> void:
 		var score := dot_val * 2.0 - (dist / max_dist) * 0.65
 		if node == _selected_target:
 			score += 0.14 # Hysteresis to prevent flicker
+		if dot_val > LOOKING_STRAIGHT_AT:
+			score += 0.45 # Even if a neighbour with a longer reach was chosen before
 		if score > best_score:
 			best_score = score
 			best = node

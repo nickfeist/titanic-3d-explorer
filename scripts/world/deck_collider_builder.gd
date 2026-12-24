@@ -277,8 +277,9 @@ func _build_forecastle_and_fwd_well() -> void:
 	# Break-of-Forecastle rail (Z = -96.43) with clean openings at X = ±7.40 for stairs to Forward Well Deck
 	_add_transverse_rail_with_gaps("ForecastleBreakRail", -96.43, 14.65, -8.75, 8.75, [Vector2(-8.16, -6.64), Vector2(6.64, 8.16)], 2.0)
 
-	# Compact center anchor crane / windlass blockers on Forecastle (keep wide side walkways open!)
-	_add_blocker("BowCenterAnchorBlock", Vector3(0.0, 15.6, -125.0), Vector3(1.5, 1.4, 5.2), "steel")
+	# The centre anchor's head and the windlass (keep wide side walkways open!). The anchor's
+	# chain lies flat on the deck and is stepped over.
+	_add_blocker("BowCenterAnchorBlock", Vector3(0.0, 16.05, -130.75), Vector3(1.1, 0.8, 1.5), "steel")
 	_add_blocker("BowWindlassBlock", Vector3(0.0, 14.9, -113.5), Vector3(3.2, 1.4, 4.2), "steel")
 
 	# 2. Forward Well Deck floor (C-Deck Fwd, Z = -96.50 .. -80.77)
@@ -369,6 +370,10 @@ func _build_crows_nest_and_foremast_access() -> void:
 	_add_blocker("CrowsNestRail_Aft", Vector3(0.0, CROWS_NEST_Y + 1.05, -90.88), Vector3(2.0, 2.1, 0.16), "steel")
 	_add_blocker("CrowsNestRail_Stbd", Vector3(0.95, CROWS_NEST_Y + 1.05, -89.90), Vector3(0.16, 2.1, 2.0), "steel")
 	_add_blocker("CrowsNestRail_Port", Vector3(-0.95, CROWS_NEST_Y + 1.05, -89.90), Vector3(0.16, 2.1, 2.0), "steel")
+	# The mast fills the middle of the nest, and at its full 0.37 m would leave no room to pass.
+	# This keeps a visitor's eye outside it. It starts at chest height, so that the way down
+	# behind the mast can still be chosen from in front of it.
+	_add_blocker("CrowsNestMast", Vector3(0.0, 30.55, -89.88), Vector3(0.16, 1.6, 0.16), "steel")
 
 
 # --- All 6 Exterior Companionway Stair Runs ---

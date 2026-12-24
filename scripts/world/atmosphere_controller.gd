@@ -153,6 +153,14 @@ func unregister_room(room: Node3D) -> void:
 	_apply_room_light(_night_blend)
 
 
+## The renderer takes several frames over a probe, and fails if the probe leaves the tree
+## meanwhile. So a room that leaves only for a time hides its probes from the renderer first.
+func rest_room_probes(resting: bool) -> void:
+	for probe in _probes:
+		if _room_root != null and _room_root.is_ancestor_of(probe):
+			RenderingServer.instance_set_base(probe.get_instance(), RID() if resting else probe.get_base())
+
+
 func set_active_space(space: Node3D) -> void:
 	## Light the registered room for the space the visitor is in.
 	if space == null or _room_root == null:
@@ -311,6 +319,8 @@ func _apply_room_light(t: float) -> void:
 	if _room:
 		_room.apply(t)
 	if _env:
+		# Until its own reflections are ready, a room without daylight would mirror the blue sky.
+		_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if _indoors and _room and _room.fixed_blend >= 0.0 else Environment.REFLECTION_SOURCE_BG
 		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(0.79, 1.36, t)
 		# A room without daylight keeps one picture setting, whatever the time.
 		var look := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t

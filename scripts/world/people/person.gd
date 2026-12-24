@@ -150,6 +150,7 @@ func _exit_tree() -> void:
 func _enter_tree() -> void:
 	if is_node_ready():
 		_join_stroll()
+		_choose.call_deferred() # Settings may have changed while the room was away.
 
 
 func _clip_info(which: StringName) -> Dictionary:
@@ -374,6 +375,8 @@ func _visitor_distance() -> float:
 
 ## Reduced motion keeps people in place, with only slight movement.
 func _choose() -> void:
+	if not is_inside_tree():
+		return # In a room that has just been left
 	_still = GameState.is_reduced_motion()
 	_make_solid()
 	_join_stroll()
