@@ -1,3 +1,58 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/people/first_class_man.tscn" id="first_class_man"]
+[ext_resource type="PackedScene" path="res://scenes/people/officer.tscn" id="officer"]
+[ext_resource type="PackedScene" path="res://scenes/people/second_class_woman.tscn" id="second_class_woman"]
+[ext_resource type="PackedScene" path="res://scenes/people/woman.tscn" id="woman"]
+
+[sub_resource type="Curve3D" id="stroll"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 8.2, 18.83, -55.6, 0, 0, 0, 0, 0, 0, 8.2, 18.735, -49.9),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
 [node name="BoatDeckLife" type="Node3D"]
+
+[node name="BenchReader" parent="." instance=ExtResource("second_class_woman")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.98, 18.150, -65.3)
+clip = &"sit_read"
+render_layer = 1
+time_of_day = "day"
+phase = 0.4
+tint = Color(1, 0.97, 0.94, 1)
+
+[node name="ByTheBoat" parent="." instance=ExtResource("woman")]
+transform = Transform3D(0.33035, 0, -0.94386, 0, 1, 0, 0.94386, 0, 0.33035, 8.72, 18.152, -65.4)
+clip = &"stand"
+render_layer = 1
+time_of_day = "day"
+phase = 2.3
+tint = Color(1, 1, 1, 1)
+
+[node name="Officer" parent="." instance=ExtResource("officer")]
+transform = Transform3D(0.85749, 0, -0.5145, 0, 1, 0, 0.5145, 0, 0.85749, 8.76, 17.958, -57)
+clip = &"stand"
+render_layer = 1
+time_of_day = "day"
+phase = 3.6
+tint = Color(1, 1, 1, 1)
+
+[node name="NightOfficer" parent="." instance=ExtResource("officer")]
+transform = Transform3D(0.81923, 0, -0.57346, 0, 1, 0, 0.57346, 0, 0.81923, 8.7, 18.168, -66)
+clip = &"stand"
+render_layer = 1
+time_of_day = "night"
+phase = 1.1
+tint = Color(0.92, 0.94, 1, 1)
+
+[node name="StrollerPath" type="Path3D" parent="."]
+curve = SubResource("stroll")
+
+[node name="Stroller" parent="." instance=ExtResource("first_class_man")]
+clip = &"walk"
+render_layer = 1
+time_of_day = "day"
+phase = 1.7
+tint = Color(0.95, 0.95, 0.97, 1)
+path = NodePath("../StrollerPath")
