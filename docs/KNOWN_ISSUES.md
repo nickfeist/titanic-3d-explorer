@@ -55,7 +55,7 @@ Room sizes, colours and furniture that are estimates are listed in the [Mileston
 
 ## Reported by the user on 24 December 2026
 
-Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G5.
+Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G6.
 
 | Place | Issue |
 | --- | --- |
@@ -63,4 +63,4 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G5.
 | Beside Funnel 4 and the aft skylight | Two sets of benches stand inside each other |
 | Life preservers | Made of 32 straight blocks. Some pass through railings |
 | Decks in general | Many objects are coarse up close, such as the stern dials |
-| Cranes and lifeboats | Basic shapes with little detail |
+| Benches, railings, cranes and lifeboats | Basic shapes with little detail |
