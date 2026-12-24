@@ -10,13 +10,17 @@ description: Running Titanic 3D Explorer headless verification tests and macOS r
 ```sh
 godot --headless --import
 sh tests/run_parallel.sh
-# One part only: core, systems, walk, travel, rooms, m2c or journeys
+# One part only: core, systems, walk, travel, rooms, m2c, m3 or journeys
+# One Milestone 3 file (tests/m3/<name>.gd):
+godot --headless --fixed-fps 60 --script res://tests/run.gd -- --part=m3 --only=life_bow
+# Fails unless all 28 stories, 7 activities and 2 routes exist
+sh tests/run_parallel.sh --milestone-complete
 godot --headless --script res://tests/run.gd -- --part=rooms
 # The journeys part takes 4 minutes in real time, or half a minute with a fixed step
 godot --headless --fixed-fps 60 --script res://tests/run.gd -- --part=journeys
 ```
 
-`run_parallel.sh` runs every part of `tests/run.gd` at once and fails if any part fails or stops early.
+`run_parallel.sh` runs the parts of `tests/run.gd` side by side (`JOBS`, 6 by default), each `tests/m3/` file as its own part, and fails if any fails or stops early. Leave out `--fixed-fps 60` for a file with `const REAL_TIME := true`.
 
 - **Antigravity-specific:** Safe to run inside the standard sandbox (`BypassSandbox: false`).
 - **Expected test noise:** Save-corruption recovery tests intentionally print:
@@ -33,6 +37,8 @@ godot --headless --fixed-fps 60 --script res://tests/run.gd -- --part=journeys
 | `tests/capture_m2a.gd` | `build/visual-review/m2a/` | Bow, Forecastle stairs, Well Decks, Crow's Nest, A-Deck, Poop/Docking Bridge, 4-angle orbit, Deck Map |
 | `tests/capture_m2b.gd` (`-- --only=<group>`) | `build/visual-review/m2b/` | Entrances, every staircase landing, dome, café from both ends, deck map, both dossiers |
 | `tests/capture_m2c.gd` (`-- --only=<space_id>`, `deck` or `panels`, `--out=res://…`) | `build/visual-review/m2c/` | Every view of the five 2C spaces by day and night, their deck doors, the map and dossiers |
+| `tests/capture_m3.gd` (`-- --only=<file in tests/m3/>`, `--time=day\|night`, `--moving`, `--out=res://…`) | `build/visual-review/m3/` | Every Milestone 3 view by day and night, and activity panels. Without `--moving`, people stand still |
+| `tests/capture_cast.gd` | see the script | Every figure |
 
 ```sh
 godot --script res://tests/capture_m2a.gd
@@ -49,7 +55,7 @@ python3 tests/export_benchmark.py --driver benchmark_m2c.gd          # needs the
 python3 tests/export_benchmark.py --driver benchmark_m2c.gd --pack-only   # without them, see the script's opening note
 ```
 
-`benchmark_m2c.gd` measures frame times and entry times, and `benchmark_contents.gd` checks that every room, fact, picture and room tone is in the build. Run them with nothing else busy.
+`benchmark_m3.gd` times every Milestone 3 view ([docs/M3_BENCHMARK.md](../../../docs/M3_BENCHMARK.md)). `benchmark_m2c.gd` measures frame times and entry times, and `benchmark_contents.gd` checks that every room, fact, picture and room tone is in the build. Run them with nothing else busy.
 
 ## 4. Token-Efficient Screenshot Review
 

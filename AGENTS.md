@@ -44,9 +44,14 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/interactions/fact_hotspot.gd` | Diegetic brass fact beacon with `ApproachMarker`, `FocusTarget`, and `CameraPose` child markers |
 | `scripts/ui/input_router.gd` | Input ownership & panel stack (`Esc` closes top panel before pause menu) |
 | `scripts/ui/deck_map_overlay.gd` | Fast-Travel Deck Map (`M`) with interactive 269 m ship side-profile schematic |
-| `scripts/autoload/fact_database.gd` | Loads & validates `data/{facts,locations,routes,sources}.json` |
+| `scripts/autoload/fact_database.gd` | Loads & validates `data/{locations,routes}.json` and the per-set `data/{facts,sources}/` |
 | `scripts/autoload/game_state.gd` | Versioned atomic saves (`user://titanic_explorer_save.json`), settings, night state, active route |
 | `scripts/autoload/audio_manager.gd` | Buses, indoor low-pass filtering on `OceanWind`, room tone crossfades, surface footsteps |
+| `scripts/interactions/core/` + `mini_interactions/` | Base class and panel for the seven activities |
+| `scripts/world/people/` + `scenes/{people,life}/` | `Person`, the figures, and one life scene per place |
+| `scenes/stories/`, `scenes/props/life/` | Story markers and activities per content set; loose everyday props |
+| `scripts/ui/{guide,class_comparison,photo_library}.gd` | Guide Me (`data/walkways.json`), class ledger (`classes.json`), photographs (`photographs.json`) |
+| `tests/m3/*.gd`, `tests/benchmark_m3.gd` | Milestone 3 sets, views and release timing |
 | `tools/blender/*.py` | Repeatable Blender 5.3.1 asset builders and texture bakers (`fittings.py` holds shared close-range parts, `interior_kit.py` and `interior_light.py` build and light rooms, `interior_parts.py`, `parts_library.py` and `parts_boiler_room.py` hold furniture and machinery) |
 | `tests/run.gd` | Automated headless verification suite (alignment, data, save recovery, colliders, stairs, portals, UI, day/night, whole journeys) |
 | `tests/m2c/*.gd` | Checks, walking routes and camera views for each 2C space, used by the suite, the captures and the benchmark |
@@ -66,6 +71,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 godot --headless --import
 godot --headless --script res://tests/run.gd
 sh tests/run_parallel.sh          # the same checks, with each part in its own process
+godot --headless --fixed-fps 60 --script res://tests/run.gd -- --part=m3 --only=bow   # one file in tests/m3/
 
 # Blender rebuild order (run only the scripts whose inputs changed)
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/align_exterior_model.py
@@ -92,6 +98,12 @@ godot --script res://tests/capture_m2a.gd
 godot --script res://tests/capture_m2b.gd -- --only=cafe_parisien   # or deck, grand_staircase, panels
 godot --script res://tests/capture_m2c.gd -- --only=third_class_cabin   # or any space ID, deck, panels
 godot --script res://tests/capture_m15.gd -- --motion
+godot --script res://tests/capture_m3.gd -- --only=life_bow --time=night --moving   # options may be left out
+python3 tests/export_benchmark.py --driver benchmark_m3.gd   # see docs/M3_BENCHMARK.md
+
+# People (needs MPFB, see tools/blender/people/README.md), then light in rooms
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/people/build_people.py -- woman
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/people/build_light_grids.py
 ```
 
 ## Critical Invariants & Gotchas
@@ -107,6 +119,14 @@ godot --script res://tests/capture_m15.gd -- --motion
 5. **Rendered captures require GUI access:** `tests/capture_*.gd` fail if run headless or in a restricted environment without macOS WindowServer/Metal XPC (`com.apple.hiservices-xpcservice`).
 6. **Check [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md) before probing GLBs:** Avoid writing ad-hoc Blender inspection scripts unless measuring a part not already documented there or in `assets/models/exterior/exterior_alignment_report.json`.
 7. **Keep visual inspection focused:** When reviewing captures, open only the views affected by your changes plus 1–2 regression frames instead of loading every screenshot into context at once.
+
+### People, stories and guidance
+
+- Captures turn reduced motion on. Add `--moving` to see walkers and workers.
+- With `--fixed-fps`, wait with `suite._until()`, not frames. A set that measures sound needs `REAL_TIME`.
+- Keep solid people off the walks in `data/walkways.json`. Move them; never weaken `check_people()`.
+- After rebuilding a room, rerun `build_light_grids.py`, or people and props are lit wrongly.
+- `cloth_wind.gdshader` repeats the boat positions in `build_ship_detail.py`. Change both.
 
 ## Large Work
 
