@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">THE FORWARD FIRST-CLASS STAIRS AND LIFTS</text>
+  <path d="M150 112 H390" fill="none" stroke="#C8A252" stroke-width="2" />
+  <text x="140" y="116" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Boat Deck</text>
+  <path d="M150 142 H390" fill="none" stroke="#C8A252" stroke-width="2" />
+  <text x="140" y="146" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">A-Deck</text>
+  <path d="M150 172 H390" fill="none" stroke="#C8A252" stroke-width="2" />
+  <text x="140" y="176" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">B-Deck</text>
+  <path d="M150 202 H390" fill="none" stroke="#C8A252" stroke-width="2" />
+  <text x="140" y="206" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">C-Deck</text>
+  <path d="M150 232 H390" fill="none" stroke="#C8A252" stroke-width="2" />
+  <text x="140" y="236" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">D-Deck</text>
+  <path d="M150 262 H390" fill="none" stroke="#C8A252" stroke-width="2" />
+  <text x="140" y="266" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">E-Deck</text>
+  <path d="M150 292 H390" fill="none" stroke="#C8A252" stroke-width="2" />
+  <text x="140" y="296" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">F-Deck</text>
+  <path d="M236 142 L176 112" fill="none" stroke="#F4ECD8" stroke-width="3" />
+  <path d="M176 172 L236 142" fill="none" stroke="#F4ECD8" stroke-width="3" />
+  <path d="M236 202 L176 172" fill="none" stroke="#F4ECD8" stroke-width="3" />
+  <path d="M176 232 L236 202" fill="none" stroke="#F4ECD8" stroke-width="3" />
+  <path d="M236 262 L176 232" fill="none" stroke="#F4ECD8" stroke-width="3" />
+  <path d="M176 292 L236 262" fill="none" stroke="#F4ECD8" stroke-width="3" />
+  <rect x="290" y="142" width="22" height="120" fill="#1D3658" stroke="#9BB3D1" stroke-width="1.2"/>
+  <rect x="318" y="142" width="22" height="120" fill="#1D3658" stroke="#9BB3D1" stroke-width="1.2"/>
+  <rect x="346" y="142" width="22" height="120" fill="#1D3658" stroke="#9BB3D1" stroke-width="1.2"/>
+  <path d="M301 254 V152 M296 160 L301 151 L306 160" fill="none" stroke="#9BB3D1" stroke-width="1.4" />
+  <path d="M329 254 V152 M324 160 L329 151 L334 160" fill="none" stroke="#9BB3D1" stroke-width="1.4" />
+  <path d="M357 254 V152 M352 160 L357 151 L362 160" fill="none" stroke="#9BB3D1" stroke-width="1.4" />
+  <path d="M236 142 L176 112" fill="none" stroke="#F2B87C" stroke-width="4.5" />
+  <text x="420" y="122" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">The last flight is by stairs only</text>
+  <text x="420" y="150" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Three lifts stop at A-Deck</text>
+  <text x="420" y="166" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">They serve A-Deck to E-Deck</text>
+  <text x="420" y="232" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Emergency door on E-Deck</text>
+  <text x="420" y="248" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Listed by the inquiry as one way</text>
+  <text x="420" y="262" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">up from forward third class</text>
+  <path d="M414 258 H240 M250 253 L240 258 L250 263" fill="none" stroke="#F4ECD8" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Simplified section, not to scale, after the British inquiry report of 1912</text>
+</svg>

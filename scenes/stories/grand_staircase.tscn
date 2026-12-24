@@ -1,3 +1,39 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
 [node name="GrandStaircaseStories" type="Node3D"]
+
+[node name="staircase_glass_dome_marker" type="Node3D" parent="."]
+position = Vector3(1.65, 4.02, 1.64)
+script = ExtResource("hotspot")
+fact_id = "staircase_glass_dome"
+anchor_id = "staircase_glass_dome_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="staircase_glass_dome_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="staircase_glass_dome_marker"]
+position = Vector3(-1.65, 1.73, -2.24)
+
+[node name="CameraPose" type="Marker3D" parent="staircase_glass_dome_marker"]
+position = Vector3(1.25, 0.48, 1.71)
+
+[node name="staircase_first_class_access_marker" type="Node3D" parent="."]
+position = Vector3(2.15, 1.15, 2.02)
+script = ExtResource("hotspot")
+fact_id = "staircase_first_class_access"
+anchor_id = "staircase_first_class_access_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="staircase_first_class_access_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="staircase_first_class_access_marker"]
+position = Vector3(-1.25, 0.6, -4.42)
+
+[node name="CameraPose" type="Marker3D" parent="staircase_first_class_access_marker"]
+position = Vector3(-1.15, 0.5, 2.88)
