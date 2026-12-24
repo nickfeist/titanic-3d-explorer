@@ -12,7 +12,8 @@ extends Node3D
 const TURN := Vector2(58.0, 42.0)   ## Degrees a second, by key or stick.
 const TURN_EASE := 7.0              ## How quickly a turn starts and runs out.
 const ZOOM_EASE := 7.0
-const LOWEST := 3.0
+const LOWEST := -4.0
+const ABOVE_SEA := 4.0             ## Low enough for her to tower, and clear of the waves.
 const HIGHEST := 68.0
 const SOFT := 6.0                   ## Degrees before a limit in which the turn slows.
 ## A smooth shape round the hull, funnels and masts, centred over the middle of the ship.
@@ -137,6 +138,7 @@ func _place() -> void:
 	# The larger of the two, with the corner between them rounded.
 	var close := maxf(12.0 - absf(_shown_distance - nearest), 0.0)
 	global_position = focus + way * (maxf(_shown_distance, nearest) + close * close / 48.0)
+	global_position.y = maxf(global_position.y, ABOVE_SEA)
 	look_at(focus, Vector3.UP)
 
 

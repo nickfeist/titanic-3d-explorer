@@ -277,7 +277,7 @@ func _check_orbit() -> void:
 	var last := Vector3.INF
 	var hull := _solid_boxes()
 	var hits := {}
-	for pitch in range(3, 69, 5):
+	for pitch in range(-4, 69, 4):
 		for turn in 180:
 			orbit.yaw_deg = turn * 2.0
 			orbit.pitch_deg = pitch
@@ -291,7 +291,7 @@ func _check_orbit() -> void:
 			if turn > 0:
 				jump = maxf(jump, at.distance_to(last))
 			last = at
-	suite._assert(lowest > 15.0 and inside == 0 and hits.is_empty(), "Nearest, from every side: never below %.1f m, or in any of %d parts of the ship %s" % [lowest, hull.size(), hits])
+	suite._assert(lowest > 3.9 and inside == 0 and hits.is_empty(), "Nearest, from every side: never below %.1f m, or in any of %d parts of the ship %s" % [lowest, hull.size(), hits])
 	suite._assert(jump < 14.0, "And it slides round without a jump (at most %.1f m for 2 degrees)" % jump)
 	# Zoom.
 	orbit.distance = 202.0
