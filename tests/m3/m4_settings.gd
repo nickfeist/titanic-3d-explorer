@@ -214,6 +214,10 @@ func capture(tool: SceneTree, main_: Node, _space: Node3D, time: String) -> void
 	main.hud._notice.forget()
 	main.hud._on_discovery_added("welin_davits_lifeboats")
 	await tool._settle(60)
+	for i in 600:
+		if main.hud._notice.modulate.a >= 1.0:
+			break
+		await tool.process_frame
 	await tool._capture("settings_slip_" + tag)
 	for mode: int in [Viewport.SCALING_3D_MODE_BILINEAR, Viewport.SCALING_3D_MODE_FSR2]:
 		if time == "day" and not large:
