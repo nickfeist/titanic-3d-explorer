@@ -82,7 +82,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F04](#f04-sound-set) | Sound set | Entry check | M | Light | Merged |
 | [F05](#f05-crows-nest-bell-and-telephone) | Crow's Nest: bell and telephone, 2 stories | F01, F02 | L | Heavy | Merged |
 | [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | In progress |
-| [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | In review |
+| [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | Merged |
 | [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | Merged |
 | [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | Merged |
 | [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | Merged |
