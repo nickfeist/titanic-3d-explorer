@@ -21,6 +21,8 @@ var _sky_mat: ShaderMaterial
 var _env: Environment
 
 var _nightglow_materials: Array[StandardMaterial3D] = []
+var _wind_cloth: Array[ShaderMaterial] = []
+var _wind_phase := 0.0
 var _deck_lights: Array[Light3D] = []
 var _probes: Array[ReflectionProbe] = []
 var _room_shell: Array[ShaderMaterial] = []
@@ -108,6 +110,7 @@ func _setup_environment() -> void:
 
 func register_exterior_root(exterior_root: Node) -> void:
 	_nightglow_materials.clear()
+	_wind_cloth.clear()
 	_scan_nightglow_materials(exterior_root)
 	_add_probe(exterior_root, Vector3(7.95, 19.5, -63), Vector3(3.55, 4.6, 18.0), 1)
 	_add_probe(exterior_root, Vector3(4.96, 19.74, -74.47), Vector3(5.0, 4.2, 4.7), 1)
@@ -189,6 +192,8 @@ func _scan_nightglow_materials(node: Node) -> void:
 				var mat := mi.get_active_material(surf_idx)
 				if mat == null:
 					continue
+				if mat.has_meta(MaterialEnhancer.WIND_CLOTH) and not mat in _wind_cloth:
+					_wind_cloth.append(mat)
 				var lname := mat.resource_name.to_lower()
 				if "nightglow" in lname or "lamp" in lname or "porthole_lit" in lname:
 					var dup := mat.duplicate() as StandardMaterial3D
@@ -289,6 +294,17 @@ func _process(delta: float) -> void:
 		var speed := 1.0 / 1.2
 		_night_blend = move_toward(_night_blend, _target_night_blend, delta * speed)
 		_apply_blend(_night_blend)
+	_move_cloth(delta)
+
+
+## The phase is added up here, so the cloth never jumps when the wind changes, and it holds
+## its shape with reduced motion.
+func _move_cloth(delta: float) -> void:
+	if GameState.is_reduced_motion():
+		return
+	_wind_phase = fmod(_wind_phase + delta * lerpf(1.0, 0.35, _night_blend), 200.0 * PI)
+	for cloth in _wind_cloth:
+		cloth.set_shader_parameter("phase", _wind_phase)
 
 
 func _apply_room_light(t: float) -> void:
@@ -318,6 +334,8 @@ func _apply_blend(t: float) -> void:
 	if t == _target_night_blend:
 		for probe in _probes:
 			probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	for cloth in _wind_cloth:
+		cloth.set_shader_parameter("wind", lerpf(1.0, 0.2, t))
 	if _smoke_mat != null:
 		_smoke_mat.set_shader_parameter("night_mix", t)
 	if _sky_mat != null:
