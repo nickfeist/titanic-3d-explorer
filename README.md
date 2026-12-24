@@ -12,10 +12,12 @@ For coding agents, start with [AGENTS.md](AGENTS.md), [docs/SHIP_GEOMETRY_REFERE
 - Find 28 sourced stories. Each says how sure it is. 26 period photographs, many of the sister ship *Olympic* and labelled so, go with them.
 - Try seven activities: ring orders on the engine telegraph, tap the Morse key, ring the lookout bell, open up the fourth funnel, close a watertight door, read the menus and play the piano.
 - Meet passengers and crew going about an ordinary day and evening. They are unnamed and stand for no real person.
-- Follow one of two routes, or choose **Guide Me** on the map for any place or story.
+- Follow one of two guided walks, or choose **Guide Me** on the chart for any place or story.
+- Watch a simulated sea, drifting clouds, funnel smoke and the true stars of that night. Reduced motion stills what you did not cause.
+- Choose a picture quality and change the keys in Settings. Game controllers are supported, but no real one has been tried yet.
 - Filter the Captain's Log and compare the three classes.
 
-See the [Milestone 3 benchmark](docs/M3_BENCHMARK.md) for performance and what still needs a person to judge.
+See the [Milestone 4 benchmark](docs/M4_BENCHMARK.md) for performance, [pictures before and after](docs/milestone-4/after/), and the [Milestone 3 benchmark](docs/M3_BENCHMARK.md) for what still needs a person to judge.
 
 See [known issues](docs/KNOWN_ISSUES.md) for what is wrong, uncertain or unchecked.
 
@@ -30,17 +32,22 @@ See the [Milestone 1.5 benchmark](docs/M15_VISUAL_BENCHMARK.md) and open the [da
 godot --path .
 ```
 
+The first start prepares the shaders and can take about a minute.
+
 ### Controls
+
+These are the usual keys. All but Esc can be changed in Settings.
+
 - **WASD / Arrows + Mouse**: Walk & look (`Shift` to brisk-walk)
 - **E / Left-Click**: Inspect highlighted fact, operate prop, or open deckhouse door
 - **V / Tab**: Toggle 360° Exterior Ship Orbit View (works from indoors too!)
 - **N**: Toggle Late-Afternoon North Atlantic Day ↔ Starry Night of April 14, 1912
-- **M**: Open Fast-Travel Deck Map
+- **M**: Open the Chart, to travel or be guided
 - **J**: Open Captain's Log
 - **G**: Hide or show the guide pointer, or start the second route when it is offered
 - **Page Up / Page Down**: Scroll a story
 - **Activities**: each panel names its keys, and every activity also works with the mouse
-- **Esc**: Close panel / step back from interaction / return from orbit / Pause & Comfort Settings
+- **Esc**: Close panel / step back from interaction / return from orbit / open the menu
 
 ## Reproducible Asset Pipeline & Verification
 
@@ -69,6 +76,11 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_finishes.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_deck_ao.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_room.py
+# After any change to the exterior, in this order
+godot --headless --import
+godot --headless --script res://tools/windows/build_window_table.gd
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_ship_light.py
+blender --background --factory-startup --python-exit-code 1 --python tools/ui/build_chart.py
 
 # 3. Synthesize deterministic WAV audio assets
 python3 tools/audio/generate_sfx.py
@@ -103,4 +115,4 @@ Full credits and licences are in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md):
 
 ## Notes on Assets
 
-The sky and wood maps are bundled locally. Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. All seven interiors are open: the Bridge, Marconi Room, Grand Staircase, Café Parisien, second-class library and stateroom, third-class General Room and cabin, and Boiler Room 6.
+The wood maps are bundled locally, and the sky is computed. Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. All seven interiors are open: the Bridge, Marconi Room, Grand Staircase, Café Parisien, second-class library and stateroom, third-class General Room and cabin, and Boiler Room 6.
