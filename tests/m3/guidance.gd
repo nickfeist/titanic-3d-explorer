@@ -50,6 +50,7 @@ func _check_routes_on_foot() -> void:
 	await suite.process_frame
 	await _tap(KEY_TAB)
 	await _tap(KEY_ENTER)
+	await suite._until(func() -> bool: return not main.title_screen.is_open) # The visitor is in a room: it fades.
 	suite._assert(state.active_route_id == "three_classes" and state.has_completed_welcome and not main.input_router.has_open_panel(), "By keyboard: the welcome starts Three Classes")
 	state.clear_route()
 
@@ -303,6 +304,5 @@ func capture(tool: SceneTree, main_: Node, _space: Node3D, time: String) -> void
 	main._show_welcome()
 	await tool._settle(24)
 	await tool._capture("guide_welcome_" + time)
-	hud.hide_welcome()
-	main.input_router.clear_panels()
+	main._close_all_panels()
 	state.discovered_facts.clear()

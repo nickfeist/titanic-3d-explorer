@@ -58,18 +58,19 @@ func get_active_camera_count() -> int:
 	return count
 
 
-func frame_welcome(panel: Control) -> void:
-	# Reuse the inspection camera while the welcome panel owns input.
+## Lends the inspection camera to the title screen, which moves it. Give it back with
+## end_title_view(), and the visitor's own eyes take over.
+func begin_title_view() -> Camera3D:
+	if _inspect_tween != null:
+		_inspect_tween.kill()
 	_inspect_cam.cull_mask = 1
-	_inspect_cam.fov = 42.0
-	_inspect_cam.global_position = Vector3(-168, 46, -216)
-	_inspect_cam.look_at(Vector3(0, 18, -34))
-	_inspect_cam.rotate_object_local(Vector3.UP, deg_to_rad(13.1))
 	_set_single_camera(_inspect_cam)
-	panel.hidden.connect(func() -> void:
-		_inspect_cam.fov = 75.0
-		_set_single_camera(_player_cam)
-	, CONNECT_ONE_SHOT)
+	return _inspect_cam
+
+
+func end_title_view() -> void:
+	_inspect_cam.fov = 75.0
+	_set_single_camera(_player_cam)
 
 
 func toggle_orbit(instant: bool = false) -> void:

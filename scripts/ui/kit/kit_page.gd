@@ -12,6 +12,7 @@ enum Kind { PICTURE, PAPER }
 
 const PICTURE_SHADER := preload("res://scripts/ui/kit/kit_picture.gdshader")
 const PAPER_SHADER := preload("res://scripts/ui/kit/kit_paper.gdshader")
+const CLEAR_SHADER := preload("res://scripts/ui/kit/kit_clear.gdshader")
 const CEILING := 0.34  ## As in kit_picture.gdshader.
 const SHEET_INSET := 72.0
 const SHEET_SHADOW := 60.0
@@ -22,8 +23,10 @@ var footer := KitFooter.new()
 var rule := KitFocusRule.new()
 var _picture := ColorRect.new()
 var _sheet: ColorRect
+var _blur: Tween
 var _question: MarginContainer
 var _asked_from: Control
+var _clear := Vector2.ZERO  ## set_clear(): the type's width and the fade beside it, in pixels.
 var _window: Array[Vector2] = [Vector2(0.5, 0.5), Vector2.ZERO]
 
 
@@ -79,13 +82,18 @@ func _keep_margins(box: MarginContainer) -> void:
 		box.add_theme_constant_override("margin_" + margin[0], margin[1])
 
 
-func open(first: Control = null) -> void:
+## `settled`: another page was here a moment ago, so the picture is already out of focus.
+func open(first: Control = null, settled: bool = false) -> void:
 	_drop_question()
 	rule.forget()
 	visible = true
 	var seconds := Kit.PAGE
-	var blur := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	blur.tween_method(_set_blur, 0.0, 1.0, seconds)
+	if _blur != null:
+		_blur.kill()
+	_set_blur(1.0 if settled else 0.0)
+	if not settled:
+		_blur = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		_blur.tween_method(_set_blur, 0.0, 1.0, seconds)
 	KitMotion.arrive(content, Vector2(0, 18), seconds)
 	KitMotion.arrive(footer, Vector2.ZERO, seconds)
 	KitMotion.arrive(rule, Vector2.ZERO, seconds)
@@ -114,6 +122,12 @@ func close() -> void:
 	visible = false
 
 
+## Hides the page at once for another page, which opens with open(first, true).
+func leave() -> void:
+	_drop_question()
+	visible = false
+
+
 ## The walking display would only be a smudge behind the page.
 func _show_hud(alpha: float) -> void:
 	var layer := get_parent()
@@ -132,11 +146,32 @@ func set_window(middle: Vector2, reach: Vector2) -> void:
 	(_picture.material as ShaderMaterial).set_shader_parameter("window_size", reach)
 
 
+## Keeps the picture sharp and bright, and darkens it only behind type at the left, `wide`
+## pixels of the 1920 x 1080 page from the edge. For a title over a live view.
+func set_clear(wide: float, fade: float = 560.0) -> void:
+	if _clear == Vector2.ZERO:
+		(_picture.material as ShaderMaterial).shader = CLEAR_SHADER
+		resized.connect(_fit_clear)
+	_clear = Vector2(wide, fade)
+	_fit_clear()
+
+
+func _fit_clear() -> void:
+	(_picture.material as ShaderMaterial).set_shader_parameter("reach", _clear.x / maxf(size.x, 1.0))
+	(_picture.material as ShaderMaterial).set_shader_parameter("soft", _clear.y / maxf(size.x, 1.0))
+
+
 ## The ground hardest to read on behind `rect`, in shares of the screen: a white sky through
 ## the grading, or the darkest stain of the paper. A mirror of the two shaders, for tests.
 func hardest_ground(rect: Rect2) -> Color:
 	if kind == Kind.PAPER:
 		return Color(0.78, 0.71, 0.60)
+	if _clear != Vector2.ZERO:
+		var shade := 1.0 - smoothstep(_clear.x, _clear.x + _clear.y, rect.end.x * size.x)
+		var white := Color(0.30, 0.40, 0.56)
+		for i in 3:
+			white[i] = lerpf(1.0, 0.28 * (1.0 - exp(-white[i] / 0.28)) + [0.004, 0.010, 0.022][i], shade)
+		return white
 	var window := 0.0
 	if _window[1].x > 0.0:
 		for i in 25:

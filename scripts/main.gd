@@ -18,6 +18,8 @@ extends Node3D
 @onready var captains_log: PanelContainer = $UILayer/CaptainsLog
 @onready var deck_map: PanelContainer = $UILayer/DeckMapOverlay
 @onready var pause_menu: PanelContainer = $UILayer/PauseSettings
+@onready var ship_menu: ShipMenu = $UILayer/ShipMenu
+@onready var title_screen: TitleScreen = $UILayer/TitleScreen
 
 ## The bridge telegraph's panel. The other activities' panels are made when they start.
 var telegraph_overlay: PanelContainer
@@ -27,6 +29,12 @@ const DEFAULT_REACH := 3.0
 
 var _active_interaction: MiniInteraction = null
 var _active_hotspot: Node = null
+var _dossier_hotspot: Node = null
+## Where a visitor who starts with a save goes on Continue. Empty: where they stand.
+var _resume_zone := ""
+var _is_entering := false
+## Panels to go back to with Esc, the last one first: {"panel": Control, "reopen": Callable}.
+var _trail: Array[Dictionary] = []
 ## Activity -> its InteractionOverlay.
 var _overlays: Dictionary = {}
 
@@ -48,6 +56,7 @@ func _ready() -> void:
 	player.global_position = spawn
 	if player.has_method("set_look_angles"):
 		player.set_look_angles(deg_to_rad(yaw_deg), deg_to_rad(-2.0))
+	var saved_place := GameState.last_safe_waypoint
 	GameState.set_zone("boat_deck")
 
 	var focus_outline := PanelFocus.new()
@@ -61,18 +70,96 @@ func _ready() -> void:
 
 	_connect_signals()
 
-	# First-visit Welcome banner (skip automatically in headless tests)
-	if DisplayServer.get_name() != "headless" and not GameState.has_completed_welcome:
-		_show_welcome()
+	if TitleScreen.wanted(self):
+		_resume_zone = saved_place if TitleScreen.has_save() else ""
+		_keep_saved_place()
+		open_title(TitleScreen.Step.HOME, true)
 	else:
 		input_router.capture_mouse_for_walk()
 
 
+# --- The title screen and the way into the ship ---
+
+func open_title(step: TitleScreen.Step = TitleScreen.Step.HOME, opening := false) -> void:
+	_close_all_panels()
+	title_screen.place_id = _resume_zone
+	input_router.push_panel(title_screen)
+	title_screen.open(camera_rig, step, opening)
+
+
+## A new visitor's first choice: a guided walk, or to go where they like.
 func _show_welcome() -> void:
-	var wp: PanelContainer = hud.show_welcome()
-	camera_rig.frame_welcome(wp)
-	input_router.push_panel(wp)
-	_focus_panel(wp, PanelFocus.first_in.bind(wp))
+	open_title(TitleScreen.Step.BEGIN)
+
+
+## The visitor stands on the Boat Deck behind the title, but that is not where they left off.
+func _keep_saved_place(_zone := "") -> void:
+	if _resume_zone != "":
+		GameState.last_safe_waypoint = _resume_zone
+
+
+## From the title into the visitor's own eyes. On deck one picture dissolves into the other.
+## A room is a different scene, so the change happens behind black.
+func _enter_ship(route_id: String) -> void:
+	if _is_entering or not title_screen.is_open:
+		return
+	_is_entering = true
+	var is_new := not TitleScreen.has_save()
+	var zone := _resume_zone
+	var is_room: bool = interior_manager.is_indoors or FactDatabase.get_location(zone).get("zone_type", "") == "interior"
+	if is_room:
+		await title_screen.darken()
+	_resume_zone = ""
+	if interior_manager.is_indoors:
+		await interior_manager.exit_exterior_orbit_preview(true)
+	elif zone not in ["", GameState.current_zone_id]:
+		await interior_manager.travel_to_location(zone, false, true)
+	_play_place_sound(true)
+	GameState.has_completed_welcome = true
+	if route_id != "":
+		WalkList.start(route_id, hud.guide)
+		if is_new and route_id == "follow_a_message":
+			GameState.post_caption("Route started: Follow a Message — walk forward onto the Navigating Bridge.", 4.5)
+	GameState.save_state()
+	title_screen.close()
+	input_router.clear_panels()
+	input_router.capture_mouse_for_walk()
+	_is_entering = false
+
+
+## From the ship's menu. The visitor stays where they are, and Continue goes back there.
+func _go_to_title() -> void:
+	if _is_entering:
+		return
+	_is_entering = true
+	GameState.save_state()
+	await title_screen.darken()
+	if camera_rig.get_mode_name() == "orbit":
+		await camera_rig.exit_orbit(true)
+	if interior_manager.is_indoors:
+		await interior_manager.enter_exterior_orbit_preview(true)
+	_play_place_sound(false)
+	ship_menu.step_aside()
+	open_title()
+	title_screen.lighten()
+	_is_entering = false
+
+
+## On the title, the sound is that of the open sea, wherever the visitor stands.
+func _play_place_sound(here: bool) -> void:
+	if not here:
+		_place_sound = AudioManager._current_room_profile
+		AudioManager.set_environment_profile("exterior")
+	elif _place_sound != "":
+		AudioManager.set_environment_profile(_place_sound)
+		_place_sound = ""
+
+var _place_sound := ""
+
+
+func _quit() -> void:
+	GameState.save_state()
+	get_tree().quit()
 
 
 func _connect_signals() -> void:
@@ -86,25 +173,40 @@ func _connect_signals() -> void:
 	input_router.close_top_panel_requested.connect(_on_close_top_panel)
 	input_router.exit_interaction_requested.connect(_on_exit_interaction)
 
-	hud.welcome_choice_made.connect(_on_welcome_choice)
+	GameState.zone_changed.connect(_keep_saved_place)
+	title_screen.entered.connect(_enter_ship)
+	title_screen.settings_requested.connect(_open_settings)
+	title_screen.quit_requested.connect(_quit)
+
+	ship_menu.closed.connect(func() -> void: input_router.pop_panel(ship_menu))
+	ship_menu.chart_requested.connect(_open_map_panel)
+	ship_menu.log_requested.connect(_open_log_panel)
+	ship_menu.settings_requested.connect(_open_settings)
+	ship_menu.walk_requested.connect(func(id: String) -> void: WalkList.start(id, hud.guide))
+	ship_menu.safe_spot_requested.connect(_on_return_safe_spot)
+	ship_menu.title_requested.connect(_go_to_title)
+	ship_menu.quit_requested.connect(_quit)
 	hud.post_discovery_open_log.connect(_open_log_panel)
 
 	dossier_panel.closed.connect(func() -> void:
 		camera_rig.exit_inspect_focus()
-		input_router.pop_panel(dossier_panel)
+		_leave_panel(dossier_panel)
 	)
 	dossier_panel.open_log_requested.connect(_open_log_panel)
 	dossier_panel.try_interaction_requested.connect(_start_interaction_by_id)
 
-	captains_log.closed.connect(func() -> void: input_router.pop_panel(captains_log))
-	captains_log.open_fact_requested.connect(func(fid: String) -> void: _open_dossier_for_fact(fid, null))
-	captains_log.locate_zone_requested.connect(func(zid: String) -> void: _open_map_panel(zid))
+	captains_log.closed.connect(_leave_panel.bind(captains_log))
+	captains_log.open_fact_requested.connect(func(fid: String) -> void:
+		_remember(captains_log, _open_log_panel)
+		_open_dossier_for_fact(fid, null))
+	captains_log.locate_zone_requested.connect(func(zid: String) -> void:
+		_remember(captains_log, _open_log_panel)
+		_open_map_panel(zid))
 
-	deck_map.closed.connect(func() -> void: input_router.pop_panel(deck_map))
+	deck_map.closed.connect(_leave_panel.bind(deck_map))
 	deck_map.travel_requested.connect(_on_map_travel_requested)
 
-	pause_menu.closed.connect(func() -> void: input_router.pop_panel(pause_menu))
-	pause_menu.return_safe_spot_requested.connect(_on_return_safe_spot)
+	pause_menu.closed.connect(_leave_panel.bind(pause_menu))
 
 	# No activity outlives the place it belongs to.
 	interior_manager.transfer_started.connect(func(_zone: String) -> void: _on_exit_interaction())
@@ -116,17 +218,6 @@ func _connect_signals() -> void:
 	interior_manager.transfer_failed.connect(func(msg: String) -> void:
 		GameState.post_caption(msg, 4.5)
 	)
-
-
-func _on_welcome_choice(start_guided: bool) -> void:
-	GameState.has_completed_welcome = true
-	if start_guided:
-		GameState.start_route("follow_a_message")
-		GameState.post_caption("Route started: Follow a Message — walk forward onto the Navigating Bridge.", 4.5)
-	else:
-		GameState.save_state()
-	input_router.clear_panels()
-	input_router.capture_mouse_for_walk()
 
 
 func _on_interact_requested() -> void:
@@ -270,12 +361,13 @@ func _open_dossier_for_fact(fact_id: String, hotspot: Node) -> void:
 	if hotspot != null and hotspot.has_method("get_camera_pose_position"):
 		var layer := 2 if bool(hotspot.get("interior_target")) else 1
 		camera_rig.enter_inspect_focus(hotspot.get_camera_pose_position(), hotspot.get_focus_target_position(), layer)
+	_dossier_hotspot = hotspot
 	dossier_panel.open_fact(fact_id)
 	input_router.push_panel(dossier_panel)
 
 
 func _open_log_panel() -> void:
-	_close_all_panels()
+	_go_on_to(captains_log)
 	captains_log.open_log()
 	input_router.push_panel(captains_log)
 	_focus_panel(captains_log, func() -> Control:
@@ -285,7 +377,8 @@ func _open_log_panel() -> void:
 
 
 func _open_map_panel(highlight_zone: String = "") -> void:
-	_close_all_panels()
+	_go_on_to(deck_map)
+	_aim_before = _aim()
 	var heading := float(player.get_heading_degrees()) if player.has_method("get_heading_degrees") else 0.0
 	deck_map.open_map(heading, highlight_zone)
 	input_router.push_panel(deck_map)
@@ -301,6 +394,8 @@ func _travel_button(zone_id: String) -> Control:
 
 
 func _on_toggle_map() -> void:
+	if title_screen.is_open:
+		return
 	if deck_map.visible:
 		deck_map.close_map()
 	else:
@@ -308,40 +403,111 @@ func _on_toggle_map() -> void:
 
 
 func _on_toggle_log() -> void:
+	if title_screen.is_open:
+		return
 	if captains_log.visible:
 		captains_log.close_log()
 	else:
 		_open_log_panel()
 
 
+## Opens the ship's menu.
 func _on_toggle_pause() -> void:
-	if pause_menu.visible:
-		pause_menu.close_menu()
+	if ship_menu.visible:
+		ship_menu.close()
 	else:
 		_close_all_panels()
-		pause_menu.open_menu()
-		input_router.push_panel(pause_menu)
-		_focus_panel(pause_menu, PanelFocus.first_in.bind(pause_menu))
+		ship_menu.open()
+		input_router.push_panel(ship_menu)
 
+
+## Over the ship's menu or the title screen, whichever is showing.
+func _open_settings() -> void:
+	var beneath: Control = input_router.get_top_panel()
+	if beneath != null and beneath in [ship_menu, title_screen]:
+		beneath.step_aside()
+	else:
+		beneath = null
+		_close_all_panels()
+	pause_menu.open_menu(beneath != null)
+	input_router.push_panel(pause_menu)
+
+
+# --- One step back ---
+# The router's stack holds what is open. The ship's menu and the title stay in it, hidden,
+# while the chart, the Log or Settings is over them. `_trail` remembers the panels passed
+# through on the way from one to another, such as the Log on the way to a story.
 
 func _on_close_top_panel() -> void:
 	var top: Control = input_router.get_top_panel()
-	if top == null:
-		return
-	if top == dossier_panel:
-		dossier_panel.close_dossier()
-	elif top == captains_log:
-		captains_log.close_log()
-	elif top == deck_map:
-		deck_map.close_map()
+	if top == title_screen:
+		title_screen.step_back()
+	elif top == ship_menu:
+		if not ship_menu.step_back():
+			ship_menu.close()
 	elif top == pause_menu:
 		pause_menu.close_menu()
-	else:
-		# Welcome panel
-		_on_welcome_choice(false)
+	elif top != null:
+		var back: Dictionary = _trail.pop_back() if not _trail.is_empty() else {}
+		_close_walking_panels()
+		if not back.is_empty():
+			var kept := _trail.duplicate()
+			(back["reopen"] as Callable).call()
+			_trail = kept
 
 
-func _close_all_panels() -> void:
+## Closes what is open to make room for `panel`, and remembers the way back.
+func _go_on_to(panel: Control) -> void:
+	if dossier_panel.visible and panel != dossier_panel:
+		_remember(dossier_panel, _open_dossier_for_fact.bind(dossier_panel._current_fact_id, _dossier_hotspot))
+	elif captains_log.visible and panel != captains_log:
+		_remember(captains_log, _open_log_panel)
+	elif deck_map.visible and panel != deck_map:
+		_remember(deck_map, _open_map_panel)
+	for i in _trail.size():
+		if _trail[i]["panel"] == panel:
+			_trail.resize(i)
+			break
+	var hub_beneath: bool = ship_menu in input_router._panel_stack
+	if hub_beneath and ship_menu.visible:
+		ship_menu.step_aside()
+	_close_all_panels()
+	if hub_beneath:
+		input_router.push_panel(ship_menu)
+
+
+func _remember(panel: Control, reopen: Callable) -> void:
+	_trail.append({"panel": panel, "reopen": reopen})
+
+
+## After a panel has closed. If nothing has opened in its place by the end of the frame, the
+## page beneath comes back.
+func _leave_panel(panel: Control) -> void:
+	input_router.pop_panel(panel)
+	# Whoever chose where to go on the chart wants to walk there now.
+	if panel == deck_map and _aim() != _aim_before:
+		input_router.pop_panel(ship_menu)
+	_uncover.call_deferred()
+
+
+func _uncover() -> void:
+	var top: Control = input_router.get_top_panel()
+	if top == ship_menu or top == title_screen or top == null:
+		_trail.clear()
+	if top == ship_menu and not ship_menu.visible:
+		ship_menu.open(true)
+	elif top == title_screen and not title_screen._page.visible and title_screen.step == TitleScreen.Step.HOME:
+		title_screen.return_to("settings")
+
+
+## What the visitor is being guided to.
+func _aim() -> Array:
+	return [GameState.active_route_id, hud.guide.chosen_kind, hud.guide.chosen_id]
+
+var _aim_before := []
+
+
+func _close_walking_panels() -> void:
 	_on_exit_interaction()
 	if dossier_panel.visible:
 		dossier_panel.close_dossier()
@@ -349,13 +515,20 @@ func _close_all_panels() -> void:
 		captains_log.close_log()
 	if deck_map.visible:
 		deck_map.close_map()
+
+
+func _close_all_panels() -> void:
+	_close_walking_panels()
 	if pause_menu.visible:
 		pause_menu.close_menu()
-	hud.hide_welcome()
+	ship_menu.close()
+	title_screen.close()
 	input_router.clear_panels()
+	KitMotion.fade(hud, 1.0)
 
 
 func _on_map_travel_requested(zone_id: String) -> void:
+	input_router.pop_panel(ship_menu)
 	_on_exit_interaction()
 	if camera_rig.get_mode_name() == "orbit":
 		await camera_rig.exit_orbit(true)
