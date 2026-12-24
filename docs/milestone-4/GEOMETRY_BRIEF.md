@@ -36,6 +36,7 @@ Your `tests/m3/m4_<part>.gd` follows `tests/m3/m4_hero.gd` and holds close-up vi
 
 ## Keeping it lean
 
+- **Be quick:** run independent slow commands side by side in one call (`&` and `wait`, a log for each), such as separate test parts. At most 6 Godot test runs at once, and one graphics or Blender job, because of memory. Your own measuring scripts should finish in about a minute. Never skip or thin out a check to save time.
 - Filter all logs. Print parts of files.
 - One contact sheet per round. Fix by class of object, not one at a time.
 - Commit after each working step. Stop at the step budget with something finished.
