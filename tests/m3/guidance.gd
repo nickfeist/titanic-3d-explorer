@@ -72,11 +72,12 @@ func _check_routes_by_map() -> void:
 		await rooms.travel_to_location("bow", false, true)
 		var title: String = db.get_route(id)["title"]
 		await _tap(KEY_M)
-		await _press_button("Start Route: %s (0 / 3)" % title)
+		await _press_button("Guided walks")
+		await _press_button(title)
 		suite._assert(state.active_route_id == id and not main.deck_map.visible, "By map: started %s" % title)
 		for stop: Dictionary in db.get_route(id)["stops"]:
 			await _tap(KEY_M)
-			var focused := suite.root.gui_get_focus_owner() as Button
+			var focused := suite.root.gui_get_focus_owner()
 			suite._assert(focused != null and focused.text == "Walk There", "By map: opens on the way to the next stop")
 			if stop["zone"] != state.current_zone_id:
 				await _press_button("Travel There")
@@ -149,7 +150,8 @@ func _check_resuming() -> void:
 			"A save with no route shows no directions")
 		main._open_map_panel()
 		await suite.process_frame
-		suite._assert(not PanelFocus.buttons_named(main.deck_map, "Start Route: Follow a Message (0 / 3)" if not state.is_fact_discovered("welin_davits_lifeboats") else "Resume Route: Follow a Message (1 / 3)").is_empty(),
+		await _press_button("Guided walks")
+		suite._assert(not PanelFocus.buttons_named(main.deck_map, "Follow a Message" if not state.is_fact_discovered("welin_davits_lifeboats") else "Carry on with “Follow a Message”").is_empty(),
 			"The map then offers the routes")
 		main.deck_map.close_map()
 		state.settings = kept
@@ -189,7 +191,8 @@ func _check_pointer() -> void:
 	await _tap(KEY_G)
 	suite._assert(not pointer.visible and not state.get_setting("guide_pointer") and main.hud._route_panel.visible and main.hud._route_label.text.contains("Show pointer"), "G hides the pointer and keeps the directions")
 	await _tap(KEY_M)
-	await _press_button("Pointer: Off")
+	await _press_button("Guided walks")
+	await _press_button("Pointer while walking")
 	await _tap(KEY_M)
 	await suite.process_frame
 	suite._assert(pointer.visible and state.get_setting("guide_pointer"), "The map shows it again")
