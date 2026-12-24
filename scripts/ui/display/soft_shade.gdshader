@@ -29,6 +29,8 @@ void fragment() {
 		cover = eased(at.y / reach.y);
 	} else if (form == 2) {
 		cover = eased((size.x - at.x) / reach.x);
+	} else if (form == 4) {
+		cover = 1.0 - eased((length(UV) - 0.60) / 0.40);
 	}
 	COLOR = vec4(held, cover * strength * COLOR.a);
 }

@@ -323,7 +323,7 @@ func _process(delta: float) -> void:
 	_reticle.visible = _prompt_panel.visible and is_walking()
 	_step_route(delta)
 	_step_recall(delta)
-	_notice.step(delta, out and not is_recalling())
+	_notice.step(delta, out and not is_recalling(), owner == null or owner.passage == null or not owner.passage.card.is_on())
 	_hint.step(delta, out and not _prompt_panel.visible and not is_recalling())
 	_keys_line.visible = is_walking() and not is_recalling() and bool(GameState.get_setting("hints_always", false))
 	if _caption_timer > 0.0:

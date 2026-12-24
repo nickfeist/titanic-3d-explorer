@@ -3,10 +3,10 @@ extends Node2D
 
 ## Shade behind type, with no edge anywhere. A CLOUD lies round a few words, and is thin,
 ## because the words have a halo of their own (display_text.gd). FOOT and SIDE darken the
-## picture from its lower or left edge up to the type, as in a film title, and WHOLE all of
-## it. A Node2D, so that a container leaves it alone. Fades with its parent.
+## picture from its lower or left edge up to the type, as in a film title, WHOLE all of it,
+## and CORNER the upper left. A Node2D, so that a container leaves it alone. Fades with its parent.
 
-enum { CLOUD, FOOT, SIDE, WHOLE }
+enum { CLOUD, FOOT, SIDE, WHOLE, CORNER }
 
 const SHADER := preload("res://scripts/ui/display/soft_shade.gdshader")
 const THIN := 0.74
@@ -45,6 +45,8 @@ func _box() -> Rect2:
 		return Rect2(screen.position.x, top, screen.size.x, screen.end.y - top)
 	if form == SIDE:
 		return Rect2(screen.position, Vector2(parent.size.x + reach.x + 14.0 - screen.position.x, screen.size.y))
+	if form == CORNER:
+		return Rect2(screen.position, parent.size + reach - screen.position)
 	return screen
 
 

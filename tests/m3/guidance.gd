@@ -216,6 +216,8 @@ func _check_pointer() -> void:
 func _check_layout() -> void:
 	var hud: Control = main.hud
 	hud._notice.forget()
+	main.passage.card.dismiss()
+	await suite._until(func() -> bool: return not main.passage.card.visible)
 	var long := "Lookout: “Iceberg right ahead.” The bridge answers “Thank you.” The caption goes on for long enough to need two whole lines at the largest size of text, as some do."
 	var clashes: Array[String] = []
 	var tallest := 0.0
@@ -225,7 +227,9 @@ func _check_layout() -> void:
 		hud.update_target_prompt(main._find_hotspot_by_fact("welin_davits_lifeboats"))
 		hud._on_discovery_added("welin_davits_lifeboats")
 		hud._on_caption_posted(long, 60.0)
-		for i in 60: # The news before it leaves, and the rest fade in.
+		if main.passage.card.visible:
+			main.passage.card.dismiss()
+		for i in 60: # The last name and the last news leave first.
 			await suite.process_frame
 		hud.update_target_prompt(main._find_hotspot_by_fact("welin_davits_lifeboats"))
 		main.passage.card.announce("Second-Class Library & Stateroom", "C-Deck & E-Deck, Aft")

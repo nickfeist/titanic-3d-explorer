@@ -66,12 +66,15 @@ func _quiet() -> void:
 
 func _check_clear_screen() -> void:
 	_quiet()
+	await suite._physics(60)
 	main.passage.card.announce("Boat Deck & Funnels", "Boat Deck")
 	hud.notify("Something new")
 	await suite._physics(20)
 	var before := _on_view()
-	await suite._physics(60 * 6)
-	suite._assert("place" in before and "news" in before and _on_view().is_empty(), "After six seconds the screen is empty: %s, then %s" % [before, _on_view()])
+	await suite._physics(60 * 5)
+	var after := _on_view()
+	await suite._physics(60 * 4)
+	suite._assert(before == ["place"] and after == ["news"] and _on_view().is_empty(), "The place is named, then the news is told, and in ten seconds the screen is empty: %s, %s, %s" % [before, after, _on_view()])
 
 
 func _check_cards() -> void:
@@ -400,11 +403,16 @@ func _capture_deck(tool: SceneTree, tag: String) -> void:
 	await tool._settle(40)
 	await tool._capture("display_1_clear_" + tag)
 	main.passage.card.announce("Navigating Bridge & Wheelhouse", "Boat Deck, Forward")
-	hud._on_discovery_added("welin_davits_lifeboats")
 	await tool._settle(45)
 	await _measure(tool, main.passage.card, "card " + tag)
-	await _measure(tool, hud._notice, "news " + tag)
 	await tool._capture("display_2_card_" + tag)
+	_quiet()
+	await tool._settle(60)
+	player.set_look_angles(deg_to_rad(18.0), deg_to_rad(-2.0))
+	hud._on_discovery_added("welin_davits_lifeboats")
+	await tool._settle(45)
+	await _measure(tool, hud._notice, "news " + tag)
+	await tool._capture("display_2_news_" + tag)
 	_quiet()
 	# White paint: the deckhouse at the wireless room's door.
 	player.global_position = Vector3(6.0, 17.85, -52.0)

@@ -57,6 +57,10 @@ func dismiss() -> void:
 	_left = 0.0
 
 
+func is_on() -> bool:
+	return visible or _left > 0.0
+
+
 func title() -> String:
 	return _name.text
 

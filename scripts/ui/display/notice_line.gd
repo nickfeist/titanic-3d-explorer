@@ -20,7 +20,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2(Kit.MARGIN, 108)
 	add_theme_constant_override("separation", 11)
-	add_child(SoftShade.new(SoftShade.CLOUD, Vector2(330, 170), 0.90))
+	add_child(SoftShade.new(SoftShade.CORNER, Vector2(520, 420), 0.90))
 	for part: Control in [_head, _words, _more, _keys]:
 		add_child(part)
 	visible = false
@@ -48,12 +48,13 @@ func forget() -> void:
 	_left = 0.0
 
 
-func step(delta: float, may: bool) -> void:
+## `may_begin`: nothing else is being told, such as the name of a place.
+func step(delta: float, may: bool, may_begin: bool) -> void:
 	if may:
 		_left = maxf(0.0, _left - delta)
 	PlaceCard.hug(self)
 	PlaceCard.fade_step(self, may and _left > 0.0, delta)
-	if may and _left <= 0.0 and not visible:
+	if may and may_begin and _left <= 0.0 and not visible:
 		_now = waiting.pop_front() if not waiting.is_empty() else {}
 		if not _now.is_empty():
 			_write()

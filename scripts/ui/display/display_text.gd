@@ -49,9 +49,11 @@ static func warm_up(on: Node) -> void:
 		out_of_sight.add_child(DisplayText.new("Walk", type_style))
 	out_of_sight.add_child(KitKey.for_key(KEY_W))
 	on.add_child(out_of_sight)
-	await on.get_tree().process_frame
-	await on.get_tree().process_frame
-	out_of_sight.queue_free()
+	var tree := on.get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	if is_instance_valid(out_of_sight):
+		out_of_sight.queue_free()
 
 
 ## How much of the picture the halo hides close to a letter.
