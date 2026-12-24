@@ -2,6 +2,7 @@
 
 #include "ocean_common.gdshaderinc"
 #include "ocean_wash.gdshaderinc"
+#include "res://scripts/world/sky/night_air.gdshaderinc"
 
 uniform sampler2DArray ocean_slopes : filter_linear_mipmap_anisotropic, repeat_enable; // xy slope, z slope squared, w foam
 // The same maps for the shortest waves. Anisotropic filtering there costs 2 ms and shows little.
@@ -11,6 +12,8 @@ uniform float night_mix = 0.0;
 uniform bool wake_enabled = true;
 uniform float ring_step = 0.02; // spacing of the mesh as a share of the distance
 uniform sampler2D cloud_shade : filter_linear, repeat_disable, hint_default_white; // 18 km of sea, from day_sky.gd
+uniform sampler2D star_streaks : filter_linear_mipmap, repeat_enable, hint_default_black; // from night_stars.gd
+uniform float star_gain = 0.35;
 uniform float reach = 2250.0; // inside every camera's far plane
 
 const float EARTH = 6371000.0;
@@ -51,13 +54,14 @@ void vertex() {
 	VERTEX = world - level;
 }
 
-float star(vec3 dir) {
-	vec3 p = dir * 90.0;
-	vec3 cell = fract(floor(p) * vec3(0.1031, 0.1030, 0.0973));
-	cell += dot(cell, cell.yxz + 33.33);
-	vec3 h = fract((cell.xxy + cell.yxx) * cell.zyx);
-	vec3 d = fract(p) - (0.25 + h * 0.5);
-	return exp(-dot(d, d) * 22.0) * pow(h.x, 36.0);
+// The night sky as calm water shows it: the glow of the air, and the bright stars drawn out.
+vec3 mirrored_night(vec3 dir, float lost) {
+	dir.y = max(dir.y, 0.0);
+	vec2 flat_dir = dir.xz / max(length(dir.xz), 1e-4);
+	// Water too far away to show its waves blurs the stars by their slopes.
+	float blur = max(length(fwidth(flat_dir)), 2.0 * sqrt(lost) * dir.y) / TAU * 1024.0;
+	vec2 at = vec2(atan(dir.x, -dir.z) / TAU, 1.0 - sqrt(clamp(dir.y, 0.00002, 0.99)));
+	return night_air(dir) + textureLod(star_streaks, at, log2(max(blur, 1.0))).rgb * star_gain;
 }
 
 void fragment() {
@@ -124,7 +128,6 @@ void fragment() {
 	vec3 mirror = reflect(-to_eye, n);
 	vec3 glow = vec3(0.0);
 	if (night_mix > 0.0) {
-		float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
 		float open_sky = 1.0;
 		if (wake_enabled) {
 			float side = -mirror.x * sign(at.x);
@@ -138,9 +141,8 @@ void fragment() {
 			float streak = pow(0.5 + 0.5 * cos(0.62832 * (z + 69.0)), 3.0);
 			glow += vec3(0.295, 0.135, 0.044) * visible * belt * (0.15 + streak * (0.66 + 0.34 * cos(z * 0.14)));
 		}
-		if (open_sky > 0.0) {
-			glow += vec3(0.75, 0.86, 1.0) * star(normalize(vec3(mirror.x, max(mirror.y, 0.0), mirror.z))) * smoothstep(0.03, 0.25, mirror.y) * fresnel * 1.5 * open_sky;
-		}
+		// Where the ship stands in the way, its own dark side is mirrored.
+		RADIANCE = vec4(mirrored_night(mirror, lost) * mix(0.35, 1.0, open_sky), night_mix);
 		glow *= night_mix * (1.0 - foam);
 	}
 	EMISSION = glow;

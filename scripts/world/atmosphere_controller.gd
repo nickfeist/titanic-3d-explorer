@@ -21,7 +21,10 @@ const SUN_ELEVATION := 24.0
 
 var _smoke_mat: ShaderMaterial
 var _sky_mat: ShaderMaterial
+## As night_air.gdshaderinc has it at the horizon.
+const NIGHT_HAZE := Color(0.105, 0.120, 0.134)
 var day_sky: DaySky
+var night_stars: NightStars
 var _env: Environment
 
 var _nightglow_materials: Array[StandardMaterial3D] = []
@@ -87,6 +90,10 @@ func _setup_environment() -> void:
 	add_child(day_sky)
 	day_sky.setup(_sky_mat, Basis.from_euler(Vector3(deg_to_rad(-SUN_ELEVATION), deg_to_rad(SUN_AZIMUTH), 0.0)).z)
 	day_sky.shade_sea(_ocean)
+	night_stars = NightStars.new()
+	add_child(night_stars)
+	night_stars.setup(_sky_mat)
+	NightStars.mirror_in(_ocean)
 	var sky := Sky.new()
 	sky.sky_material = _sky_mat
 	_env.background_mode = Environment.BG_SKY
@@ -149,6 +156,7 @@ func register_room(room: Node3D) -> void:
 		_room_horizon.set_night_mix(_night_blend)
 		if day_sky:
 			day_sky.shade_sea(_room_horizon)
+			NightStars.mirror_in(_room_horizon)
 	set_active_space(RoomLighting.spaces_in(room)[0])
 
 
@@ -342,7 +350,10 @@ func _apply_room_light(t: float) -> void:
 		var look := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t
 		_env.adjustment_contrast = lerpf(1.075, 1.016, look)
 		_env.ambient_light_color = Color("a2bbd0").lerp(Color("405c86"), look)
-		_env.fog_light_color = Color("809cb5").lerp(Color("192e49"), look)
+		# The night's haze is the faint glow of its own air. The sky has that in it already.
+		_env.fog_light_color = Color("809cb5").lerp(NIGHT_HAZE, look)
+		_env.fog_aerial_perspective = lerpf(0.67, 0.0, look)
+		_env.fog_sky_affect = lerpf(1.0, 0.0, look)
 		_env.fog_density = lerpf(0.00031, 0.00026, look)
 		_env.glow_intensity = lerpf(0.4, 0.92, look)
 	# Keep the hull from illuminating the room through opaque walls at night.
@@ -367,6 +378,7 @@ func _apply_blend(t: float) -> void:
 	if _sky_mat != null:
 		_sky_mat.set_shader_parameter("night_mix", t)
 		day_sky.set_day(1.0 - t)
+		night_stars.set_night(t)
 
 	if _sun_light != null:
 		_sun_light.rotation_degrees = Vector3(-lerpf(SUN_ELEVATION, 52.0, t), SUN_AZIMUTH, 0.0)
