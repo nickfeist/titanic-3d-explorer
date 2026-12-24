@@ -38,7 +38,7 @@ core = Vector2(0.9, 0.9)
 dusty_lamps = PackedVector3Array(-5.6, 2.96, -4.35, 0, 2.96, -4.35, 5.6, 2.96, -4.35, -5.6, 2.96, 4.8, 0, 2.96, 4.8, 5.6, 2.96, 4.8)
 lamp_motes = 26
 fires = PackedVector3Array(-8.2, 1.42, -2.98, -1.52, 1.92, -2.98, 9.58, 1.92, -2.98, -4.28, 1.92, 3.38, 1.52, 1.92, 3.38, 8.2, 1.42, 3.38)
-steam_at = Vector3(-5.02, 3.17, -3.06)
+steam_at = Vector3(-4.88, 3.2, -3.3)
 
 [node name="BoilerRoom" parent="." instance=ExtResource("mesh")]
 

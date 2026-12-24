@@ -4,7 +4,7 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabl
 // A wisp from the drain cock of a water gauge, on one upright quad that turns to the eye.
 
 uniform float clock = 0.0;
-uniform vec3 light = vec3(0.30, 0.235, 0.16);
+uniform vec3 light = vec3(0.85, 0.66, 0.46);
 
 float dot_of(vec2 c) {
 	return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453);
@@ -35,5 +35,5 @@ void fragment() {
 	float b = cloud(vec2(across * 2.9 + 9.0, up * 9.0 - mod(clock, 900.0) * 3.6));
 	float body = smoothstep(0.2, 0.85, a * 0.65 + b * 0.35);
 	ALBEDO = light;
-	ALPHA = exp(-across * across * 3.0) * body * smoothstep(0.0, 0.05, up) * pow(1.0 - up, 1.4) * 0.42;
+	ALPHA = exp(-across * across * 3.0) * body * smoothstep(0.0, 0.05, up) * pow(1.0 - up, 1.4) * 0.6;
 }
