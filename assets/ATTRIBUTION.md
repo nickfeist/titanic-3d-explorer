@@ -180,3 +180,8 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 
 - `assets/media/archival/three_menus_plate.svg` and `assets/media/blueprints/dining_saloons_by_class.svg` (with their PNG copies): original modern drawings for this project. They copy the dishes' names, not the look of any card.
 - The menu pages in `scripts/interactions/mini_interactions/period_menu.gd` are typed from photographs of three cards dated 14 April 1912, listed as sources in `data/sources/cafe_parisien.json`. No scan, emblem or picture from a card is included, because no clear rights record was found for the scans of the second- and third-class cards.
+
+## Milestone 3 fourth funnel
+
+- `assets/models/props/fourth_funnel_cutaway.glb` is built with Blender 5.3.1 in `build_fourth_funnel.py`. Its outer plating is cut from this project's `Funnel4` mesh, which comes from the KantLex exterior model (MIT, listed above). Everything inside is an original reconstruction.
+- `assets/media/blueprints/fourth_funnel_section.svg` and `assets/media/archival/fourth_funnel_plate.svg`: original modern drawings, after the text of *The Shipbuilder*, June 1911. Not to scale. No plan or photograph is copied.
