@@ -95,6 +95,8 @@ func _check_table() -> void:
 				continue
 			if a["box"].get_center().distance_to(b["box"].get_center()) > 2.5 or not is_equal_approx(snappedf(a["half"].x, 0.1), snappedf(b["half"].x, 0.1)):
 				continue
+			if not a["side"] and absf(a["box"].position.z - b["box"].position.z) > 0.5:
+				continue            # the two sides of the docking bridge
 			if not a["port"] and absf(a["along"] - b["along"]) < Table.JOIN:
 				pairs += 1
 				split += int(a["room"] != b["room"])

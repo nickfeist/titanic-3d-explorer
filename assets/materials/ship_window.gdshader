@@ -115,7 +115,7 @@ vec3 look_in(vec3 at, vec3 ray, float px) {
 	} else if (kind == CABIN && hash(seed + 2.0) > 0.7) {
 		low_wall = vec3(0.26, 0.13, 0.065);     // mahogany below white
 	}
-	vec3 ground = kind == PROMENADE ? vec3(0.34, 0.25, 0.16) : mix(vec3(0.20, 0.07, 0.05), vec3(0.09, 0.11, 0.10), step(0.5, hash(seed + 3.0)));
+	vec3 ground = kind == PROMENADE ? vec3(0.34, 0.25, 0.16) : mix(vec3(0.17, 0.08, 0.055), vec3(0.10, 0.11, 0.095), step(0.5, hash(seed + 3.0)));
 
 	// Where the line of sight ends. The room's own middle is 0 along.
 	vec3 p = vec3(at.x - room.x, at.y, 0.0);
@@ -172,7 +172,7 @@ vec3 look_in(vec3 at, vec3 ray, float px) {
 			float spread = kind == PUBLIC ? 1.9 : 100.0;
 			float slot = pitch < 50.0 ? floor(q.x / spread + 0.5) : 0.0;
 			float x = kind == PUBLIC ? q.x - slot * spread : q.x;
-			float shift = (hash(seed + 7.0 + slot) - 0.5) * (kind == PUBLIC ? 0.6 : wide);
+			float shift = kind == PUBLIC ? (hash(seed + 7.0 + slot) - 0.5) * 0.3 - 0.3 : (hash(seed + 7.0) - 0.5) * wide;
 			float tall = 0.75 + 0.45 * hash(seed + 8.0 + slot);
 			float s = 0.03 + px;
 			float shape = block(vec2(x, q.y), vec2(shift, tall * 0.5), vec2(0.34, tall * 0.5), s);
@@ -286,7 +286,7 @@ void fragment() {
 		rib *= smoothstep(0.6, 0.15, px);
 		float cloud = noise(ship.xz * 2.3 + ship.y) * 0.12;
 		body = mix(vec3(0.27, 0.30, 0.29) + cloud, glass == DOME ? vec3(0.10) : vec3(0.58, 0.57, 0.53), rib) * mix(0.35, 1.0, daylight);
-		glow = vec3(1.0, 0.62, 0.29) * lamps * (simple ? 0.45 : under * (0.55 + cloud) * (1.0 - 0.93 * rib));
+		glow = vec3(1.0, 0.62, 0.29) * lamps * (simple ? 0.24 : under * (0.55 + cloud) * (1.0 - 0.93 * rib));
 		rough = mix(0.32, 0.55, rib);
 	} else {
 		vec3 out_dir = on_side > 0.5 ? vec3(nature.w, 0.0, 0.0) : vec3(0.0, 0.0, nature.w);
@@ -301,7 +301,11 @@ void fragment() {
 		vec3 paint = nature.x > 0.5 && nature.x < 1.5 ? vec3(0.21, 0.13, 0.08) : vec3(0.42, 0.39, 0.33);
 		// What a pane comes to as a whole, for when it is small or the quality is LOW.
 		vec3 mean = paint * WARM * lamps * room.w * FAR_LIGHT + paint * SKYLIT * daylight * 0.05;
-		float far = simple ? 1.0 : smoothstep(0.07, 0.24, px);
+		float far = smoothstep(0.045, 0.17, px);
+		if (simple) {
+			mean *= mix(0.3, 1.0, far);
+			far = 1.0;
+		}
 		if (inside && !simple) {
 			glow = look_out(eye);
 		} else if (far >= 1.0) {
@@ -338,9 +342,10 @@ void fragment() {
 				glow *= mix(1.0, 0.45, smoothstep(1.0 - 0.05 / pane.w, 1.0, edge) * still);
 			}
 			// Salt dried where the spray runs off last.
-			float crust = smoothstep(0.80, 1.10, edge + (noise(on * 31.0 + room.x) - 0.5) * 0.22 - at.y * 0.06) * still;
+			float rim = glass == PORTHOLE ? (edge - 1.0) * pane.z : max(abs(on.x) - pane.z, abs(on.y) - pane.w);
+			float crust = smoothstep(-0.07, 0.015, rim + (noise(on * 31.0 + room.x) - 0.5) * 0.05 - at.y * 0.012) * still;
 			crust *= 0.35 + 0.65 * noise(on * 90.0);
-			body += vec3(0.62) * crust * 0.10;
+			body += vec3(0.62) * crust * 0.07;
 			rough += crust * 0.35;
 			glow = mix(glow, mean, far);
 		}
