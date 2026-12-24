@@ -59,9 +59,7 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 
 | Place | Issue |
 | --- | --- |
-| Funnel 4 | Its pipes pass through the casing's rim and end in mid-air. The funnel cuts into the casing's edge |
-| Beside Funnel 4 and the aft skylight | Two sets of benches stand inside each other |
-| Life preservers | Made of 32 straight blocks. Some pass through railings |
+| Life preservers | Made of 32 straight blocks |
 | Decks in general | Many objects are coarse up close, such as the stern dials |
 | Benches, deck chairs, vents, railings, cranes and lifeboats | Basic shapes with little detail |
 | Every menu | Looks like a web game. To be redesigned in parts U1 to U5 |

@@ -32,6 +32,10 @@ lockf -k /tmp/titanic-m3-gpu.lock godot --script res://tests/capture_m3.gd -- --
 godot --headless --script res://tests/contact_sheet.gd -- m4_<part>      # prints the sheet's path
 ```
 
+After moving or enlarging anything, run every `tests/m3/` file for that deck, not only your own: a moved capstan once blocked the walk to two stories. After the last model change, write the counts again with `find_clipping.py -- --json=docs/milestone-4/clipping.json` and lower the limits in `m4_clipping.gd`, never raise them.
+
+Keep scratch files in a folder of your own, named after your part.
+
 Your `tests/m3/m4_<part>.gd` follows `tests/m3/m4_hero.gd` and holds close-up views, 0.5 to 2 m from the objects.
 
 ## Keeping it lean

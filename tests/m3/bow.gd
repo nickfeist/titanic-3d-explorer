@@ -23,8 +23,8 @@ const STANDS := {
 ## [name, points]. The player capsule walks each one in both directions, so the first shows
 ## that all three stories can be reached from the arrival point and from the well deck.
 const ROUTES := [
-	["arrival to all three stories, starboard", [Vector3(2.1, 15.22, -122), Vector3(2.4, 14.98, -119.2), Vector3(4.0, 14.7, -114.5), Vector3(4.9, 14.25, -107.4), Vector3(7.4, 13.7, -98.0), Vector3(7.4, 10.5, -91.0), Vector3(5.0, 10.4, -87.4), Vector3(3.6, 10.3, -86.2)]],
-	["arrival to the hatch, port", [Vector3(2.1, 15.22, -122), Vector3(-2.4, 14.98, -119.2), Vector3(-4.0, 14.7, -114.5), Vector3(-4.9, 14.25, -107.4), Vector3(-7.4, 13.7, -98.0), Vector3(-7.4, 10.5, -91.0), Vector3(-5.0, 10.4, -87.4), Vector3(-3.6, 10.3, -86.2), Vector3(3.6, 10.3, -86.2)]],
+	["arrival to all three stories, starboard", [Vector3(2.1, 15.22, -122), Vector3(2.4, 14.98, -119.2), Vector3(3.3, 14.65, -113.5), Vector3(4.9, 14.25, -107.4), Vector3(7.4, 13.7, -98.0), Vector3(7.4, 10.5, -91.0), Vector3(5.0, 10.4, -87.4), Vector3(3.6, 10.3, -86.2)]],
+	["arrival to the hatch, port", [Vector3(2.1, 15.22, -122), Vector3(-2.4, 14.98, -119.2), Vector3(-3.3, 14.65, -113.5), Vector3(-4.9, 14.25, -107.4), Vector3(-7.4, 13.7, -98.0), Vector3(-7.4, 10.5, -91.0), Vector3(-5.0, 10.4, -87.4), Vector3(-3.6, 10.3, -86.2), Vector3(3.6, 10.3, -86.2)]],
 	["foremast ladder to the hatch", [Vector3(3.6, 10.47, -89.6), Vector3(3.6, 10.3, -86.2)]],
 	["Boiler Room door to the hatch", [Vector3(3.6, 10.7, -94.6), Vector3(3.8, 10.5, -91.8), Vector3(3.6, 10.3, -86.2)]],
 ]
