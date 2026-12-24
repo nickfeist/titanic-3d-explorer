@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://coxdx5cgnlmk6"
+path="res://.godot/imported/funnel_smoke.glsl-7e24b60fe2ee9442853401f5ce54ca1d.res"
+
+[deps]
+
+source_file="res://scripts/world/air/funnel_smoke.glsl"
+dest_files=["res://.godot/imported/funnel_smoke.glsl-7e24b60fe2ee9442853401f5ce54ca1d.res"]
+
+[params]
+

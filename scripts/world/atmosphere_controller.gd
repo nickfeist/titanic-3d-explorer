@@ -26,7 +26,6 @@ const DAY_AMBIENT := 0.72
 const STARLIGHT := 0.05
 const NIGHT_AMBIENT := 1.25
 
-var _smoke_mat: ShaderMaterial
 var _sky_mat: ShaderMaterial
 ## As night_air.gdshaderinc has it at the horizon.
 const NIGHT_HAZE := Color(0.120, 0.146, 0.167)
@@ -82,7 +81,6 @@ func _ready() -> void:
 	_setup_environment()
 	if _ship_lights != null:
 		_add_ship_lights()
-		_add_funnel_smoke()
 		_collect_deck_lights(_ship_lights)
 
 	GameState.lighting_changed.connect(_on_lighting_changed)
@@ -283,27 +281,6 @@ func _detail_windows(level: int) -> void:
 		ShipWindows.set_simple(glass, level == GraphicsQuality.LOW)
 
 
-func _add_funnel_smoke() -> void:
-	_smoke_mat = ShaderMaterial.new()
-	_smoke_mat.shader = preload("res://assets/materials/funnel_smoke.gdshader")
-	_smoke_mat.set_shader_parameter("turbulence", preload("res://assets/textures/sea.png"))
-	var particles := MultiMesh.new()
-	particles.transform_format = MultiMesh.TRANSFORM_3D
-	particles.mesh = QuadMesh.new()
-	particles.instance_count = 48
-	for i in particles.instance_count:
-		particles.set_instance_transform(i, Transform3D.IDENTITY)
-	particles.custom_aabb = AABB(Vector3(-32, -8, -12), Vector3(56, 48, 148))
-	# The fourth uptake is a ventilator.
-	for z in [-58.45, -23.71, 11.95]:
-		var plume := MultiMeshInstance3D.new()
-		plume.position = Vector3(0, 42.1, z)
-		plume.multimesh = particles
-		plume.material_override = _smoke_mat
-		plume.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_ship_lights.add_child(plume)
-
-
 func _add_ship_lights() -> void:
 	for side in [-1, 1]:
 		# Match the upper-deck posts and the brass bulkhead fixtures.
@@ -418,8 +395,6 @@ func _apply_blend(t: float) -> void:
 			probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	for cloth in _wind_cloth:
 		cloth.set_shader_parameter("wind", lerpf(1.0, 0.2, t))
-	if _smoke_mat != null:
-		_smoke_mat.set_shader_parameter("night_mix", t)
 	if _sky_mat != null:
 		_sky_mat.set_shader_parameter("night_mix", t)
 		day_sky.set_day(1.0 - t)
