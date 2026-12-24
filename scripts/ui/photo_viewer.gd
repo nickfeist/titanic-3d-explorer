@@ -81,6 +81,7 @@ func _ready() -> void:
 	over.add_child(_count)
 	words.add_child(over)
 	words.add_child(_caption)
+	_credit.apart = 0
 	words.add_child(_credit)
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 30)

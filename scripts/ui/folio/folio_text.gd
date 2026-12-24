@@ -6,6 +6,7 @@ extends KitText
 const NOTE := 19.0
 
 var note: bool
+var apart := 9  ## Space between the paragraphs of a note.
 
 
 func _init(words: String = "", type_style: int = KitType.READING, color_role: String = "text", as_note: bool = false) -> void:
@@ -20,7 +21,7 @@ func _restyle() -> void:
 	custom_minimum_size.x = 0.0
 	if note:
 		add_theme_font_size_override("font_size", note_size())
-	add_theme_constant_override("paragraph_spacing", 9 if note else 0)
+	add_theme_constant_override("paragraph_spacing", apart if note else 0)
 	add_theme_constant_override("line_spacing", -8 if style == KitType.HEADING else 4 if note else 5)
 
 

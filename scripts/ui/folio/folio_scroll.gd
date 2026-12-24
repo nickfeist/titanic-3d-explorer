@@ -80,8 +80,13 @@ func _input(event: InputEvent) -> void:
 
 ## Lines do not break off at the edge of the page: they fade into the paper.
 func _fade_edge(edge: float, inward: float) -> void:
-	var paper := Color(0.932, 0.896, 0.812)
+	var paper := Color(0.930, 0.889, 0.797)
 	var clear := Color(paper, 0.0)
+	# A solid strip on the edge itself, or a row of cut letters shows at small sizes.
+	var solid := signf(inward) * 4.0
+	_mark.draw_rect(Rect2(-4, edge - 2.0 + minf(solid, 0.0), _mark.size.x + 4, 6.0), paper)
+	edge += solid
+	inward -= solid
 	_mark.draw_polygon(PackedVector2Array([Vector2(-4, edge), Vector2(_mark.size.x, edge), Vector2(_mark.size.x, edge + inward), Vector2(-4, edge + inward)]), PackedColorArray([paper, paper, clear, clear]))
 
 

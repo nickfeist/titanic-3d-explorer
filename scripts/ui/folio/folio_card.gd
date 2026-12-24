@@ -43,7 +43,7 @@ func _init(fact: Dictionary, is_found: bool, wide: float) -> void:
 	# An empty place keeps the line of its title, so that a row of cards stands level.
 	caption = FolioText.new(FolioDates.written(str(fact["title"])) if found else " ", KitType.READING)
 	add_child(caption)
-	add_child(FolioSheet.gap(5))
+	add_child(FolioSheet.gap(10))
 	mount.accessibility_name = caption.text if found else asked
 	var foot := Control.new()
 	foot.custom_minimum_size.y = KitType.height(KitType.LABEL) + 12.0

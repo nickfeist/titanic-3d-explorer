@@ -106,7 +106,7 @@ func _add_row(row: Dictionary) -> void:
 		var entry: Dictionary = row["entries"][class_id]
 		var found: bool = entry["status"] == "found"
 		var cell := _cell(line, 1)
-		cell.add_child(FolioText.new(FolioDates.written(ClassComparison.value_of(entry)), KitType.ITEM, "text" if found else "quiet"))
+		cell.add_child(FolioText.new(FolioDates.written(ClassComparison.value_of(entry)).replace(" • ", "\u00a0•\u00a0"), KitType.ITEM, "text" if found else "quiet"))
 		if int(entry.get("aboard", 0)) > 0:
 			cell.add_child(_share(float(entry["saved"]) / float(entry["aboard"])))
 		cell.add_child(FolioText.new(FolioDates.written(str(entry["detail"])), KitType.READING, "text" if found else "quiet"))
@@ -122,7 +122,7 @@ func _share(part: float) -> Control:
 	bar.draw.connect(func() -> void:
 		var ink: Color = Kit.ON_PAPER["brass"]
 		bar.draw_rect(Rect2(0, 5, bar.size.x * part, 9), Color(ink, 0.85))
-		bar.draw_rect(Rect2(0.5, 5, bar.size.x - 1.0, 9), Color(Kit.ON_PAPER["text"], 0.55), false, 1.0))
+		bar.draw_rect(Rect2(1, 5, bar.size.x - 2.0, 9), Color(Kit.ON_PAPER["text"], 0.5), false, 1.6))
 	return bar
 
 

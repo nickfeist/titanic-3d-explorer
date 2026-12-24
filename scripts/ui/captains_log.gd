@@ -257,9 +257,7 @@ func _make_card(fact: Dictionary, wide: float) -> FolioCard:
 			_last_id = id
 			_bring_into_view(card))
 	if card.found:
-		_pictures.want(THUMBS % id, func(texture: Texture2D) -> void:
-			if is_instance_valid(card):
-				card.show_picture(texture))
+		_pictures.want(THUMBS % id, card.show_picture)
 	return card
 
 
@@ -267,7 +265,12 @@ func _make_card(fact: Dictionary, wide: float) -> FolioCard:
 func _bring_into_view(card: FolioCard) -> void:
 	for i in 3:
 		if is_instance_valid(card) and card.is_visible_in_tree() and card.is_ancestor_of(get_viewport().gui_get_focus_owner()):
-			_scroll.ensure_control_visible(card)
+			# Clear of the edges, where the page fades. Measured on the album itself, because
+			# the cards on screen only move when it is next laid out.
+			var top := card.global_position.y - _album.column.global_position.y
+			var least := top + card.size.y + 44.0 - _scroll.size.y
+			var most := maxf(0.0, top - 38.0)
+			_scroll.scroll_vertical = roundi(minf(maxf(_scroll.scroll_vertical, least), most))
 			# The first row also shows the name of its place.
 			if card.global_position.y - _list_vb.global_position.y < 170.0 * Kit.text_scale() and _album._goal < 0.0:
 				_scroll.scroll_vertical = 0
