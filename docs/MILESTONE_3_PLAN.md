@@ -147,9 +147,9 @@ Any agent or person may take a part marked *Open* below. *Level* is the model le
 | F20b | Life on the stern | 2 | Orchestrator |
 | F20c | Life on the bridge, bow and Crow's Nest. No solid person fits in the nest: use a figure with no solid body, or leave it empty | 2 | Orchestrator |
 | F20d | Flags and canvas in the wind (`material_enhancer.gd`) | 3: a shader, and a shared file | Orchestrator |
-| F21a | Life on the Grand Staircase | 2 | Orchestrator |
-| F21b | Life in the Café Parisien | 2 | Orchestrator |
-| F21c | The Marconi Room operator | 2 | Orchestrator |
+| F21a | Life on the Grand Staircase | 2 | Merged |
+| F21b | Life in the Café Parisien | 2 | Merged |
+| F21c | The Marconi Room operator | 2 | Merged |
 | F22a | Life in the Boiler Room | 2 | Merged |
 | F22b | Life in third class: General Room and cabin | 2 | Merged |
 | F22c | Life in second class: library and stateroom | 2 | Merged |
