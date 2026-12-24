@@ -22,7 +22,7 @@
     52.923,
     134.543
   ],
-  "total_triangles": 1345160,
+  "total_triangles": 1340856,
   "node_count": 214,
   "nodes": [
     "AnchorCables",
@@ -530,7 +530,7 @@
       ]
     },
     "CentreAnchor_00": {
-      "triangles": 24126,
+      "triangles": 19822,
       "materials": [
         "anchor_iron",
         "teak",
@@ -2211,5 +2211,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 36073136
+  "output_glb_bytes": 35975244
 }

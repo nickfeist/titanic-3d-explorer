@@ -580,7 +580,7 @@ HATCHES = {(-113.025, 4.00, 3.01), (-102.285, 4.39, 2.49), (110.47, 5.00, 4.00)}
 # sides, so each was a diamond that left the corners of its white lid bare.
 WELL_HATCHES = [(-89.532, 10.3, 4.80, 4.00, -90.503), (-82.781, 10.1, 4.80, 3.50, None), (93.468, 9.7, 4.80, 4.00, 95.498), (98.970, 9.8, 4.80, 3.00, None)]
 MAST_R = .495               # At the height of the hatches
-ANCHOR_Z = -116.40          # The centre anchor's origin; it reaches from -117.75 to -114.05.
+ANCHOR_Z = -116.70          # The centre anchor's origin. 0.3 m ahead of the source's, whose ring was in the hatch.
 # The anchor cables: (x, z) of the pipes they come up from and go down by, and the z of the stopper.
 # Forward, the source's side cables lay outside the bulwark, and the middle one lay in the deck and
 # ran through the anchor's head. Each now comes up and goes below through a pipe.

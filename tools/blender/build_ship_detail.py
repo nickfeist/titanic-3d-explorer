@@ -225,7 +225,12 @@ def guardrails():
 
 def rigging(s):
     # Mast stays and shrouds, four-wire wireless aerial and downleads.
-    z = -131 if s == 1 else -115
+    # The inner forestay comes down just ahead of the centre anchor's crown.
+    z = -131 if s == 1 else -118.40
+    if s != 1:
+        y = deck_height(z)
+        tube(dark, (0, y - .02, z), (0, y + .018, z), .085, 24)
+        tube(dark, (0, y - .02, z), (0, y + .11, z + .085), .042, 20)
     stay((0,52.6,-89), (0,deck_height(z),z), .39)
     for top, base, x, y in [(-89,-91,8.5,10.48),(97,94,12,9.8)]:
         for j in range(4):

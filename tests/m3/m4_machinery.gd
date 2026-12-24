@@ -22,9 +22,9 @@ const VIEWS := [
 	{"name": "14_hatch_mainmast", "from": Vector3(2.3, 11.6, 97.0), "to": Vector3(0.3, 10.3, 95.3)},
 	{"name": "15_hatch_aft_aft", "from": Vector3(-3.1, 11.4, 96.6), "to": Vector3(-1.3, 10.4, 98.4)},
 	{"name": "16_gangway", "from": Vector3(2.6, 12.0, -88.7), "to": Vector3(0.9, 11.3, -90.5)},
-	{"name": "17_anchor", "from": Vector3(2.5, 16.6, -114.7), "to": Vector3(0.1, 15.0, -116.4)},
-	{"name": "18_anchor_shackle", "from": Vector3(-1.1, 15.6, -113.6), "to": Vector3(0.0, 14.9, -114.9), "fov": 60.0},
-	{"name": "19_anchor_crown", "from": Vector3(-1.6, 16.3, -119.6), "to": Vector3(0.0, 15.1, -117.6)},
+	{"name": "17_anchor", "from": Vector3(2.5, 16.7, -115.0), "to": Vector3(0.1, 15.0, -116.7)},
+	{"name": "18_anchor_shackle", "from": Vector3(-1.3, 15.6, -115.6), "to": Vector3(0.0, 14.85, -115.0), "fov": 60.0},
+	{"name": "19_anchor_crown", "from": Vector3(-1.7, 16.4, -119.9), "to": Vector3(0.0, 15.1, -117.9)},
 ]
 
 ## How many of each the ship has, as in the source model, and how many different meshes they share.

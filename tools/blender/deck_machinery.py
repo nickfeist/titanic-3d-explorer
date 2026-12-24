@@ -427,14 +427,14 @@ def mast_trunk(m, paint, canvas, rope, z, r, lean, below):
     that stands across the hatch's edge. lean turns the axis from square with the deck to plumb."""
     at, axis = (0, 0, z), Vector((0, 1, lean))
     if below:
-        m.lathe(paint, at, axis, [(r + .17, -.06), (r + .17, .014), (r + .165, .018), (r + .09, .020), (r + .082, .028), (r + .08, .05), (r + .08, .735), (r + .195, .742), (r + .20, .747), (r + .20, .772), (r - .03, .776)], 64)
+        m.lathe(paint, at, axis, [(r + .17, -.06), (r + .17, .014), (r + .165, .018), (r + .09, .020), (r + .082, .028), (r + .08, .05), (r + .08, .735), (r + .140, .742), (r + .145, .747), (r + .145, .772), (r - .03, .776)], 64)
         up = axis.normalized()
         for i in range(28):
             a = TAU * (i + .5) / 28
             out = Vector((math.cos(a), 0, math.sin(a)))
             m.dome(paint, Vector(at) + out * (r + .128) + up * .018, up, .013, .009, 6)
             m.dome(paint, Vector(at) + out * (r + .08) + up * .69, out, .012, .008, 6)
-    m.lathe(canvas, at, axis, [(r - .03, .76), (r + .21, .768), (r + .214, .778), (r + .21, .808), (r + .16, .816), (r + .10, .824), (r + .066, .842), (r + .054, .862), (r + .046, .872),
+    m.lathe(canvas, at, axis, [(r - .03, .76), (r + .155, .768), (r + .159, .778), (r + .155, .806), (r + .13, .815), (r + .10, .824), (r + .066, .842), (r + .054, .862), (r + .046, .872),
                                (r + .050, .884), (r + .052, .892), (r + .044, .900), (r - .03, .904)], 64)
     for k in range(2):
         ring = [(r + .052 + .0095 * math.cos(t), .863 + .018 * k + .0095 * math.sin(t)) for t in (TAU * i / 6 for i in range(7))]
@@ -502,7 +502,7 @@ def over(middle, a, b, p, r, foot):
 
 
 # Of the anchor, along the deck from its middle: the head, the shackle's pin and its bow.
-HEAD_Z, HEAD_Y, PIN_Z, BOW_Z = -.92, .44, 1.76, 2.30
+HEAD_Z, HEAD_Y, PIN_Z, BOW_Z = -.92, .44, 1.76, 1.92
 
 
 def head_size(x):
@@ -514,11 +514,11 @@ def head_size(x):
 def stockless_anchor(iron, wood, rope):
     """The centre anchor, stowed on its back: a Hall pattern head with two flukes that turn on a
     tapered shank. It lies along the deck, its crown towards the bow (-Z), in the outline of the
-    model it replaces: 2.86 m across and 3.7 m long. Its form is that of the Hall anchors made for
+    model it replaces, 2.86 m across and 3.3 m long without the shackle. Its form is that of the Hall anchors made for
     the ship; the chocks, lashings and all smaller sizes are estimates."""
     m = Machine("CentreAnchor")
     # The head, one casting from side to side, with a lip where the shank goes in
-    xs = [-1.16 + 2.32 * k / 40 for k in range(41)]
+    xs = [-1.16 + 2.32 * k / 28 for k in range(29)]
     trim = lambda x: 1 - .10 * max(0, (abs(x) - 1.08) / .08) ** 2
     m.sweep(iron, [(x, HEAD_Y, HEAD_Z) for x in xs], lambda i: rounded(head_size(xs[i])[0] * trim(xs[i]), head_size(xs[i])[1] * trim(xs[i]), 2.7, 40), side=(0, 0, 1))
     m.sweep(iron, [(0, HEAD_Y, HEAD_Z + z) for z in (.36, .455, .470, .475)], lambda i: rounded(.255 - (0, 0, .006, .02)[i], .275 - (0, 0, .006, .02)[i], 4, 40), side=(1, 0, 0))
@@ -528,7 +528,7 @@ def stockless_anchor(iron, wood, rope):
         lip = [(-.10, .30, .05), (0, .33, .07), (.10, .34, .062), (.17, .33, .045), (.19, .31, .022)]
         m.sweep(iron, [(s * .56, HEAD_Y + .22 + q * .8, HEAD_Z - .20 - q * .6) for q, _, _ in lip], lambda i: rounded(lip[i][1], lip[i][2], 3.2, 32), side=(1, 0, 0))
         # A fluke: thick where it leaves the head, broad at the palm, curved up to its bill
-        line = curve([(s * 1.00, HEAD_Y - .02, HEAD_Z + .02), (s * 1.015, HEAD_Y - .01, HEAD_Z + .42), (s * 1.020, HEAD_Y + .05, HEAD_Z + .86), (s * 1.015, HEAD_Y + .17, HEAD_Z + 1.28), (s * 1.00, HEAD_Y + .36, HEAD_Z + 1.65)], 9)
+        line = curve([(s * 1.00, HEAD_Y - .02, HEAD_Z + .02), (s * 1.015, HEAD_Y - .01, HEAD_Z + .42), (s * 1.020, HEAD_Y + .05, HEAD_Z + .86), (s * 1.015, HEAD_Y + .17, HEAD_Z + 1.28), (s * 1.00, HEAD_Y + .36, HEAD_Z + 1.65)], 6)
         last = len(line) - 1
 
         def section(i, line=line, last=last):
@@ -537,7 +537,7 @@ def stockless_anchor(iron, wood, rope):
             thick = .155 * (1 - t) ** 1.1 + .022
             # A rib runs down the back, and dies away towards the bill
             rib = .075 * math.sin(math.pi * min(1, t * 1.05))
-            return [(x, y - (rib * max(0, 1 - (x / (.42 * wide)) ** 2) ** 2 if y < 0 else 0)) for x, y in rounded(wide, thick, 2.5, 40)]
+            return [(x, y - (rib * max(0, 1 - (x / (.42 * wide)) ** 2) ** 2 if y < 0 else 0)) for x, y in rounded(wide, thick, 2.5, 36)]
         m.sweep(iron, line, section, side=(1, 0, 0))
     # The shank tapers from the head to the eye for the shackle.
     zs = [HEAD_Z, -.40, 0, .5, 1.0, 1.45, 1.62, 1.70, 1.76, 1.82, 1.865, 1.885]
@@ -550,7 +550,7 @@ def stockless_anchor(iron, wood, rope):
         t = (z - zs[k]) / (zs[k + 1] - zs[k])
         return tuple(a + (b - a) * t for a, b in zip(shank[k], shank[k + 1]))
 
-    # The shackle, its bow down on the planks
+    # The shackle, hanging from its pin with its bow on the planks
     pin = Vector((0, shank_y(PIN_Z), PIN_Z))
     way = (Vector((0, .050, BOW_Z)) - pin)
     reach, way = way.length, way.normalized()
@@ -596,7 +596,7 @@ def stockless_anchor(iron, wood, rope):
         return at + Vector((0, .066, 0))
 
     def ring(middle, side):
-        m.sweep(iron, [middle + side * .034 * math.cos(t) + Vector((0, .034 * math.sin(t), 0)) for t in (TAU * k / 20 for k in range(20))], round_bar(.011, 8), side=side.cross(Vector((0, 1, 0))), closed=True)
+        m.sweep(iron, [middle + side * .034 * math.cos(t) + Vector((0, .034 * math.sin(t), 0)) for t in (TAU * k / 16 for k in range(16))], round_bar(.011, 6), side=side.cross(Vector((0, 1, 0))), closed=True)
     R = .013
     # Lashings over the shank, three turns each, and over the head beside it
     for z in (-.02, .82):
