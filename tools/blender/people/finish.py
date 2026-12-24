@@ -11,6 +11,7 @@ from mathutils import Matrix, Vector
 
 import clips
 import paint
+import tailor
 from part import Part, join, limit_weights, smoothstep
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -491,7 +492,8 @@ def slim(path):
     print(f"slimmed from {len(raw) // 1024} to {(28 + len(text) + len(body)) // 1024} KB, joints off by {math.degrees(worst):.2f} degrees at most, at {where}")
 
 
-def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
+def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500), bare_only=False):
+    """bare_only: make just <name>_bare.glb, the woman without her hat, for the finished <name>.glb and its textures."""
     started = time.time()
     size = 1024 if QUICK else 2048
     for o in list(bpy.data.objects):
@@ -516,6 +518,15 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
             high[k] = high[k].subdivide(1)
     print("parts:", {k: (parts[k].triangles(), high[k].triangles(), p.triangles()) for k, p in low.items()}, f"{time.time() - started:.0f} s")
     unwrap(low, density, size)
+    if bare_only:
+        off = figure["takes_off"]
+        same_layout(low, os.path.join(OUT, name + ".glb"))
+        low["hair"] = tailor.hair_without_hat(low["hair"], off["hair"], off["scalp"], off["knot"])
+        for k in off["hat"]:
+            del low[k]
+        print("bare:", {k: p.triangles() for k, p in low.items()}, sum(p.triangles() for k, p in low.items() if k not in held))
+        export(figure, name, low, held, tools, {}, clip_names, lady, far, [("_bare", [k for k in low if k not in held])])
+        return
     maps, names = bake(low, high, size, held + [k for g in loose.values() for k in g])
     print("faces drawn over by others: %s of %d" % overlaps(low, maps, names))
     print(f"baked {time.time() - started:.0f} s")
@@ -526,6 +537,43 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
     save(name + "_relief", spread(relief, known, 12))
     print(f"painted {time.time() - started:.0f} s")
 
+    body = [k for k in low if k not in held]
+    hats = [k for group in loose.values() for k in group]
+    # One mesh for each distance, because Person expects just that. A hat that comes off gets a second
+    # file, <name>_bare.glb, which shares the textures.
+    models = [("", body)] + ([("_bare", [k for k in body if k not in hats])] if hats else [])
+    rig, total, speeds, path = export(figure, name, low, held, tools, loose, clip_names, lady, far, models)
+    height = float(max(p.co[:, 2].max() for k, p in low.items() if k in body) + rig.rise)
+    info_path = os.path.join(OUT, "people.json")
+    info = json.load(open(info_path)) if os.path.exists(info_path) else {}
+    info[name] = dict(triangles=total, bones=len(rig.order), height=round(height, 3), clips=speeds, texture=size)
+    json.dump(info, open(info_path, "w"), indent="\t", sort_keys=True)
+    open(info_path, "a").write("\n")
+    print(f"{name}: {total} triangles, {len(rig.order)} bones, {height:.3f} m, {os.path.getsize(path) // 1024} KB, {time.time() - started:.0f} s")
+
+
+def same_layout(low, path):
+    """Stop unless this build cut and laid out the parts just as the finished model did, whose textures it borrows."""
+    known = set(list(bpy.data.objects))
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o not in known]
+    me = next(o for o in new if o.type == "MESH" and "LOD0" in o.name).data
+    there = np.empty(len(me.uv_layers[0].data) * 2, np.float32)
+    me.uv_layers[0].data.foreach_get("uv", there)
+    there = {tuple(q) for q in np.round(there.reshape(-1, 2) * 2048).astype(int)}
+    near = lambda q: any((q[0] + i, q[1] + j) in there for i in (-1, 0, 1) for j in (-1, 0, 1))
+    here = [tuple(q) for k in low if k != "book" for f in low[k].uv for q in np.round(np.array(f) * 2048).astype(int)]
+    lost = sum(not near(q) for q in here)
+    print(f"layout: {lost} of {len(here)} corners are not in {os.path.basename(path)}")
+    assert lost < len(here) * .001, "This build differs from the finished figure, so its textures would not fit"
+    for o in new:
+        bpy.data.objects.remove(o)
+    for a in list(bpy.data.actions):
+        bpy.data.actions.remove(a)
+
+
+def export(figure, name, low, held, tools, loose, clip_names, lady, far, models):
+    """Rig, move and write each of the models: [(suffix, parts)]."""
     rig = clips.Rig(figure)
     arm = armature(figure, rig)
     mat = bpy.data.materials.new("person_" + name)
@@ -533,11 +581,8 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
     body = [k for k in low if k not in held]
     sizes = {k: low[k].triangles() for k in body}
     whole = sum(sizes.values())
-    # One mesh for each distance, because Person expects just that. A hat that comes off gets a second
-    # file, <name>_bare.glb, which shares the textures.
-    hats = [k for group in loose.values() for k in group]
     speeds = None
-    for suffix, wear in (("", body),) + ((("_bare", [k for k in body if k not in hats]),) if hats else ()):
+    for suffix, wear in models:
         made_here = []
         for level, want in enumerate((None,) + tuple(far)):
             jobs = [(wear, f"LOD{level}")]
@@ -577,13 +622,7 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
             me = ob.data
             bpy.data.objects.remove(ob)
             bpy.data.meshes.remove(me)
-    height = float(max(p.co[:, 2].max() for k, p in low.items() if k in body) + rig.rise)
-    info_path = os.path.join(OUT, "people.json")
-    info = json.load(open(info_path)) if os.path.exists(info_path) else {}
-    info[name] = dict(triangles=total, bones=len(rig.order), height=round(height, 3), clips=speeds, texture=size)
-    json.dump(info, open(info_path, "w"), indent="\t", sort_keys=True)
-    open(info_path, "a").write("\n")
-    print(f"{name}: {total} triangles, {len(rig.order)} bones, {height:.3f} m, {os.path.getsize(path) // 1024} KB, {time.time() - started:.0f} s")
+    return rig, total, speeds, path
 
 
 def contact_shadow(size=128):

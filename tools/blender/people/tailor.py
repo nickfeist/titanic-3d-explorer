@@ -6,6 +6,7 @@ import math
 
 import numpy as np
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 import garments as g
 from part import Part, borrow_weights, bump, drape, join, loft, noise, rigid, smoothstep
@@ -463,8 +464,9 @@ def crop(c, thick=.010, brow=.064, side=.026, nape=.088, sweep=0., parting=0., b
     return scalp.shell(full, around=around, along=36, ragged=ragged), scalp, centre
 
 
-def updo(skin, eye, ear, knot=1.0, full=1.0, rise=0., nape=1.0):
-    """A woman's hair, swept up and back over the ears. knot: size of the knot behind, or 0. full: how far it puffs out."""
+def updo(skin, eye, ear, knot=1.0, full=1.0, rise=0., nape=1.0, pole=(0, -.96, -.20), parting=0., wave=0.):
+    """A woman's hair, swept up and back over the ears. knot: size of the knot, or 0. full: how far it puffs out.
+    pole: where the knot sits. parting: depth of a middle parting, 0 to 1. wave: metres."""
     front = lambda z: skin.co[(np.abs(skin.co[:, 0]) < .012) & (np.abs(skin.co[:, 2] - z) < .008)][:, 1].max()
     back = lambda z: skin.co[(np.abs(skin.co[:, 0]) < .012) & (np.abs(skin.co[:, 2] - z) < .008)][:, 1].min()
     ear_top, ear_y = ear[:, 2].max(), ear[:, 1].mean()
@@ -478,12 +480,16 @@ def updo(skin, eye, ear, knot=1.0, full=1.0, rise=0., nape=1.0):
                  (s * .030, back(eye - .080 * nape) + .008, eye - .088 * nape)]
     line.append((0, back(eye - .085 * nape), eye - .092 * nape))
     centre = np.array([0, ear_y + .012, eye + .018])
-    scalp = g.Scalp(skin, centre, (0, -.96, -.20), line)
+    scalp = g.Scalp(skin, centre, pole, line)
 
     def puff(s, b, d):
         sides = np.abs(d[:, 0])
         deep = .016 + .016 * sides ** 1.5 + .010 * smoothstep(.3, .9, d[:, 1])
         deep = deep * full
+        if parting:
+            deep = deep * (1 - parting * np.exp(-(d[:, 0] / .055) ** 2) * smoothstep(-.1, .25, d[:, 1]))
+        if wave:
+            deep = deep + wave * np.sin(s * 24 + 2.2 * np.sin(b * 2)) * smoothstep(.1, .35, s) * smoothstep(.98, .85, s)
         t = deep * smoothstep(1.0, .80, s) ** .7 * smoothstep(-.1, .35, s)
         strand = .0014 * np.sin(b * 38 + 5 * noise(d * 5, 1.0, 2)) + .0012 * np.sin(b * 71)
         return t + strand * smoothstep(1, .85, s) - .003 * smoothstep(.9, 1, s)
@@ -495,6 +501,140 @@ def updo(skin, eye, ear, knot=1.0, full=1.0, rise=0., nape=1.0):
     if knot:
         hair = join("hair", [hair, rigid(coil, "head")])
     return hair, scalp, centre, knot_at
+
+
+def hair_without_hat(low, free, scalp, knot_at, around=168, along=40):
+    """Whole hair for a woman whose finished figure wears a hat, painted by the figure's own texture.
+
+    The texture has no hair under the hat. The hair below the level of the pole is all there, and its strands
+    run to the same pole, so the upper half is a mirrored copy of the lower one, laid on the unpressed hair.
+    low: the finished hair with its layout. free: the hair from updo(), before a hat pressed it."""
+    group = list(range(len(low.co)))
+    spots = {}
+
+    def root(v):
+        while group[v] != v:
+            group[v] = group[group[v]]
+            v = group[v]
+        return v
+    for v, q in enumerate(np.round(low.co, 5)):      # The layout may have split the seams
+        group[v] = spots.setdefault(tuple(q), v)
+    for f in low.faces:
+        for v in f[1:]:
+            group[root(v)] = root(f[0])
+    label = np.array([root(v) for v in range(len(low.co))])
+    coil = np.isin(label, [k for k in np.unique(label) if np.linalg.norm(low.co[label == k] - knot_at, axis=1).max() < .066])
+    grid = free.co[:around * (along + 1)].reshape(along + 1, around, 3)[::-1]       # From the pole to the hairline
+    steps = np.array([max(.02, 1 - (1 - k / along) ** 1.35) for k in range(along + 1)])
+    rim = grid[-1] - scalp.c
+    even = np.mean([np.roll(grid, k, 1) for k in range(-3, 4)], 0)       # Few triangles would turn fine strands to spikes
+    grid = np.concatenate([even[:-3], grid[-3:]])
+    edge = np.arccos(np.clip(rim @ scalp.p / np.linalg.norm(rim, axis=1), -1, 1))
+    turn = np.arange(around + 1) / around * g.TAU
+
+    def place(s, b):
+        k = np.interp(s.clip(steps[0], 1), steps, np.arange(along + 1))
+        i, u = np.minimum(k.astype(int), along - 1), (k % 1)[:, None]
+        u = np.where(k[:, None] >= along, 1, u)
+        c = (b % g.TAU) / g.TAU * around
+        j, v = c.astype(int) % around, (c % 1)[:, None]
+        n = (j + 1) % around
+        return (grid[i, j] * (1 - v) + grid[i, n] * v) * (1 - u) + (grid[i + 1, j] * (1 - v) + grid[i + 1, n] * v) * u
+
+    def polar(co):
+        d = co - scalp.c
+        b = np.arctan2(d @ scalp.v, d @ scalp.u)
+        a = np.arccos(np.clip(d @ scalp.p / np.linalg.norm(d, axis=1), -1, 1))
+        return a / np.interp(b % g.TAU, turn, np.r_[edge, edge[0]]), b
+    co, faces, uv = list(low.co), [], []
+    side = (low.co - scalp.c) @ scalp.v       # Below zero is the half that is kept
+    side[np.abs(side) < 1e-5] = 0
+    made = {}
+    for f, layout in zip(low.faces, low.uv):
+        if coil[f[0]]:
+            faces.append(tuple(f))
+            uv.append([tuple(c) for c in layout])
+            continue
+        out, there = [], []
+        for i in range(len(f)):
+            a, b = f[i], f[(i + 1) % len(f)]
+            if side[a] <= 0:
+                out.append(a)
+                there.append(np.array(layout[i]))
+            if side[a] * side[b] < 0:
+                t = side[a] / (side[a] - side[b])
+                key = (min(a, b), max(a, b))
+                if key not in made:
+                    made[key] = len(co)
+                    co.append(low.co[a] * (1 - t) + low.co[b] * t)
+                out.append(made[key])
+                there.append(np.array(layout[i]) * (1 - t) + np.array(layout[(i + 1) % len(f)]) * t)
+        if len(out) > 2:
+            faces.append(tuple(out))
+            uv.append([tuple(c) for c in there])
+    co = np.array(co)
+    height = (co - scalp.c) @ scalp.v
+    twin, more, kept = {}, [], len(faces)
+    s, b = polar(co)
+    # The knot and the collar hide some of the lower half, which the finished model therefore lacks. Above, nothing
+    # hides it, so what there is spreads from the pole to the hairline, but keeps its place where the halves meet.
+    shell = [f for f in faces[:kept] if not (f[0] < len(coil) and coil[f[0]])]
+    flat = BVHTree.FromPolygons([(x * np.cos(t), x * np.sin(t), 0) for x, t in zip(s, b)], shell)
+    ways, at = np.linspace(-math.pi, 0, 361)[1:-1], np.linspace(.02, 1, 99)
+    there = np.array([[flat.ray_cast(Vector((x * math.cos(t), x * math.sin(t), 1)), Vector((0, 0, -1)))[0] is not None for x in at] for t in ways])
+    mid = 60
+    low_end = np.array([at[mid - np.argmin(np.r_[row[mid::-1], False])] if not row[:mid].all() else at[0] for row in there])
+    high_end = np.array([at[mid + np.argmin(np.r_[row[mid:], False]) - 1] for row in there])
+    wide = lambda v, pick: np.convolve(np.pad([pick(v[max(0, i - 15):i + 16]) for i in range(len(v))], 15, "edge"), np.ones(31) / 31, "valid")
+    low_end, high_end = wide(low_end, max), wide(high_end, min)
+    print(f"hair: the lower half is seen from {low_end.max():.2f} to {high_end.min():.2f} of the way to the hairline")
+
+    def lifted(co):
+        """The place in the upper half that answers to each point of the lower."""
+        s, b = polar(co)
+        share = smoothstep(0, .35, np.abs(np.sin(b)))
+        first, last = share * np.interp(b, ways, low_end), 1 - share + share * np.interp(b, ways, high_end)
+        return place(((s - first) / (last - first)).clip(0, 1), -b)
+    # Halve the long edges, which would otherwise cut the corner through the head.
+    level = np.abs(height) < 2e-5
+    tris = [(tuple(f[k] for k in (0, i, i + 1)), [layout[k] for k in (0, i, i + 1)]) for f, layout in zip(faces[:kept], uv[:kept])
+            if not (f[0] < len(coil) and coil[f[0]]) for i in range(1, len(f) - 1)]
+    for _ in range(2):
+        up = np.where(level[:, None], co, lifted(co))
+        mids, extra, out = {}, [], []
+        for f, layout in tris:
+            loop = []
+            for i in range(3):
+                a, b = f[i], f[(i + 1) % 3]
+                loop.append((a, layout[i], False))
+                if np.linalg.norm(up[a] - up[b]) > .034 and not (level[a] and level[b]):
+                    key = (min(a, b), max(a, b))
+                    if key not in mids:
+                        mids[key] = len(co) + len(extra)
+                        extra.append((co[a] + co[b]) / 2)
+                    loop.append((mids[key], tuple((np.array(layout[i]) + layout[(i + 1) % 3]) / 2), True))
+            while len(loop) > 3:       # Cut off a corner between two new points, or else fan from a new point
+                k = next((k for k in range(len(loop)) if not loop[k][2] and loop[k - 1][2] and loop[(k + 1) % len(loop)][2]), None)
+                if k is None:
+                    k = (next(k for k in range(len(loop)) if loop[k][2]) + 1) % len(loop)
+                trio = [loop[k - 1], loop[k], loop[(k + 1) % len(loop)]]
+                out.append((tuple(q[0] for q in trio), [q[1] for q in trio]))
+                loop.pop(k)
+            out.append((tuple(q[0] for q in loop), [q[1] for q in loop]))
+        co = np.vstack([co, *extra]) if extra else co
+        level = np.r_[level, np.zeros(len(extra), bool)]
+        tris = out
+    up = lifted(co)
+    for f, layout in tris:
+        for v in f:
+            if v not in twin:
+                twin[v] = v if level[v] else len(co) + len(more)
+                if not level[v]:
+                    more.append(up[v])
+        faces.append(tuple(twin[v] for v in f[::-1]))
+        uv.append(layout[::-1])
+    whole = np.vstack([co, more])
+    return rigid(Part("hair", whole, faces, uv, {"head": np.ones(len(whole))}).of_faces("hair", range(len(faces))), "head")
 
 
 def head_ring(c, hair, height=.055, ease=.003):

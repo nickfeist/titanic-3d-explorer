@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/people/second_class_woman.tscn" id="second_class_woman"]
+[ext_resource type="PackedScene" path="res://scenes/people/second_class_woman_2.tscn" id="second_class_woman_2"]
 [ext_resource type="PackedScene" path="res://scenes/props/life/book_closed.tscn" id="book_closed"]
 [ext_resource type="PackedScene" path="res://scenes/props/life/coat_hung.tscn" id="coat_hung"]
 [ext_resource type="PackedScene" path="res://scenes/props/life/hat_box.tscn" id="hat_box"]
@@ -10,7 +10,7 @@
 
 [node name="SecondClassStateroomLife" type="Node3D"]
 
-[node name="Passenger" parent="." instance=ExtResource("second_class_woman")]
+[node name="Passenger" parent="." instance=ExtResource("second_class_woman_2")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1, 0, 0.2)
 clip = &"sit_read"
 render_layer = 2

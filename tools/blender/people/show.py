@@ -26,7 +26,7 @@ def main():
     tex = {}
     for k, space in (("color", "sRGB"), ("relief", "Non-Color")):
         tex[k] = nodes.new("ShaderNodeTexImage")
-        tex[k].image = bpy.data.images.load(os.path.join(FOLDER, f"{name}_{k}.webp"))
+        tex[k].image = bpy.data.images.load(os.path.join(FOLDER, f"{name.removesuffix('_bare')}_{k}.webp"))
         tex[k].image.colorspace_settings.name = space
         tex[k].image.alpha_mode = "CHANNEL_PACKED"
     links.new(tex["color"].outputs[0], bsdf.inputs["Base Color"])
