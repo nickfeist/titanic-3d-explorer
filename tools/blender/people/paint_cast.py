@@ -56,7 +56,7 @@ class CastPainter(Painter):
         x, y, z = p.T
         body = (np.abs(x) < .24 * m["size"]) & (m["sleeve"](p) < -.20)
         fore = (y > m["neck"][1]) & body
-        c, h = self.seam(c, h, x - m["edge"], fore * (z < m["button"] + .01), .0022, .50, .0010)      # The front edge
+        c, h = self.seam(c, h, x - m["edge"], fore * (z < m["button"] + .01), .0032, .50, .0010)      # The front edge
         w = m["size"]
         for side in (-1, 1):       # Hip pockets with flaps, and one breast pocket on the figure's left
             u, v = x * side, z - m["waist"] + .045 * w

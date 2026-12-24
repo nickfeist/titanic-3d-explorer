@@ -112,7 +112,24 @@ def trousers(c, ease=.012, flare=.015, hem=.030, break_=.030, slack=.05, shaft=.
         p.keep_outside(b.tree(), .005)
     p.relax(2, .3)
     p.hem(.007)
+    share_legs(p, c.crotch, .05, .05)
     return p, join("shoes", boots), rise
+
+
+def share_legs(p, crotch, low, wide):
+    """Cloth across the middle belongs to both legs. Without this one side follows each leg, and they cross.
+    low: how far below the crotch it still counts. wide: half the width over which one leg hands over to the other."""
+    x, z = p.co[:, 0], p.co[:, 2]
+    near = smoothstep(crotch - low, crotch - low * .4, z)
+    right = smoothstep(-wide, wide, x)
+    for bone in ("thigh", "calf"):
+        l, r = p.weights.get(bone + "_l"), p.weights.get(bone + "_r")
+        if l is None or r is None:
+            continue
+        both = l + r
+        p.weights[bone + "_l"] = l * (1 - near) + both * (1 - right) * near
+        p.weights[bone + "_r"] = r * (1 - near) + both * right * near
+    return p
 
 
 def level_hem(p, c, s, hem, break_):
@@ -220,6 +237,8 @@ def coat(c, under, button, neckline, length=.035, ease=.015, sleeve=.012, cuff=-
         t = smoothstep(c.waist + .03, c.waist - .06, p.co[:, 2]) * (c.arms(p) < .3)
         names = set(p.weights) | set(own.weights)
         p.weights = {n: p.weights.get(n, 0) * (1 - t) + own.weights.get(n, 0) * t for n in names}
+        if not any(n.startswith("skirt") for n in names):
+            share_legs(p, c.crotch, .30, .11)
     p.closed = closed      # The same surface without its openings, to lay lapels on
     return p
 

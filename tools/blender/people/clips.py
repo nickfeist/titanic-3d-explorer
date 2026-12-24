@@ -222,7 +222,7 @@ class Rig:
         if pitch > 0:
             pivot = np.array([0, -.045, -ankle[2]])
         else:
-            pivot = np.array([natural[0], natural[1], -ankle[2]])
+            pivot = natural       # The joint itself, so that the toes stay flat and still
             toe = -pitch
         turn = level @ rot(x=pitch)
         at = at + level @ pivot - turn @ pivot
@@ -251,7 +251,9 @@ class Rig:
                 pts = np.stack([P["foot_" + s] + (P["calf_" + s] - P["foot_" + s]) * share for s in "lr"])
                 mid = pts.mean(0)
             flat = (pts - mid) @ tilt
-            centres, _ = sk.around_legs(flat[:, :2], b)
+            # In a long stride the side of the hem reaches from one foot to the other. Spread that over more of it.
+            apart = np.linalg.norm(flat[0, :2] - flat[1, :2]) / 2
+            centres, _ = sk.around_legs(flat[:, :2], b, min(26., 2.2 / max(apart, .01)))
             ring = np.column_stack([centres + d * sk.flare(z), np.zeros(n)])
             ring[:, 1] -= .012
             if bone == "foot":   # Cloth hangs in behind, instead of standing off the raised heel.
@@ -361,7 +363,7 @@ def walk(rig, lady):
         m = -speed * length * (1 - stance)
         h = (2 * v ** 3 - 3 * v ** 2 + 1) * a + (v ** 3 - 2 * v ** 2 + v) * m + (3 * v ** 2 - 2 * v ** 3) * b + (v ** 3 - v ** 2) * m
         pitch = toe_off * (1 - ease(0, .75, v)) + heel_on * ease(.55, 1, v)
-        lift = (.028 if lady else .038) * math.sin(math.pi * v) ** 1.3
+        lift = (.028 if lady else .038) * math.sin(math.pi * v) ** .9
         # The lift about the ball fades out as the foot swings, so that it does not jump to the heel.
         return rig.foot(s, x, h, yaw, pitch, lift)
 
@@ -425,7 +427,7 @@ def sit(rig, lady):
 
     if not lady:
         return sit_man(rig, length)
-    if thigh + calf < .75:
+    if rig.k < 1:
         return sit_child(rig, length)
 
     def at(t):
@@ -579,9 +581,8 @@ RAIL, RAIL_AHEAD = .98, .40
 def lean_rail(rig, lady):
     """Looking out to sea with both hands on a rail whose top is RAIL high, RAIL_AHEAD in front of the feet's origin."""
     length = 10.0
-    lean = 13.0
 
-    def at(t):
+    def at(t, lean):
         w = TAU * t / length
         sway, breath = math.sin(w), math.sin(3 * w)
         half = (.070 if lady else .115) * rig.k
@@ -596,7 +597,15 @@ def lean_rail(rig, lady):
         return rig.solve(hips, rot(-lean * .4, -1.0 * sway, 0), (-lean * .6 + .6 * breath, 1.0 * sway, 1.5 * math.sin(w + .8)), (lean * .25, 0, look * .3),
                          (lean * .45 + 2 * math.sin(w + 2), 1.5 * math.sin(w), look * .7), feet, hands, {"l": (34, 44, 26, 8), "r": (34, 44, 26, 8)},
                          None, None, {"l": (-1, -.75, -.25), "r": (1, -.75, -.25)})
-    return length, at, 0.0
+    # Tall people lean further, until both hands reach.
+    for lean in range(13, 30):
+        rig.short = 0
+        for k in range(20):
+            at(k * length / 20, lean)
+        if rig.short < .002:
+            break
+    print(f"lean_rail: leaning {lean} degrees")
+    return length, lambda t: at(t, lean), 0.0
 
 
 def serve(rig, lady):

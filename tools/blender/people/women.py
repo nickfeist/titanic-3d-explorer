@@ -72,7 +72,7 @@ def make(name, b=None):
         parts["lapel"] = t.lapels(c, coat, button, neckline, width=.066)
         shirt = t.in_opening(c, t.front(c, "front", button - .05, neckline + .014 * w, ease=.004), button, neckline, .012)
         places = [(0, button - (.012 + i * .075) * w) for i in range(3)]
-        parts.update(front=shirt, buttons=t.buttons(coat.tree(), places, .0095, source=coat), cuffs=t.cuffs(c))
+        parts.update(front=shirt, buttons=t.buttons(coat.tree(), places, .0095, source=coat), cuffs=t.cuffs(c, low=-.022, ease=.003))
         parts["jacket"] = coat.copy()
         parts["jacket"].hem(.006)
         parts["collar"] = t.collar(c, height=.042, fold=0, ease=.006, dip=.012)
@@ -205,9 +205,9 @@ def plait(c, scalp, centre, k):
     at = np.array([0, ys[2] - .034 * k, zs[2]])
     loops = []
     for s in (-1, 1):
-        turn = np.array([[.95 * s, 0, .30], [0, 1, 0], [-.30 * s, 0, .95]])
+        turn = np.array([[.95, 0, .30 * s], [0, 1, 0], [-.30 * s, 0, .95]])
         loops.append(g.ellipsoid("bow", at + (s * .042 * k, 0, .012 * k), np.array([.044, .013, .026]) * k, turn, 20, 12,
-                                 lambda q: (.45 + .75 * np.abs(q[:, 0] + .35).clip(0, 1)) * (1 + .06 * np.sin(q[:, 2] * 9))))
+                                 lambda q, s=s: (.45 + .75 * np.abs(s * q[:, 0] + .35).clip(0, 1)) * (1 + .06 * np.sin(q[:, 2] * 9))))
         loops.append(g.ellipsoid("bow", at + (s * .022 * k, .002, -.040 * k), np.array([.013, .004, .036]) * k, np.array([[.93, 0, -.36 * s], [0, 1, 0], [.36 * s, 0, .93]]), 12, 8))
     loops.append(g.ellipsoid("bow", at - (0, .006 * k, 0), np.array([.012, .013, .014]) * k, None, 12, 8))
     bow = join("bow", loops)

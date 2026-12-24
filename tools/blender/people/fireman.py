@@ -5,6 +5,7 @@ import numpy as np
 import garments as g
 import mpfb_body
 from part import borrow_weights, drape, join, noise, smoothstep
+from tailor import share_legs
 
 MACRO = dict(gender=1, age=.62, muscle=.74, weight=.44, height=.47, proportions=.45,
              race=dict(asian=.05, caucasian=.90, african=.05))
@@ -80,6 +81,8 @@ def make(b=None):
         trousers.keep_outside(p.tree(), .005)
     trousers.relax(2, .3)
     trousers.hem(.008)
+    middle = fine.co[(np.abs(fine.co[:, 0]) < .014) & (fine.co[:, 2] > j["calf_l"][0][2])]
+    share_legs(trousers, middle[:, 2].min(), .05, .05)
 
     belt_z = waist + .012
     waistband = trousers.co[(np.abs(trousers.co[:, 2] - belt_z) < .05)]

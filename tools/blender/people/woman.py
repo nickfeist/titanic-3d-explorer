@@ -4,8 +4,8 @@ import numpy as np
 import garments as g
 import mpfb_body
 from men import open_book
-from tailor import updo
 from part import borrow_weights, drape, join, noise, smoothstep
+from tailor import updo
 
 MACRO = dict(gender=0, age=.56, muscle=.42, weight=.47, height=.60, proportions=.62, cupsize=.46, firmness=.55,
              race=dict(asian=.05, caucasian=.90, african=.05))
@@ -107,6 +107,7 @@ def make(b=None):
     hair, scalp, centre, knot_at = updo(skin, eye, ear)
 
     # --- Hat and shoes ---
+    ear_y, brow = ear[:, 1].mean(), eye + .058
     ring = (np.abs(hair.co[hair.co[:, 2] > eye + .055][:, 0]).max() - .006, .099)
     hat, ribbon, frame = g.lady_hat(np.array([0, ear_y + .008, eye + .060]), 11, ring)
     g.tuck(hair, frame)

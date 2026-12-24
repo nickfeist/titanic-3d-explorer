@@ -16,7 +16,7 @@ BUDGET = dict(
     woman=dict(skin=7200, eyes=200, bodice=4400, skirt=2000, overskirt=2700, sash=320, frill=520, hair=2700, hat=1300, ribbon=900, shoes=900, book=180),
     fireman=dict(skin=8800, eyes=200, singlet=2900, trousers=3700, belt=320, scarf=900, hair=900, cap=1000, moustache=220, shoes=1400, wood=260, blade=320),
 )
-CLIPS = dict(woman=("stand", "talk", "walk", "sit", "sit_read", "lean_rail"), fireman=("stand", "talk", "walk", "sit", "work", "lean_rail"))
+CLIPS = dict(woman=("stand", "talk", "walk", "sit", "sit_read", "lean_rail"), fireman=("stand", "talk", "walk", "work", "lean_rail"))
 DENSITY = dict(hair=.95, frill=.8, hat=.85, moustache=2.0, scarf=.9, wood=.45, blade=.5, shoes=.7, skirt=.72, overskirt=.78, trousers=.75,
                front=1.3, collar=1.2, tie=1.3, lapel=1.0, badge=2.6, buttons=1.3, book=1.4, tray=.9)
 MALE = ("stand", "talk", "sit", "sit_read", "walk", "lean_rail")
