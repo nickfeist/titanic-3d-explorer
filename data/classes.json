@@ -621,38 +621,6 @@
   ],
   "sources": [
     {
-      "id": "us_inq_franklin_fares",
-      "title": "United States Senate Inquiry, Day 3: Testimony of Philip Franklin",
-      "author": "Titanic Inquiry Project",
-      "year": 1912,
-      "url": "https://www.titanicinquiry.org/USInq/AmInq03Franklin03.php",
-      "reference": "Lowest fares in each class, Southampton to New York, and how the classes were separated"
-    },
-    {
-      "id": "bot_inq_numbers_saved",
-      "title": "British Wreck Commissioner's Inquiry Report: Numbers Saved",
-      "author": "Lord Mersey (Titanic Inquiry Project)",
-      "year": 1912,
-      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepSaved.php",
-      "reference": "Table of passengers and crew saved, by class, sex and age"
-    },
-    {
-      "id": "bot_inq_third_class_finding",
-      "title": "British Wreck Commissioner's Inquiry Report: Third Class Passengers",
-      "author": "Lord Mersey (Titanic Inquiry Project)",
-      "year": 1912,
-      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRep3rdClass.php",
-      "reference": "Places the third-class quarters at the extreme ends of the ship, and names reasons for the lower share saved"
-    },
-    {
-      "id": "us_inq_numbers_saved",
-      "title": "United States Senate Report: Summary of Passengers and Survivors",
-      "author": "Senate Committee on Commerce (Titanic Inquiry Project)",
-      "year": 1912,
-      "url": "https://www.titanicinquiry.org/USInq/USReport/AmInqRep03.php",
-      "reference": "A different count: 1,324 passengers and 492 saved. It puts women and children together"
-    },
-    {
       "id": "ws_first_class_rates_liverpool_1912",
       "title": "White Star Line Pamphlet Listing First Class Passage Rates",
       "author": "Royal Museums Greenwich, LMQ/1/12/13",
