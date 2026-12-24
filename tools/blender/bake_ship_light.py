@@ -116,23 +116,12 @@ def glaze_promenade():
 
 
 def lamps():
-    """The pools of _add_ship_lights(), read from the script so that they cannot drift apart."""
-    text = (ROOT / "scripts/world/atmosphere_controller.gd").read_text()
-    body = text[text.index("func _add_ship_lights"):text.index("func _add_pool")]
-    found, stack = [], []
-    for row in body.splitlines()[1:]:
-        depth = len(row) - len(row.lstrip("\t"))
-        stack = [s for s in stack if s[0] < depth]
-        loop = re.match(r"\t+for (\w+) in (.+):", row)
-        if loop:
-            stack.append((depth, loop[1], list(eval(loop[2], {"range": range}))))
-        pool = re.match(r"\t+_add_pool\(Vector3\((.+)\), ([\d.]+), ([\d.]+)\)", row)
-        if pool:
-            places = [{}]
-            for _, name, values in stack:
-                places = [{**p, name: v} for p in places for v in values]
-            for p in places:
-                found.append((eval("(" + pool[1] + ")", {}, p), float(pool[2])))
+    """The lamps of deck_lamps.gd, read from the script so that they cannot drift apart."""
+    text = (ROOT / "scripts/world/deck_lamps.gd").read_text()
+    found = []
+    for row in re.findall(r"^\t\[(?:POST|BOWL|WALL|GLOW), (BOTH|\[-?1\]), ([\d.]+), ([\d.]+), ([\d.]+), [\d.]+, (\[.+?\])", text, re.M):
+        for side in [-1, 1] if row[0] == "BOTH" else eval(row[0]):
+            found += [((float(row[1]) * side, float(row[2]), z), float(row[3])) for z in eval(row[4])]
     assert len(found) > 80, len(found)
     return found
 

@@ -135,12 +135,19 @@ func _check_floor() -> void:
 	var dark := []
 	for at: Vector3 in [Vector3(2.1, 15.3, -118), Vector3(5.4, 14.3, -106), Vector3(7.4, 10.6, -91), Vector3(8.1, 18.1, -62), Vector3(11.8, 14.9, -8), Vector3(8, 17.9, 20), Vector3(8, 10.6, 94), Vector3(3.2, 16.6, 122)]:
 		var light: float = env.ambient_light_energy * 0.03
-		for lamp: Light3D in main.atmosphere._deck_lights:
-			if lamp is OmniLight3D:
+		for lamp: Light3D in main.find_child("DeckLamps", true, false).lights:
+			if lamp is OmniLight3D or lamp is SpotLight3D:
+				var cone := lamp as SpotLight3D
+				var reach: float = cone.spot_range if cone else lamp.omni_range
+				var fall: float = cone.spot_attenuation if cone else lamp.omni_attenuation
 				var away := lamp.global_position - at
-				var far: float = away.length() / lamp.omni_range
+				var far: float = away.length() / reach
+				var aim := 1.0
+				if cone:
+					var off := (1.0 - (-cone.global_basis.z).dot(-away.normalized())) / (1.0 - cos(deg_to_rad(cone.spot_angle)))
+					aim = 1.0 - pow(clampf(off, 0.0001, 1.0), cone.spot_angle_attenuation)
 				if far < 1.0:
-					light += lamp.light_energy * pow(1.0 - pow(far, 4.0), 2.0) * pow(maxf(away.length(), 0.001), -lamp.omni_attenuation) * maxf(away.normalized().y, 0.0)
+					light += aim * lamp.light_energy * pow(1.0 - pow(far, 4.0), 2.0) * pow(maxf(away.length(), 0.001), -fall) * maxf(away.normalized().y, 0.0)
 		light *= env.tonemap_exposure
 		if light < 0.035:
 			dark.append([at, snappedf(light, 0.001)])

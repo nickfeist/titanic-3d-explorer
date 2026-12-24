@@ -2,7 +2,7 @@ extends Node3D
 
 ## Smoothly interpolates between Late-Afternoon North Atlantic Day and
 ## the Starry Moonless Night of April 14, 1912, driving sky, sun/starlight,
-## ocean calmness, deck lamps, and nightglow exterior materials.
+## ocean calmness and nightglow exterior materials.
 
 ## The change between day (0) and night (1), at every step and at both ends.
 signal blend_changed(t: float)
@@ -10,12 +10,10 @@ signal blend_changed(t: float)
 @export var world_environment_path: NodePath
 @export var sun_light_path: NodePath
 @export var ocean_path: NodePath
-@export var ship_lights_path: NodePath
 
 var _world_env: WorldEnvironment
 var _sun_light: DirectionalLight3D
 var _ocean: Node
-var _ship_lights: Node3D
 const SUN_AZIMUTH := 47.0
 const SUN_ELEVATION := 24.0
 ## Strength outdoors of the sun and of the sky's light.
@@ -40,7 +38,6 @@ const ShipWindows := preload("res://scripts/world/finishes/windows.gd")
 var _windows: Array[ShaderMaterial] = []
 var _wind_cloth: Array[ShaderMaterial] = []
 var _wind_phase := 0.0
-var _deck_lights: Array[Light3D] = []
 var _probes: Array[ReflectionProbe] = []
 var _room_shell: Array[ShaderMaterial] = []
 var _indoors := false
@@ -76,12 +73,8 @@ func _ready() -> void:
 	_world_env = get_node_or_null(world_environment_path) as WorldEnvironment
 	_sun_light = get_node_or_null(sun_light_path) as DirectionalLight3D
 	_ocean = get_node_or_null(ocean_path)
-	_ship_lights = get_node_or_null(ship_lights_path) as Node3D
 
 	_setup_environment()
-	if _ship_lights != null:
-		_add_ship_lights()
-		_collect_deck_lights(_ship_lights)
 
 	GameState.lighting_changed.connect(_on_lighting_changed)
 	_target_night_blend = 1.0 if GameState.is_night else 0.0
@@ -263,7 +256,9 @@ func _scan_nightglow_materials(node: Node) -> void:
 						_windows.append(mat)
 					continue
 				var lname := mat.resource_name.to_lower()
-				if "nightglow" in lname or "lamp" in lname or "porthole_lit" in lname:
+				if DeckLamps.is_glass(lname):
+					continue
+				if "nightglow" in lname or "porthole_lit" in lname:
 					var dup := mat.duplicate() as StandardMaterial3D
 					if dup != null:
 						dup.emission_enabled = true
@@ -279,53 +274,6 @@ func _scan_nightglow_materials(node: Node) -> void:
 func _detail_windows(level: int) -> void:
 	for glass in _windows:
 		ShipWindows.set_simple(glass, level == GraphicsQuality.LOW)
-
-
-func _add_ship_lights() -> void:
-	for side in [-1, 1]:
-		# Match the upper-deck posts and the brass bulkhead fixtures.
-		for z in range(-36, 75, 10):
-			_add_pool(Vector3(13.41 * side, 19.96, z), 1.6, 7.2)
-		for z in [-68.0, -61.0, -55.2]:
-			_add_pool(Vector3(7.02 * side, 19.92, z), 0.47, 5.1)
-		# Warm light spilling out along the promenade and funnel casings.
-		for z in range(-69, 74, 10):
-			_add_pool(Vector3(12.55 * side, 16.47, z), 2.15, 8.4)
-		for z in [-58.6, -23.86, 11.8, 47.0]:
-			_add_pool(Vector3(4.85 * side, 23.0, z), 5.7, 16.0)
-		# Milestone 2A: Forecastle, Forward Brow, Aft Terrace, Well Decks, Poop Deck & Docking Bridge
-		_add_pool(Vector3(3.3 * side, 17.5, -122.0), 1.15, 12.0)
-		_add_pool(Vector3(6.8 * side, 16.5, -106.0), 1.25, 13.0)
-		_add_pool(Vector3(7.5 * side, 13.8, -88.0), 1.35, 14.0)
-		_add_pool(Vector3(10.0 * side, 17.4, -78.2), 1.10, 9.0)
-		_add_pool(Vector3(12.6 * side, 17.4, 82.0), 1.55, 12.5)
-		_add_pool(Vector3(9.5 * side, 13.0, 94.0), 1.35, 14.0)
-		_add_pool(Vector3(10.6 * side, 15.3, 108.5), 1.35, 13.5)
-		_add_pool(Vector3(8.5 * side, 15.7, 120.0), 1.25, 12.5)
-		_add_pool(Vector3(7.0 * side, 18.4, 124.0), 1.15, 10.5)
-	# Subtle warm glow at Foremast Ladder access on Forward Well Deck & Crow's Nest telephone box
-	_add_pool(Vector3(1.5, 13.0, -90.5), 0.95, 7.5)
-	_add_pool(Vector3(0.0, 29.0, -89.8), 0.28, 4.2)
-
-
-func _add_pool(pos: Vector3, energy: float, radius: float) -> void:
-	var light := OmniLight3D.new()
-	light.light_color = Color("ffaf68")
-	light.light_energy = energy
-	light.omni_range = radius
-	light.omni_attenuation = 1.65
-	light.light_cull_mask = 1
-	light.position = pos
-	_ship_lights.add_child(light)
-
-
-func _collect_deck_lights(node: Node) -> void:
-	if node is Light3D:
-		var l := node as Light3D
-		l.set_meta("night_energy", l.light_energy)
-		_deck_lights.append(l)
-	for child in node.get_children():
-		_collect_deck_lights(child)
 
 
 func _on_lighting_changed(night: bool) -> void:
@@ -417,8 +365,4 @@ func _apply_blend(t: float) -> void:
 	for glass in _windows:
 		ShipWindows.light(glass, glow_strength, t)
 
-	for l in _deck_lights:
-		var base_e := float(l.get_meta("night_energy", 2.0))
-		l.light_energy = base_e * glow_strength
-		l.visible = glow_strength > 0.02
 	blend_changed.emit(t)
