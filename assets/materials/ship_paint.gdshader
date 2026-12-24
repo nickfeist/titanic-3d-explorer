@@ -242,10 +242,10 @@ void fragment() {
 		float above = ship.y;
 		white += exp(-max(above - 0.8, 0.0) / 2.3) * (0.55 + 0.45 * smoothstep(0.35, 1.0, runs)) * (0.2 + 0.8 * broad.b) * 0.6;
 		// Wet as high as the last few waves came.
-		float reach = max(lie.z + 0.25, 0.55) + (film.b - 0.5) * 0.7 + (fine - 0.5) * 0.35;
-		float wet = 1.0 - smoothstep(-0.12 - pixel, 0.16 + pixel, above - reach);
+		float reach = max(lie.z + 0.25, 0.55) + (film.b - 0.5) * 0.7 + (fine - 0.5) * 0.08;
+		float wet = 1.0 - smoothstep(-0.45 - pixel, 0.40 + pixel, above - reach);
 		white *= 1.0 - wet;
-		colour *= mix(1.0, 0.55, wet);
+		colour *= mix(1.0, 0.68, wet);
 		rough = mix(rough, 0.14, wet * 0.85);
 		slope *= 1.0 - 0.4 * wet;
 	}

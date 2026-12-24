@@ -3,6 +3,7 @@ extends RefCounted
 ## Checks and review cameras for the "fourth_funnel" content set. Positions are ship coordinates.
 ## Only this set's feature needs to edit this file.
 
+const PAINT := preload("res://scripts/world/finishes/paint.gd")
 const Story := preload("res://tests/m2c/story_markers.gd")
 const Funnel := preload("res://scripts/interactions/mini_interactions/fourth_funnel.gd")
 const LOCATION := "boat_deck"
@@ -96,6 +97,7 @@ func _check_by_keyboard() -> void:
 	suite._assert(funnel.section_open and _is_cut() and funnel._model.find_child("Funnel4Cover", true, false).visible, "Funnel: O opens the section and hides the ship's funnel")
 	await suite.create_timer(Funnel.LIFT_SECONDS + 0.2).timeout
 	suite._assert(is_zero_approx(funnel.cover) and funnel._covers.all(func(p: ShaderMaterial) -> bool: return p.get_shader_parameter("lowest") > 42.9), "Funnel: the starboard side lifts right away")
+	suite._assert(funnel._covers.any(func(p: ShaderMaterial) -> bool: return (p.get_shader_parameter("paint") as Color).is_equal_approx(PAINT.BUFF)), "Funnel: the lifted side wears the funnel's own buff")
 	for i in 3:
 		await _tap([KEY_1, KEY_2, KEY_3][i])
 		var button: Button = overlay._path_buttons[i]
