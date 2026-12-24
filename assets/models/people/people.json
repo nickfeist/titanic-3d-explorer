@@ -69,6 +69,39 @@
 			"Tool": 180
 		}
 	},
+	"girl": {
+		"bones": 78,
+		"clips": {
+			"sit": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"sit_read": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 0.8667,
+				"speed": 0.84
+			}
+		},
+		"height": 1.243,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 20141,
+			"LOD1": 6215,
+			"LOD2": 1571,
+			"Tool": 180
+		}
+	},
 	"second_class_man": {
 		"bones": 54,
 		"clips": {
