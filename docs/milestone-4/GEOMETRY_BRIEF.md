@@ -46,4 +46,4 @@ Your `tests/m3/m4_<part>.gd` follows `tests/m3/m4_hero.gd` and holds close-up vi
 - One contact sheet per round. Fix by class of object, not one at a time.
 - Commit after each working step. Stop at the step budget with something finished.
 - Report in under 200 words: result, final test line, clipping count before and after, triangles added, contact sheet path, open problems.
-- After any rebuild of the exterior, rerun `tools/windows/build_window_table.gd` (see `handoffs/07.md`), or panes show the wrong rooms.
+- After any rebuild of the exterior, rerun `tools/windows/build_window_table.gd` (see `handoffs/07.md`), or panes show the wrong rooms. Then rerun `tools/blender/bake_ship_light.py` (95 s, see `handoffs/08-bounce.md`).
