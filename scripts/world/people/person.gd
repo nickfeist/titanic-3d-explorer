@@ -22,6 +22,12 @@ const LAST_BLEND := 12.0
 const SLOWER := [[60.0, 0.12], [25.0, 0.05]]
 ## Walkers out of view only change place, this often, so that they are never found too far on.
 const UNSEEN_STEP := 0.25
+## Shades of copies of one figure: cloth, hair, skin, and the width of the jaw. The first is
+## as painted. Uniforms keep their cloth.
+const LOOKS := [Vector4.ZERO, Vector4(-0.34, 0.75, -0.05, 0.05), Vector4(0.24, -0.42, 0.05, -0.05), Vector4(-0.12, 0.35, -0.10, -0.03), Vector4(0.10, -0.25, 0.03, 0.04)]
+const UNIFORMED := ["steward", "officer"]
+## Clips of standing and sitting people run a little faster or slower than each other's.
+const OWN_TIME := 0.07
 const FOOT_SHADE := 0.8
 const SHADOW := "res://assets/models/people/contact_shadow.png"
 
@@ -94,6 +100,9 @@ var _shown := 1.0
 var _tries := 60
 var _level := -1 # Of the model shown, or -1 before the first
 var _old_level := -1
+var _face: PersonFace
+var _face_on := -1 # The model that shows the face, or -1
+var _own_rate := 1.0
 var _swap := 0.0 # What is left of the old model
 
 
@@ -128,10 +137,16 @@ func _ready() -> void:
 	_skeleton = find_child("Skeleton3D", true, false)
 	_track = get_node_or_null(path) as Path3D
 	travelled = phase * float(_clip_info(&"walk").get("speed", 0.0))
+	var number := _copy_number()
+	_own_rate = 1.0 + OWN_TIME * (fposmod(number * 0.618 + phase * 0.37, 1.0) * 2.0 - 1.0)
 	_dress()
+	_vary(number)
+	if not PersonFace.about(figure).is_empty():
+		_face = PersonFace.new(self, _skeleton, number)
 	_ground()
 	player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	GameState.settings_changed.connect(_choose)
+	GraphicsQuality.level_changed.connect(func(_level_now: int) -> void: _tune())
 	var watch := VisibleOnScreenNotifier3D.new()
 	watch.layers = render_layer
 	watch.aabb = AABB(Vector3(-0.8, 0, -1.3), Vector3(1.6, 1.95, 2.1))
@@ -196,6 +211,31 @@ func _dress() -> void:
 		mesh.visibility_range_end_margin = LAST_BLEND
 	_meshes.sort_custom(func(a: Node, b: Node) -> bool: return _level_of(a) < _level_of(b))
 	_pick_model(0.0, INF)
+
+
+## How many of this figure came before, in the same life scene.
+func _copy_number() -> int:
+	var number := 0
+	for other: Person in get_tree().get_nodes_in_group(&"person"):
+		if other == self:
+			break
+		if other.figure == figure and other.get_parent() == get_parent():
+			number += 1
+	return number
+
+
+## Two copies of a figure in one place differ in cloth, hair, skin and jaw.
+func _vary(number: int) -> void:
+	var own: Vector4 = LOOKS[number % LOOKS.size()]
+	if figure in UNIFORMED:
+		own.x = 0.0
+	for mesh in _meshes:
+		mesh.set_instance_shader_parameter(&"looks", own)
+
+
+func _tune() -> void:
+	if not _meshes.is_empty():
+		PeopleLight.tune(_meshes[0].material_override)
 
 
 func _level_of(mesh: Node) -> int:
@@ -378,6 +418,7 @@ func _choose() -> void:
 	if not is_inside_tree():
 		return # In a room that has just been left
 	_still = GameState.is_reduced_motion()
+	_tune()
 	_make_solid()
 	_join_stroll()
 	var now := playable(clip)
@@ -486,12 +527,31 @@ func _settle() -> void:
 		_tries = 0
 
 
+## The face is alive only on the closest model, and near enough to be seen.
+func _live(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var near := _face != null and _level == 0 and camera != null and GraphicsQuality.level > GraphicsQuality.LOW \
+		and camera.global_position.distance_to(global_position + Vector3.UP) < PersonFace.FAR + KEEP
+	if near:
+		_face.live(delta, player.current_animation, _still)
+		_face.show_on(_meshes[0])
+		_face_on = 0
+	elif _face_on >= 0:
+		PersonFace.hide_on(_meshes[_face_on])
+		_face_on = -1
+
+
 func _step(delta: float) -> void:
 	# Steps are as slow as the walk, so that feet do not slide.
 	var rate := 0.4 if _still else 1.0
 	if player.current_animation == &"walk" and not _still:
 		rate = maxf(pace, SHUFFLE)
+	else:
+		rate *= _own_rate
+	if _face:
+		_face.restore()
 	player.advance(delta * rate)
+	_live(delta)
 	if delta > 0.0:
 		_settle()
 	if _round:

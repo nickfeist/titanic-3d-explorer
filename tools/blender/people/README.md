@@ -27,6 +27,7 @@ Add `--quick` for a preview; never commit one. Each figure takes about 40 second
 | `tailor.py`, `paint_cast.py` | Coats, collars, ties, hats and hair cut to the body, and their cloth |
 | `clips.py` | Movements. Feet and hands are placed exactly, so feet do not slide |
 | `paint.py`, `finish.py` | Colour, detail baked from the fine model, distance models, export |
+| `build_close.py` | Maps and face measurements for the view from one metre (below) |
 | `build_light_grids.py` | Light for people in finished rooms (below) |
 
 Each figure is one mesh for each of three distances, as `Person` expects, plus things in the hands: `Tool` shows at `work`, and `Tool_sit_read` while reading. The three class men have a second model, `<figure>_bare.glb`, and a scene of the same name, without the hat. It shares the figure's textures, so use it indoors.
@@ -38,6 +39,12 @@ Each figure is one mesh for each of three distances, as `Person` expects, plus t
 `lean_rail` puts both hands on a rail .98 m high, .40 m ahead of the figure's origin: the ship's teak handrails stand .93 to 1.00 m above the deck. The `girl` has no `lean_rail`, because the rail is at her chin.
 
 `tests/m3/cast.gd` measures the limits, foot slide, loops and stretched cloth of every figure. `tests/capture_cast.gd` takes the review pictures.
+
+## Seen from one metre
+
+`build_close.py` lays each finished figure out again, stops if it no longer fits the model, and writes `assets/models/people/close/`: a map for each figure (kind of stuff, scale, hairline, thin flesh), `faces.json` (eyes, lids, mouth, nose) and two small reliefs. No figure is changed. It takes about 20 seconds a figure. **Run it again for a figure after rebuilding it.** It needs MPFB, like `build_people.py`.
+
+`person.gdshader` draws eyes, pores, hairs and weave from these within 6 m. `PersonFace` (`scripts/world/people/person_face.gd`) blinks, glances, talks and turns the head. The numbers of the kinds are in both the script and the shader.
 
 ## Light in finished rooms
 

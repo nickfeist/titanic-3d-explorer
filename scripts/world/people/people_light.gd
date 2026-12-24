@@ -8,6 +8,11 @@ extends RefCounted
 const FOLDER := "res://assets/models/people/light/"
 const SHADER := preload("res://assets/models/people/person.gdshader")
 const MODELS := "res://assets/models/people/"
+const CLOSE := MODELS + "close/"
+## Metres that a skirt's hem sways on deck.
+const HEM := 0.022
+## The men were made with heavy lids, which look half asleep from close by.
+const LID_LIFT := 0.13
 const SHARED := ["night_mix", "day_light", "lamp_light", "day_gain", "lamp_gain", "day_lamp_share"]
 ## Kept on the room's lighting node, so that it goes when the room does.
 const KEPT := &"people_materials"
@@ -44,6 +49,7 @@ static func material(figure: String, lighting: RoomLighting) -> ShaderMaterial:
 	mat.shader = SHADER
 	mat.set_shader_parameter("color", load(MODELS + figure + "_color.webp"))
 	mat.set_shader_parameter("relief", load(MODELS + figure + "_relief.webp"))
+	_close_up(mat, figure, lighting == null)
 	if lighting:
 		_light(mat, lighting)
 	if lighting:
@@ -51,6 +57,41 @@ static func material(figure: String, lighting: RoomLighting) -> ShaderMaterial:
 	else:
 		kept[figure] = weakref(mat)
 	return mat
+
+
+## What the shader needs to know to draw this figure's face and cloth from close by.
+static func _close_up(mat: ShaderMaterial, figure: String, outside: bool) -> void:
+	var about := PersonFace.about(figure)
+	if about.is_empty():
+		return
+	mat.set_shader_parameter("close_map", load(CLOSE + figure + ".png"))
+	mat.set_shader_parameter("fine_skin", load(CLOSE + "fine_skin.png"))
+	mat.set_shader_parameter("fine_cloth", load(CLOSE + "fine_cloth.png"))
+	mat.set_shader_parameter("eye_at", _vector(about["eyes"][1]))
+	mat.set_shader_parameter("eye_radius", about["radius"])
+	mat.set_shader_parameter("lid_upper", _vector(about["upper"]))
+	mat.set_shader_parameter("lid_lower", _vector(about["lower"]))
+	mat.set_shader_parameter("lid_lift", clampf(0.17 - float(about["upper"][0]), 0.0, LID_LIFT))
+	mat.set_shader_parameter("mouth_at", _vector(about["mouth"]))
+	mat.set_shader_parameter("mouth_wide", about["mouth_wide"])
+	mat.set_shader_parameter("nose_at", _vector(about["nose"]))
+	mat.set_shader_parameter("hair_pole", _vector(about["hair_pole"]).normalized())
+	for part: Array in [["iris_color", "iris"], ["lid_color", "skin"], ["hair_color", "hair"]]:
+		var c: Array = about[part[1]]
+		mat.set_shader_parameter(part[0], Color(c[0], c[1], c[2]))
+	mat.set_meta(&"hem", HEM if outside and about["skirt"] else 0.0)
+	tune(mat)
+
+
+## Fine work goes at the LOW quality, and wind in skirts with reduced motion too.
+static func tune(mat: ShaderMaterial) -> void:
+	var on: bool = GraphicsQuality.level > GraphicsQuality.LOW
+	mat.set_shader_parameter("fine", 1.0 if on else 0.0)
+	mat.set_shader_parameter("wind", float(mat.get_meta(&"hem", 0.0)) if on and not GameState.is_reduced_motion() else 0.0)
+
+
+static func _vector(from: Array) -> Vector3:
+	return Vector3(from[0], from[1], from[2])
 
 
 static func has_grid(space_id: String) -> bool:
