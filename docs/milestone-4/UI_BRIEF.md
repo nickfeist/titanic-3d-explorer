@@ -40,6 +40,7 @@ Ask of each picture: would this pass in a trailer beside a big-studio game? Name
 
 ## Keeping it lean
 
+- **Last step of every part:** the whole suite, about a minute: `lockf -k /tmp/titanic-m3-test.lock sh tests/run_parallel.sh 2>&1 | grep -E 'FAIL|TOTAL'`. It must end with 0 failed. Leave nothing running in the background.
 - **Be quick:** independent tests side by side, at most 6, and one graphics job.
 - Lay a page out whole, then adjust. One contact sheet per round, plus one full picture for type and spacing. Four to six rounds is normal.
 - Commit after each working step. Report in under 200 words: result, final test lines, contact sheet path, open problems.

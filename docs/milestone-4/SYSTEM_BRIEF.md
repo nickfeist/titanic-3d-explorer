@@ -40,6 +40,7 @@ Also run the older parts your change could break: `--part=systems`, `--part=walk
 
 ## Keeping it lean
 
+- **Last step of every part:** the whole suite, about a minute: `lockf -k /tmp/titanic-m3-test.lock sh tests/run_parallel.sh 2>&1 | grep -E 'FAIL|TOTAL'`. It must end with 0 failed. Leave nothing running in the background.
 - **Be quick:** run independent slow commands side by side in one call (`&` and `wait`, a log for each), such as separate test parts. At most 6 Godot test runs at once, and one graphics or Blender job, because of memory. Your own measuring scripts should finish in about a minute. Never skip or thin out a check to save time.
 - Print parts of files: `grep -n`, then `sed -n`. Filter all logs.
 - One contact sheet per round, at most four views, three rounds.
