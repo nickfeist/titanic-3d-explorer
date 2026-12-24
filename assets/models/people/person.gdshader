@@ -76,6 +76,8 @@ void vertex() {
 		push.y -= .0052 * face.w * smoothstep(0., -.010, d.y) * smoothstep(-.085, -.045, d.y) * front * smoothstep(.075, .03, abs(d.x));
 		// The lips meet: a hair's breadth between them would show the deck behind.
 		push.y -= sign(d.y) * .0009 * exp(-d.y * d.y / .000009) * front * smoothstep(mouth_wide * 1.05, mouth_wide * .8, abs(d.x)) * (1. - face.w);
+		// Nor do the halves of a moustache part
+		push.x -= sign(d.x) * .0013 * exp(-d.x * d.x / .000009) * front * smoothstep(.001, .004, d.y) * smoothstep(.022, .016, d.y);
 		push.x += rest.x * looks.w * smoothstep(.045, .0, d.y) * smoothstep(-.075, -.035, d.y);
 		if (lid_lift > 0.) {
 			vec3 q = vec3(rest.x < 0. ? -rest.x : rest.x, rest.yz) - eye_at;
@@ -189,7 +191,9 @@ void fragment() {
 				float hairs = streaks(rest, 9.) * .6 + streaks(rest, 3.7) * .4;
 				float edge = m.b * 1.25 - .12;
 				float wisp = smoothstep(-.30, .30, edge - hairs * .85);
-				paint = mix(paint, hair_color * (1. + looks.y) * (1. + 1.1 * hairs), wisp * near * .92);
+				paint = mix(paint, hair_color * (1. + looks.y) * (.45 + 1.3 * hairs), wisp * near * .92);
+				rough = mix(rough, .75, wisp * near);
+				gloss *= 1. - .6 * wisp * near;
 				stuff.x *= 1. - wisp * near * .9;
 			}
 		} else if (kind == EYES) {
