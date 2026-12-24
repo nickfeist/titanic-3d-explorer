@@ -10,6 +10,7 @@ extends Node3D
 
 const EFFECTS: Array[Resource] = [
 	preload("res://scripts/world/ship_wash.gd"),
+	preload("res://scripts/world/ship_light.gd"),
 ]
 
 

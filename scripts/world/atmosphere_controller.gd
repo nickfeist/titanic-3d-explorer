@@ -386,6 +386,8 @@ func _apply_room_light(t: float) -> void:
 		# Until its own reflections are ready, a room without daylight would mirror the blue sky.
 		_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if _indoors and _room and _room.fixed_blend >= 0.0 else Environment.REFLECTION_SOURCE_BG
 		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(DAY_AMBIENT, NIGHT_AMBIENT, t)
+		# Outdoors the ship's light map has the broad shade, and this only adds the fine creases.
+		_env.ssao_intensity = 2.7 if _indoors else 1.5
 		# A room without daylight keeps one picture setting, whatever the time.
 		var time := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t
 		# Outdoors the contrast is in the colour tables, and this number only fits them.
