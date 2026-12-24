@@ -8,6 +8,7 @@ extends RefCounted
 ## Never change `src`. It is asked once for each material of the ship.
 
 static var FINISHES: Array[GDScript] = [
+	preload("res://scripts/world/finishes/paint.gd"),
 ]
 
 
