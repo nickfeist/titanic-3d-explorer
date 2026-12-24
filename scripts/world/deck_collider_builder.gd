@@ -370,6 +370,10 @@ func _build_crows_nest_and_foremast_access() -> void:
 	_add_blocker("CrowsNestRail_Aft", Vector3(0.0, CROWS_NEST_Y + 1.05, -90.88), Vector3(2.0, 2.1, 0.16), "steel")
 	_add_blocker("CrowsNestRail_Stbd", Vector3(0.95, CROWS_NEST_Y + 1.05, -89.90), Vector3(0.16, 2.1, 2.0), "steel")
 	_add_blocker("CrowsNestRail_Port", Vector3(-0.95, CROWS_NEST_Y + 1.05, -89.90), Vector3(0.16, 2.1, 2.0), "steel")
+	# The mast fills the middle of the nest, and at its full 0.37 m would leave no room to pass.
+	# This keeps a visitor's eye outside it. It starts at chest height, so that the way down
+	# behind the mast can still be chosen from in front of it.
+	_add_blocker("CrowsNestMast", Vector3(0.0, 30.55, -89.88), Vector3(0.16, 1.6, 0.16), "steel")
 
 
 # --- All 6 Exterior Companionway Stair Runs ---

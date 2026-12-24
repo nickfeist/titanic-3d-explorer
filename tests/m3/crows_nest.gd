@@ -20,7 +20,7 @@ const VIEWS := [
 ]
 ## [name, points]. The player capsule walks each one in both directions.
 const ROUTES := [
-	["way down", [STAND, Vector3(0, 28.47, -89.42)]],
+	["way down, to starboard of the mast", [STAND, Vector3(0.5, 28.47, -90.4), Vector3(0.5, 28.47, -89.42), Vector3(0, 28.47, -89.42)]],
 ]
 const CALL := [["Bridge", "What do you see?"], ["Lookout", "Iceberg right ahead."], ["Bridge", "Thank you."]]
 

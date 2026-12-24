@@ -1559,10 +1559,12 @@ func _test_repeated_visits(main_inst: Node) -> void:
 		var nodes: Array[int] = []
 		var memory: Array[float] = []
 		var objects: Array[int] = []
+		var people := 0
 		for visit in 20:
 			var ok: bool = await imgr.travel_to_location(id, false, true)
 			if LOWER_SPACE.has(id):
 				ok = ok and await imgr.travel_within_interior(LOWER_SPACE[id], "", "", true)
+			people = get_nodes_in_group("person").filter(func(p: Node) -> bool: return p.get("render_layer") == 2 and p.is_inside_tree()).size()
 			ok = ok and await imgr.exit_current_interior(false, true)
 			if not ok:
 				_assert(false, "Visit %d to %s" % [visit + 1, id])
@@ -1573,6 +1575,7 @@ func _test_repeated_visits(main_inst: Node) -> void:
 			objects.append(int(Performance.get_monitor(Performance.OBJECT_COUNT)))
 			memory.append(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)
 		# The first visits fill caches. After that nothing may grow.
+		_assert(people > 0, "%s: %d people are there on each visit" % [id, people])
 		_assert(nodes[-1] == nodes[0] and objects[-1] <= objects[4] and memory[-1] - memory[4] < 1.0,
 			"%s: %d nodes after each of 20 visits, %+d objects and %+.2f MB from visit 5 to 20" % [id, nodes[-1], objects[-1] - objects[4], memory[-1] - memory[4]])
 

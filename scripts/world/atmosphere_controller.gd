@@ -131,7 +131,8 @@ func register_room(room: Node3D) -> void:
 			continue
 		collected.append(lighting)
 		lighting.collect()
-	add_room_probes()
+		for i in lighting.probe_centers.size():
+			_add_probe(lighting.get_parent(), lighting.probe_centers[i], lighting.probe_sizes[i], 2)
 	_room_horizon = room.find_child("LocalOceanHorizon", true, false)
 	if _room_horizon != null and _room_horizon.has_method("set_night_mix"):
 		_room_horizon.set_night_mix(_night_blend)
@@ -145,33 +146,19 @@ func unregister_room(room: Node3D) -> void:
 	_room_horizon = null
 	_room = null
 	_room_shell = []
-	_free_probes(room)
+	for probe in _probes.duplicate():
+		if room.is_ancestor_of(probe):
+			_probes.erase(probe)
+			probe.queue_free()
 	_apply_room_light(_night_blend)
 
 
 ## The renderer takes several frames over a probe, and fails if the probe leaves the tree
-## meanwhile. So a registered room that leaves the tree for a time gives its probes up first.
-func drop_room_probes() -> void:
-	if _room_root != null:
-		_free_probes(_room_root)
-
-
-func add_room_probes() -> void:
-	var done: Array[RoomLighting] = []
-	for space in RoomLighting.spaces_in(_room_root):
-		var lighting := _lighting_for(space)
-		if lighting == null or lighting in done:
-			continue
-		done.append(lighting)
-		for i in lighting.probe_centers.size():
-			_add_probe(lighting.get_parent(), lighting.probe_centers[i], lighting.probe_sizes[i], 2)
-
-
-func _free_probes(room: Node3D) -> void:
-	for probe in _probes.duplicate():
-		if room.is_ancestor_of(probe):
-			_probes.erase(probe)
-			probe.free()
+## meanwhile. So a room that leaves only for a time hides its probes from the renderer first.
+func rest_room_probes(resting: bool) -> void:
+	for probe in _probes:
+		if _room_root != null and _room_root.is_ancestor_of(probe):
+			RenderingServer.instance_set_base(probe.get_instance(), RID() if resting else probe.get_base())
 
 
 func set_active_space(space: Node3D) -> void:
