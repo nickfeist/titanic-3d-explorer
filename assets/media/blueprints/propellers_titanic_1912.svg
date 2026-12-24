@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">TITANIC'S PROPELLERS SEEN FROM BEHIND</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Modern diagram, simplified. Sizes from the builder's records, as published by Mark Chirnside</text>
+  <path d="M96 92 C120 150 236 176 306 236 L320 270 L334 236 C404 176 520 150 544 92" fill="#1D3658" stroke="#9BB3D1" stroke-width="1.6"/>
+  <rect x="316" y="92" width="8" height="178" fill="#35577F" stroke="none" stroke-width="1"/>
+  <path d="M-4.1 -7.0 C-27.0 -26.4 -23.5 -58.8 0 -58.8 C23.5 -58.8 27.0 -26.4 4.1 -7.0 Z" transform="translate(170 196) rotate(0)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M-4.1 -7.0 C-27.0 -26.4 -23.5 -58.8 0 -58.8 C23.5 -58.8 27.0 -26.4 4.1 -7.0 Z" transform="translate(170 196) rotate(120)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M-4.1 -7.0 C-27.0 -26.4 -23.5 -58.8 0 -58.8 C23.5 -58.8 27.0 -26.4 4.1 -7.0 Z" transform="translate(170 196) rotate(240)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <circle cx="170" cy="196" r="9.9875" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M-4.1 -7.0 C-27.0 -26.4 -23.5 -58.8 0 -58.8 C23.5 -58.8 27.0 -26.4 4.1 -7.0 Z" transform="translate(470 196) rotate(0)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M-4.1 -7.0 C-27.0 -26.4 -23.5 -58.8 0 -58.8 C23.5 -58.8 27.0 -26.4 4.1 -7.0 Z" transform="translate(470 196) rotate(120)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M-4.1 -7.0 C-27.0 -26.4 -23.5 -58.8 0 -58.8 C23.5 -58.8 27.0 -26.4 4.1 -7.0 Z" transform="translate(470 196) rotate(240)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <circle cx="470" cy="196" r="9.9875" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M-3.0 -5.1 C-19.6 -19.1 -17.0 -42.5 0 -42.5 C17.0 -42.5 19.6 -19.1 3.0 -5.1 Z" transform="translate(320 214) rotate(0)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M-3.0 -5.1 C-19.6 -19.1 -17.0 -42.5 0 -42.5 C17.0 -42.5 19.6 -19.1 3.0 -5.1 Z" transform="translate(320 214) rotate(120)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M-3.0 -5.1 C-19.6 -19.1 -17.0 -42.5 0 -42.5 C17.0 -42.5 19.6 -19.1 3.0 -5.1 Z" transform="translate(320 214) rotate(240)" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <circle cx="320" cy="214" r="7.225" fill="#8A6428" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M111.25 268 H228.75 M111.25 263 V273 M228.75 263 V273 M411.25 268 H528.75 M411.25 263 V273 M528.75 263 V273 M277.5 268 H362.5 M277.5 263 V273 M362.5 263 V273" fill="none" stroke="#C8A252" stroke-width="1.2"/>
+  <text x="170" y="287" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">23 ft 6 in</text>
+  <text x="170" y="303" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Piston engine</text>
+  <text x="320" y="287" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">17 ft</text>
+  <text x="320" y="303" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Steam turbine</text>
+  <text x="470" y="287" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">23 ft 6 in</text>
+  <text x="470" y="303" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Piston engine</text>
+  <text x="320" y="74" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Three blades on each. The centre one turned only ahead</text>
+</svg>

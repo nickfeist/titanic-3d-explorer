@@ -1,34 +1,42 @@
 extends Node
 
 ## Loads and validates historical facts, locations, optional routes, and primary sources.
+## Facts and sources are split into sets, one file each: facts/<set>.json and
+## sources/<set>.json. facts/sets.json lists the sets in display order.
 
-const FACTS_PATH := "res://data/facts.json"
-const LOCATIONS_PATH := "res://data/locations.json"
-const ROUTES_PATH := "res://data/routes.json"
-const SOURCES_PATH := "res://data/sources.json"
+## Where the data is read from. Only tests change this.
+var data_root := "res://data"
 
 var facts_by_id: Dictionary = {}
 var facts_order: Array[String] = []
+## {"id", "zone"} of every set, in display order.
+var content_sets: Array[Dictionary] = []
 var locations_by_id: Dictionary = {}
 var locations_order: Array[String] = []
 var routes_by_id: Dictionary = {}
 var sources_by_id: Dictionary = {}
 var load_errors: Array[String] = []
+## The file that each fact or source came from, for error messages.
+var _files: Dictionary = {}
 
 
-func _ready() -> void:
+## Not _ready(): GameState gets that first, and would drop every saved discovery as unknown.
+func _init() -> void:
 	reload_all()
 
 
 func reload_all() -> void:
 	facts_by_id.clear()
 	facts_order.clear()
+	content_sets.clear()
+	_files.clear()
 	locations_by_id.clear()
 	locations_order.clear()
 	routes_by_id.clear()
 	sources_by_id.clear()
 	load_errors.clear()
 
+	_load_sets()
 	_load_sources()
 	_load_locations()
 	_load_facts()
@@ -47,23 +55,42 @@ func _read_json(path: String) -> Dictionary:
 	return parsed
 
 
+func _load_sets() -> void:
+	for entry: Variant in _read_json(data_root + "/facts/sets.json").get("sets", []):
+		if entry is Dictionary and str(entry.get("id", "")) != "":
+			content_sets.append(entry)
+	if content_sets.is_empty():
+		load_errors.append("No content sets listed in %s/facts/sets.json" % data_root)
+
+
+## Adds one file's entries to `by_id`, and returns the IDs added.
+func _load_entries(path: String, key: String, label: String, by_id: Dictionary) -> Array[String]:
+	var added: Array[String] = []
+	var entries: Variant = _read_json(path).get(key, [])
+	if not (entries is Array):
+		load_errors.append("'%s' must be a list in %s" % [key, path])
+		return added
+	for entry: Variant in entries:
+		if not (entry is Dictionary) or str(entry.get("id", "")).is_empty():
+			load_errors.append("%s entry missing id in %s" % [label, path])
+			continue
+		var id := str(entry["id"])
+		if by_id.has(id):
+			load_errors.append("Duplicate %s id: %s, in %s and %s" % [label.to_lower(), id, _files[label + id], path])
+			continue
+		by_id[id] = entry
+		_files[label + id] = path
+		added.append(id)
+	return added
+
+
 func _load_sources() -> void:
-	var doc := _read_json(SOURCES_PATH)
-	for entry in doc.get("sources", []):
-		if not (entry is Dictionary):
-			continue
-		var sid := str(entry.get("id", ""))
-		if sid.is_empty():
-			load_errors.append("Source entry missing id")
-			continue
-		if sources_by_id.has(sid):
-			load_errors.append("Duplicate source id: %s" % sid)
-			continue
-		sources_by_id[sid] = entry
+	for content_set in content_sets:
+		_load_entries("%s/sources/%s.json" % [data_root, content_set["id"]], "sources", "Source", sources_by_id)
 
 
 func _load_locations() -> void:
-	var doc := _read_json(LOCATIONS_PATH)
+	var doc := _read_json(data_root + "/locations.json")
 	for entry in doc.get("locations", []):
 		if not (entry is Dictionary):
 			continue
@@ -79,23 +106,17 @@ func _load_locations() -> void:
 
 
 func _load_facts() -> void:
-	var doc := _read_json(FACTS_PATH)
-	for entry in doc.get("facts", []):
-		if not (entry is Dictionary):
-			continue
-		var fid := str(entry.get("id", ""))
-		if fid.is_empty():
-			load_errors.append("Fact entry missing id")
-			continue
-		if facts_by_id.has(fid):
-			load_errors.append("Duplicate fact id: %s" % fid)
-			continue
-		facts_by_id[fid] = entry
-		facts_order.append(fid)
+	for content_set in content_sets:
+		var path := "%s/facts/%s.json" % [data_root, content_set["id"]]
+		for fid in _load_entries(path, "facts", "Fact", facts_by_id):
+			facts_order.append(fid)
+			var zone := str(facts_by_id[fid].get("zone", ""))
+			if zone != str(content_set.get("zone", "")):
+				load_errors.append("Fact '%s' is in zone '%s', but %s is for zone '%s'" % [fid, zone, path, content_set.get("zone", "")])
 
 
 func _load_routes() -> void:
-	var doc := _read_json(ROUTES_PATH)
+	var doc := _read_json(data_root + "/routes.json")
 	for entry in doc.get("routes", []):
 		if not (entry is Dictionary):
 			continue

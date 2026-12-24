@@ -1,0 +1,58 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/lookout_bell.gd" id="activity"]
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/lookout_bell_overlay.gd" id="overlay"]
+[ext_resource type="PackedScene" path="res://assets/models/props/lookout_bell.glb" id="model"]
+
+[node name="CrowsNestStories" type="Node3D"]
+
+[node name="LookoutBellActivity" type="Node3D" parent="."]
+script = ExtResource("activity")
+interaction_id = "lookout_bell"
+fact_id = "crows_nest_three_bells"
+overlay_script = ExtResource("overlay")
+
+[node name="Model" parent="LookoutBellActivity" instance=ExtResource("model")]
+
+[node name="BellPose" type="Marker3D" parent="LookoutBellActivity"]
+position = Vector3(0.58, 30.22, -90.25)
+
+[node name="BellFocus" type="Marker3D" parent="LookoutBellActivity"]
+position = Vector3(-0.42, 29.62, -90.604)
+
+[node name="TelephonePose" type="Marker3D" parent="LookoutBellActivity"]
+position = Vector3(-0.06, 30.12, -90.52)
+
+[node name="TelephoneFocus" type="Marker3D" parent="LookoutBellActivity"]
+position = Vector3(0.80, 29.26, -90.2)
+
+[node name="crows_nest_three_bells_marker" type="Node3D" parent="."]
+script = ExtResource("hotspot")
+fact_id = "crows_nest_three_bells"
+anchor_id = "crows_nest_three_bells_marker"
+interaction_radius = 2.5
+
+[node name="ApproachMarker" type="Marker3D" parent="crows_nest_three_bells_marker"]
+position = Vector3(-0.52, 30.12, -90.735)
+
+[node name="FocusTarget" type="Marker3D" parent="crows_nest_three_bells_marker"]
+position = Vector3(-0.42, 29.8, -90.604)
+
+[node name="CameraPose" type="Marker3D" parent="crows_nest_three_bells_marker"]
+position = Vector3(0.58, 30.22, -90.25)
+
+[node name="crows_nest_lookouts_marker" type="Node3D" parent="."]
+script = ExtResource("hotspot")
+fact_id = "crows_nest_lookouts"
+anchor_id = "crows_nest_lookouts_marker"
+interaction_radius = 2.5
+
+[node name="ApproachMarker" type="Marker3D" parent="crows_nest_lookouts_marker"]
+position = Vector3(-0.68, 29.5, -89.36)
+
+[node name="FocusTarget" type="Marker3D" parent="crows_nest_lookouts_marker"]
+position = Vector3(-0.6, 29.33, -89.29)
+
+[node name="CameraPose" type="Marker3D" parent="crows_nest_lookouts_marker"]
+position = Vector3(-0.5, 30.25, -90.35)

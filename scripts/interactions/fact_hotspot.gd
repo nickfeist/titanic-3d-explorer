@@ -29,7 +29,8 @@ func _ready() -> void:
 	GameState.progress_reset.connect(_refresh_appearance)
 	GameState.settings_changed.connect(_refresh_appearance)
 	GameState.route_changed.connect(_on_route_changed)
-	_refresh_appearance()
+	# The route may have started before this marker's room was loaded.
+	_on_route_changed("", 0)
 
 
 func _build_beacon_visuals() -> void:

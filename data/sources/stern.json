@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "set": "stern",
+  "sources": [
+    {
+      "id": "chirnside_propellers",
+      "title": "Titanic's Centre Propeller: Dossier",
+      "author": "Mark Chirnside",
+      "year": 2025,
+      "url": "https://markchirnside.co.uk/titanic-the-three-blade-centre-propeller-dossier/",
+      "reference": "Propeller sizes and blades from Harland & Wolff's records, found in 2007. Secondary: it reports the notebook but does not reproduce it"
+    }
+  ]
+}

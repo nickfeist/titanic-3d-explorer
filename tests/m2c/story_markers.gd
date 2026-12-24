@@ -1,7 +1,8 @@
 extends RefCounted
 
-## Checks shared by the three 2C story markers. Each room's own file calls check_marker().
-## There is no LOCATION here, so check() runs once, out on deck, with the Log.
+## Checks shared by every story marker, on deck and in rooms. Each place's own file calls
+## check_marker(), and new stories also call check_story(). See docs/milestone-3/handoffs/F02.md.
+## This file names no place, so check() runs once, out on deck, for the three 2C stories.
 
 const FACTS := {
 	"second_class": "second_class_library_sunday",
@@ -10,20 +11,29 @@ const FACTS := {
 }
 
 
-## `stand` is where a visitor reads it from, in the space's own metres.
-static func check_marker(suite: SceneTree, main: Node, space: Node3D, marker: String, location: String, stand: Vector3, routes: Array) -> void:
+## `space` is the one given to check(): null on deck, where positions are ship coordinates.
+## `marker` is the hotspot's node name, `stand` is where a visitor reads it from, in the
+## space's own metres, and `routes` is the ROUTES list that the marker must stay clear of.
+## `fact_id` may be left out only for the three stories in FACTS.
+static func check_marker(suite: SceneTree, main: Node, space: Node3D, marker: String, location: String, stand: Vector3, routes: Array, fact_id := "") -> void:
 	var state: Node = suite.root.get_node("GameState")
 	var db: Node = suite.root.get_node("FactDatabase")
 	var player: CharacterBody3D = main.player
 	var rig: Node = main.camera_rig
 	var panel: Control = main.dossier_panel
-	var hotspot := space.get_node_or_null(marker) as Node3D
-	suite._assert(hotspot != null and hotspot.fact_id == FACTS[location] and db.has_fact(hotspot.fact_id), "%s has its fact" % marker)
+	var layer := 1 if space == null else 2
+	if space == null:
+		space = main.ship_root
+	if fact_id.is_empty():
+		fact_id = FACTS[location]
+	# owned = false also finds markers inside the story slots.
+	var hotspot := space.find_child(marker, true, false) as Node3D
+	suite._assert(hotspot != null and hotspot.fact_id == fact_id and db.has_fact(hotspot.fact_id), "%s has its fact" % marker)
 	if hotspot == null:
 		return
 	var id: String = hotspot.fact_id
 	var fact: Dictionary = db.get_fact(id)
-	suite._assert(fact["zone"] == location and fact["anchor_id"] == hotspot.anchor_id and hotspot.interior_target and hotspot.render_layer == 2,
+	suite._assert(fact["zone"] == location and fact["anchor_id"] == hotspot.anchor_id and hotspot.interior_target == (layer == 2) and hotspot.render_layer == layer,
 		"%s belongs to %s" % [marker, location])
 	suite._assert(["ApproachMarker", "FocusTarget", "CameraPose"].all(func(n: String) -> bool: return hotspot.get_node_or_null(n) is Marker3D), "%s has its three markers" % marker)
 
@@ -34,9 +44,10 @@ static func check_marker(suite: SceneTree, main: Node, space: Node3D, marker: St
 	ball.radius = 0.25
 	room_for_camera.shape = ball
 	room_for_camera.transform.origin = hotspot.get_camera_pose_position()
-	room_for_camera.collision_mask = 2
-	var ray := PhysicsRayQueryParameters3D.create(hotspot.get_camera_pose_position(), hotspot.get_focus_target_position(), 2)
+	room_for_camera.collision_mask = layer
+	var ray := PhysicsRayQueryParameters3D.create(hotspot.get_camera_pose_position(), hotspot.get_focus_target_position(), layer)
 	ray.hit_from_inside = true
+	ray.exclude = [main.player.get_rid()]
 	var hit := world.intersect_ray(ray)
 	suite._assert(world.intersect_shape(room_for_camera).is_empty() and (hit.is_empty() or hit["position"].distance_to(ray.to) < 0.15), "%s focus camera is clear" % marker)
 	# The beacon hangs in open air, off every walking route.
@@ -64,6 +75,12 @@ static func check_marker(suite: SceneTree, main: Node, space: Node3D, marker: St
 		await suite._physics(8)
 		suite._assert(player.is_on_floor() and player.get_selected_target() == hotspot, "%s can be aimed at on foot, visit %d" % [marker, visit + 1])
 		main._on_interact_requested()
+		# E starts a story's activity, if it has one. Its story is behind "Read more".
+		if str(fact.get("interaction_id", "")) != "":
+			var activity: MiniInteraction = main._active_interaction
+			suite._assert(activity != null and activity.interaction_id == fact["interaction_id"], "%s starts its activity, visit %d" % [marker, visit + 1])
+			if activity != null:
+				activity.end_interaction(true)
 		suite._assert(panel.visible and panel._current_fact_id == id and rig.get_mode_name() == "inspect" and rig.get_active_camera_count() == 1, "%s opens its story, visit %d" % [marker, visit + 1])
 		counts.append(state.get_discovery_count() - before)
 		if visit == 1:
@@ -96,43 +113,53 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 	var db: Node = suite.root.get_node("FactDatabase")
 	var problems: Array = db.validate_all()
 	suite._assert(problems.is_empty(), "Data validator reports no errors %s" % [problems])
-	var known: Array = state.discovered_facts.duplicate()
 	for zone: String in FACTS:
-		var id: String = FACTS[zone]
-		var fact: Dictionary = db.get_fact(id)
-		var blank := ["title", "category", "prompt_question", "prompt_action", "headline_stat", "summary", "body", "did_you_know", "evidence_note",
-			"archival_image", "archival_caption", "archival_alt", "blueprint_diagram", "blueprint_alt"].filter(func(k: String) -> bool: return str(fact.get(k, "")).strip_edges().is_empty())
-		suite._assert(blank.is_empty(), "%s has every field %s" % [id, blank])
-		var sources: Array = db.get_sources_for_fact(id)
-		suite._assert(sources.size() == fact["source_ids"].size() and sources.all(func(s: Dictionary) -> bool: return s["url"].begins_with("https://") and s["year"] != null and s["reference"] != ""),
-			"%s sources all have a link, a year and a reference" % id)
-		suite._assert(db.get_facts_by_zone(zone).size() == 1, "%s has one story" % zone)
+		suite._assert(db.get_fact(FACTS[zone]).get("zone") == zone, "%s keeps its 2C story" % zone)
+		await check_story(suite, main, FACTS[zone])
 
-		# From the Log: hidden until found, then opened with its own button.
-		var log_panel: Control = main.captains_log
-		log_panel._zone_filter = zone
-		state.discovered_facts.erase(id)
-		main._open_log_panel()
-		var closed_book := _read_buttons(log_panel).is_empty()
-		log_panel.close_log()
-		state.mark_fact_discovered(id)
-		state.mark_fact_discovered(id)
-		main._open_log_panel()
-		await suite.process_frame
-		var buttons := _read_buttons(log_panel)
-		if buttons.size() == 1:
-			buttons[0].pressed.emit()
-		suite._assert(closed_book and buttons.size() == 1 and main.dossier_panel.visible and main.dossier_panel._current_fact_id == id
-			and state.discovered_facts.count(id) == 1, "%s opens from the Log once found" % id)
-		var listed: String = main.dossier_panel._sources_label.text
-		suite._assert(listed.begins_with("Sources:") and not listed.contains(".0)") and sources.all(func(s: Dictionary) -> bool: return listed.contains("(%d)" % int(s["year"]))),
-			"%s lists its sources with whole years" % id)
-		main.dossier_panel.close_dossier()
-		await suite.process_frame
-		log_panel._zone_filter = "all"
+
+## Every field is filled, the sources are complete, and the Log opens the story once found.
+static func check_story(suite: SceneTree, main: Node, id: String) -> void:
+	var state: Node = suite.root.get_node("GameState")
+	var db: Node = suite.root.get_node("FactDatabase")
+	var fact: Dictionary = db.get_fact(id)
+	suite._assert(not fact.is_empty(), "%s is in the data" % id)
+	if fact.is_empty():
+		return
+	var blank := ["title", "category", "prompt_question", "prompt_action", "headline_stat", "summary", "body", "did_you_know", "evidence_note",
+		"archival_image", "archival_caption", "archival_alt", "blueprint_diagram", "blueprint_alt"].filter(func(k: String) -> bool: return str(fact.get(k, "")).strip_edges().is_empty())
+	suite._assert(blank.is_empty(), "%s has every field %s" % [id, blank])
+	var sources: Array = db.get_sources_for_fact(id)
+	suite._assert(sources.size() == fact["source_ids"].size() and sources.all(func(s: Dictionary) -> bool: return s["url"].begins_with("https://") and s["year"] != null and s["reference"] != ""),
+		"%s sources all have a link, a year and a reference" % id)
+
+	# From the Log: hidden until found, then opened with its own button. With no other
+	# discoveries, the only button in the list is this story's.
+	var known: Array = state.discovered_facts.duplicate()
+	var log_panel: Control = main.captains_log
+	log_panel._zone_filter = fact["zone"]
+	state.discovered_facts.clear()
+	main._open_log_panel()
+	var closed_book := _read_buttons(log_panel).is_empty()
+	log_panel.close_log()
+	state.mark_fact_discovered(id)
+	state.mark_fact_discovered(id)
+	main._open_log_panel()
+	await suite.process_frame
+	var buttons := _read_buttons(log_panel)
+	if buttons.size() == 1:
+		buttons[0].pressed.emit()
+	suite._assert(closed_book and buttons.size() == 1 and main.dossier_panel.visible and main.dossier_panel._current_fact_id == id
+		and state.discovered_facts.count(id) == 1, "%s opens from the Log once found" % id)
+	var listed: String = main.dossier_panel._sources_label.text
+	suite._assert(listed.begins_with("Sources:") and not listed.contains(".0)") and sources.all(func(s: Dictionary) -> bool: return listed.contains("(%d)" % int(s["year"]))),
+		"%s lists its sources with whole years" % id)
+	main.dossier_panel.close_dossier()
+	await suite.process_frame
+	log_panel._zone_filter = "all"
 	state.discovered_facts.assign(known)
 
 
-func _read_buttons(log_panel: Control) -> Array:
+static func _read_buttons(log_panel: Control) -> Array:
 	return log_panel._list_vb.find_children("*", "Button", true, false).filter(
 		func(b: Button) -> bool: return b.text == "Read Dossier" and not b.get_parent().get_parent().get_parent().is_queued_for_deletion())

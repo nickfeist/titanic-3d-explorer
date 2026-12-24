@@ -273,7 +273,7 @@ Keep navy (`#0E1726`), parchment (`#F4ECD8`), brass (`#C8A252`) and serif headin
 | **2A** | **Full exterior (complete)** | **Walk bow to stern, explore A Deck and reach the Crow’s Nest.** |
 | **2B** | **First class (complete)** | **Visit the Grand Staircase and Café Parisien.** |
 | **2C** | **Passenger and engineering spaces (built, awaiting acceptance)** | **Explore second and third class and Boiler Room #6, completing all seven interiors.** |
-| 3 | Life aboard and historical storytelling | Encounter passengers and crew, try seven interactions and discover 28 stories. |
+| **3** | **Life aboard and historical storytelling (built, awaiting the user's review)** | Encounter passengers and crew, try seven interactions and discover 28 stories. |
 | 4 | Cinematic polish, optimisation and release | Explore the complete ship at a sustained 60 FPS on the target Mac. |
 
 ### Milestone 1 — Prove one complete visit
@@ -309,11 +309,21 @@ Use the [existing visual upgrade and performance measurements](M1_PERF_BASELINE.
 - Build the second-class library and stateroom, third-class General Room and cabin, and Boiler Room #6. Distinguish the spaces through construction, furniture, lighting and sound. Label shortcuts between rooms on different decks.
 - **Pass when** all seven interiors are reachable by map and on the intended walking routes. Test all six door pairs in both directions, the seamless Bridge, fast travel between rooms, failed loads, window views and recovery from a blocked spawn.
 
-### Milestone 3 — Bring life aboard and complete the historical stories
+### Milestone 3 — Bring life aboard and complete the historical stories (built, awaiting the user's review)
 
 - Dress the ship with luggage, deck chairs, folded blankets, newspapers, crockery and crew supplies. Animate clocks, instruments, flags and canvas. Introduce period-appropriate passengers and crew with ambient routines that leave paths, doors and interaction points clear.
 - Finish the 28 dossiers, media, seven interactions, class comparison, map guidance and Log filters. Add a second optional route comparing the Grand Staircase, library and General Room. Review evidence labels, captions and source credits.
 - **Pass when** every fact is reachable with characters present, all seven activities can be tried, skipped and replayed, and the Log reaches 28 unique discoveries in any order. Verify the same route using keyboard controls and captions with audio muted.
+
+Built and merged. The [plan](MILESTONE_3_PLAN.md) and [handoff notes](milestone-3/handoffs/) hold the detail.
+
+- **What exists:** 28 stories and seven activities (engine telegraph, Morse key, lookout bell and telephone, fourth funnel cutaway, watertight door, menus, piano). Two routes, *Follow a Message* and *Three Classes*, and Guide Me with a pointer to every place and story. Log filters and a class comparison. 26 period photographs (8 of *Titanic*, 16 of *Olympic*, 1 of both, 1 uncertain). Passengers and crew with MPFB bodies and [routines](milestone-3/LIFE_BRIEF.md), loose everyday props, a flying ensign and stirring boat covers, and 28 new sounds.
+- **What the suite checks:** all 28 stories in three fixed orders, with saving and reopening. All seven activities with people present, tried by key, skipped, replayed and interrupted. Both routes by keyboard with the sound off. Every life scene clear of walks, doors, arrival points and markers. 20 visits to every room with settled node and memory counts.
+- **Measured:** frame times are recorded in the [Milestone 3 benchmark](M3_BENCHMARK.md). The photographs take 15.6 MB and the everyday props 7.48 MB.
+- **Left out:** the Crow's Nest and the third-class cabin have no people. There is no Marconi Room photograph, because none found has clear rights.
+- **Not verified:** nobody has listened to the new sounds or tried the pointer by hand with a mouse. 12 photograph pages refuse automated checks. A release build from the real templates opens, holds everything and meets the limit; nobody has played it through by hand.
+- **Open for the user:** people wear the same clothes by day and in the evening. The stern ensign is plain red, but the [evidence](milestone-3/handoffs/F23b.md#the-stern-ensign) points to a Blue Ensign. Dates appear in two styles.
+- **Sign-off:** awaiting the user's review.
 
 ### Milestone 4 — Cinematic polish, optimisation and release
 

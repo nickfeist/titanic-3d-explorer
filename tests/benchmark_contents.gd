@@ -19,6 +19,12 @@ func _run() -> void:
 				_check(picture != null, "%s cannot load %s" % [fact["id"], fact[key]])
 				if picture != null:
 					print("Fact %s: %s, %d x %d" % [fact["id"], fact[key], picture.get_width(), picture.get_height()])
+	var photographs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/photographs.json"))["photographs"]
+	for photograph: Dictionary in photographs:
+		var print_: Texture2D = load("res://assets/media/photographs/" + photograph["file"])
+		_check(print_ != null and print_.get_width() > 300, "Cannot load photograph " + photograph["id"])
+	_check(photographs.size() == 26, "%d photographs, not 26" % photographs.size())
+	print("Photographs: %d loaded" % photographs.size())
 	var imgr: Node = main.interior_manager
 	var audio := get_node("/root/AudioManager")
 	for location: Dictionary in db.get_all_locations():

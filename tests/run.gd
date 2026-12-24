@@ -3,14 +3,35 @@ extends SceneTree
 ## Automated headless verification suite.
 ## Run everything:  godot --headless --script res://tests/run.gd
 ## Run one part:    godot --headless --script res://tests/run.gd -- --part=walk
-## Parts use separate save files, so tests/run_parallel.sh can run them side by side.
-## "journeys" walks the whole ship and makes over 200 trips. It takes about 4 minutes in
-## real time, or half a minute with --fixed-fps 60 before --script.
+## Run one set:     godot --headless --script res://tests/run.gd -- --part=m3 --only=boiler_room
+## Parts and worktrees use separate save files, so tests/run_parallel.sh can run the parts
+## side by side, and two worktrees can run at once.
+## Put --fixed-fps 60 before --script, as run_parallel.sh does, to run faster than real time.
+## Walks and timers then follow game time, but loading does not, so wait for anything that
+## loads with _until(), never for a number of frames. Sound does not either: a file in
+## tests/m3/ that measures it needs "const REAL_TIME := true", and fails with a fixed step.
 
-const PARTS := ["core", "systems", "walk", "travel", "rooms", "m2c", "journeys"]
+const PARTS := ["core", "systems", "walk", "travel", "rooms", "m2c", "m3", "journeys"]
+## "journeys" walks the whole ship and makes over 200 trips. Each piece can run by itself.
+const JOURNEYS := ["journey_doors", "journey_rooms", "journey_failures", "journey_reopening", "journey_visits"]
 
+var _script_errors := ScriptErrors.new()
 var _failures: Array[String] = []
 var _passed: int = 0
+## The one file in tests/m3/ to run, or empty for all of them.
+var _only := ""
+
+
+## Counts script errors, which would otherwise end a check early without failing it.
+class ScriptErrors extends Logger:
+	var seen: Array[String] = []
+	var _lock := Mutex.new()
+
+	func _log_error(_function: String, file: String, line: int, code: String, rationale: String, _notify: bool, type: int, _traces: Array[ScriptBacktrace]) -> void:
+		if type == ERROR_TYPE_SCRIPT:
+			_lock.lock()
+			seen.append("Script error: %s (%s:%d)" % [rationale if rationale else code, file, line])
+			_lock.unlock()
 
 
 func _assert(cond: bool, msg: String) -> void:
@@ -32,12 +53,22 @@ func _run_all() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--part="):
 			parts = [arg.trim_prefix("--part=")]
-	if parts.size() == 1 and parts[0] not in PARTS:
-		printerr("Unknown test part '%s'. Use one of %s" % [parts[0], PARTS])
+		elif arg.begins_with("--only="):
+			_only = arg.trim_prefix("--only=")
+	if parts.size() == 1 and parts[0] not in PARTS + JOURNEYS:
+		printerr("Unknown test part '%s'. Use one of %s" % [parts[0], PARTS + JOURNEYS])
 		quit(2)
 		return
-	var tag := "all" if parts.size() > 1 else str(parts[0])
-	var route_save := "user://test_route_save_%s.json" % tag
+	if _only and (parts != ["m3"] or _only not in _m3_files()):
+		printerr("--only needs --part=m3 and one of the files in tests/m3/: %s" % [_m3_files()])
+		quit(2)
+		return
+	if "journeys" in parts:
+		parts.append_array(JOURNEYS)
+	OS.add_logger(_script_errors)
+	var tag := "all" if parts.size() > 1 else str(parts[0]) + _only
+	# The path that GameState gives a script run already differs in every worktree.
+	var route_save: String = root.get_node("GameState").save_path.trim_suffix(".json") + "_test_%s.json" % tag
 	root.get_node("GameState").save_path = route_save
 	if "core" in parts:
 		_test_exportable_lists()
@@ -56,16 +87,24 @@ func _run_all() -> void:
 		await _in_main(_test_rooms)
 	if "m2c" in parts:
 		await _in_main(_test_m2c)
-	if "journeys" in parts:
+	if "m3" in parts:
+		await _test_m3()
+	if "journey_doors" in parts:
 		await _in_main(_test_doors_on_foot)
+	if "journey_rooms" in parts:
 		await _in_main(_test_room_to_room)
+	if "journey_failures" in parts:
 		await _in_main(_test_failures_in_new_rooms)
+	if "journey_reopening" in parts:
 		await _test_reopening()
+	if "journey_visits" in parts:
 		await _in_main(_test_repeated_visits)
-	for path in [route_save, route_save + ".bak"]:
+	for path in [route_save, route_save + ".bak", route_save + ".tmp"]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
+	OS.remove_logger(_script_errors)
+	_failures.append_array(_script_errors.seen)
 	print("\n=== Summary: %d passed, %d failed ===" % [_passed, _failures.size()])
 	if _failures.is_empty():
 		print("ALL HEADLESS CHECKS PASSED.")
@@ -149,8 +188,10 @@ func _test_save_persistence_and_recovery() -> void:
 		return
 
 	var orig_path: String = gs.save_path
-	var test_path := "user://test_m1_save_core.json"
+	var test_path := orig_path.trim_suffix(".json") + "_recovery.json"
 	var test_bak := test_path + ".bak"
+	_assert(orig_path.contains(ProjectSettings.globalize_path("res://").md5_text().left(8)) and not orig_path.begins_with(gs.DEFAULT_SAVE_PATH),
+		"Tests save to this folder's own file, not the player's")
 	gs.save_path = test_path
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_bak))
@@ -224,7 +265,8 @@ func _in_main(test: Callable) -> void:
 	await process_frame
 	await physics_frame
 	await test.call(main_inst)
-	main_inst.queue_free()
+	if is_instance_valid(main_inst): # A part may have closed the game and opened it again.
+		main_inst.queue_free()
 	for player_node in root.get_node("AudioManager").get_children():
 		if player_node is AudioStreamPlayer:
 			player_node.stop()
@@ -270,8 +312,9 @@ func _test_systems(main_inst: Node) -> void:
 		_assert(_count_nonempty_meshes(ext_slot.find_child(part, true, false)) > 0, part + " has geometry")
 	var canvas := ext_slot.find_child("BoatGear_BoatCanvas", true, false) as MeshInstance3D
 	if canvas:
-		var fabric := canvas.get_active_material(0) as StandardMaterial3D
-		_assert(fabric != null and fabric.normal_enabled and fabric.normal_texture.get_width() == 2048, "Canvas uses the 2K weave")
+		var fabric := canvas.get_active_material(0) as ShaderMaterial
+		var weave: Texture2D = fabric.get_shader_parameter("relief") if fabric != null else null
+		_assert(weave != null and weave.get_width() == 2048, "Canvas uses the 2K weave")
 
 	# Check telegraph prop & pivots
 	var tele := main_inst.find_child("BridgeEngineTelegraph", true, false)
@@ -629,7 +672,7 @@ func _test_safe_transfers(main_inst: Node) -> void:
 			"An arrival point inside a wall at %.1f degrees is refused, not guessed" % angle)
 
 	# Failures, first from the deck and then from inside a room.
-	var broken := "user://f01_broken_room.tscn"
+	var broken: String = root.get_node("GameState").save_path.trim_suffix(".json") + "_broken_room.tscn"
 	var file := FileAccess.open(broken, FileAccess.WRITE)
 	file.store_string("[gd_scene format=3]\n[node name=")
 	file.close()
@@ -1030,26 +1073,88 @@ func _test_m2c(main_inst: Node) -> void:
 		_assert(player.is_on_floor() and player._sample_floor_surface() == consts["SURFACE"], "%s floor sounds like %s" % [id, consts["SURFACE"]])
 		if space.get_parent().has_node("LocalOceanHorizon"):
 			sea_below[id] = player.head.global_position.y - space.get_parent().get_node("LocalOceanHorizon").global_position.y
-		var blocked: Array = consts["VIEWS"].filter(func(view: Array) -> bool: return not imgr._can_stand(space.to_global(view[1]), 2))
-		_assert(consts["VIEWS"].size() > 0 and blocked.is_empty(), "%s review cameras stand clear %s" % [id, blocked])
-		for route in consts["ROUTES"]:
-			for back in [false, true]:
-				var points: Array = route[1].duplicate()
-				if back:
-					points.reverse()
-				player.global_position = space.to_global(points[0])
-				await _physics(4)
-				var stuck: Array = []
-				for point: Vector3 in points.slice(1):
-					if not await _walk_to(player, space.to_global(point)):
-						stuck.append(space.to_local(player.global_position))
-						break
-				_assert(stuck.is_empty(), "%s: walked %s%s %s" % [id, route[0], ", and back" if back else "", stuck])
+		await _check_views_and_routes(main_inst, id, consts, space.global_transform, 2)
 		await spec.check(self, main_inst, space)
 		await imgr.exit_current_interior(false, true)
 	_assert(sea_below["third_class_cabin"] < 0.35 * sea_below["third_class_general_room"] and sea_below["second_class_stateroom"] < 0.5 * sea_below["second_class_library"],
 		"The sea is much closer from the cabins than from the rooms above %s" % [sea_below])
 	_check_settled(main_inst, "After every 2C space")
+
+
+## Review cameras must have room to stand, and the player must be able to walk every route.
+func _check_views_and_routes(main_inst: Node, id: String, consts: Dictionary, origin: Transform3D, layer: int) -> void:
+	var imgr := main_inst.get_node("InteriorManager")
+	var player := main_inst.get_node("Player") as CharacterBody3D
+	var views: Array = consts.get("VIEWS", [])
+	var blocked: Array = views.filter(func(view: Array) -> bool: return not imgr._can_stand(origin * (view[1] as Vector3), layer))
+	_assert(views.size() > 0 and blocked.is_empty(), "%s review cameras stand clear %s" % [id, blocked])
+	for route in consts.get("ROUTES", []):
+		for back in [false, true]:
+			var points: Array = route[1].duplicate()
+			if back:
+				points.reverse()
+			player.global_position = origin * (points[0] as Vector3)
+			await _physics(4)
+			var stuck: Array = []
+			for point: Vector3 in points.slice(1):
+				if not await _walk_to(player, origin * point):
+					stuck.append(origin.affine_inverse() * player.global_position)
+					break
+			_assert(stuck.is_empty(), "%s: walked %s%s %s" % [id, route[0], ", and back" if back else "", stuck])
+
+
+func _m3_files() -> Array[String]:
+	var out: Array[String] = []
+	if DirAccess.dir_exists_absolute("res://tests/m3"):
+		for file in DirAccess.get_files_at("res://tests/m3"):
+			if file.ends_with(".gd"):
+				out.append(file.get_basename())
+	return out
+
+
+## Every file in tests/m3/, in the format of tests/m2c/. Each starts in a fresh game with
+## default settings, reduced motion on and no discoveries, so sets cannot affect each other.
+## LOCATION may also be a place on deck: leave out SPACE and ARRIVAL, and give VIEWS and
+## ROUTES in ship coordinates. A file with no LOCATION only has its check() called, on deck.
+func _test_m3() -> void:
+	print("\n[m3] Milestone 3 content sets")
+	var state := root.get_node("GameState")
+	for id in _m3_files():
+		if _only not in ["", id]:
+			continue
+		print("  -- ", id)
+		var script := load("res://tests/m3/%s.gd" % id) as GDScript
+		var spec: Object = script.new() if script != null and script.can_instantiate() else null
+		_assert(spec != null and spec.has_method("check"), "%s loads and has a check()" % id)
+		if spec == null or not spec.has_method("check"):
+			continue
+		state.settings = state._default_settings()
+		state.reset_progress()
+		await _in_main(_test_m3_file.bind(id, spec))
+
+
+func _test_m3_file(main_inst: Node, id: String, spec: Object) -> void:
+	var imgr := main_inst.get_node("InteriorManager")
+	var consts: Dictionary = spec.get_script().get_script_constant_map()
+	if consts.get("REAL_TIME", false) and "--fixed-fps" in OS.get_cmdline_args():
+		_assert(false, "%s measures real time, so run it without --fixed-fps" % id)
+		return
+	root.get_node("GameState").set_setting("reduced_motion", true, false)
+	if not consts.has("LOCATION"):
+		await spec.check(self, main_inst, null)
+		return
+	var there: bool = await imgr.travel_to_location(consts["LOCATION"], false, true)
+	_assert(there, "%s can be reached" % id)
+	if not there:
+		return
+	if consts.get("ARRIVAL", &"") != &"":
+		_assert(await imgr.travel_within_interior(consts["ARRIVAL"], "", "", true), "%s has its arrival marker" % id)
+	var space: Node3D = imgr.active_space if imgr.is_indoors else null
+	if consts.has("SPACE"):
+		_assert(space != null and space.name == consts["SPACE"], "%s is in %s" % [id, consts["SPACE"]])
+	await _physics(8)
+	await _check_views_and_routes(main_inst, id, consts, space.global_transform if space else Transform3D.IDENTITY, 2 if space else 1)
+	await spec.check(self, main_inst, space)
 
 
 func _tour_room(main_inst: Node, id: String, deck_door: String, outside: String) -> void:
@@ -1454,10 +1559,12 @@ func _test_repeated_visits(main_inst: Node) -> void:
 		var nodes: Array[int] = []
 		var memory: Array[float] = []
 		var objects: Array[int] = []
+		var people := 0
 		for visit in 20:
 			var ok: bool = await imgr.travel_to_location(id, false, true)
 			if LOWER_SPACE.has(id):
 				ok = ok and await imgr.travel_within_interior(LOWER_SPACE[id], "", "", true)
+			people = get_nodes_in_group("person").filter(func(p: Node) -> bool: return p.get("render_layer") == 2 and p.is_inside_tree()).size()
 			ok = ok and await imgr.exit_current_interior(false, true)
 			if not ok:
 				_assert(false, "Visit %d to %s" % [visit + 1, id])
@@ -1468,6 +1575,7 @@ func _test_repeated_visits(main_inst: Node) -> void:
 			objects.append(int(Performance.get_monitor(Performance.OBJECT_COUNT)))
 			memory.append(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0)
 		# The first visits fill caches. After that nothing may grow.
+		_assert(people > 0, "%s: %d people are there on each visit" % [id, people])
 		_assert(nodes[-1] == nodes[0] and objects[-1] <= objects[4] and memory[-1] - memory[4] < 1.0,
 			"%s: %d nodes after each of 20 visits, %+d objects and %+.2f MB from visit 5 to 20" % [id, nodes[-1], objects[-1] - objects[4], memory[-1] - memory[4]])
 
@@ -1487,9 +1595,7 @@ func _use_door(main_inst: Node, door: Node3D) -> bool:
 	var done := []
 	imgr.transfer_finished.connect(func(_zone: String, ok: bool) -> void: done.append(ok), CONNECT_ONE_SHOT)
 	main_inst._on_interact_requested()
-	var deadline := Time.get_ticks_msec() + 30000
-	while done.is_empty() and Time.get_ticks_msec() < deadline:
-		await process_frame
+	await _until(func() -> bool: return not done.is_empty())
 	return done == [true]
 
 
@@ -1583,6 +1689,17 @@ func _room_matches(lighting: Node, sea: ShaderMaterial, atmosphere: Node, t: flo
 		if not is_equal_approx(entry[0].emission_energy_multiplier, entry[1].y if t > 0.5 else entry[1].x):
 			return false
 	return sea.get_shader_parameter("night_mix") == t and atmosphere._sky_mat.get_shader_parameter("night_mix") == t
+
+
+## Waits until `condition` is true, however long loading takes. Returns false after 30 seconds
+## of real time.
+func _until(condition: Callable) -> bool:
+	var deadline := Time.get_ticks_msec() + 30000
+	while not condition.call():
+		if Time.get_ticks_msec() > deadline:
+			return false
+		await physics_frame
+	return true
 
 
 func _physics(frames: int) -> void:

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">WHAT A PLACE COST IN EACH CLASS</text>
+  <text x="320" y="72" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Southampton to New York aboard Titanic, one passenger, meals included</text>
+  <text x="44" y="114" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">First class</text>
+  <rect x="150" y="92" width="350" height="32" fill="#C8A252" stroke="none" stroke-width="1"/>
+  <text x="158" y="113" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="15" font-weight="bold">$125</text>
+  <text x="150" y="138" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Lowest rate, in a room shared with one or two others</text>
+  <text x="44" y="176" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">Second class</text>
+  <rect x="150" y="154" width="184.8" height="32" fill="#9BB3D1" stroke="none" stroke-width="1"/>
+  <text x="158" y="175" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="15" font-weight="bold">$66</text>
+  <text x="150" y="200" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Lowest rate. The witness said “I think”</text>
+  <text x="44" y="238" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">Third class</text>
+  <rect x="150" y="216" width="112" height="32" fill="#9BB3D1" stroke="none" stroke-width="1"/>
+  <text x="156" y="237" text-anchor="start" fill="#10213A" font-family="Helvetica, sans-serif" font-size="15" font-weight="bold">about $40</text>
+  <text x="150" y="262" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">“It varies,” he said</text>
+  <text x="320" y="292" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">American dollars. No British prices are mixed in, because fares paid elsewhere could differ.</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Figures: Philip Franklin, evidence to the United States Senate inquiry, April 1912</text>
+</svg>

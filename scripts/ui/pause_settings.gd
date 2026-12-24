@@ -8,6 +8,7 @@ signal closed()
 signal return_safe_spot_requested()
 
 var _sens_slider: HSlider
+var _key_look_slider: HSlider
 var _invert_cb: CheckButton
 var _bob_cb: CheckButton
 var _reduced_cb: CheckButton
@@ -63,6 +64,7 @@ func _build_ui() -> void:
 	scroll.add_child(body)
 
 	_sens_slider = _add_slider(body, "Mouse Sensitivity", 0.0008, 0.006, 0.0002, func(v: float) -> void: GameState.set_setting("mouse_sensitivity", v))
+	_key_look_slider = _add_slider(body, "Arrow Key Turning Speed", 30.0, 180.0, 10.0, func(v: float) -> void: GameState.set_setting("keyboard_look_speed", v))
 	_invert_cb = _add_toggle(body, "Invert Y Look", func(v: bool) -> void: GameState.set_setting("invert_y", v))
 	_bob_cb = _add_toggle(body, "Walking Head-Bob", func(v: bool) -> void: GameState.set_setting("head_bob", v))
 	_reduced_cb = _add_toggle(body, "Reduced Motion (disables bob & camera flights)", func(v: bool) -> void:
@@ -186,6 +188,7 @@ func close_menu() -> void:
 
 func _sync_from_state() -> void:
 	_sens_slider.set_value_no_signal(float(GameState.get_setting("mouse_sensitivity", 0.0024)))
+	_key_look_slider.set_value_no_signal(float(GameState.get_setting("keyboard_look_speed", 90.0)))
 	_invert_cb.set_pressed_no_signal(bool(GameState.get_setting("invert_y", false)))
 	_bob_cb.set_pressed_no_signal(bool(GameState.get_setting("head_bob", true)))
 	_reduced_cb.set_pressed_no_signal(bool(GameState.get_setting("reduced_motion", false)))

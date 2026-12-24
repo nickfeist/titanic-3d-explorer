@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "set": "fourth_funnel",
+  "facts": [
+    {
+      "id": "fourth_funnel_dummy",
+      "title": "What the Fourth Funnel Did",
+      "zone": "boat_deck",
+      "category": "engineering",
+      "anchor_id": "fourth_funnel_dummy_marker",
+      "prompt_question": "Was the fourth funnel a dummy?",
+      "prompt_action": "Look inside",
+      "headline_stat": "Three funnels for the boilers • The fourth for air and the galleys",
+      "summary": "No boiler was joined to the fourth funnel. But it was not empty: it helped to ventilate the turbine room below, and the galleys' chimney ran up inside it.",
+      "body": "At the British inquiry in 1912 it was called the dummy funnel. \"It does not serve fire at all,\" said the Attorney-General. Asked if it was used for ventilation, he said yes.\n\nThe Shipbuilder had explained it in 1911. The first three funnels were for the boiler rooms. The fourth was \"used for ventilating purposes and has also built into it the chimney from the extensive galleys.\" It stood on top of a shaft from the turbine room, and the magazine called it \"a most valuable adjunct\" for ventilation. The first- and second-class galley lay beside that shaft on D-Deck.\n\nIt was also a way out. Edward Wilding of the builders said that ladders led from the turbine room up the base of the funnel. Thomas Ranger, a greaser, used it on the night of the sinking. He had stopped the fans, then \"went up the dummy funnel\" to the Boat Deck.\n\nOther uses are less sure. Later writers add the smoking room's fire, the restaurant and the main engine room. The 1911 text names none of these, and says the main engine room had its own shaft and skylight. Yet its drawing shows unlabelled trunks in the funnel's shaft, and one seems to come from above the main engines.",
+      "did_you_know": "Ranger said that four fans were \"situated up the dummy funnel\". He was not asked what they supplied.",
+      "source_ids": [
+        "shipbuilder_1911_fourth_funnel",
+        "shipbuilder_1911_engine_rooms_plate",
+        "bot_inq_ranger_dummy_funnel",
+        "bot_inq_wilding_funnel_ladders",
+        "titanic_connections_funnels",
+        "balogh_fourth_funnel"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The main uses are documented for both ships in 1911. The cutaway is a reconstruction: we found no drawing of the funnel's inside that labels its parts. The chimney's size and place, and the air's upward direction, are our choices. The reading of the unlabelled trunks is ours too.",
+      "archival_image": "res://assets/media/archival/fourth_funnel_plate.png",
+      "archival_caption": "Modern reconstruction, not a historical picture. Funnel 4 with its starboard side cut away. The chimney's size and place are not recorded.",
+      "archival_alt": "Drawing of a tall oval funnel cut open. A narrow chimney runs up the middle, with open space for air on both sides.",
+      "blueprint_diagram": "res://assets/media/blueprints/fourth_funnel_section.png",
+      "blueprint_alt": "Diagram: air from the turbine room and smoke from the galleys share the fourth funnel, while smoke from two boiler rooms fills a working funnel. Not to scale.",
+      "interaction_id": "dummy_funnel_cutaway"
+    }
+  ]
+}

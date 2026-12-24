@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/life/hand_lantern.glb" id="model"]
+
+[node name="HandLantern" instance=ExtResource("model")]
+
+[node name="Body" parent="." index="0"]
+visibility_range_end = 45.0
+
+[node name="Contact" parent="." index="1"]
+cast_shadow = 0
+visibility_range_end = 27.0
+
+[node name="Flame" parent="." index="2"]
+cast_shadow = 0
+visible = false
+visibility_range_end = 45.0
+
+[node name="Glass" parent="." index="3"]
+cast_shadow = 0
+visibility_range_end = 45.0

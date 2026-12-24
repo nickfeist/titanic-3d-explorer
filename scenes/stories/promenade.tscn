@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
+[node name="PromenadeStories" type="Node3D"]
+
+[node name="promenade_glass_screen_marker" type="Node3D" parent="."]
+position = Vector3(13.35, 15.85, -19.0)
+script = ExtResource("hotspot")
+fact_id = "promenade_glass_screen"
+anchor_id = "promenade_glass_screen_marker"
+interaction_radius = 5.0
+
+[node name="ApproachMarker" type="Marker3D" parent="promenade_glass_screen_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="promenade_glass_screen_marker"]
+position = Vector3(0.7, 0.5, -1.5)
+
+[node name="CameraPose" type="Marker3D" parent="promenade_glass_screen_marker"]
+position = Vector3(6.6, 0.95, 4.5)

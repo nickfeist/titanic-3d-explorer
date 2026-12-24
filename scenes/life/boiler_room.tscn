@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/people/fireman.tscn" id="fireman"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/lunch_tin.tscn" id="lunch_tin"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/enamel_mug.tscn" id="enamel_mug"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/tea_can.tscn" id="tea_can"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/coat_hung.tscn" id="coat_hung"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/bucket_steel.tscn" id="bucket_steel"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/oil_can.tscn" id="oil_can"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/cotton_waste.tscn" id="cotton_waste"]
+
+[sub_resource type="Curve3D" id="round"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -7.6, 0, 4.95, 0, 0, 0, 0, 0, 0, -5.4, 0, 4.95),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="BoilerRoomLife" type="Node3D"]
+
+[node name="StokerForward" parent="." instance=ExtResource("fireman")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -1.52, 0, -3.35)
+clip = &"work"
+render_layer = 2
+phase = 0
+tint = Color(1, 1, 1, 1)
+
+[node name="StokerPort" parent="." instance=ExtResource("fireman")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -8.2, 0, -3.35)
+clip = &"work"
+render_layer = 2
+phase = 1.1
+tint = Color(0.9, 0.88, 0.86, 1)
+
+[node name="StokerAft" parent="." instance=ExtResource("fireman")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -4.28, 0, 3.6)
+clip = &"work"
+render_layer = 2
+phase = 2.3
+tint = Color(0.95, 0.93, 0.9, 1)
+
+[node name="Resting" parent="." instance=ExtResource("fireman")]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 1.7, 0, -4.95)
+clip = &"stand"
+render_layer = 2
+phase = 0.7
+tint = Color(0.86, 0.88, 0.9, 1)
+
+[node name="TrimmerRound" type="Path3D" parent="."]
+curve = SubResource("round")
+
+[node name="Trimmer" parent="." instance=ExtResource("fireman")]
+clip = &"walk"
+render_layer = 2
+phase = 3.1
+tint = Color(0.82, 0.8, 0.78, 1)
+path = NodePath("../TrimmerRound")
+
+[node name="LunchTin" parent="." instance=ExtResource("lunch_tin")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2, 0, -5.2)
+
+[node name="EnamelMug" parent="." instance=ExtResource("enamel_mug")]
+transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, -1.72, 0, -5.18)
+
+[node name="TeaCan" parent="." instance=ExtResource("tea_can")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -1.45, 0, -5.2)
+
+[node name="CoatHung" parent="." instance=ExtResource("coat_hung")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, -0, 0, -1, -1.5, 1.75, -5.3)
+
+[node name="Bucket" parent="." instance=ExtResource("bucket_steel")]
+transform = Transform3D(0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, 0.96593, 4.2, 0, -5.1)
+
+[node name="OilCan" parent="." instance=ExtResource("oil_can")]
+transform = Transform3D(0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, 0.34202, 1.25, 0, -5.2)
+
+[node name="CottonWaste" parent="." instance=ExtResource("cotton_waste")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, -6, 0, -5.15)

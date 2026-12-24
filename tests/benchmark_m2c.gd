@@ -30,7 +30,11 @@ func _run() -> void:
 	for id: String in spaces:
 		if only in ["", id]:
 			await _space(id, spaces[id])
-	await _finish("M2C")
+	await _finish(_label())
+
+
+func _label() -> String:
+	return "M2C"
 
 
 func _pipelines() -> int:
@@ -95,7 +99,7 @@ func _space(id: String, spec: Dictionary) -> void:
 		return
 	if spec["ARRIVAL"] != &"":
 		await imgr.travel_within_interior(spec["ARRIVAL"], "", "", true)
-	_check(imgr.active_space != null and imgr.active_space.name == spec["SPACE"], "Could not reach " + id)
+	_check(imgr.active_space != null and spec["SPACE"] in ["", imgr.active_space.name], "Could not reach " + id)
 	if imgr.active_space == null:
 		return
 	player.set_physics_process(false)

@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "set": "grand_staircase",
+  "sources": [
+    {
+      "id": "olympic_staircase_1911",
+      "title": "The main stairway on the R.M.S. Olympic",
+      "author": "William H. Rau, 1911 (Library of Congress, via Wikimedia Commons)",
+      "year": 1911,
+      "url": "https://commons.wikimedia.org/wiki/File:Olympic%27s_1st_Class_Grand_Staircase_Boat_Deck_Level.jpg",
+      "reference": "Photograph of the sister ship Olympic, not Titanic. It shows both the clock panel and the dome"
+    },
+    {
+      "id": "st_george_clock_2018",
+      "title": "What Does It Mean? Re-making Honour & Glory: Its History and Meaning",
+      "author": "Alan St. George (titanicclock.com)",
+      "year": 2018,
+      "url": "https://www.titanicclock.com/single-post/2018/01/03/What-Does-It-Mean",
+      "reference": "Secondary, by a sculptor who sells replicas. Quotes the book Titanic Voices on Charles Wilson's recollection"
+    },
+    {
+      "id": "ws_brochure_1911",
+      "title": "White Star Line Brochure, Olympic and Titanic",
+      "author": "White Star Line (GG Archives)",
+      "year": 1911,
+      "url": "https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/WhiteStarLineBrochure-OlympicAndTitanic-1911.html",
+      "reference": "Page 5: size of the staircase, its seven decks and its glass dome. An advertisement, printed before Titanic was finished"
+    },
+    {
+      "id": "whoi_sellers_2010",
+      "title": "A Titanic Tale",
+      "author": "William Sellers, Oceanus (Woods Hole Oceanographic Institution)",
+      "year": 2010,
+      "url": "https://www.whoi.edu/oceanus/feature/a-titanic-tale/",
+      "reference": "A pilot of the submersible Alvin remembers his 1986 dives to the wreck"
+    },
+    {
+      "id": "us_inq_franklin_fares",
+      "title": "United States Senate Inquiry, Day 3: Testimony of Philip Franklin",
+      "author": "Titanic Inquiry Project",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq03Franklin03.php",
+      "reference": "Lowest fares in each class, Southampton to New York, and how the classes were separated"
+    }
+  ]
+}

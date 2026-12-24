@@ -40,12 +40,12 @@ All third-party 3D models, historical source texts, archival media, and audio as
 - `assets/media/blueprints/telegraph_schematic.svg` — Original schematic diagram created for this project illustrating twin Engine Order Telegraph orders and Engine Room acknowledgment loop (modern educational diagram).
 - `assets/media/blueprints/welin_davit_schematic.svg` — Original schematic diagram created for this project illustrating Welin quadrant davit double-acting quadrant capacity vs. April 1912 stowed boat load (modern educational diagram).
 - `assets/media/blueprints/marconi_wireless_schematic.svg` — Original schematic diagram created for this project illustrating the 5 kW spark-gap transmitter, Silent Cabin acoustic enclosure, and April 14 ice-warning relay flow (modern educational diagram).
-- Archival 1912 photographs (`assets/media/archival/`): Milestone 1 uses clean bundled public-domain-style archival illustration cards / verified Wikimedia public-domain photos where downloaded (each entry explicitly labeled as archival 1912 photograph, *Olympic* sister-ship reference, or modern reconstruction in `data/facts.json` and `data/sources.json`).
+- Story plates (`assets/media/archival/`): original drawings for this project, not archival photographs. Each story in `data/facts/` captions its plate. Period photographs are listed under *Milestone 3 photographs*.
 
 ---
 
 - `assets/media/archival/staircase_clock_plate.svg`: original drawing for this project, after 1911 photographs of *Olympic*'s staircase. No photograph is bundled.
-- `assets/media/archival/cafe_parisien_plate.svg`: original drawing for this project, after Robert Welch's 1912 photograph of the café (National Museums NI H1733, public domain on Wikimedia Commons). The photograph is not bundled.
+- `assets/media/archival/cafe_parisien_plate.svg`: original drawing for this project, after Robert Welch's 1912 photograph of the café (National Museums NI H1733, public domain on Wikimedia Commons). The drawing contains no photograph. A copy of Welch's picture from another archive is listed under *Milestone 3 photographs*.
 - `assets/media/blueprints/staircase_section.svg` and `cafe_parisien_plan.svg`: original schematic diagrams of the reconstruction. Not to scale.
 
 ---
@@ -105,3 +105,106 @@ These are original drawings and charts made for this project, each as an SVG wit
 - `assets/media/blueprints/second_class_rates.svg`: chart of figures from a White Star rate card for *Olympic* and *Titanic*, dated January 1912 by [GG Archives](https://www.ggarchives.com/OT/Ships/Olympic.html#Rates).
 - `assets/media/blueprints/third_class_berths.svg`: chart of figures from Table VI of *The Shipbuilder*, 1911, on [GG Archives](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html).
 - `assets/media/blueprints/boiler_room_6_plan.svg`: schematic of the room as built in this project. Not to scale.
+
+## People
+
+- `assets/models/people/*.glb` (thirteen figures, five of them also without a hat) and their textures: made by `tools/blender/people/build_people.py`. Clothes, hair, tools, textures and movements are original to this project.
+- **Body**: base mesh, shape targets, UV map and skeleton weights from [MPFB](https://extensions.blender.org/add-ons/mpfb/) 2.0.18, released as **CC0** by Data Collection AB, Joel Palmius and Jonas Hauquier. The add-on itself is GPL-3.0-or-later and is a build tool only; none of its code is included.
+- **Input checksum (SHA-256)**: `add-on-mpfb-v2.0.18.zip`: `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`
+- The figures are unnamed and representative. No face is modelled on a real person.
+
+## Milestone 3 sound
+
+`generate_sfx.py` synthesises the 28 sounds listed under *Sounds* in section 5 of `docs/MILESTONE_3_PLAN.md`: the Morse key, bells, telephone, watertight door, menu page, piano notes, whistle, voices, crockery, shovel and flag. No recording is used.
+
+## Milestone 3 photographs
+
+Period photographs in `assets/media/photographs/`, linked to stories only by `data/photographs.json`, which also records how each ship was identified. None is colourised, sharpened or AI-altered. The only changes are resizing and conversion to JPEG. The hash is the start of the SHA-256 of the downloaded original.
+
+loc.gov refuses automated reading. For Library of Congress pictures the rights line comes from the copy of its catalogue record on Wikimedia Commons or from the Flickr page linked here. The Greenwich rights line also comes from Commons, which checked it on Flickr in 2014.
+
+| File | Ship | Photographer and date | Archive | Rights | Change | Original |
+| --- | --- | --- | --- | --- | --- | --- |
+| `titanic_ready_for_launch.jpg` | titanic | Robert Welch, May 1911 | [Library of Congress, 2001704326](https://www.loc.gov/pictures/item/2001704326/) | No known restrictions on reproduction (Library of Congress). Welch died in 1936. | converted to JPEG | `d733c907f3050992` |
+| `titanic_afloat_after_launch.jpg` | titanic | Bain News Service, 31 May 1911 | [Library of Congress, 2001704335](https://www.loc.gov/pictures/item/2001704335/) | No known restrictions on reproduction (Library of Congress). | converted to JPEG | `388c4e9bc15d43e9` |
+| `titanic_leaving_southampton.jpg` | titanic | Photographer not recorded, 10 April 1912 | [National Maritime Museum, Greenwich](https://www.flickr.com/photos/nationalmaritimemuseum/3837184514/) | No known copyright restrictions (National Maritime Museum on Flickr Commons). | unchanged | `1608cf7662782b08` |
+| `titanic_private_promenade.jpg` | titanic | Robert Welch, March 1912 | [Public Record Office of Northern Ireland, D1403/2/033/A](https://www.flickr.com/photos/proni/13603623123/) | No known copyright restrictions (PRONI on Flickr Commons). Welch died in 1936. | unchanged | `e30b9cf80115b465` |
+| `titanic_lifeboats_april_15.jpg` | titanic | Bain News Service, perhaps after J. W. Barker, 15 April 1912 | [Library of Congress, 2014691299](https://www.loc.gov/pictures/item/2014691299/) | No known restrictions on publication (Library of Congress). | unchanged | `d12f3eae266d435a` |
+| `titanic_leaving_belfast_stern.jpg` | titanic | Robert Welch, 2 April 1912 | [Public Record Office of Northern Ireland, D1403/2/029/A](https://www.flickr.com/photos/proni/13582351995/) | No known copyright restrictions (PRONI on Flickr Commons). Welch died in 1936. | unchanged | `76c40a779b82e46f` |
+| `titanic_first_class_bedroom.jpg` | titanic | Robert Welch, March 1912 | [Public Record Office of Northern Ireland, D1403/2/031/A](https://www.flickr.com/photos/proni/13603621823/) | No known copyright restrictions (PRONI on Flickr Commons). Welch died in 1936. | unchanged | `ac142be4a59f7217` |
+| `titanic_cafe_parisien.jpg` | titanic | Robert Welch, March 1912 | [Public Record Office of Northern Ireland, D1403/2/032/A](https://www.flickr.com/photos/proni/13603621933/) | No known copyright restrictions (PRONI on Flickr Commons). Welch died in 1936. | unchanged | `d555c498f7bf32d3` |
+| `olympic_titanic_on_slipways.jpg` | both | Robert Welch, October 1910 | [Library of Congress, 2002721382](https://www.loc.gov/pictures/item/2002721382/) | No known restrictions on publication (Library of Congress). Welch died in 1936. | unchanged | `607dea6eb6e45050` |
+| `belfast_slipway_uncertain.jpg` | uncertain | Photographer not recorded, About 1910 to 1911 | [National Library of Ireland](https://www.flickr.com/photos/nlireland/18073561205/) | No known copyright restrictions (National Library of Ireland on Flickr Commons). | unchanged | `561edafbae629aab` |
+| `olympic_fore_deck_crows_nest.jpg` | olympic | William H. Rau, June 1911 | [Library of Congress, 2002721352](https://www.loc.gov/pictures/item/2002721352/) | No known restrictions on publication (Library of Congress). Rau died in 1920. | unchanged | `fcf0aedb152a362e` |
+| `olympic_propellers.jpg` | olympic | Photographer not recorded, Probably January 1924 | [Library of Congress, lot 6668, no. 17](https://www.flickr.com/photos/127906254@N06/27899466655/) | Public Domain Mark (National Museum of the U.S. Navy); original in the Library of Congress. | resized to 2048 px | `50c3c19abb2466d6` |
+| `olympic_rudder.jpg` | olympic | Photographer not recorded, About 1911 | [Library of Congress, lot 6668, no. 4](https://www.flickr.com/photos/127906254@N06/27620990280/) | Public Domain Mark (National Museum of the U.S. Navy); original in the Library of Congress. | resized to 2048 px | `a970be84fd96817d` |
+| `olympic_grand_staircase.jpg` | olympic | William H. Rau, June 1911 | [Library of Congress, 2002721297](https://www.loc.gov/pictures/item/2002721297/) | No known restrictions on publication (Library of Congress). Rau died in 1920. | resized to 2048 px | `6804857d2aaf76f1` |
+| `olympic_staircase_dome.jpg` | olympic | William H. Rau, 1911 | [Library of Congress, 2002721350](https://www.loc.gov/pictures/item/2002721350/) | No known restrictions on publication (Library of Congress). Rau died in 1920. | converted to JPEG | `fab700b203e31989` |
+| `olympic_reception_room.jpg` | olympic | William H. Rau, 1911 | [Library of Congress, 2002721353](https://www.loc.gov/pictures/item/2002721353/) | No known restrictions on publication (Library of Congress). Rau died in 1920. | unchanged | `e07b946c54b571fb` |
+| `olympic_second_class_library.jpg` | olympic | Bain News Service, About 1911 | [Library of Congress, lot 11261, no. 3](https://www.flickr.com/photos/127906254@N06/30556329924/) | Public Domain Mark (National Museum of the U.S. Navy); original in the Library of Congress. | resized to 2048 px | `85174a01aeabbe97` |
+| `olympic_boilers.jpg` | olympic | Robert Welch, 1910 or 1911 | [J. Bernard Walker, An Unsinkable Titanic, 1912, page 111](https://archive.org/details/unsinkabletitani00walkrich) | Not in copyright (Internet Archive). Welch died in 1936. | resized to 2048 px | `32f1adbfa1133e97` |
+| `olympic_boiler_lifted_aboard.jpg` | olympic | Robert Welch, 9 November 1910 | [The Shipbuilder, Midsummer 1911, figure 41](https://archive.org/details/the_shipbuilder_special_numbers_images_201909) | Public Domain Mark (Internet Archive). Welch died in 1936. | resized to 2048 px | `41025996773502b0` |
+| `olympic_after_decks.jpg` | olympic | William H. Rau, June 1911 | [Library of Congress, 2002721357](https://www.loc.gov/pictures/item/2002721357/) | No known restrictions on publication (Library of Congress). Rau died in 1920. | unchanged | `d3851eced032cefe` |
+| `olympic_boat_deck.jpg` | olympic | William H. Rau, June 1911 | [Library of Congress, cph.3a27612](https://commons.wikimedia.org/wiki/File:Wrau-olympic-deck.jpg) | Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons). | resized to 2048 px | `381997b42ea86304` |
+| `olympic_gymnasium.jpg` | olympic | William H. Rau, June 1911 | [Library of Congress, cph.3a27619](https://commons.wikimedia.org/wiki/File:Wrau-olympic-gymnasium.jpg) | Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons). | resized to 2048 px | `fbe41900c65b77f8` |
+| `olympic_verandah_cafe.jpg` | olympic | Underwood & Underwood, About 1911 | [Library of Congress, 96503948](https://www.loc.gov/pictures/item/96503948/) | No known restrictions on publication (Library of Congress). | resized to 2048 px | `d71582bfac75b292` |
+| `olympic_dining_saloon.jpg` | olympic | Bain News Service, 1911 | [Library of Congress, 90707556](https://www.loc.gov/pictures/item/90707556/) | No known restrictions on publication (Library of Congress). | converted to JPEG | `e2b9c6541cf7fcf8` |
+| `olympic_reading_room.jpg` | olympic | William H. Rau, June 1911 | [Library of Congress, cph.3a27610](https://commons.wikimedia.org/wiki/File:Wrau-olympic-reading-room.jpg) | Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons). | resized to 2048 px | `5b4cf431cf086fd4` |
+| `olympic_smoking_room.jpg` | olympic | William H. Rau, 1911 | [Library of Congress, cph.3a27621](https://commons.wikimedia.org/wiki/File:First_Class_Smoking_Room_Olympic.jpg) | Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons). | resized to 2048 px | `a46ac95ac92a52fa` |
+
+## Milestone 3 staircase and second-class stories
+
+`dome_ironwork`, `dome_over_seven_decks`, `lowest_fares`, `first_class_stair_access`, `survival_chart` and `survival_table` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). The left side of `dome_ironwork` is a simplified sketch after William H. Rau's 1911 photograph of *Olympic* (Library of Congress 2002721350, no known restrictions). Their figures come from the 1912 inquiries and from *The Shipbuilder* and White Star's brochure of 1911.
+
+## Milestone 3 third class
+
+- `assets/media/archival/third_class_gate_plate.svg`: original modern reconstruction after Edward Wilding's testimony to the British inquiry, 1912. It copies no historical picture.
+- `assets/media/blueprints/third_class_ways_up.svg`: original diagram of the routes described in the British inquiry's report, 1912. Not to scale.
+- The piano plays the first eight bars of "Home, Sweet Home" by Henry Bishop (1786 to 1855), used in his opera *Clari* in 1823. The notes follow song 11 of *I Hear America Singing* (C. C. Birchard & Company, Boston, 1917), listed as public domain on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:11_Home_Sweet_Home.png), moved from E flat to C. No recording or scan is included.
+
+## Milestone 3 Crow's Nest
+
+- `assets/models/props/lookout_bell.glb`: original model for this project, built by `tools/blender/build_lookout_bell.py`. The shapes and sizes are estimates, and no maker's name is shown.
+- `lookout_cage_plate` and `lookout_bell_plate` in `assets/media/archival/`, and `lookout_watches` and `lookout_signal` in `assets/media/blueprints/`: original modern drawings (SVG and PNG), after testimony and the report of the British inquiry, 1912. They copy no historical picture.
+
+## Milestone 3 Boat Deck and stern stories
+
+`third_class_open_deck_section`, `third_class_open_deck_plan`, `propellers_titanic_1912`, `centre_propeller_blades`, `whistle_set`, `whistle_funnels`, `gymnasium_machines` and `exercise_spaces` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). `welin_davit_schematic` was redrawn with corrected figures, and `welin_davits_plate` was relabelled. `whistle_set` is a simplified sketch after Fig. 71 in *The Shipbuilder* (1911). The propeller sizes and blade counts are Harland & Wolff's figures as published by Mark Chirnside. Other figures come from the 1912 British inquiry and *The Shipbuilder*.
+
+## Milestone 3 Boiler Room
+
+- `assets/media/archival/watertight_door_plate.svg`: original modern drawing after the British inquiry's report, 1912, and figure 21 of *The Shipbuilder*, 1911. It copies no historical picture.
+- `assets/media/blueprints/watertight_bulkheads.svg`: original diagram of the table "Watertight compartments" in the British inquiry's report, 1912. Heights are not to scale.
+
+## Milestone 3 café menus
+
+- `assets/media/archival/three_menus_plate.svg` and `assets/media/blueprints/dining_saloons_by_class.svg` (with their PNG copies): original modern drawings for this project. They copy the dishes' names, not the look of any card.
+- The menu pages in `scripts/interactions/mini_interactions/period_menu.gd` are typed from photographs of three cards dated 14 April 1912, listed as sources in `data/sources/cafe_parisien.json`. No scan, emblem or picture from a card is included, because no clear rights record was found for the scans of the second- and third-class cards.
+
+## Milestone 3 — bridge and promenade stories (M3-F12)
+
+All eight pictures are modern, simplified drawings made for this project in SVG, with PNG copies. None is a photograph or a builder's plan, and none is to scale.
+
+- `assets/media/archival/bridge_telegraph_plate.svg` and `assets/media/blueprints/telegraph_schematic.svg`: redrawn. The maker's name, the "6 decks" label and the wording "archival" are gone, because no source we opened supports them.
+- `assets/media/blueprints/helm_order_1912.svg`: after *A Note on Helm Orders after the Coming of Steam* (Journal of Navigation, 2013) and the British inquiry's report.
+- `assets/media/blueprints/steering_gear_side.svg`: after the British inquiry's report and *The Shipbuilder* (1911).
+- `assets/media/blueprints/bridge_watch_rota.svg` and `bridge_evening_timeline.svg`: from testimony to the British inquiry.
+- `assets/media/blueprints/a_deck_screen_side.svg`: the length is from the British inquiry's report. The number of windows and posts is not evidence.
+- `assets/media/blueprints/a_deck_boat_4.svg`: after Charles Lightoller's testimony. The figures and davit are only symbols.
+
+## Milestone 3 fourth funnel
+
+- `assets/models/props/fourth_funnel_cutaway.glb` is built with Blender 5.3.1 in `build_fourth_funnel.py`. Its outer plating is cut from this project's `Funnel4` mesh, which comes from the KantLex exterior model (MIT, listed above). Everything inside is an original reconstruction.
+- `assets/media/blueprints/fourth_funnel_section.svg` and `assets/media/archival/fourth_funnel_plate.svg`: original modern drawings, after the text of *The Shipbuilder*, June 1911. Not to scale. No plan or photograph is copied.
+
+## Milestone 3 Marconi Room
+
+- `morse_key_plate` and `marconi_cabin_plate` in `assets/media/archival/`, and `marconi_distress_signs` and `marconi_wireless_schematic` in `assets/media/blueprints/`: original modern drawings for this project (SVG and PNG). `marconi_cabin_plate` and `marconi_wireless_schematic` replace earlier drawings of the same names. The two plates show this project's own model and copy no historical picture. The figures come from the 1912 British inquiry, and the code from ITU-R M.1677-1.
+
+## Milestone 3 bow stories
+
+`centre_anchor_parts`, `centre_anchor_stowage`, `riveted_seam`, `rivet_question`, `mail_hatch_section` and `mail_sacks_loaded` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). They copy no historical picture. Their figures come from *The Shipbuilder* (1911), the 1912 British inquiry, the Black Country Living Museum, NIST report 6118 (1998), press reports of 2008 and GG Archives.
+
+## Milestone 3 everyday props
+
+The props in `assets/models/props/life/` and `scenes/props/life/` are original work for this project, built with Blender 5.3.1 by `build_life_props.py`. Their patterns and printed matter come from `life_textures.py`. The newspaper has no real title, date or news, and no pattern or print copies a historical one.

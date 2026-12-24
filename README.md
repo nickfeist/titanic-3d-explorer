@@ -6,6 +6,19 @@ See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) for the full desi
 
 For coding agents, start with [AGENTS.md](AGENTS.md), [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md), and [docs/INTERIOR_AND_DATA_CONTRACT.md](docs/INTERIOR_AND_DATA_CONTRACT.md).
 
+## What You Can Do
+
+- Explore the ship bow to stern, its seven interiors, by day and on the night of April 14, 1912.
+- Find 28 sourced stories. Each says how sure it is. 26 period photographs, many of the sister ship *Olympic* and labelled so, go with them.
+- Try seven activities: ring orders on the engine telegraph, tap the Morse key, ring the lookout bell, open up the fourth funnel, close a watertight door, read the menus and play the piano.
+- Meet passengers and crew going about an ordinary day and evening. They are unnamed and stand for no real person.
+- Follow one of two routes, or choose **Guide Me** on the map for any place or story.
+- Filter the Captain's Log and compare the three classes.
+
+See the [Milestone 3 benchmark](docs/M3_BENCHMARK.md) for performance and what still needs a person to judge.
+
+See [known issues](docs/KNOWN_ISSUES.md) for what is wrong, uncertain or unchecked.
+
 See the [Milestone 2C measurements](docs/milestone-2c/handoffs/F15.md) for the newest rooms, and what in them is [documented, estimated or reconstructed](docs/milestone-2c/ESTIMATES.md).
 
 See the [Milestone 1.5 benchmark](docs/M15_VISUAL_BENCHMARK.md) and open the [day/night gallery](docs/m15/index.html) locally to compare the Marconi lighting.
@@ -24,6 +37,9 @@ godot --path .
 - **N**: Toggle Late-Afternoon North Atlantic Day ↔ Starry Night of April 14, 1912
 - **M**: Open Fast-Travel Deck Map
 - **J**: Open Captain's Log
+- **G**: Hide or show the guide pointer, or start the second route when it is offered
+- **Page Up / Page Down**: Scroll a story
+- **Activities**: each panel names its keys, and every activity also works with the mouse
 - **Esc**: Close panel / step back from interaction / return from orbit / Pause & Comfort Settings
 
 ## Reproducible Asset Pipeline & Verification
@@ -41,10 +57,14 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_cabin.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_boiler_room.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_lookout_bell.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_life_props.py
+# People need the MPFB add-on: see tools/blender/people/README.md
 
 # 2. Rebuild exterior detail and texture bakes (requires the aligned KantLex GLB)
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_ship_detail.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_deck_view.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_fourth_funnel.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_sea_texture.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_finishes.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_deck_ao.py
@@ -65,9 +85,22 @@ godot --script res://tests/capture_m15.gd -- --motion
 godot --script res://tests/capture_m2a.gd
 godot --script res://tests/capture_m2b.gd
 godot --script res://tests/capture_m2c.gd
+godot --script res://tests/capture_m3.gd
 
 # 6. Export standalone macOS .app (requires Godot 4.8.stable export templates installed)
 godot --headless --export-release "macOS" build/RMS_Titanic_3D_Explorer.app
 ```
 
-The sky and wood maps are bundled locally and credited in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md). Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. All seven interiors are open: the Bridge, Marconi Room, Grand Staircase, Café Parisien, second-class library and stateroom, third-class General Room and cabin, and Boiler Room 6.
+## Credits
+
+Full credits and licences are in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md):
+
+- Ship exterior: KantLex's 3D-Titanic-Model (MIT).
+- Sky and dark wood: Poly Haven (CC0).
+- People: bodies from MPFB (CC0 output); clothes and movements are original.
+- Photographs: Library of Congress, Public Record Office of Northern Ireland, National Library of Ireland, National Maritime Museum and other archives, each with its rights line.
+- Interiors, props, drawings and sounds: made for this project. No recording is used.
+
+## Notes on Assets
+
+The sky and wood maps are bundled locally. Only surfaces named `deck_planks` use the plank shader. Doors and other varnished fittings use continuous timber grain. Rebuild the contact map after moving fixtures on the forward Boat Deck. All seven interiors are open: the Bridge, Marconi Room, Grand Staircase, Café Parisien, second-class library and stateroom, third-class General Room and cabin, and Boiler Room 6.

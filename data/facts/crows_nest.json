@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "set": "crows_nest",
+  "facts": [
+    {
+      "id": "crows_nest_lookouts",
+      "title": "Lookouts Without Binoculars",
+      "zone": "crows_nest",
+      "category": "safety",
+      "anchor_id": "crows_nest_lookouts_marker",
+      "prompt_question": "Would binoculars have helped?",
+      "prompt_action": "Look at the glasses box",
+      "headline_stat": "6 lookouts • 2 hours on, 4 hours off • An empty box for binoculars",
+      "summary": "Six lookouts took turns up here, two at a time. They asked for binoculars, and were told that there were none for them.",
+      "body": "On the night of April 14, Archie Jewell and George Symons kept watch from 8 to 10. Jewell said the bridge telephoned at about 9:30 pm with a message to keep a sharp lookout for ice, and that he passed the word along. Frederick Fleet and Reginald Lee came on at 10. Hogg and Evans were the third pair.\n\nThere was a box for binoculars in the nest. Jewell looked in it on his first watch and found nothing. Fleet said they had used a pair from Belfast to Southampton, marked \"Second Officer\", but had none after that.\n\nFleet told the US Senate that with glasses they could have seen the iceberg sooner, \"enough to get out of the way\". He also agreed that a lookout finds things with his eyes, then uses glasses to make sure. Second Officer Lightoller was in favour of glasses for lookouts. Lord Mersey, who led the British inquiry, judged them \"not desirable in the crow's-nest\".",
+      "did_you_know": "After the disaster Harold Sanderson told the British inquiry that his company had ordered binoculars for all its lookouts. \"There is a popular cry that they want to have glasses,\" he said, \"and we are going to satisfy them.\"",
+      "source_ids": [
+        "bot_inq_structure",
+        "bot_inq_jewell_watch",
+        "us_inq_hogg_watch",
+        "bot_inq_jewell_glasses",
+        "bot_inq_symons_glasses",
+        "us_inq_fleet_glasses",
+        "us_inq_fleet_recalled",
+        "bot_inq_fleet_glasses",
+        "bot_inq_lightoller_glasses",
+        "bot_inq_mersey_glasses",
+        "bot_inq_sanderson_glasses"
+      ],
+      "evidence": "disputed",
+      "evidence_note": "The watches, the request and the empty box are documented. Whether binoculars would have changed anything is opinion, and the witnesses disagreed. They also differed on the request. Symons said he asked Lightoller after sailing. In America Fleet named Hogg and Evans, and in London he named Symons. Symons put the box in the port after corner, as here. Its size and shape are our estimates.",
+      "archival_image": "res://assets/media/archival/lookout_cage_plate.png",
+      "archival_caption": "Modern drawing after the British inquiry's description of 1912. It is simplified and not to scale.",
+      "archival_alt": "Side view of a mast with a round lookout cage about 95 feet above the waterline. A ladder runs up inside the mast from C-Deck.",
+      "blueprint_diagram": "res://assets/media/blueprints/lookout_watches.png",
+      "blueprint_alt": "Lookout pairs on the evening of April 14, 1912: Hogg and Evans until 8, Jewell and Symons from 8 to 10, Fleet and Lee from 10, then Hogg and Evans.",
+      "interaction_id": ""
+    },
+    {
+      "id": "crows_nest_three_bells",
+      "title": "Three Bells, Then the Telephone",
+      "zone": "crows_nest",
+      "category": "communication",
+      "anchor_id": "crows_nest_three_bells_marker",
+      "prompt_question": "How did a lookout warn the bridge?",
+      "prompt_action": "Ring the bell",
+      "headline_stat": "Three strokes: something right ahead • Then a call to the wheelhouse",
+      "summary": "Three strokes told the bridge that something lay right ahead. The telephone then told them what it was.",
+      "body": "Lookout Archie Jewell explained the signal to the British inquiry: strike the bell three times, then telephone the bridge \"to tell them what it was\". Three strokes did not mean ice in particular. \"It indicates anything right ahead; any object,\" Frederick Fleet told the US Senate. The telephone was a loud speaking one, linked to the wheelhouse.\n\nLate on April 14, 1912, Fleet struck three bells and went to the telephone on the starboard side. He gave the British inquiry this account of the call. He asked if they were there, and they said yes. They said, \"What do you see?\" He said, \"Iceberg right ahead.\" They said, \"Thank you.\"\n\nReginald Lee, who was with him, and Robert Hichens, at the wheel, also put the bell first. None of the accounts we read put the telephone first. The words vary. Lee gave only the report and the \"Thank you\". Fleet did not know who had answered. Hichens said that it was Sixth Officer Moody, and that he repeated the report aloud.",
+      "did_you_know": "Bells also told the time, and seven bells meant half past eleven. But Fleet said that the lookouts did not usually ring the half-hours up here: \"we generally miss it.\"",
+      "source_ids": [
+        "bot_inq_jewell_watch",
+        "us_inq_fleet_bells",
+        "us_inq_fleet_recalled",
+        "bot_inq_fleet_call",
+        "bot_inq_lee_call",
+        "bot_inq_hichens_call",
+        "bot_inq_electrical"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The signal and the call come from testimony given in April and May 1912. The call in this activity follows Fleet's British account. In America he was less sure of the bridge's question: \"what did I see, or 'What did you see?'\" The inquiry's report calls the bell a gong. No source we opened describes the bell or the telephone closely, so their size, shape and exact places are our estimates.",
+      "archival_image": "res://assets/media/archival/lookout_bell_plate.png",
+      "archival_caption": "Modern drawing of the bell and telephone in this model. Their design is our estimate, not a record of Titanic's own.",
+      "archival_alt": "Drawing of a ship's bell with a knotted rope hanging from an iron bracket, beside a wall telephone with its handset on hooks.",
+      "blueprint_diagram": "res://assets/media/blueprints/lookout_signal.png",
+      "blueprint_alt": "Plan of the nest with the signal in order. Fleet, on the port side, strikes three bells, goes to the telephone to starboard, and reports to the wheelhouse.",
+      "interaction_id": "lookout_bell"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "set": "promenade",
+  "facts": [
+    {
+      "id": "promenade_glass_screen",
+      "title": "Half Closed, Half Open",
+      "zone": "promenade",
+      "category": "design",
+      "anchor_id": "promenade_glass_screen_marker",
+      "prompt_question": "Why does the promenade change here?",
+      "prompt_action": "Compare the two halves",
+      "headline_stat": "Steel screen 192 ft long • Large windows • Open deck behind it",
+      "summary": "A steel screen with large windows sheltered the front part of this deck. From here aft it was open to the sea. Olympic's was open all along.",
+      "body": "The British inquiry's report says that the screen was 192 feet long and protected the deck against the weather. It was not in the plans that a shipbuilding magazine described in 1911, when this promenade was still open at the sides. Titanic's registration papers of March 1912 mention the windows. Mark Chirnside, the historian who quotes them, says that Olympic's A-Deck was never enclosed.\n\nWhy was it added? It is often said that spray had bothered Olympic's passengers, or that J. Bruce Ismay of the White Star Line asked for it. We could not confirm either from a document of the time. Thomas Andrews of the builders made notes on Olympic's first voyage. The ones published so far do not mention a screen here, but many are missing.\n\nOn this model you can see the windows only from outside. Inside, the screen is a plain wall.",
+      "did_you_know": "The windows mattered when the ship was sinking. Lightoller lowered Lifeboat 4 to this deck to fill it, but the windows were shut. He sent people back up while they were opened. Later, women and children were helped through them into the boat.",
+      "source_ids": [
+        "bot_inq_accommodation",
+        "shipbuilder_1911_accommodation",
+        "chirnside_a_deck",
+        "andrews_olympic_notes",
+        "bot_inq_lightoller_windows",
+        "bot_inq_lightoller_boat4"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The screen, its length and its windows are documented. The reason for it is not confirmed. The registration papers give the space beside the windows as 198 feet, not 192. We read them, and Andrews' notes, as Chirnside publishes them.",
+      "archival_image": "res://assets/media/blueprints/a_deck_screen_side.png",
+      "archival_caption": "Modern comparison, not to scale. The 192 feet are from the British inquiry's report of 1912.",
+      "archival_alt": "Side views of A-Deck on both ships. Titanic's forward part has a screen with windows, 192 feet long, and the rest is open. Olympic's is open all the way.",
+      "blueprint_diagram": "res://assets/media/blueprints/a_deck_boat_4.png",
+      "blueprint_alt": "Simplified section: Lifeboat 4 hangs beside A-Deck, and people climb through the open window of the screen. After Lightoller's testimony. Not to scale.",
+      "interaction_id": ""
+    }
+  ]
+}

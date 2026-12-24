@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">MACHINES IN THE GYMNASIUM</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Modern diagram. The shapes are simplified and are not copied from a plan</text>
+  <rect x="30" y="78" width="136" height="176" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <path d="M72 206 L98 160 L124 206 M62 206 H134" fill="none" stroke="#C8A252" stroke-width="4"/>
+  <path d="M64 144 Q98 166 132 144 L128 164 Q98 176 68 164 Z" fill="#8A5A30" stroke="#F4ECD8" stroke-width="1.2"/>
+  <text x="98" y="102" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Electric “horse”</text>
+  <text x="98" y="226" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Beesley, 1912</text>
+  <text x="98" y="241" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">and Gracie, 1913</text>
+  <rect x="178" y="78" width="136" height="176" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <path d="M220 206 L246 160 L272 206 M210 206 H282" fill="none" stroke="#C8A252" stroke-width="4"/>
+  <path d="M208 162 Q218 122 230 146 Q246 160 262 146 Q274 122 284 162 Z" fill="#8A5A30" stroke="#F4ECD8" stroke-width="1.2"/>
+  <text x="246" y="102" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Electric “camel”</text>
+  <text x="246" y="226" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Beesley, 1912</text>
+  <text x="246" y="241" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">and Gracie, 1913</text>
+  <rect x="326" y="78" width="136" height="176" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <circle cx="374" cy="182" r="22" fill="none" stroke="#C8A252" stroke-width="3.5"/>
+  <path d="M374 182 L416 182 L406 140 L386 144 L374 182 M398 134 H414 M378 128 L386 144 M416 182 V206 M358 206 H430" fill="none" stroke="#F4ECD8" stroke-width="2.6"/>
+  <text x="394" y="102" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Bicycle</text>
+  <text x="394" y="226" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Beesley, 1912</text>
+  <text x="394" y="241" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">and Gracie, 1913</text>
+  <rect x="474" y="78" width="136" height="176" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <path d="M492 196 H592 M498 196 V206 M586 196 V206" fill="none" stroke="#F4ECD8" stroke-width="3"/>
+  <rect x="532" y="186" width="26" height="8" fill="#8A5A30" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M508 196 L538 158 M500 196 L496 178" fill="none" stroke="#C8A252" stroke-width="3"/>
+  <text x="542" y="102" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Rowing machine</text>
+  <text x="542" y="226" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">The Shipbuilder, 1911</text>
+  <text x="542" y="241" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">and Gracie, 1913</text>
+  <text x="320" y="282" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">The Shipbuilder names riding, cycling and rowing.</text>
+  <text x="320" y="299" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Beesley and Gracie also remembered a “camel”.</text>
+</svg>

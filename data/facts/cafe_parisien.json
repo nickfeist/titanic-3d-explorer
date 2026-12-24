@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "set": "cafe_parisien",
+  "facts": [
+    {
+      "id": "cafe_parisien_pavement",
+      "title": "A Paris Pavement at Sea",
+      "zone": "cafe_parisien",
+      "category": "design",
+      "anchor_id": "cafe_window_table",
+      "prompt_question": "Why does this room look like a pavement café?",
+      "prompt_action": "Inspect window table",
+      "headline_stat": "White trellis • Climbing ivy • Wicker chairs • Sea windows",
+      "summary": "Beside the first-class restaurant, a long, narrow strip of B-Deck was fitted out like the outdoor seating of a French café.",
+      "body": "The Café Parisien ran along the starboard side of B-Deck, next to the À la Carte Restaurant. A description quoted from The Shipbuilder in 1912 compares it to a sunlit verandah decorated with French trellis and climbing plants. Guests sat in wicker chairs at small tables, with large windows facing the sea.\n\nIt occupied space that was still promenade deck on Olympic when that ship entered service in 1911. Robert Welch photographed the finished room in 1912, and his picture guided the trellis ceiling, bare globe lamps, ring frieze and seating rebuilt here.",
+      "did_you_know": "In this game you arrive by a shortcut from the aft first-class staircase. Aboard ship, The Shipbuilder said, the café was arranged in connection with the restaurant.",
+      "source_ids": [
+        "welch_cafe_1912",
+        "titanicpages_cafe",
+        "cafeparisien_quotes",
+        "bot_inq_accommodation"
+      ],
+      "evidence": "reconstruction",
+      "evidence_note": "The furnishings follow the 1912 photograph. The Shipbuilder description was read as a later quotation. The room's exact length, width and table count are estimates.",
+      "archival_image": "res://assets/media/archival/cafe_parisien_plate.png",
+      "archival_caption": "Modern drawing after Robert Welch's 1912 photograph of the café aboard Titanic.",
+      "archival_alt": "Drawing of tall sea windows between white trellis and ivy, with wicker chairs at small tables.",
+      "blueprint_diagram": "res://assets/media/blueprints/cafe_parisien_plan.png",
+      "blueprint_alt": "Schematic plan with the café along the starboard side of the first-class restaurant, aft on B-Deck.",
+      "interaction_id": ""
+    },
+    {
+      "id": "cafe_parisien_menus",
+      "title": "Three Menus for One Sunday",
+      "zone": "cafe_parisien",
+      "category": "daily life",
+      "anchor_id": "cafe_parisien_menus_marker",
+      "prompt_question": "What was on the menu elsewhere aboard?",
+      "prompt_action": "Read three menus",
+      "headline_stat": "14 April 1912 • Three classes • Three dining saloons • Not this café's menus",
+      "summary": "Menu cards dated Sunday, 14 April 1912 are known from first, second and third class. The three copied here are not this café's. We take them to come from the ship's three dining saloons.",
+      "body": "The first-class luncheon offered two soups, brill, mutton chops from the grill, a cold buffet and eight cheeses. Second-class dinner listed haddock, curried chicken, spring lamb and roast turkey. The third-class card covers the whole day, from porridge at breakfast to gruel at supper. Its dinner was rice soup, roast beef and plum pudding, a dish that second class was offered too.\n\nThe cards do not match meal for meal: one is a luncheon, one a dinner and one a whole day. Only the first-class card prints a price, for iced lager beer at 3d. and 6d. a tankard.\n\nLess is known of the café's own food. The Shipbuilder of 1912, as quoted later, said that lunches and dinners could be served here on the same terms as in the restaurant next door. Christie's sold a card for this date with the café pictured on its cover, and catalogued it as the café's. Its page lists no dishes, and we have not seen the card. We found no price for a meal here.",
+      "did_you_know": "On sailing day an officer signed a Board of Trade report that the provisions were \"sufficient for 1,150 adults\". It does not say which people that number covers.",
+      "source_ids": [
+        "menu_first_luncheon_1912",
+        "menu_first_luncheon_dublin",
+        "christies_first_luncheon",
+        "menu_second_dinner_1912",
+        "menu_second_dinner_rmg",
+        "menu_third_1912",
+        "shipbuilder_1911_accommodation",
+        "cafeparisien_quotes",
+        "titanicpages_cafe",
+        "christies_cafe_menu",
+        "bot_inq_provisions"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The dishes are copied from photographs of the cards. The rights to most of them are unclear, so the pages are set in modern type without White Star's flag, emblem or pictures. No card names its room: we matched each to its class's dining saloon in The Shipbuilder. The first-class card does not print its class, which comes from Christie's. What is said of the café's food rests on later accounts.",
+      "archival_image": "res://assets/media/archival/three_menus_plate.png",
+      "archival_caption": "Modern drawing, not a historical picture. It shows the opening lines of the three cards in modern type. They are not the café's menus.",
+      "archival_alt": "Drawing of three cream cards side by side: first-class luncheon, second-class dinner and third-class breakfast, each with its first few dishes.",
+      "blueprint_diagram": "res://assets/media/blueprints/dining_saloons_by_class.png",
+      "blueprint_alt": "Diagram of four rooms by deck: the café on B-Deck, first- and second-class dining saloons on D-Deck, and third class on F-Deck. The menus go with the saloons.",
+      "interaction_id": "period_menu"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/people/girl.tscn" id="girl"]
+[ext_resource type="PackedScene" path="res://scenes/people/officer.tscn" id="officer"]
+[ext_resource type="PackedScene" path="res://scenes/people/third_class_man.tscn" id="third_class_man"]
+[ext_resource type="PackedScene" path="res://scenes/people/third_class_woman.tscn" id="third_class_woman"]
+[ext_resource type="PackedScene" path="res://scenes/people/third_class_woman_2.tscn" id="third_class_woman_2"]
+
+[sub_resource type="Curve3D" id="round"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -7.6, 9.72, 92, 0, 0, 0, 0, 0, 0, -7.6, 9.88, 99),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="SternLife" type="Node3D"]
+
+[node name="Mate" parent="." instance=ExtResource("third_class_man")]
+transform = Transform3D(-0.1951, 0, -0.9808, 0, 1, 0, 0.9808, 0, -0.1951, 9.59, 13.196, 114.92)
+clip = &"lean_rail"
+render_layer = 1
+time_of_day = "day"
+phase = 2.2
+tint = Color(1, 0.96, 0.92, 1)
+
+[node name="Mother" parent="." instance=ExtResource("third_class_woman")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 1.4, 13.29, 117.6)
+clip = &"talk"
+render_layer = 1
+time_of_day = "day"
+phase = 1.1
+tint = Color(1, 1, 1, 1)
+
+[node name="Girl" parent="." instance=ExtResource("girl")]
+transform = Transform3D(-1.0, 0, 0.0, 0, 1, 0, -0.0, 0, -1.0, 1.45, 13.26, 116.75)
+clip = &"talk"
+render_layer = 1
+time_of_day = "day"
+phase = 3.7
+tint = Color(1, 1, 1, 1)
+
+[node name="Reader" parent="." instance=ExtResource("third_class_woman_2")]
+transform = Transform3D(0.0, 0, -1.0, 0, 1, 0, 1.0, 0, 0.0, -9.3, 13.09, 112.0)
+clip = &"sit_read"
+render_layer = 1
+time_of_day = "day"
+phase = 0.8
+tint = Color(1, 0.98, 0.95, 1)
+
+[node name="NightMan" parent="." instance=ExtResource("third_class_man")]
+transform = Transform3D(-0.1426, 0, 0.9898, 0, 1, 0, -0.9898, 0, -0.1426, -10.67, 12.99, 108.74)
+clip = &"lean_rail"
+render_layer = 1
+time_of_day = "night"
+phase = 1.9
+tint = Color(0.9, 0.92, 0.97, 1)
+
+[node name="NightOfficer" parent="." instance=ExtResource("officer")]
+transform = Transform3D(1.0, 0, 0.0, 0, 1, 0, -0.0, 0, 1.0, 6.4, 16.52, 123.42)
+clip = &"lean_rail"
+render_layer = 1
+time_of_day = "night"
+phase = 4.4
+tint = Color(0.92, 0.94, 1, 1)
+
+[node name="WellPath" type="Path3D" parent="."]
+curve = SubResource("round")
+
+[node name="Walker" parent="." instance=ExtResource("third_class_man")]
+clip = &"walk"
+render_layer = 1
+time_of_day = "day"
+phase = 2.6
+tint = Color(0.9, 0.9, 0.92, 1)
+path = NodePath("../WellPath")

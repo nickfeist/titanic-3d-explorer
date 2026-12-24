@@ -22,7 +22,7 @@
     52.923,
     134.543
   ],
-  "total_triangles": 748244,
+  "total_triangles": 748072,
   "node_count": 13,
   "nodes": [
     "Anchors",
@@ -171,7 +171,7 @@
       ]
     },
     "Masts": {
-      "triangles": 6440,
+      "triangles": 6268,
       "materials": [
         "nest_white",
         "brass.009",
@@ -266,5 +266,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 37809396
+  "output_glb_bytes": 37799344
 }

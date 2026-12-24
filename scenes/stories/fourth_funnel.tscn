@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/fourth_funnel.gd" id="funnel"]
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/fourth_funnel_overlay.gd" id="funnel_overlay"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
+[node name="FourthFunnelStories" type="Node3D"]
+
+[node name="FourthFunnel" type="Node3D" parent="." groups=["own_materials"]]
+script = ExtResource("funnel")
+interaction_id = "dummy_funnel_cutaway"
+fact_id = "fourth_funnel_dummy"
+overlay_script = ExtResource("funnel_overlay")
+
+[node name="CameraPose" type="Marker3D" parent="FourthFunnel"]
+position = Vector3(17.0, 23.0, 40.6)
+
+[node name="FocusTarget" type="Marker3D" parent="FourthFunnel"]
+position = Vector3(0.0, 31.0, 43.6)
+
+[node name="fourth_funnel_dummy_marker" type="Node3D" parent="."]
+position = Vector3(10.45, 19.45, 46.4)
+script = ExtResource("hotspot")
+fact_id = "fourth_funnel_dummy"
+anchor_id = "fourth_funnel_dummy_marker"
+interaction_radius = 5.0
+
+[node name="ApproachMarker" type="Marker3D" parent="fourth_funnel_dummy_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="fourth_funnel_dummy_marker"]
+position = Vector3(-7.4, 10.6, 0.3)
+
+[node name="CameraPose" type="Marker3D" parent="fourth_funnel_dummy_marker"]
+position = Vector3(1.4, 1.0, 0.0)

@@ -15,7 +15,7 @@ signal route_changed(route_id: String, stop_index: int)
 signal settings_changed()
 signal caption_posted(text: String, duration: float)
 
-var save_path: String = DEFAULT_SAVE_PATH
+var save_path: String = _starting_save_path()
 
 # Progress state
 var discovered_facts: Array[String] = []
@@ -31,6 +31,17 @@ var has_completed_welcome: bool = false
 var settings: Dictionary = {}
 
 
+## Test and capture scripts, and any game run from a linked git worktree, get their own
+## file, named after the project folder. Packaged games and the main checkout keep the default.
+static func _starting_save_path() -> String:
+	var args := OS.get_cmdline_args()
+	var in_worktree := FileAccess.file_exists("res://.git") # A folder in the main checkout.
+	if OS.has_feature("template") or not (in_worktree or "--script" in args or "-s" in args):
+		return DEFAULT_SAVE_PATH
+	var folder := ProjectSettings.globalize_path("res://").md5_text().left(8)
+	return DEFAULT_SAVE_PATH.trim_suffix(".json") + "_%s.json" % folder
+
+
 func _ready() -> void:
 	settings = _default_settings()
 	load_state()
@@ -39,10 +50,12 @@ func _ready() -> void:
 func _default_settings() -> Dictionary:
 	return {
 		"mouse_sensitivity": 0.0024,
+		"keyboard_look_speed": 90.0, # degrees a second
 		"invert_y": false,
 		"head_bob": true,
 		"reduced_motion": false,
 		"captions": true,
+		"guide_pointer": true,
 		"marker_mode": "subtle", # "subtle" | "high_contrast" | "hidden"
 		"text_scale": 1.0,       # 0.9 | 1.0 | 1.15 | 1.3
 		"master_volume": 0.85,
@@ -336,6 +349,7 @@ func _apply_loaded_dict(data: Dictionary) -> void:
 	if not rid.is_empty() and not FactDatabase.get_route(rid).is_empty():
 		active_route_id = rid
 		active_route_stop = max(0, int(data.get("active_route_stop", 0)))
+		_advance_route_if_matching("") # Past any stop already found.
 	else:
 		active_route_id = ""
 		active_route_stop = 0

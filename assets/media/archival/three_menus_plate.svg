@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#E8DCC2"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#5A3F28" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#5A3F28" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#3A2817" font-family="Georgia, serif" font-size="15" font-weight="bold">THREE CARDS FOR 14 APRIL 1912</text>
+  <rect x="50" y="66" width="172" height="232" fill="#000" opacity=".16"/>
+  <rect x="46" y="62" width="172" height="232" fill="#FBF6E9" stroke="#5A3F28" stroke-width="1.2"/>
+  <rect x="46" y="62" width="172" height="7" fill="#7A2A22"/>
+  <text x="132" y="92" text-anchor="middle" fill="#7A2A22" font-family="Georgia, serif" font-size="13" font-weight="bold">First class</text>
+  <text x="132" y="116" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="12.5" font-weight="bold">LUNCHEON.</text>
+  <text x="132" y="138" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Consommé Fermier</text>
+  <text x="132" y="157" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Cockie Leekie</text>
+  <text x="132" y="176" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Fillets of Brill</text>
+  <text x="132" y="195" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Egg à l'Argenteuil</text>
+  <text x="132" y="214" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Chicken à la Maryland</text>
+  <text x="132" y="233" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Corned Beef,</text>
+  <text x="132" y="252" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Vegetables, Dumplings</text>
+  <text x="132" y="281" text-anchor="middle" fill="#5A3F28" font-family="Georgia, serif" font-size="12" font-weight="normal">. . .</text>
+  <rect x="238" y="66" width="172" height="232" fill="#000" opacity=".16"/>
+  <rect x="234" y="62" width="172" height="232" fill="#FBF6E9" stroke="#5A3F28" stroke-width="1.2"/>
+  <rect x="234" y="62" width="172" height="7" fill="#2F6FA3"/>
+  <text x="320" y="92" text-anchor="middle" fill="#2F6FA3" font-family="Georgia, serif" font-size="13" font-weight="bold">Second class</text>
+  <text x="320" y="116" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="12.5" font-weight="bold">DINNER.</text>
+  <text x="320" y="138" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Consommé Tapioca</text>
+  <text x="320" y="157" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Baked Haddock,</text>
+  <text x="320" y="176" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Sharp Sauce</text>
+  <text x="320" y="195" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Curried Chicken &amp; Rice</text>
+  <text x="320" y="214" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Spring Lamb, Mint Sauce</text>
+  <text x="320" y="233" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Roast Turkey,</text>
+  <text x="320" y="252" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Cranberry Sauce</text>
+  <text x="320" y="281" text-anchor="middle" fill="#5A3F28" font-family="Georgia, serif" font-size="12" font-weight="normal">. . .</text>
+  <rect x="426" y="66" width="172" height="232" fill="#000" opacity=".16"/>
+  <rect x="422" y="62" width="172" height="232" fill="#FBF6E9" stroke="#5A3F28" stroke-width="1.2"/>
+  <rect x="422" y="62" width="172" height="7" fill="#26386B"/>
+  <text x="508" y="92" text-anchor="middle" fill="#26386B" font-family="Georgia, serif" font-size="13" font-weight="bold">Third class</text>
+  <text x="508" y="116" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="12.5" font-weight="bold">BREAKFAST.</text>
+  <text x="508" y="138" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Oatmeal Porridge &amp; Milk</text>
+  <text x="508" y="157" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Smoked Herrings,</text>
+  <text x="508" y="176" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Jacket Potatoes</text>
+  <text x="508" y="195" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Ham &amp; Eggs</text>
+  <text x="508" y="214" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Fresh Bread &amp; Butter</text>
+  <text x="508" y="233" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Marmalade</text>
+  <text x="508" y="252" text-anchor="middle" fill="#2A2018" font-family="Georgia, serif" font-size="11.5" font-weight="normal">Swedish Bread</text>
+  <text x="508" y="281" text-anchor="middle" fill="#5A3F28" font-family="Georgia, serif" font-size="12" font-weight="normal">. . .</text>
+  <text x="320" y="316" text-anchor="middle" fill="#5A3F28" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern drawing. The dishes are the cards' own words. The class names above them are ours.</text>
+  <text x="320" y="331" text-anchor="middle" fill="#5A3F28" font-family="Georgia, serif" font-size="10.5" font-weight="bold">These are not the café's menus.</text>
+</svg>

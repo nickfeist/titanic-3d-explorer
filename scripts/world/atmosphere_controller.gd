@@ -21,6 +21,8 @@ var _sky_mat: ShaderMaterial
 var _env: Environment
 
 var _nightglow_materials: Array[StandardMaterial3D] = []
+var _wind_cloth: Array[ShaderMaterial] = []
+var _wind_phase := 0.0
 var _deck_lights: Array[Light3D] = []
 var _probes: Array[ReflectionProbe] = []
 var _room_shell: Array[ShaderMaterial] = []
@@ -108,6 +110,7 @@ func _setup_environment() -> void:
 
 func register_exterior_root(exterior_root: Node) -> void:
 	_nightglow_materials.clear()
+	_wind_cloth.clear()
 	_scan_nightglow_materials(exterior_root)
 	_add_probe(exterior_root, Vector3(7.95, 19.5, -63), Vector3(3.55, 4.6, 18.0), 1)
 	_add_probe(exterior_root, Vector3(4.96, 19.74, -74.47), Vector3(5.0, 4.2, 4.7), 1)
@@ -150,6 +153,14 @@ func unregister_room(room: Node3D) -> void:
 	_apply_room_light(_night_blend)
 
 
+## The renderer takes several frames over a probe, and fails if the probe leaves the tree
+## meanwhile. So a room that leaves only for a time hides its probes from the renderer first.
+func rest_room_probes(resting: bool) -> void:
+	for probe in _probes:
+		if _room_root != null and _room_root.is_ancestor_of(probe):
+			RenderingServer.instance_set_base(probe.get_instance(), RID() if resting else probe.get_base())
+
+
 func set_active_space(space: Node3D) -> void:
 	## Light the registered room for the space the visitor is in.
 	if space == null or _room_root == null:
@@ -189,6 +200,8 @@ func _scan_nightglow_materials(node: Node) -> void:
 				var mat := mi.get_active_material(surf_idx)
 				if mat == null:
 					continue
+				if mat.has_meta(MaterialEnhancer.WIND_CLOTH) and not mat in _wind_cloth:
+					_wind_cloth.append(mat)
 				var lname := mat.resource_name.to_lower()
 				if "nightglow" in lname or "lamp" in lname or "porthole_lit" in lname:
 					var dup := mat.duplicate() as StandardMaterial3D
@@ -289,12 +302,25 @@ func _process(delta: float) -> void:
 		var speed := 1.0 / 1.2
 		_night_blend = move_toward(_night_blend, _target_night_blend, delta * speed)
 		_apply_blend(_night_blend)
+	_move_cloth(delta)
+
+
+## The phase is added up here, so the cloth never jumps when the wind changes, and it holds
+## its shape with reduced motion.
+func _move_cloth(delta: float) -> void:
+	if GameState.is_reduced_motion():
+		return
+	_wind_phase = fmod(_wind_phase + delta * lerpf(1.0, 0.35, _night_blend), 200.0 * PI)
+	for cloth in _wind_cloth:
+		cloth.set_shader_parameter("phase", _wind_phase)
 
 
 func _apply_room_light(t: float) -> void:
 	if _room:
 		_room.apply(t)
 	if _env:
+		# Until its own reflections are ready, a room without daylight would mirror the blue sky.
+		_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if _indoors and _room and _room.fixed_blend >= 0.0 else Environment.REFLECTION_SOURCE_BG
 		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(0.79, 1.36, t)
 		# A room without daylight keeps one picture setting, whatever the time.
 		var look := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t
@@ -318,6 +344,8 @@ func _apply_blend(t: float) -> void:
 	if t == _target_night_blend:
 		for probe in _probes:
 			probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	for cloth in _wind_cloth:
+		cloth.set_shader_parameter("wind", lerpf(1.0, 0.2, t))
 	if _smoke_mat != null:
 		_smoke_mat.set_shader_parameter("night_mix", t)
 	if _sky_mat != null:

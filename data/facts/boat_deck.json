@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "set": "boat_deck",
+  "facts": [
+    {
+      "id": "welin_davits_lifeboats",
+      "title": "Welin Quadrant Davits & Lifeboat Capacity",
+      "zone": "boat_deck",
+      "category": "safety",
+      "anchor_id": "boat_deck_welin_davits",
+      "prompt_question": "Why did a ship with room for more boats carry only 20?",
+      "prompt_action": "Inspect davits",
+      "headline_stat": "20 boats • Room for 1,178 people • 2,201 aboard",
+      "summary": "Titanic's davits were designed to handle two or three boats each. She sailed with one boat to each set, and four collapsible boats besides.",
+      "body": "Sixteen sets of Welin davits stood along the edges of the Boat Deck. In 1911 The Shipbuilder said that each could handle two boats, or three if desired. That would be 32 or 48 boats. Alexander Carlisle, who had managed the builder's works, showed the British inquiry a plan for four to a set, or 64.\n\nThe ship carried 20 boats: 14 lifeboats, two smaller cutters and four collapsibles. Together they had room for 1,178 people. The inquiry counted 2,201 aboard, and the ship could lawfully carry 3,547.\n\nThe rules of 1894 went by a ship's tonnage, not by the number of people, and stopped rising at 10,000 tons. Titanic was 46,328. They required space for about 962 people, so she carried more than the law asked.",
+      "did_you_know": "Carlisle told the inquiry that he thought there should have been 48 boats. At first he believed that he had told the owners so. Pressed on it, he said that he had only shown them his plans.",
+      "source_ids": [
+        "bot_inq_boats",
+        "bot_inq_board_of_trade",
+        "bot_inq_carlisle",
+        "shipbuilder_1911_working"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The boats, their capacity, the rules and the number aboard come from the British inquiry's report of 1912. The rule was written in cubic feet, and 962 is the report's own conversion. The totals of 32 and 48 boats are our sums. Carlisle left the builder in 1910, before the ship was finished. The inquiry heard that his plans were not used because the Board of Trade did not require more boats.",
+      "archival_image": "res://assets/media/archival/welin_davits_plate.png",
+      "archival_caption": "Modern simplified sketch of a lifeboat between two davits, not to scale. It is not a photograph.",
+      "archival_alt": "Drawing of a wooden lifeboat hanging between two curved davits on the Boat Deck.",
+      "blueprint_diagram": "res://assets/media/blueprints/welin_davit_schematic.png",
+      "blueprint_alt": "Modern chart to scale. The rules required room for about 962 people. The boats had room for 1,178. There were 2,201 people aboard, and the ship could lawfully carry 3,547.",
+      "interaction_id": ""
+    },
+    {
+      "id": "boat_deck_whistle",
+      "title": "The Ship's Voice",
+      "zone": "boat_deck",
+      "category": "communication",
+      "anchor_id": "boat_deck_whistle_marker",
+      "prompt_question": "Which funnels carried the whistles?",
+      "prompt_action": "Look up at the funnel",
+      "headline_stat": "Two sets • Three bells in each • 4 ft 2½ in high",
+      "summary": "Titanic's steam whistles were on her two foremost funnels, and were worked by electricity. The Shipbuilder called them the largest ever made.",
+      "body": "The British inquiry's report lists steam whistles on the two foremost funnels. You are below the second, with its whistles near the top. An automatic system called Willett-Bruce worked them, using electricity. The report's list names no whistles on the other two funnels.\n\nThe Shipbuilder described the whistles in 1911, for both Olympic and Titanic. Each set had three bells, 9, 15 and 12 inches across, standing on one branched pipe. A set was 4 feet 2½ inches high to the top of the tallest bell.\n\nLawrence Beesley heard them at Southampton on 10 April 1912. Soon after noon they blew for visitors to go ashore, and then the ship began to move.",
+      "did_you_know": "In February 1999 CBS News announced that Titanic's whistles would be sounded in St. Paul, Minnesota, beside an exhibition of objects from the ship. They had not been heard for 87 years.",
+      "source_ids": [
+        "bot_report_equipment",
+        "bot_inq_electrical",
+        "shipbuilder_1911_machinery",
+        "beesley_1912",
+        "cbs_whistles_1999"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The funnels and the electric system come from the British inquiry's report of 1912. The sizes come from The Shipbuilder. Modern writers often say that the other funnels had whistles only for show. We found no source from the time that says so. This ship model has whistles on the first three funnels, one more than the report lists.",
+      "archival_image": "res://assets/media/blueprints/whistle_set.png",
+      "archival_caption": "Modern drawing after an illustration in The Shipbuilder, 1911. It is not a photograph.",
+      "archival_alt": "Three upright bells of different sizes on one branched pipe. They are 9, 15 and 12 inches wide, and the set is 4 feet 2½ inches high.",
+      "blueprint_diagram": "res://assets/media/blueprints/whistle_funnels.png",
+      "blueprint_alt": "Simplified side view of the ship. The first and second funnels from the bow are marked as having whistles. The third and fourth are not on the list.",
+      "interaction_id": ""
+    },
+    {
+      "id": "boat_deck_gymnasium",
+      "title": "Riding a Camel at Sea",
+      "zone": "boat_deck",
+      "category": "daily life",
+      "anchor_id": "boat_deck_gymnasium_marker",
+      "prompt_question": "What was behind these windows?",
+      "prompt_action": "Look at the gymnasium",
+      "headline_stat": "44 ft by 18 ft • Eight windows • An electric horse and camel",
+      "summary": "First-class passengers could row, cycle and ride in a gymnasium on the Boat Deck. An instructor in white flannels showed them how.",
+      "body": "The Shipbuilder described this room in 1911, for both Olympic and Titanic. It was 44 feet long and 18 feet wide, with eight very large windows. Passengers could ride, cycle and row on its machines. Outside, a stretch of the Boat Deck about 200 feet long was set aside for first-class walkers.\n\nLawrence Beesley, who travelled second class, looked in before the ship sailed. He tried a bicycle, while the instructor put other visitors on an electric “horse” and “camel” that shook them up and down.\n\nThe instructor was T. W. McCawley. Archibald Gracie, in first class, remembered his tireless enthusiasm and planned to exercise here on Monday 15 April. McCawley did not survive the sinking.",
+      "did_you_know": "Beesley repeated a story that McCawley stayed on duty here to the end, still helping passengers on the machines. Beesley had left in a lifeboat, so he did not see this himself.",
+      "source_ids": [
+        "shipbuilder_1911_accommodation",
+        "beesley_1912",
+        "gracie_1913"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The room's size and purpose come from The Shipbuilder. The memories are from two survivors' books. The room cannot be entered here. Its deckhouse on this ship model is shorter than 44 feet and has five windows on this side, so it does not match the description.",
+      "archival_image": "res://assets/media/blueprints/gymnasium_machines.png",
+      "archival_caption": "Modern diagram of the machines named by The Shipbuilder and by two survivors. We found no plan showing where each one stood.",
+      "archival_alt": "Four simple drawings of exercise machines, labelled electric horse, electric camel, bicycle and rowing machine.",
+      "blueprint_diagram": "res://assets/media/blueprints/exercise_spaces.png",
+      "blueprint_alt": "Bars to scale: the A-Deck promenade, over 500 feet long on each side, the first-class space on the Boat Deck, 200 feet, and the gymnasium, 44 feet.",
+      "interaction_id": ""
+    }
+  ]
+}

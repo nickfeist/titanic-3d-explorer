@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
+[node name="SecondClassStories" type="Node3D"]
+
+[node name="second_class_survival_marker" type="Node3D" parent="."]
+position = Vector3(8.4, 1.08, -2.78)
+script = ExtResource("hotspot")
+fact_id = "second_class_survival"
+anchor_id = "second_class_survival_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="second_class_survival_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="second_class_survival_marker"]
+position = Vector3(0.05, -0.23, -0.32)
+
+[node name="CameraPose" type="Marker3D" parent="second_class_survival_marker"]
+position = Vector3(-1.3, 0.47, 0.68)

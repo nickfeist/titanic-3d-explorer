@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">OPEN DECKS AT THE STERN, FROM THE SIDE</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Simplified, not to scale. Lengths from the British inquiry report of 1912</text>
+  <path d="M40 110 H196 V206 H330 V160 H566 C584 160 588 176 574 200 C560 226 520 262 470 268 H40 Z" fill="#1D3658" stroke="#9BB3D1" stroke-width="1.4"/>
+  <path d="M40 142 H196" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <path d="M40 174 H196" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <path d="M40 206 H196" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <path d="M196 206 H330" fill="none" stroke="#F2B87C" stroke-width="5"/>
+  <path d="M330 160 H568" fill="none" stroke="#F2B87C" stroke-width="5"/>
+  <rect x="212" y="194" width="40" height="10" fill="#6B4E2E" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="272" y="194" width="40" height="10" fill="#6B4E2E" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="232" y="226" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">Hatch 5</text>
+  <text x="292" y="226" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">Hatch 6</text>
+  <path d="M306 204 L330 162" fill="none" stroke="#F4ECD8" stroke-width="2.4" stroke-dasharray="3 2"/>
+  <rect x="478" y="118" width="40" height="7" fill="#F4ECD8" stroke="none" stroke-width="1"/>
+  <path d="M484 125 V158 M512 125 V158" fill="none" stroke="#F4ECD8" stroke-width="1.6"/>
+  <text x="498" y="110" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Docking bridge</text>
+  <path d="M262 194 V74" fill="none" stroke="#F4ECD8" stroke-width="3"/>
+  <text x="270" y="84" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Mast</text>
+  <text x="118" y="86" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Higher decks for</text>
+  <text x="118" y="100" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">first and second class</text>
+  <path d="M196 250 H330 M202 246 L196 250 L202 254 M324 246 L330 250 L324 254" fill="none" stroke="#F4ECD8" stroke-width="1.2"/>
+  <text x="263" y="245" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">Well deck, about 50 ft</text>
+  <path d="M332 146 H566 M338 142 L332 146 L338 150 M560 142 L566 146 L560 150" fill="none" stroke="#F4ECD8" stroke-width="1.2"/>
+  <text x="405" y="139" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">Poop, about 105 ft</text>
+  <path d="M30 284 q10 -6 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="#9BB3D1" stroke-width="1.2"/>
+  <text x="46" y="308" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">← Bow</text>
+  <text x="320" y="308" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Orange: open deck for third class</text>
+  <text x="594" y="308" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Stern →</text>
+</svg>

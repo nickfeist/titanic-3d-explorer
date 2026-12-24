@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
+[node name="BowStories" type="Node3D"]
+
+[node name="bow_centre_anchor_marker" type="Node3D" parent="."]
+position = Vector3(0, 15.85, -118.2)
+script = ExtResource("hotspot")
+fact_id = "bow_centre_anchor"
+anchor_id = "bow_centre_anchor_marker"
+interaction_radius = 5.0
+
+[node name="ApproachMarker" type="Marker3D" parent="bow_centre_anchor_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="bow_centre_anchor_marker"]
+position = Vector3(0, -0.6, 1.5)
+
+[node name="CameraPose" type="Marker3D" parent="bow_centre_anchor_marker"]
+position = Vector3(3.6, 2.1, 5.2)
+
+[node name="bow_riveted_hull_marker" type="Node3D" parent="."]
+position = Vector3(6.6, 15.35, -106.5)
+script = ExtResource("hotspot")
+fact_id = "bow_riveted_hull"
+anchor_id = "bow_riveted_hull_marker"
+interaction_radius = 5.0
+
+[node name="ApproachMarker" type="Marker3D" parent="bow_riveted_hull_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="bow_riveted_hull_marker"]
+position = Vector3(0.4, -7.5, 0.5)
+
+[node name="CameraPose" type="Marker3D" parent="bow_riveted_hull_marker"]
+position = Vector3(10.9, -0.2, -12)
+
+[node name="bow_cargo_and_mail_marker" type="Node3D" parent="."]
+position = Vector3(2.1, 11.55, -83.6)
+script = ExtResource("hotspot")
+fact_id = "bow_cargo_and_mail"
+anchor_id = "bow_cargo_and_mail_marker"
+interaction_radius = 5.0
+
+[node name="ApproachMarker" type="Marker3D" parent="bow_cargo_and_mail_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="bow_cargo_and_mail_marker"]
+position = Vector3(-2.1, -0.45, 0.8)
+
+[node name="CameraPose" type="Marker3D" parent="bow_cargo_and_mail_marker"]
+position = Vector3(1.9, 1.9, -3.2)

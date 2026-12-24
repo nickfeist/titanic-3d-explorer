@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "set": "promenade",
+  "sources": [
+    {
+      "id": "chirnside_a_deck",
+      "title": "Did the Enclosure of Titanic's A-deck Promenade Increase Her Gross Tonnage?",
+      "author": "Mark Chirnside",
+      "year": 2025,
+      "url": "https://markchirnside.co.uk/faq-did-the-enclosure-of-titanics-a-deck-promenade-increase-her-gross-tonnage/",
+      "reference": "Quotes Titanic's registration certificate of March 1912, and says that Olympic's A-deck was never enclosed. Secondary"
+    },
+    {
+      "id": "andrews_olympic_notes",
+      "title": "Thomas Andrews' Olympic Maiden Voyage Notes, June 1911",
+      "author": "Mark Chirnside",
+      "year": 2025,
+      "url": "https://markchirnside.co.uk/wp-content/uploads/2025/07/ThomasAndrewsOlympicMaidenVoyageNotes1911-v2025.pdf",
+      "reference": "The notes found so far. Numbers 28 to 39 and 46 to 55 are missing, and none of the others mentions an A-deck screen"
+    },
+    {
+      "id": "bot_inq_lightoller_windows",
+      "title": "Testimony of Charles Lightoller, Lifeboat 4",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq12Lightoller01.php",
+      "reference": "Day 12, questions 13834 to 13845: the A-deck windows found shut, and the people sent back up"
+    },
+    {
+      "id": "bot_inq_lightoller_boat4",
+      "title": "Testimony of Charles Lightoller, continued",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq12Lightoller02.php",
+      "reference": "Day 12, questions 13937 to 13949: women and children helped through the windows into Lifeboat 4"
+    }
+  ]
+}

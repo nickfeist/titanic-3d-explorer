@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "set": "cafe_parisien",
+  "sources": [
+    {
+      "id": "bot_inq_accommodation",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Decks and Accommodation",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepAccomo.php",
+      "reference": "Places the first-class restaurant and its pantry aft on B deck. It does not name the café. Also the wheelhouse, the 192 ft screen on A deck, the steering gear under the poop, and the bunker hatch"
+    },
+    {
+      "id": "titanicpages_cafe",
+      "title": "Café Parisien",
+      "author": "Titanic Pages",
+      "year": 2015,
+      "url": "https://www.titanicpages.com/cafeparisien",
+      "reference": "Secondary account that quotes the 1912 Shipbuilder description. It says that the restaurant's staff served the café and that meals cost extra. The year is its copyright line"
+    },
+    {
+      "id": "welch_cafe_1912",
+      "title": "Titanic café Parisien",
+      "author": "Robert Welch, 1912 (National Museums NI H1733, via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:Titanic_cafe_parisien.jpg",
+      "reference": "Photograph of the room aboard Titanic"
+    },
+    {
+      "id": "menu_first_luncheon_1912",
+      "title": "First Class Luncheon Menu, 14 April 1912",
+      "author": "White Star Line (via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:The_first_class_menus_of_R.M.S.TITANIC_(April_14._1912).jpg",
+      "reference": "Photograph of the card. The page does not say who holds the original"
+    },
+    {
+      "id": "menu_second_dinner_1912",
+      "title": "Second Class Dinner Menu, 14 April 1912",
+      "author": "White Star Line (via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:The_second_class_menus_of_R.M.S.TITANIC_(April_14._1912%EF%BC%89.jpg",
+      "reference": "Photograph of the card. The page does not say who holds the original"
+    },
+    {
+      "id": "menu_second_dinner_rmg",
+      "title": "Titanic Second Class Dinner Menu",
+      "author": "Royal Museums Greenwich, LMQ/1/7",
+      "year": 1912,
+      "url": "https://www.rmg.co.uk/collections/archive/rmgc-object-483713",
+      "reference": "Catalogue record: a copy from the last dinner before the disaster, saved by Charlotte Collyer"
+    },
+    {
+      "id": "menu_third_1912",
+      "title": "Third Class Menu, 14 April 1912",
+      "author": "White Star Line (via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:The_third_class_menus_of_R.M.S.TITANIC_(April_14._1912%EF%BC%89.jpg",
+      "reference": "Photograph of the card. The page does not say who holds the original"
+    },
+    {
+      "id": "menu_first_luncheon_dublin",
+      "title": "Titanic Lunch Menu Card (First Class Luncheon, 14 April 1912)",
+      "author": "Payton Walton, photograph of a card shown at the Little Museum of Dublin (via Wikimedia Commons)",
+      "year": 2018,
+      "url": "https://commons.wikimedia.org/wiki/File:Titanic_Lunch_Menu_Card.jpg",
+      "reference": "A larger photograph of a second copy, with the same words. The page says a survivor's family gave it"
+    },
+    {
+      "id": "christies_first_luncheon",
+      "title": "First Class Luncheon Menu, R.M.S. Titanic, 14 April 1912 (lot 6495024)",
+      "author": "Christie's",
+      "year": 2024,
+      "url": "https://www.christies.com/en/lot/lot-6495024",
+      "reference": "Catalogues the same luncheon as first class. The card itself does not print its class"
+    },
+    {
+      "id": "christies_cafe_menu",
+      "title": "First Class Passenger Menu from the R.M.S. Titanic Café Parisien, 14 April 1912 (lot 1486684)",
+      "author": "Christie's",
+      "year": 1999,
+      "url": "https://www.christies.com/en/lot/lot-1486684",
+      "reference": "Catalogue entry for Adolphe Saalfeld's card, with the café pictured on its cover. It lists no dishes. The year comes from a news report quoted elsewhere"
+    },
+    {
+      "id": "cafeparisien_quotes",
+      "title": "The 'Real' Café Parisien",
+      "author": "Cafe Parisien (a modern restaurant's website)",
+      "year": 2006,
+      "url": "https://cafeparisien.com/history.php",
+      "reference": "Secondary page that quotes The Shipbuilder of 1912 on lunches and dinners in the café, and 1999 news reports of the Christie's sale. The year is its copyright line"
+    },
+    {
+      "id": "bot_inq_provisions",
+      "title": "Reports by Board of Trade Officers",
+      "author": "British Wreck Commissioner's Inquiry, Appendix",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTApp/BOTApp03.php",
+      "reference": "Item 7: provisions sufficient for 1,150 adults, signed 10 April 1912"
+    }
+  ]
+}

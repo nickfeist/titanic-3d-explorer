@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "set": "grand_staircase",
+  "facts": [
+    {
+      "id": "staircase_clock",
+      "title": "The Clock That May Not Have Been There",
+      "zone": "grand_staircase",
+      "category": "design",
+      "anchor_id": "staircase_clock_panel",
+      "prompt_question": "Was this clock installed when Titanic sailed?",
+      "prompt_action": "Inspect clock panel",
+      "headline_stat": "Carved oak panel • Two figures • One open question",
+      "summary": "The carved panel on the upper landing is known as “Honour and Glory Crowning Time”. Whether Titanic's own clock was in place on sailing day is still argued.",
+      "body": "First-class passengers coming up from A-Deck faced this panel on the half-landing: a round clock with a carved figure on each side. The Shipbuilder described it in 1911, in an account of both ships. Olympic's panel was photographed that year, and this reconstruction is based on pictures of it.\n\nTitanic's own clock is less certain. The book Titanic Voices reports a recollection by Charles Wilson, who carved the centre of the panel. There had been no time to fit the clock before the ship left Belfast, he remembered, so a mirror took its place until the clock arrived. Alan St. George, a sculptor who has remade the panel, reasons that the clock must have been fitted in the week before Titanic sailed from Southampton. The sources used here include no document that settles the question.",
+      "did_you_know": "The clock you see here changes with the lighting. It shows late afternoon by day and 10:20 pm on the night of April 14.",
+      "source_ids": [
+        "shipbuilder_1911_accommodation",
+        "olympic_staircase_1911",
+        "st_george_clock_2018"
+      ],
+      "evidence": "disputed",
+      "evidence_note": "The panel's design is reconstructed from photographs of Olympic. We read Wilson's recollection as a later writer quotes it, not in the book itself. That the clock was fitted at Southampton is that writer's inference, so its presence aboard Titanic is disputed.",
+      "archival_image": "res://assets/media/archival/staircase_clock_plate.png",
+      "archival_caption": "Modern drawing after 1911 photographs of the staircase aboard Olympic. It is not a photograph of Titanic.",
+      "archival_alt": "Drawing of an arched oak panel with a round clock between two robed, winged figures.",
+      "blueprint_diagram": "res://assets/media/blueprints/staircase_section.png",
+      "blueprint_alt": "Simplified section of the staircase. Eleven steps climb forward from A-Deck to the clock landing, then six turn back aft to the Boat Deck under a glass dome.",
+      "interaction_id": ""
+    },
+    {
+      "id": "staircase_glass_dome",
+      "title": "Daylight for Seven Decks",
+      "zone": "grand_staircase",
+      "category": "design",
+      "anchor_id": "staircase_glass_dome_marker",
+      "prompt_question": "What lit the staircase by day?",
+      "prompt_action": "Look up at the dome",
+      "headline_stat": "Iron and glass • Over a stairwell more than 60 ft high • Seven decks",
+      "summary": "A large dome of iron and glass let daylight into the forward first-class staircase. Its pattern is known from Olympic, not from Titanic.",
+      "body": "In 1911 The Shipbuilder described this staircase for both ships. It was 16 feet wide and more than 60 feet high, and a large dome lighted it from above. White Star's brochure said that the stairs served seven decks, and called the dome a fitting crown for the ships. Both were published before Titanic was finished.\n\nThe photographer William Rau stood on this level aboard Olympic in 1911. His picture shows curved iron ribs with white glass between them. Tall ovals alternate with panels of a more complicated shape. The dome here follows his picture, but its pattern is simpler, with rows of ovals only. We found no photograph of Titanic's dome, so we cannot show whether it differed.",
+      "did_you_know": "In 1986 William Sellers piloted the submersible Alvin to this part of the wreck. He wrote that the dome was long gone, leaving a hole about 40 feet across. A small robot was sent down through it, into the ship.",
+      "source_ids": [
+        "shipbuilder_1911_accommodation",
+        "ws_brochure_1911",
+        "olympic_staircase_1911",
+        "whoi_sellers_2010"
+      ],
+      "evidence": "reconstruction",
+      "evidence_note": "The dome's materials and the size of the staircase come from publications of 1911. The pattern is simplified from a photograph of Olympic. The hanging lamp, and the light behind the glass at night, are our estimates.",
+      "archival_image": "res://assets/media/blueprints/dome_ironwork.png",
+      "archival_caption": "Modern sketch comparing the dome in a 1911 photograph of Olympic with the simpler dome in this room. Titanic's own pattern is not shown.",
+      "archival_alt": "Two drawings of a dome. On the left, tall ovals alternate with shaped panels. On the right, there are three rows of ovals.",
+      "blueprint_diagram": "res://assets/media/blueprints/dome_over_seven_decks.png",
+      "blueprint_alt": "Simplified section, not to scale. A dome stands above a staircase that joins seven decks, from the Boat Deck down to F-Deck, more than 60 feet in all.",
+      "interaction_id": ""
+    },
+    {
+      "id": "staircase_first_class_access",
+      "title": "The Price of These Stairs",
+      "zone": "grand_staircase",
+      "category": "daily life",
+      "anchor_id": "staircase_first_class_access_marker",
+      "prompt_question": "What did it cost to travel first class?",
+      "prompt_action": "Read about fares and access",
+      "headline_stat": "Southampton to New York: from $125 first • from $66 second • about $40 third",
+      "summary": "This was the main staircase of first class. The cheapest place there cost nearly twice the cheapest in second class, and about three times the rate in third.",
+      "body": "Philip Franklin, an American vice president of the company that owned White Star, gave these fares to a Senate committee in April 1912. They were for one passenger from Southampton to New York aboard Titanic. The lowest first-class rate was $125. It paid for a berth in a room shared with one or two others, with meals and service. He thought the second-class rate was $66 on the same basis. Third class was about $40, and varied.\n\nThe classes were kept apart. Franklin described doors in the passages below, and railings on the upper decks. First class had three lifts just forward of this staircase, but they came no higher than A-Deck. To reach the Boat Deck, passengers climbed the last flight.",
+      "did_you_know": "The British inquiry also listed these stairs as a way up for third-class passengers from the front of the ship. They could reach them through an emergency door on E-Deck. The list describes the route, not how many people used it.",
+      "source_ids": [
+        "us_inq_franklin_fares",
+        "shipbuilder_1911_accommodation",
+        "bot_inq_accommodation",
+        "ws_second_class_rates_1912"
+      ],
+      "evidence": "documented",
+      "evidence_note": "All three fares are in American dollars, for the same route, from one witness in April 1912. He gave the first plainly and the others less firmly. A White Star rate card for tickets sold in America supports his second-class figure, with $65 and $67.50. These are the lowest rates, not typical ones. British prices are left out because we found none for all three classes in one source. The lifts are not shown in this room.",
+      "archival_image": "res://assets/media/blueprints/lowest_fares.png",
+      "archival_caption": "Modern chart of the fares Philip Franklin gave the Senate inquiry, in American dollars. The first two are the lowest rates.",
+      "archival_alt": "Bar chart of fares from Southampton to New York: $125 in first class, $66 in second and about $40 in third.",
+      "blueprint_diagram": "res://assets/media/blueprints/first_class_stair_access.png",
+      "blueprint_alt": "Simplified section, not to scale. Three lifts serve E-Deck to A-Deck. The stairs go on to the Boat Deck. An emergency door on E-Deck leads to them from the working passage.",
+      "interaction_id": ""
+    }
+  ]
+}
