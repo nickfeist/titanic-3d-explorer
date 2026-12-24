@@ -192,6 +192,11 @@ const PROP_FINISHES := {
 const OWN_MATERIALS := &"own_materials"
 
 
+const WIND_CLOTH := &"wind_cloth"
+## The flying ensign in ship space: its hoist is on the after side of the staff.
+const ENSIGN := AABB(Vector3(0, 18.62, 133.74), Vector3(0, 1.6, 3.2))
+
+
 static func enhance_exterior(root_node: Node) -> void:
 	_walk_and_enhance(root_node, true, {})
 
@@ -230,6 +235,8 @@ static func _walk_and_enhance(node: Node, is_exterior: bool, finishes: Dictionar
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 				if upgraded != null:
 					mi.set_surface_override_material(idx, upgraded)
+				if is_exterior and base_mat.resource_name == "ensign_red":
+					_fly_ensign(mi, idx, base_mat)
 	for child in node.get_children():
 		_walk_and_enhance(child, is_exterior, finishes)
 
@@ -317,6 +324,9 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 			m.metallic = 0.19
 		return m
 
+	if lname == "boatcanvas" and is_exterior:
+		return _wind_cloth(src, false)
+
 	if "canvas" in lname or lname in ["linen", "bookcloth", "hemp", "rope"]:
 		m.normal_enabled = true
 		m.normal_texture = preload("res://assets/textures/linen_normal.png")
@@ -383,6 +393,50 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 		return m
 
 	return null
+
+
+## Cloth that AtmosphereController moves with the wind. The boat covers keep the canvas
+## finish below, and the ensign keeps the colour and weave of the model.
+static func _wind_cloth(src: StandardMaterial3D, flag: bool) -> ShaderMaterial:
+	var cloth := ShaderMaterial.new()
+	cloth.resource_name = src.resource_name
+	cloth.shader = preload("res://assets/materials/cloth_wind.gdshader")
+	cloth.set_meta(WIND_CLOTH, true)
+	cloth.set_shader_parameter("flag", flag)
+	cloth.set_shader_parameter("tint", src.albedo_color)
+	if flag:
+		cloth.set_shader_parameter("diffuse", src.albedo_texture)
+	cloth.set_shader_parameter("relief", src.normal_texture if flag else preload("res://assets/textures/linen_normal.png"))
+	cloth.set_shader_parameter("relief_depth", src.normal_scale if flag else 0.43)
+	cloth.set_shader_parameter("roughness", src.roughness if flag else 0.87)
+	return cloth
+
+
+## The model's ensign is a stiff, folded strip of 28 corners, 16 cm wide. Hide it and fly a
+## sheet of the same height from the staff, twice as long as it is high.
+static func _fly_ensign(part: MeshInstance3D, surface: int, src: StandardMaterial3D) -> void:
+	if part.has_node("EnsignCloth"):
+		return
+	var hidden := ShaderMaterial.new()
+	hidden.resource_name = src.resource_name
+	hidden.shader = preload("res://assets/materials/cloth_wind.gdshader")
+	hidden.set_shader_parameter("furled", true)
+	part.set_surface_override_material(surface, hidden)
+
+	var sheet := PlaneMesh.new()
+	sheet.orientation = PlaneMesh.FACE_X
+	sheet.size = Vector2(ENSIGN.size.z, ENSIGN.size.y)
+	sheet.subdivide_width = 47
+	sheet.subdivide_depth = 15
+	sheet.material = _wind_cloth(src, true)
+	var cloth := MeshInstance3D.new()
+	cloth.name = "EnsignCloth"
+	cloth.mesh = sheet
+	cloth.position = ENSIGN.get_center()
+	cloth.layers = part.layers
+	# The droop and the waves reach outside the flat sheet.
+	cloth.custom_aabb = AABB(-ENSIGN.size / 2.0, ENSIGN.size).grow(0.8)
+	part.add_child(cloth)
 
 
 ## The texture files that a room's finishes will ask for.
