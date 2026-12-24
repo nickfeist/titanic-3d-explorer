@@ -1,87 +1,155 @@
 shader_type spatial;
-render_mode specular_schlick_ggx;
+render_mode cull_disabled;
+// The North Atlantic, from the wave maps of scripts/world/ocean/ocean_simulation.gd.
 
+#include "ocean_common.gdshaderinc"
+#include "ocean_wash.gdshaderinc"
+
+uniform sampler2DArray ocean_slopes : filter_linear_mipmap_anisotropic, repeat_enable; // xy slope, z slope squared, w foam
 uniform sampler2D sea : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float night_mix = 0.0;
 uniform bool wake_enabled = true;
-varying vec3 world_pos;
-varying vec2 swell_slope;
+uniform int cascades = 4;
+uniform float ring_step = 0.02; // spacing of the mesh as a share of the distance
+uniform float reach = 2250.0; // inside every camera's far plane
+
+const float EARTH = 6371000.0;
+
+varying vec2 rest;        // where this water rests, ship coordinates
+varying vec2 flat_offset; // how far the waves have moved it
+varying float crest;
+varying float lit_foam;
+varying vec3 scatter;
 
 void vertex() {
-	// Concentrate tessellation near the hull, keeping a continuous far horizon.
-	vec2 uv = UV * 2.0 - 1.0;
-	VERTEX.xz *= 0.11 + 0.89 * pow(abs(uv), vec2(4.0));
-	// Round the outer edge into a camera-centred horizon in every orbit view.
-	float ring = max(abs(uv.x), abs(uv.y));
-	if (ring > 0.76) {
-		vec2 center = CAMERA_POSITION_WORLD.xz - MODEL_MATRIX[3].xz;
-		VERTEX.xz = mix(VERTEX.xz, center + normalize(VERTEX.xz) * 2250.0, smoothstep(0.76, 1.0, ring));
-	}
-	vec2 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
-	float calm = mix(1.0, 0.18, night_mix);
-	float fade = 1.0 - smoothstep(180.0, 520.0, length(p));
-	vec3 kx = vec3(0.20, 0.35, -0.13);
-	vec3 kz = vec3(0.12, -0.14, 0.29);
-	vec3 phase = kx * p.x + kz * p.y - TIME * vec3(1.51, 1.92, 1.76);
-	vec3 amplitude = vec3(0.16, 0.078, 0.056) * calm * fade;
-	vec3 slope = cos(phase) * amplitude;
-	swell_slope = vec2(dot(slope, kx), dot(slope, kz));
-	VERTEX.y += dot(sin(phase), amplitude);
-	VERTEX.xz -= swell_slope * 1.38;
-	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 eye = CAMERA_POSITION_WORLD;
+	vec3 level = MODEL_MATRIX[3].xyz;
+	float high = max(abs(eye.y - level.y), 2.0);
+	// Rings around the camera, as dense on the screen near as far, out to the true horizon.
+	float near = 0.6 * max(high, 3.0);
+	float edge = 1.25 * sqrt(2.0 * EARTH * high);
+	float r = near * (exp(log(edge / near + 1.0) * UV.x) - 1.0);
+	rest = eye.xz + VERTEX.xz * r;
+	float spacing = (r + near) * ring_step;
+	vec2 p = rest - vec2(0.0, ocean_drift);
+	// Each cascade goes flat before the mesh is too coarse to carry it. Its slopes stay.
+	vec4 keep = 1.0 - smoothstep(vec4(7.0, 1.7, 0.45, 0.1), vec4(17.0, 4.6, 1.2, 0.3), vec4(spacing));
+	vec3 d = vec3(0.0);
+	if (keep.x > 0.0) d += keep.x * textureLod(ocean_displacement, vec3(p / ocean_lengths.x, 0.0), 0.0).xyz;
+	if (keep.y > 0.0) d += keep.y * textureLod(ocean_displacement, vec3(p / ocean_lengths.y, 1.0), 0.0).xyz;
+	if (keep.z > 0.0) d += keep.z * textureLod(ocean_displacement, vec3(p / ocean_lengths.z, 2.0), 0.0).xyz;
+	crest = d.y;
+	flat_offset = d.xz;
+	vec3 world = vec3(rest.x, level.y, rest.y) + d;
+	world.y -= r * r / (2.0 * EARTH);
+	// Water beyond the far plane is drawn nearer, in the same place on the screen.
+	vec3 ray = world - eye;
+	world = eye + ray * min(1.0, reach / length(ray));
+	VERTEX = world - level;
 }
 
-float ship_foam(vec2 p, vec2 flow, float t) {
-	// Taper the wash to the stem and stern. Break the side waves into
-	// irregular patches, with stronger turbulence behind the propellers.
-	float aft = p.y + 134.5;
-	float x = abs(p.x);
-	float beam = 14.15 * (1.0 - pow(clamp(abs(p.y) / 134.5, 0.0, 1.0), p.y < 0.0 ? 2.8 : 5.5));
-	float dist = x - beam + 2.0 * flow.x;
-	float shoulder = exp(-abs(dist - 0.6) * 0.46);
-	float breaker = exp(-abs(x - aft * 0.43 + flow.y * 4.0) * 0.54) * exp(-max(aft, 0.0) * 0.014);
-	float side = (shoulder * (0.47 + 0.57 * exp(-abs(aft) * 0.019)) + breaker)
-			* smoothstep(-4.0, 2.0, aft) * (1.0 - smoothstep(244.0, 270.0, aft));
-	float run = max(0.0, p.y - 113.0);
-	float trail = exp(-x * x / pow(8.0 + run * 0.16, 2.0)) * exp(-run * 0.007) * smoothstep(0.0, 19.0, run);
-	vec2 wake_uv = (p - vec2(0.0, t * 4.6)) * vec2(0.031, 0.018) + flow * 0.045;
-	vec2 bubbles = texture(sea, wake_uv).ba;
-	float turbulence = (bubbles.x * 0.6 + bubbles.y * 0.4);
-	return smoothstep(0.48, 0.97, turbulence + min(1.0, side + trail) * 0.36)
-		* clamp(side + trail, 0.0, 1.0);
+float star(vec3 dir) {
+	vec3 p = dir * 90.0;
+	vec3 cell = fract(floor(p) * vec3(0.1031, 0.1030, 0.0973));
+	cell += dot(cell, cell.yxz + 33.33);
+	vec3 h = fract((cell.xxy + cell.yxx) * cell.zyx);
+	vec3 d = fract(p) - (0.25 + h * 0.5);
+	return exp(-dot(d, d) * 22.0) * pow(h.x, 36.0);
 }
 
 void fragment() {
-	vec2 p = world_pos.xz;
-	float t = TIME * 0.85;
-	float dist = length(p - CAMERA_POSITION_WORLD.xz);
-	vec2 swell = texture(sea, p / 68.0 - t * vec2(0.016, 0.009)).rg - 0.5;
-	vec2 chop = texture(sea, p.yx / 17.0 - t * vec2(0.016, 0.039)).gr - 0.5;
-	vec2 ripple = texture(sea, p / 4.5 + t * vec2(-0.071, 0.026)).rg - 0.5;
-	vec2 slope = swell_slope + (swell * 0.73 + chop * 0.56 + ripple * 0.38)
-		* mix(1.0, 0.31, night_mix) * mix(1.0, 0.24, smoothstep(150.0, 1100.0, dist));
-	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(-slope.x, 1.0, -slope.y));
-	float foam = 0.0;
-	if (wake_enabled) {
-		foam = ship_foam(p, swell + chop, t) * mix(1.0, 0.34, night_mix);
+	vec2 at = rest + flat_offset;
+	if (wake_enabled && abs(at.y) < 134.0 && abs(at.x) < ocean_hull_beam(at.y) - 0.45) {
+		discard;
 	}
-	vec3 deep = mix(vec3(0.004, 0.037, 0.066), vec3(0.002, 0.009, 0.019), night_mix);
-	vec3 wash = mix(deep, vec3(0.016, 0.19, 0.20), sqrt(foam));
+	vec2 p = rest - vec2(0.0, ocean_drift);
+	vec3 to_eye = mat3(INV_VIEW_MATRIX) * VIEW;
+	float dist = length(rest - CAMERA_POSITION_WORLD.xz);
+
+	// Gusts darken some acres of water and leave others smooth, so no tile can be seen.
+	float gust = textureLod(sea, p / 1130.0, 2.0).b + textureLod(sea, p.yx / 387.0, 2.0).a;
+	gust = mix(1.0, clamp(0.55 + gust * 0.5, 0.6, 1.35), 0.8);
+
+	vec4 a = texture(ocean_slopes, vec3(p / ocean_lengths.x, 0.0));
+	vec4 b = texture(ocean_slopes, vec3(p / ocean_lengths.y, 1.0));
+	vec4 c = texture(ocean_slopes, vec3(p / ocean_lengths.z, 2.0));
+	vec4 e = cascades > 3 ? texture(ocean_slopes, vec3(p / ocean_lengths.w, 3.0)) : vec4(0.0, 0.0, 0.012 * (1.0 - night_mix), 0.0);
+	vec2 slope = a.xy + b.xy + (c.xy + e.xy) * gust;
+	// Slope lost to distance comes back as roughness.
+	float lost = max(0.0, a.z - dot(a.xy, a.xy)) + max(0.0, b.z - dot(b.xy, b.xy))
+		+ (max(0.0, c.z - dot(c.xy, c.xy)) + max(0.0, e.z - dot(e.xy, e.xy))) * gust * gust;
+
+	// Of rough water seen at a low angle, only the faces turned to the eye show.
+	float low = 1.0 - clamp(to_eye.y, 0.0, 1.0);
+	vec2 toward = normalize(to_eye.xz + vec2(1e-5));
+	slope -= toward * sqrt(lost) * 0.75 * low * low;
+	vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
+	float facing = dot(n, to_eye);
+	n = normalize(n + to_eye * max(0.0, 0.03 - facing) * 1.1);
+	facing = max(dot(n, to_eye), 0.0);
+
+	// Whitecaps: young foam is dense, old foam is lace.
+	vec2 lace = texture(sea, p / 11.0).ba;
+	vec2 grain = texture(sea, p.yx / 2.9).ba;
+	float cap = clamp(b.w * smoothstep(-0.1, 0.45, crest + smoothstep(150.0, 500.0, dist) * 0.3) + c.w * 0.5, 0.0, 1.0);
+	float pattern = lace.x * 0.45 + lace.y * 0.2 + grain.x * 0.35;
+	float foam = mix(smoothstep(1.0 - cap, 1.35 - cap, pattern + 0.12), cap * 0.55, smoothstep(120.0, 700.0, dist));
+	if (wake_enabled && abs(rest.x) < 260.0) {
+		float wash = ship_foam(sea, at, slope * 1.2, ocean_drift) * mix(1.0, 0.34, night_mix);
+		foam = max(foam, wash);
+	}
+
+	vec3 deep = mix(vec3(0.006, 0.030, 0.043), vec3(0.0012, 0.005, 0.010), night_mix);
+	vec3 milky = mix(vec3(0.030, 0.150, 0.155), vec3(0.004, 0.014, 0.02), night_mix);
+	// Bubbles under the foam lighten the water around it.
+	vec3 body = mix(deep, milky, clamp(sqrt(foam) * 0.6 + max(crest, 0.0) * 0.10, 0.0, 1.0));
+	scatter = vec3(0.012, 0.085, 0.072) * max(0.0, crest + 0.35) * (1.0 - foam);
+	lit_foam = foam;
+
 	// Screen-space reflections lose the windows as they leave the frame.
 	// Project the promenade onto the waves and break its glints up with the swell.
-	if (wake_enabled && night_mix > 0.0) {
-		vec3 ray = reflect(-VIEW, NORMAL);
-		ray = mat3(INV_VIEW_MATRIX) * ray;
-		float toward = -ray.x * sign(p.x);
-		float travel = max(abs(p.x) - 13.4, 0.0) / max(toward, 0.01);
-		float z = p.y + ray.z * travel;
-		float height = travel * ray.y;
-		float visible = smoothstep(0.1, 0.42, toward) * (1.0 - smoothstep(73.0, 85.0, abs(z)));
-		float belt = exp(-abs(height - 15.4) * 0.47);
-		float streak = pow(0.5 + 0.5 * cos(0.62832 * (z + 69.0)), 3.0);
-		EMISSION = vec3(0.295, 0.135, 0.044) * night_mix * visible * belt * (0.15 + streak * (0.66 + 0.34 * cos(z * 0.14)));
+	vec3 mirror = reflect(-to_eye, n);
+	vec3 glow = vec3(0.0);
+	if (night_mix > 0.0) {
+		float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+		glow += vec3(0.75, 0.86, 1.0) * star(normalize(vec3(mirror.x, max(mirror.y, 0.0), mirror.z))) * smoothstep(0.03, 0.25, mirror.y) * fresnel * 1.5;
+		if (wake_enabled) {
+			float side = -mirror.x * sign(at.x);
+			float travel = max(abs(at.x) - 13.4, 0.0) / max(side, 0.01);
+			float z = at.y + mirror.z * travel;
+			float height = travel * mirror.y;
+			float visible = smoothstep(0.1, 0.42, side) * (1.0 - smoothstep(73.0, 85.0, abs(z)));
+			float belt = exp(-abs(height - 15.4) * 0.47);
+			float streak = pow(0.5 + 0.5 * cos(0.62832 * (z + 69.0)), 3.0);
+			glow += vec3(0.295, 0.135, 0.044) * visible * belt * (0.15 + streak * (0.66 + 0.34 * cos(z * 0.14)));
+		}
+		glow *= night_mix * (1.0 - foam);
 	}
-	ALBEDO = mix(wash, vec3(0.72, 0.84, 0.85), foam);
-	ROUGHNESS = mix(mix(0.21, 0.115, night_mix), 0.75, foam);
-	SPECULAR = 0.42;
+	EMISSION = glow;
+	NORMAL = normalize(mat3(VIEW_MATRIX) * n);
+	ALBEDO = mix(body, vec3(0.74, 0.80, 0.82), foam);
+	float polish = mix(0.0011, 0.00025, night_mix);
+	ROUGHNESS = mix(pow(polish + lost, 0.25), 0.85, foam);
+	SPECULAR = mix(0.36, 0.2, foam);
+}
+
+void light() {
+	vec3 h = normalize(LIGHT + VIEW);
+	float nl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	float nv = max(dot(NORMAL, VIEW), 0.02);
+	float nh = clamp(dot(NORMAL, h), 0.001, 1.0);
+	float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(VIEW, h), 0.0, 1.0), 5.0);
+	vec3 arriving = LIGHT_COLOR * ATTENUATION;
+	// Sea slopes are close to Gaussian, so the glitter path has an end.
+	float a = ROUGHNESS * ROUGHNESS;
+	float a2 = max(a * a, 1e-4);
+	float d = exp((nh * nh - 1.0) / (a2 * nh * nh)) / (PI * a2 * nh * nh * nh * nh);
+	float shape = 0.5 / max(mix(2.0 * nl * nv, nl + nv, a), 1e-3);
+	SPECULAR_LIGHT += arriving * min(d * shape * nl, 400.0) * fresnel * (1.0 - lit_foam) * SPECULAR_AMOUNT;
+	DIFFUSE_LIGHT += arriving * nl / PI;
+	if (LIGHT_IS_DIRECTIONAL) {
+		// Sun through a thin crest, seen from its shaded side.
+		float through = pow(clamp(dot(VIEW, -LIGHT), 0.0, 1.0), 3.0) * pow(0.5 - 0.5 * dot(LIGHT, NORMAL), 2.0) * 3.0;
+		SPECULAR_LIGHT += arriving * scatter * (through + 0.10) / PI;
+	}
 }
