@@ -161,6 +161,23 @@
 			"page": "https://www.loc.gov/pictures/item/2002721382/"
 		},
 		{
+			"id": "olympic_propellers",
+			"file": "olympic_propellers.jpg",
+			"zone": "stern",
+			"fact_ids": [
+				"stern_propellers"
+			],
+			"ship": "olympic",
+			"identification": "The Library's print is filed under Titanic. Mark Chirnside's propeller dossier shows that this view is Olympic, and that Titanic's fitted propellers were never photographed.",
+			"photographer": "Photographer not recorded",
+			"date": "Probably January 1924",
+			"caption": "Olympic's propellers in dry dock at Belfast. This picture is often said to show Titanic, but no photograph of her propellers in place is known.",
+			"alt": "Ten workmen stand on a dry dock floor, tiny beneath a huge three-bladed propeller. A smaller four-bladed one is on the left.",
+			"archive": "Library of Congress, lot 6668, no. 17",
+			"rights": "Public Domain Mark (National Museum of the U.S. Navy); original in the Library of Congress.",
+			"page": "https://www.flickr.com/photos/127906254@N06/27899466655/"
+		},
+		{
 			"id": "belfast_slipway_uncertain",
 			"file": "belfast_slipway_uncertain.jpg",
 			"zone": "stern",
@@ -195,23 +212,6 @@
 			"archive": "Library of Congress, 2002721352",
 			"rights": "No known restrictions on publication (Library of Congress). Rau died in 1920.",
 			"page": "https://www.loc.gov/pictures/item/2002721352/"
-		},
-		{
-			"id": "olympic_propellers",
-			"file": "olympic_propellers.jpg",
-			"zone": "stern",
-			"fact_ids": [
-				"stern_propellers"
-			],
-			"ship": "olympic",
-			"identification": "The Library's print is filed under Titanic. Mark Chirnside's propeller dossier shows that this view is Olympic, and that Titanic's fitted propellers were never photographed.",
-			"photographer": "Photographer not recorded",
-			"date": "Probably January 1924",
-			"caption": "Olympic's propellers in dry dock at Belfast. This picture is often said to show Titanic, but no photograph of her propellers in place is known.",
-			"alt": "Ten workmen stand on a dry dock floor, tiny beneath a huge three-bladed propeller. A smaller four-bladed one is on the left.",
-			"archive": "Library of Congress, lot 6668, no. 17",
-			"rights": "Public Domain Mark (National Museum of the U.S. Navy); original in the Library of Congress.",
-			"page": "https://www.flickr.com/photos/127906254@N06/27899466655/"
 		},
 		{
 			"id": "olympic_rudder",
@@ -356,25 +356,6 @@
 			"page": "https://www.loc.gov/pictures/item/2002721357/"
 		},
 		{
-			"id": "olympic_boat_deck",
-			"file": "olympic_boat_deck.jpg",
-			"zone": "boat_deck",
-			"fact_ids": [
-				"welin_davits_lifeboats",
-				"fourth_funnel_dummy",
-				"boat_deck_gymnasium"
-			],
-			"ship": "olympic",
-			"identification": "Published by Rau as Olympic. He photographed her at New York; Titanic never arrived there.",
-			"photographer": "William H. Rau",
-			"date": "June 1911",
-			"caption": "Olympic's Boat Deck, looking aft. White lifeboats hang from their davits beside the funnels. We found no close view of Titanic's that we may use.",
-			"alt": "A wide wooden deck with benches on the left, four large funnels behind, and a row of white lifeboats on the right.",
-			"archive": "Library of Congress, cph.3a27612",
-			"rights": "Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons).",
-			"page": "https://commons.wikimedia.org/wiki/File:Wrau-olympic-deck.jpg"
-		},
-		{
 			"id": "olympic_gymnasium",
 			"file": "olympic_gymnasium.jpg",
 			"zone": "boat_deck",
@@ -390,6 +371,25 @@
 			"archive": "Library of Congress, cph.3a27619",
 			"rights": "Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons).",
 			"page": "https://commons.wikimedia.org/wiki/File:Wrau-olympic-gymnasium.jpg"
+		},
+		{
+			"id": "olympic_boat_deck",
+			"file": "olympic_boat_deck.jpg",
+			"zone": "boat_deck",
+			"fact_ids": [
+				"welin_davits_lifeboats",
+				"fourth_funnel_dummy",
+				"boat_deck_gymnasium"
+			],
+			"ship": "olympic",
+			"identification": "Published by Rau as Olympic. He photographed her at New York; Titanic never arrived there.",
+			"photographer": "William H. Rau",
+			"date": "June 1911",
+			"caption": "Olympic's Boat Deck, looking forward. White lifeboats hang from their davits beside the funnels. We found no close view of Titanic's that we may use.",
+			"alt": "A wide wooden deck with benches on the left, four large funnels behind, and a row of white lifeboats on the right.",
+			"archive": "Library of Congress, cph.3a27612",
+			"rights": "Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons).",
+			"page": "https://commons.wikimedia.org/wiki/File:Wrau-olympic-deck.jpg"
 		},
 		{
 			"id": "olympic_verandah_cafe",
