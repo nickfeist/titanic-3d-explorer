@@ -20,8 +20,10 @@ printf '%s\n' $parts | xargs -P "${JOBS:-6}" -n 1 sh -c '
   # Sound is mixed in real time, so a file that measures it sets REAL_TIME.
   step="--fixed-fps 60"
   [ -n "$only" ] && grep -q "^const REAL_TIME := true" "tests/m3/${p#m3:}.gd" && step=""
+  began=$(date +%s)
   godot --headless $step --script res://tests/run.gd -- --part="${p%%:*}" $only $extra >"$out/$p.log" 2>&1
-  echo $? >"$out/$p.exit"' sh
+  echo $? >"$out/$p.exit"
+  echo "$(($(date +%s) - began)) $p" >"$out/$p.time"' sh
 status=0
 for p in $parts; do
   code=$(cat "$out/$p.exit")
@@ -33,5 +35,6 @@ for p in $parts; do
 done
 grep -h '^  Milestone 3:' "$out"/*.log
 cat "$out"/*.log | awk -v s=$(($(date +%s) - start)) '/=== Summary/ { p += $3; f += $5 } END { printf "TOTAL: %d passed, %d failed, in %d seconds\n", p, f, s }'
+echo "Slowest, in seconds: $(sort -rn "$out"/*.time | head -6 | tr "\n" ",")"
 echo "Logs: $out"
 exit $status
