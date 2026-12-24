@@ -106,9 +106,6 @@ func _title(first: bool) -> void:
 	_begin()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	if _pictures and main.title_screen._first_words.visible:
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg(_pictures.path_join("first_start.jpg"), 0.9)
 	print("Loaded in %d ms" % (Time.get_ticks_msec() - start))
 	# The title's own black is not the one that _tick knows, so its warm-up counts as seen.
 	await get_tree().create_timer(1.5).timeout

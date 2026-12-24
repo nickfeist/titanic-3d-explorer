@@ -54,6 +54,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/interactions/door_portal.gd` | Deckhouse doors, interior exits, and exterior shortcuts (`is_exterior_shortcut = true`) |
 | `scripts/interactions/fact_hotspot.gd` | Diegetic brass fact beacon with `ApproachMarker`, `FocusTarget`, and `CameraPose` child markers |
 | `scripts/ui/input_router.gd` | Input ownership & panel stack (`Esc` closes top panel before pause menu). `key_bindings.gd` holds keys that the visitor changed |
+| `scenes/boot.tscn` + `scripts/ui/boot.gd` | What the game starts with: a picture and a line while `main.tscn` loads. Let the engine change the scene, never `add_child()` |
 | `scripts/ui/title_screen.gd`, `ship_menu.gd` | Title over the live ship, and the menu behind `Esc` |
 | `scripts/ui/kit/`, `display/`, `folio/`, `chart/` | Shared interface parts ([UI kit](docs/milestone-4/UI_KIT.md)), HUD lines and place names, stories and album, the ship's chart |
 | `scripts/ui/deck_map_overlay.gd` | Fast-Travel Deck Map (`M`) with interactive 269 m ship side-profile schematic |

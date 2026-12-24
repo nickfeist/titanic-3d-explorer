@@ -17,8 +17,8 @@ build/visual-review/Cold.app/Contents/MacOS/* -- --only=first    # then title, v
 
 | | Result |
 | --- | --- |
-| First start, until the title's first picture | 36 to 43 s, black, with a line that says why |
-| Later starts | 1.8 s |
+| First start of the app, from launch to the title | 52 to 55 s. A picture of the ship shows from second 7 or earlier, and stands still for 36 s |
+| Later starts, from launch to the title | 2.9 s |
 | Worst frame seen, 12 places by day and night | 17.8 ms (Promenade) |
 | Worst frame of the title | 28.9 ms |
 | Title to ship, one frame | 16 to 53 ms; two of 15 runs were over 50, the last ten were not |

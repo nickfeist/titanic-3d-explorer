@@ -30,6 +30,9 @@ func check(suite_: SceneTree, main_: Node, _space: Node3D) -> void:
 	state.set_setting("reduced_motion", false, false)
 	state.set_setting("text_scale", 1.0, false)
 	suite.process_frame.connect(_watch_cameras)
+	var splash: String = ProjectSettings.get_setting("application/boot_splash/image")
+	suite._assert(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/boot.tscn" and Boot.PICTURE.resource_path == splash
+		and FileAccess.file_exists(splash) and ResourceLoader.exists(Boot.MAIN), "The game starts with a picture of the ship, the same one that the engine shows")
 	suite._assert(not TitleScreen.wanted(main) and not title.is_open, "Tests and tools that load main.tscn never meet the title")
 	await _check_opening()
 	await _check_new_visitor()

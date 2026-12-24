@@ -41,7 +41,7 @@ with TemporaryDirectory(prefix="titanic-benchmark-") as d:
     for folder in ("assets", "data", "scenes", "scripts"):
         copytree(root/folder, stage/folder)
     config = (root/"project.godot").read_text()
-    config = config.replace('res://scenes/main.tscn', 'res://benchmark.tscn')
+    config = config.replace('res://scenes/boot.tscn', 'res://benchmark.tscn')
     config = config.replace('config/name="RMS Titanic 3D Explorer"', f'config/name="{name}"')
     (stage/"project.godot").write_text(config)
     # The preset leaves tests/ out of builds, so stage the drivers elsewhere.

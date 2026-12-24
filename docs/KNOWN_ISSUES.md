@@ -23,7 +23,7 @@ When you fix one, delete its row. Add new ones with the place, the time of day a
 | Rooms with loose props | A prop on a sharp edge of light can look slightly too bright or too dark. |
 | Seated people | Their knees reach a little past their solid box, so a visitor can come very close to them. |
 | Photograph viewer | The Southampton picture is only 500 × 333, so it is soft in full screen. |
-| First start | On a new computer, or after an update of the game or macOS, the screen stays black for about 35 seconds while shaders are made. It says so. Doors into some rooms take 1 to 6 seconds the first time. Baking the shaders into the build needs Apple's Metal toolchain, which is not installed here. |
+| First start | On a new computer, or after an update of the game or macOS, a picture of the ship stands still for about 35 seconds while shaders are made, and its progress line with it. It says so. `boot.gd` tells what was tried. Doors into some rooms take 1 to 6 seconds the first time. Baking the shaders into the build needs Apple's Metal toolchain, which is not installed here. |
 | Title | One of the three cross-fades runs below 60 FPS (see the [benchmark](M4_BENCHMARK.md)). The picture that fades out is drawn at half resolution, so it looks a little soft. |
 | Title to ship | One frame of up to 53 ms as the title gives way to the ship. |
 | Second-Class Stateroom | The mirror is dark, tinted glass, but shows no reflection of the room. |
