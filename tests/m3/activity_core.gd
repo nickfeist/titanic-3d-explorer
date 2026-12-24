@@ -279,7 +279,7 @@ func _check_panels() -> void:
 	suite._assert(state.current_zone_id == "stern" and _is_free(), "Map: opens on the place asked for, and Enter travels there")
 
 	await _tap(KEY_ESCAPE)
-	suite._assert(main.pause_menu.visible and _focus().text == "Resume [Esc]", "Menu: opens on Resume")
+	suite._assert(main.pause_menu.visible and _focus().text == "Resume", "Menu: opens on Resume")
 	await _check_tab_order(main.pause_menu, "Menu")
 	var slider: HSlider = main.pause_menu._key_look_slider
 	var was: float = state.get_setting("keyboard_look_speed")
