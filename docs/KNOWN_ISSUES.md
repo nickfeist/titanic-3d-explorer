@@ -60,5 +60,7 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 | Place | Issue |
 | --- | --- |
 | Deck chairs | They are not solid, so a visitor can walk through them |
-| Cranes and lifeboats | Basic shapes with little detail |
+| Well decks | The hatches have ragged pieces of tarpaulin on a plain white lid |
+| Forecastle | The centre anchor is a few flat slabs. The hatch and winches at Z -102.3 are not solid |
+| Lifeboats | Basic shapes with little detail |
 | Every menu | Looks like a web game. To be redesigned in parts U1 to U5 |
