@@ -7,6 +7,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 1:1 scale interactive 3D exploration of RMS *Titanic* built in **Godot 4.8 (GDScript, Forward+)** with a repeatable **Blender 5.3.1** Python asset pipeline on macOS (Apple Silicon).
 
 - **Current milestone status & roadmap:** [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)
+- **Known issues (delete a row when you fix it):** [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)
 - **Ship coordinates, deck sheer, stairs & source-mesh quirks:** [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md)
 - **Adding interiors, hotspots, portals & JSON schemas:** [docs/INTERIOR_AND_DATA_CONTRACT.md](docs/INTERIOR_AND_DATA_CONTRACT.md)
 - **Visual benchmark & bake dimensions:** [docs/M15_VISUAL_BENCHMARK.md](docs/M15_VISUAL_BENCHMARK.md)

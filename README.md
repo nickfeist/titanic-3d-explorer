@@ -17,6 +17,8 @@ For coding agents, start with [AGENTS.md](AGENTS.md), [docs/SHIP_GEOMETRY_REFERE
 
 See the [Milestone 3 benchmark](docs/M3_BENCHMARK.md) for performance and what still needs a person to judge.
 
+See [known issues](docs/KNOWN_ISSUES.md) for what is wrong, uncertain or unchecked.
+
 See the [Milestone 2C measurements](docs/milestone-2c/handoffs/F15.md) for the newest rooms, and what in them is [documented, estimated or reconstructed](docs/milestone-2c/ESTIMATES.md).
 
 See the [Milestone 1.5 benchmark](docs/M15_VISUAL_BENCHMARK.md) and open the [day/night gallery](docs/m15/index.html) locally to compare the Marconi lighting.
