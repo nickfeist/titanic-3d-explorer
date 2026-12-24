@@ -60,5 +60,5 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 | Place | Issue |
 | --- | --- |
 | Deck chairs | They are not solid, so a visitor can walk through them |
-| Lifeboats | Basic shapes with little detail |
+| Lifeboats | The standard boats are shorter than the real ones, so their falls slant about 25 degrees |
 | Every menu | Looks like a web game. To be redesigned in parts U1 to U5 |
