@@ -13,10 +13,11 @@
       "headline_stat": "White trellis • Climbing ivy • Wicker chairs • Sea windows",
       "summary": "Beside the first-class restaurant, a long, narrow strip of B-Deck was fitted out like the outdoor seating of a French café.",
       "body": "The Café Parisien ran along the starboard side of B-Deck, next to the À la Carte Restaurant. A description quoted from The Shipbuilder in 1912 compares it to a sunlit verandah decorated with French trellis and climbing plants. Guests sat in wicker chairs at small tables, with large windows facing the sea.\n\nIt occupied space that was still promenade deck on Olympic when that ship entered service in 1911. Robert Welch photographed the finished room in 1912, and his picture guided the trellis ceiling, bare globe lamps, ring frieze and seating rebuilt here.",
-      "did_you_know": "In this game you arrive by a shortcut from the aft first-class staircase. Aboard ship, sliding doors joined the café to the restaurant.",
+      "did_you_know": "In this game you arrive by a shortcut from the aft first-class staircase. Aboard ship, The Shipbuilder said, the café was arranged in connection with the restaurant.",
       "source_ids": [
         "welch_cafe_1912",
         "titanicpages_cafe",
+        "cafeparisien_quotes",
         "bot_inq_accommodation"
       ],
       "evidence": "reconstruction",
