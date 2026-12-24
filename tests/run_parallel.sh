@@ -20,7 +20,7 @@ for f in tests/m3/*.gd; do
   [ -e "$f" ] && parts="$parts m3:$n"
 done
 # A fixed step runs walks and timers faster than real time.
-printf '%s\n' $parts | xargs -P "${JOBS:-6}" -n 1 sh -c '
+printf '%s\n' $parts | xargs -P "${JOBS:-8}" -n 1 sh -c '
   p=$1; only=""
   case $p in m3:*) only="--only=${p#m3:}" ;; esac
   # Sound is mixed in real time, so a file that measures it sets REAL_TIME.
