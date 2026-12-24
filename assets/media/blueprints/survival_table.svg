@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">PASSENGERS SAVED, BY CLASS, SEX AND AGE</text>
+  <text x="196" y="78" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">WOMEN</text>
+  <text x="284" y="78" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">MEN</text>
+  <text x="372" y="78" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">BOYS</text>
+  <text x="460" y="78" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">GIRLS</text>
+  <text x="556" y="78" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">TOTAL</text>
+  <text x="38" y="115" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">First class</text>
+  <rect x="155" y="88" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="first_women" x="196" y="108" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">140 of 144</text>
+  <text id="first_women_share" x="196" y="124" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">97%</text>
+  <rect x="243" y="88" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="first_men" x="284" y="108" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">57 of 175</text>
+  <text id="first_men_share" x="284" y="124" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">33%</text>
+  <rect x="331" y="88" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="first_boys" x="372" y="108" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">5 of 5</text>
+  <text id="first_boys_share" x="372" y="124" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">100%</text>
+  <rect x="419" y="88" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="first_girls" x="460" y="108" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">1 of 1</text>
+  <text id="first_girls_share" x="460" y="124" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">100%</text>
+  <rect x="515" y="88" width="82" height="44" fill="#1D3658" stroke="#C8A252" stroke-width="1"/>
+  <text id="first_total" x="556" y="108" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">203 of 325</text>
+  <text id="first_total_share" x="556" y="124" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">62%</text>
+  <text x="38" y="165" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Second class</text>
+  <rect x="155" y="138" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="second_women" x="196" y="158" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">80 of 93</text>
+  <text id="second_women_share" x="196" y="174" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">86%</text>
+  <rect x="243" y="138" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="second_men" x="284" y="158" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">14 of 168</text>
+  <text id="second_men_share" x="284" y="174" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">8%</text>
+  <rect x="331" y="138" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="second_boys" x="372" y="158" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">11 of 11</text>
+  <text id="second_boys_share" x="372" y="174" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">100%</text>
+  <rect x="419" y="138" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="second_girls" x="460" y="158" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">13 of 13</text>
+  <text id="second_girls_share" x="460" y="174" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">100%</text>
+  <rect x="515" y="138" width="82" height="44" fill="#1D3658" stroke="#C8A252" stroke-width="1"/>
+  <text id="second_total" x="556" y="158" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">118 of 285</text>
+  <text id="second_total_share" x="556" y="174" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">41%</text>
+  <text x="38" y="215" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Third class</text>
+  <rect x="155" y="188" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="third_women" x="196" y="208" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">76 of 165</text>
+  <text id="third_women_share" x="196" y="224" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">46%</text>
+  <rect x="243" y="188" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="third_men" x="284" y="208" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">75 of 462</text>
+  <text id="third_men_share" x="284" y="224" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">16%</text>
+  <rect x="331" y="188" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="third_boys" x="372" y="208" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">13 of 48</text>
+  <text id="third_boys_share" x="372" y="224" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">27%</text>
+  <rect x="419" y="188" width="82" height="44" fill="#1D3658" stroke="#9BB3D1" stroke-width="1"/>
+  <text id="third_girls" x="460" y="208" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">14 of 31</text>
+  <text id="third_girls_share" x="460" y="224" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">45%</text>
+  <rect x="515" y="188" width="82" height="44" fill="#1D3658" stroke="#C8A252" stroke-width="1"/>
+  <text id="third_total" x="556" y="208" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">178 of 706</text>
+  <text id="third_total_share" x="556" y="224" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">25%</text>
+  <text x="38" y="273" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">All passengers</text>
+  <rect x="155" y="246" width="82" height="44" fill="#1D3658" stroke="#C8A252" stroke-width="1"/>
+  <text id="all_women" x="196" y="266" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">296 of 402</text>
+  <text id="all_women_share" x="196" y="282" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">74%</text>
+  <rect x="243" y="246" width="82" height="44" fill="#1D3658" stroke="#C8A252" stroke-width="1"/>
+  <text id="all_men" x="284" y="266" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">146 of 805</text>
+  <text id="all_men_share" x="284" y="282" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">18%</text>
+  <rect x="331" y="246" width="82" height="44" fill="#1D3658" stroke="#C8A252" stroke-width="1"/>
+  <text id="all_boys" x="372" y="266" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">29 of 64</text>
+  <text id="all_boys_share" x="372" y="282" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">45%</text>
+  <rect x="419" y="246" width="82" height="44" fill="#1D3658" stroke="#C8A252" stroke-width="1"/>
+  <text id="all_girls" x="460" y="266" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="14" font-weight="bold">28 of 45</text>
+  <text id="all_girls_share" x="460" y="282" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">62%</text>
+  <rect x="515" y="246" width="82" height="44" fill="#1D3658" stroke="#C8A252" stroke-width="1"/>
+  <text id="all_total" x="556" y="266" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">499 of 1,316</text>
+  <text id="all_total_share" x="556" y="282" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">38%</text>
+  <text x="320" y="312" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Saved, out of the number aboard. The table counts boys and girls apart from adults. Crew are not included.</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Figures: British inquiry report, 1912. Percentages worked out for this chart. Other counts differ.</text>
+</svg>

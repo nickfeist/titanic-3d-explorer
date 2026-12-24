@@ -28,6 +28,34 @@
       "blueprint_diagram": "res://assets/media/blueprints/second_class_rates.png",
       "blueprint_alt": "Modern chart of the rate card. Outside rooms on D-Deck cost $67.50 for each adult. Inside rooms on D-Deck and all listed rooms on E-Deck and F-Deck cost $65.",
       "interaction_id": ""
+    },
+    {
+      "id": "second_class_survival",
+      "title": "Who Was Saved",
+      "zone": "second_class",
+      "category": "safety",
+      "anchor_id": "second_class_survival_marker",
+      "prompt_question": "What happened to the people who used this room?",
+      "prompt_action": "Read the accounts and figures",
+      "headline_stat": "Saved in second class: 80 of 93 women • 14 of 168 men • 24 of 24 children",
+      "summary": "Lawrence Beesley could remember only two or three people from the library that Sunday afternoon who reached the rescue ship. The British inquiry counted 118 of 285 second-class passengers saved.",
+      "body": "Beesley saw two ladies ask to pass from the second-class deck to the boats on the first-class deck. An officer told them that their boats were on their own deck. Later, a crewman in Boat 13 called for ladies. None came, and Beesley was told to jump in. Imanita Shelley, ill and weak, swore that a sailor begged her to board what he said was the last boat.\n\nThe inquiry counted 499 of 1,316 passengers saved, or 38%. By class, that was 203 of 325 in first (62%), 118 of 285 in second (41%) and 178 of 706 in third (25%).\n\nAmong women, 97% were saved in first class, 86% in second and 46% in third. Among men it was 33%, 8% and 16%. All 6 children in first class and all 24 in second were saved, but only 27 of 79 in third.\n\nNo single cause explains this. The inquiry named several, including where people's rooms were, and that many in third class were foreigners. It found no discrimination by the crew. Beesley believed there was some arrangement that separated the classes at the boats, but did not know how far it went.",
+      "did_you_know": "Beesley's own book, published in 1912, noticed how few second-class men were saved. He gave the figure as eight per cent, which agrees with the inquiry's 14 of 168.",
+      "source_ids": [
+        "bot_inq_numbers_saved",
+        "bot_inq_findings",
+        "us_inq_numbers_saved",
+        "beesley_1912",
+        "us_inq_shelley"
+      ],
+      "evidence": "documented",
+      "evidence_note": "All figures come from the table “Numbers Saved” in the British inquiry's report of 1912. We added the columns and worked out whole percentages. Other counts differ. The United States Senate report has 492 of 1,324 passengers saved, and the British report itself gives both 711 and 712 for everyone saved, crew included. The two accounts are what individuals remembered.",
+      "archival_image": "res://assets/media/blueprints/survival_chart.png",
+      "archival_caption": "Modern chart from the British inquiry's table of 1912. Each filled box shows the share saved.",
+      "archival_alt": "Bar chart by class. Women: 97%, 86% and 46% saved in first, second and third class. Men: 33%, 8% and 16%. Children: 100%, 100% and 34%.",
+      "blueprint_diagram": "res://assets/media/blueprints/survival_table.png",
+      "blueprint_alt": "Table of passengers saved. First class 203 of 325, second class 118 of 285, third class 178 of 706. All passengers 499 of 1,316.",
+      "interaction_id": ""
     }
   ]
 }

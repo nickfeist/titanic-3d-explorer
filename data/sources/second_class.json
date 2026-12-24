@@ -24,7 +24,7 @@
       "author": "The Shipbuilder, special number (GG Archives)",
       "year": 1911,
       "url": "https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html",
-      "reference": "Second-class library, third-class General Room, and Table VI, which lists rooms by berths"
+      "reference": "First-class staircase and lifts, second-class library, third-class General Room, and Table VI, which lists rooms by berths"
     },
     {
       "id": "olympic_library_1911",
@@ -33,6 +33,38 @@
       "year": 1914,
       "url": "https://www.rmg.co.uk/collections/objects/rmgc-object-20501",
       "reference": "Photograph of the sister ship Olympic, not Titanic. The museum dates it to 1914"
+    },
+    {
+      "id": "bot_inq_numbers_saved",
+      "title": "British Wreck Commissioner's Inquiry Report: Numbers Saved",
+      "author": "Lord Mersey (Titanic Inquiry Project)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepSaved.php",
+      "reference": "Table of passengers and crew saved, by class, sex and age"
+    },
+    {
+      "id": "bot_inq_findings",
+      "title": "British Wreck Commissioner's Inquiry Report: Findings",
+      "author": "Lord Mersey (Titanic Inquiry Project)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepFindings.php",
+      "reference": "Answer 21: 712 rescued, the same table, and the reasons given for the differences between classes"
+    },
+    {
+      "id": "us_inq_numbers_saved",
+      "title": "United States Senate Report: Summary of Passengers and Survivors",
+      "author": "Senate Committee on Commerce (Titanic Inquiry Project)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/USReport/AmInqRep03.php",
+      "reference": "A different count: 1,324 passengers and 492 saved. It puts women and children together"
+    },
+    {
+      "id": "us_inq_shelley",
+      "title": "United States Senate Inquiry, Day 18: Affidavit of Imanita Shelley",
+      "author": "Titanic Inquiry Project",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq18Shelley01.php",
+      "reference": "Sworn statement of a second-class passenger, 15 May 1912"
     }
   ]
 }
