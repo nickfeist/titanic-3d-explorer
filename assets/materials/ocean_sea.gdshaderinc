@@ -44,8 +44,11 @@ void vertex() {
 	if (keep.x > 0.0) d += keep.x * textureLod(ocean_displacement, vec3(p / ocean_lengths.x, 0.0), 0.0).xyz;
 	if (keep.y > 0.0) d += keep.y * textureLod(ocean_displacement, vec3(p / ocean_lengths.y, 1.0), 0.0).xyz;
 	if (keep.z > 0.0) d += keep.z * textureLod(ocean_displacement, vec3(p / ocean_lengths.z, 2.0), 0.0).xyz;
-	crest = d.y;
 	flat_offset = d.xz;
+#ifndef ROOM
+	if (wake_enabled) d.y += ship_height(rest + d.xz, spacing, night_mix);
+#endif
+	crest = d.y;
 	vec3 world = vec3(rest.x, level.y, rest.y) + d;
 	world.y -= r * r / (2.0 * EARTH);
 	// Water beyond the far plane is drawn nearer, in the same place on the screen.
@@ -88,9 +91,17 @@ void fragment() {
 #endif
 	vec4 e = texture(ocean_slopes_fine, vec3(p / ocean_lengths.w, 3.0), -0.7);
 	vec2 slope = a.xy + b.xy + (c.xy + e.xy) * gust;
+	ShipWater ship = no_ship_water();
+#ifndef ROOM
+	if (wake_enabled) {
+		ship = ship_water(sea, at, slope, ocean_drift, night_mix);
+		// Water that the propellers have mixed keeps the swell and loses its ripples.
+		slope = mix(slope, a.xy + b.xy * 0.7, ship.calm) + ship.slope;
+	}
+#endif
 	// Slope lost to distance comes back as roughness.
 	float lost = max(0.0, a.z - dot(a.xy, a.xy)) + max(0.0, b.z - dot(b.xy, b.xy))
-		+ (max(0.0, c.z - dot(c.xy, c.xy)) + max(0.0, e.z - dot(e.xy, e.xy))) * gust * gust;
+		+ (max(0.0, c.z - dot(c.xy, c.xy)) + max(0.0, e.z - dot(e.xy, e.xy))) * gust * gust * (1.0 - ship.calm) * (1.0 - ship.calm);
 
 	// Of rough water seen at a low angle, only the faces turned to the eye show.
 	float low = 1.0 - clamp(to_eye.y, 0.0, 1.0);
@@ -111,15 +122,13 @@ void fragment() {
 	some = smoothstep(0.52, 0.66, some + 0.05 * clamp(crest, -0.8, 1.0));
 	float cap = clamp((b.w + c.w * 0.4) * some, 0.0, 1.0);
 	float foam = mix(smoothstep(1.0 - cap, 1.95 - cap, lace) * 0.95, cap * 0.35, smoothstep(120.0, 700.0, dist));
-	if (wake_enabled && abs(rest.x) < 260.0) {
-		float wash = ship_foam(sea, at, slope * 1.2, ocean_drift) * mix(1.0, 0.34, night_mix);
-		foam = max(foam, wash);
-	}
+	foam = max(foam * (1.0 - ship.calm), ship.foam);
 
 	vec3 deep = mix(vec3(0.004, 0.018, 0.034), vec3(0.0012, 0.005, 0.010), night_mix);
 	vec3 milky = mix(vec3(0.022, 0.105, 0.120), vec3(0.004, 0.014, 0.02), night_mix);
 	// Bubbles under the foam lighten the water around it.
 	vec3 body = mix(deep, milky, clamp(sqrt(foam) * 0.6 + max(crest, 0.0) * 0.05, 0.0, 1.0));
+	body = mix(body, mix(vec3(0.050, 0.150, 0.155), vec3(0.004, 0.017, 0.020), night_mix), ship.milk);
 	scatter = vec3(0.010, 0.062, 0.060) * max(0.0, crest + 0.25) * (1.0 - foam);
 	lit_foam = foam;
 
@@ -145,6 +154,7 @@ void fragment() {
 		// Where the ship stands in the way, its own dark side is mirrored.
 		RADIANCE = vec4(mirrored_night(mirror, lost) * mix(0.35, 1.0, open_sky) * 1.8, night_mix);
 		glow *= night_mix * (1.0 - foam);
+		glow += ship.lamplight * foam * night_mix;
 	}
 	EMISSION = glow;
 	NORMAL = normalize(mat3(VIEW_MATRIX) * n);

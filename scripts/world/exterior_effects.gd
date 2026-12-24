@@ -9,6 +9,7 @@ extends Node3D
 ## still gets _process(): check is_visible_in_tree() before costly work.
 
 const EFFECTS: Array[Resource] = [
+	preload("res://scripts/world/ship_wash.gd"),
 ]
 
 
