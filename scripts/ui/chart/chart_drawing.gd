@@ -19,7 +19,7 @@ const PROFILE := Vector2(-12.0, 55.0)
 const PLAN := Vector2(-16.0, 16.0)
 const PLAN_AT := 46.0
 const ART := "res://assets/ui/chart/"
-const SHEET := Rect2(-143.0, -68.0, 286.0, 170.0)
+const SHEET := Rect2(-143.0, -68.0, 286.0, 173.0)
 const RULER_AT := 73.0
 const TITLE_AT := 82.0
 
@@ -376,7 +376,7 @@ func _place_all() -> void:
 	for loc in FactDatabase.get_all_locations():
 		var id := str(loc["id"])
 		var at := _place_at(id)
-		_pin_rects[id] = Rect2(_map_ship(at.z, at.y) - Vector2(6, 6), Vector2(12, 12))
+		_pin_rects[id] = Rect2(_map_ship(at.z, at.y) - Vector2(5.5, 5.5), Vector2(11, 11))
 	for below: bool in [false, true]:
 		var row := _row(below).filter(func(id: String) -> bool: return _in_view(_pin_rects[id].get_center()))
 		var line := _to_view(Vector2(0.0, 17.5 if below else -61.0)).y
@@ -426,8 +426,8 @@ static func name_of(zone: String) -> String:
 func _draw_marks() -> void:
 	var ink: Color = Kit.ON_PAPER["text"]
 	var brass: Color = Kit.ON_PAPER["brass"]
-	_draw_decks(ink)
 	_draw_sea()
+	_draw_decks(ink)
 	_draw_ruler(ink)
 	_draw_title(ink)
 	for link: Array in LINKS:

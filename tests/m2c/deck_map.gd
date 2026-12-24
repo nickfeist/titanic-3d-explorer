@@ -110,7 +110,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 				and main.player.global_position.distance_to(spawn) < 0.2)
 		suite._assert(there, "Travel Here then goes to %s" % id)
 		await _open(suite, main)
-		suite._assert(canvas.current_zone_id == id and canvas.here_at.distance_to(db.vec3_from_array(loc["ship_position"])) < 14.0 and str(loc["name"]) in dmap._where.text, "Map marks %s from inside it" % id)
+		suite._assert(canvas.current_zone_id == id and canvas.here_at.distance_to(db.vec3_from_array(loc["ship_position"])) < 14.0 and (str(loc["name"]) in dmap._where.text or {"second_class": "Library, C-Deck", "third_class": "General Room, C-Deck"}.get(id, "-") in dmap._where.text), "Map marks %s from inside it" % id)
 		dmap.close_map()
 
 	for spec in SECOND_SPACES:

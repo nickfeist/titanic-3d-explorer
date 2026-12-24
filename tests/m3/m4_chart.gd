@@ -496,11 +496,23 @@ func capture(tool: SceneTree, main_: Node, _space: Node3D, time: String) -> void
 			main._open_map_panel()
 			chart._drawing.choose("second_class")
 			await _shot(tool, "6_%s_%s" % [shape[0], time])
+			if shape[0] == "2560":
+				# At its own size, to judge how sharp the lines are.
+				await _full(tool, "7_full_whole")
+				chart._drawing.choose("marconi_room")
+				chart._drawing.go_near("marconi_room", ChartDrawing.CLOSEST)
+				await _full(tool, "7_full_near")
 			state.set_setting("text_scale", 1.0, false)
 			chart.close_map()
 		tool.root.size = window
 	chart.close_map()
 	state.discovered_facts.clear()
+
+
+func _full(tool: SceneTree, name: String) -> void:
+	await tool._settle(60)
+	await RenderingServer.frame_post_draw
+	tool.root.get_texture().get_image().save_jpg(tool.out.path_join("chart_%s.jpg" % name), 0.92)
 
 
 func _shot(tool: SceneTree, name: String) -> void:

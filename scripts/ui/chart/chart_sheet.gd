@@ -22,6 +22,7 @@ var guide: Guide
 var decks_line := ""          ## "3 decks down from here, …", worked out by the chart.
 var _root_step: Step = Step.PLACE  ## The step the chart opened on. Esc closes from there.
 var _came_from: String = ""   ## The name of the item that led to this step.
+var _came_outside: Control    ## The item itself, if it stands above the drawing.
 var _head := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _body := VBoxContainer.new()
@@ -82,8 +83,13 @@ func step_back() -> bool:
 	if step == _root_step:
 		return false
 	var from := _came_from
+	var outside := _came_outside
 	show_step(_root_step)
 	KitSound.paper()
+	if outside != null:
+		outside.grab_focus()
+		return true
+	first().grab_focus()
 	for item in PanelFocus.controls_in(_foot):
 		if item.name == from:
 			item.grab_focus()
@@ -208,6 +214,7 @@ func _fill_way() -> void:
 func _go_to(to: Step) -> void:
 	var from := get_viewport().gui_get_focus_owner()
 	_came_from = str(from.name) if from != null else ""
+	_came_outside = from if from != null and not is_ancestor_of(from) else null
 	if to == Step.WALKS or to == Step.WAY:
 		_root_step = Step.PLACE
 	show_step(to)

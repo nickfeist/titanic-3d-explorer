@@ -191,7 +191,8 @@ func _check_pointer() -> void:
 	await _tap(KEY_G)
 	suite._assert(not pointer.visible and not state.get_setting("guide_pointer") and main.hud._route_panel.visible and main.hud._route_label.text.contains("Show pointer"), "G hides the pointer and keeps the directions")
 	await _tap(KEY_M)
-	await _press_button("Pointer: Off")
+	await _press_button("Guided walks")
+	await _press_button("Pointer while walking")
 	await _tap(KEY_M)
 	await suite.process_frame
 	suite._assert(pointer.visible and state.get_setting("guide_pointer"), "The map shows it again")

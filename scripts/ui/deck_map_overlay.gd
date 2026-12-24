@@ -150,9 +150,9 @@ func open_map(heading_deg: float = 0.0, highlight_zone: String = "", beneath: bo
 	_sheet.open_on(ChartSheet.Step.WAY if on_way else ChartSheet.Step.PLACE)
 	_fit()
 	_page.open(_drawing, beneath)
-	_show_hints()
 	if highlight_zone != "":
 		_drawing.go_near(highlight_zone, NEAR)
+	_show_hints()
 
 
 func close_map() -> void:
@@ -290,7 +290,7 @@ func _visitor_at() -> Vector3:
 func _where_visitor_is(loc: Dictionary) -> Dictionary:
 	var decks := _named_decks(loc)
 	var ship_pos := FactDatabase.vec3_from_array(loc.get("ship_position", [0, 18, 0]))
-	var here := {"deck": decks[0] if not decks.is_empty() else "", "place": _place_name(loc), "y": ship_pos.y, "space": ""}
+	var here := {"id": str(loc.get("id", "")), "deck": decks[0] if not decks.is_empty() else "", "place": _place_name(loc), "y": ship_pos.y, "space": ""}
 	var manager := owner.get_node_or_null("InteriorManager") if owner != null else null
 	if manager == null or manager.active_interior_id != str(loc.get("id", "")) or not is_instance_valid(manager.active_space):
 		return here
@@ -318,7 +318,7 @@ func _decks_travelled(here: Dictionary, loc: Dictionary) -> String:
 			return "You are here."
 		return "About %d metres %s from here. The %s has no deck letter." % [
 			roundi(absf(rise)), "up" if rise > 0.0 else "down", (_place_name(loc) if decks.is_empty() else str(here["place"])).to_lower()]
-	if str(loc.get("id", "")) == GameState.current_zone_id and decks[0] == here["deck"]:
+	if here["id"] == str(loc.get("id", "")) and decks[0] == here["deck"]:
 		return "You are here."
 	var steps := DECKS.find(decks[0]) - DECKS.find(here["deck"])
 	if steps == 0:
