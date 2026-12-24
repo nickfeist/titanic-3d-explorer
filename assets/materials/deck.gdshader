@@ -1,5 +1,7 @@
 shader_type spatial;
 
+#include "ship_light.gdshaderinc"
+
 uniform sampler2D timber : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D contact : filter_linear_mipmap, repeat_disable;
 // Added when a copy of the deck is drawn in a room's own coordinates.
@@ -42,7 +44,15 @@ void fragment() {
 	vec2 ao_uv = (p + vec2(14.4, 77.0)) / vec2(28.8, 36.0);
 	float occlusion = texture(contact, ao_uv).r;
 	float mask = step(17.5, ship_pos.y) * smoothstep(0.0, 0.06, min(ao_uv.y, 1.0 - ao_uv.y));
-	AO = mix(1.0, 0.12 + 0.88 * occlusion, mask);
+	occlusion = mix(1.0, 0.12 + 0.88 * occlusion, mask);
+	vec4 map_irradiance = vec4(0.0);
+	vec4 map_radiance = vec4(0.0);
+	ship_light(ship_pos, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz),
+			map_irradiance, map_radiance);
+	IRRADIANCE = map_irradiance;
+	RADIANCE = map_radiance;
+	// The picture is finer than the map. Where both see the same shade, it counts once.
+	AO = min(occlusion / max(1.0 - map_irradiance.a, 0.2), 1.0);
 	AO_LIGHT_AFFECT = 0.35;
 	ALBEDO = mix(teak, vec3(0.032, 0.024, 0.018), caulk);
 	ROUGHNESS = mix(clamp(0.58 + seed * 0.09 - tone * 0.48, 0.4, 0.7), 0.88, caulk);

@@ -4,6 +4,7 @@ shader_type spatial;
 // Driven by scripts/world/finishes/paint.gd.
 
 #include "ocean_common.gdshaderinc"
+#include "ship_light.gdshaderinc"
 
 const int PLAIN = 0;
 const int HULL = 1;
@@ -264,4 +265,10 @@ void fragment() {
 	ROUGHNESS = clamp(rough, 0.08, 1.0);
 	SPECULAR = sheen * (1.0 - 0.7 * clamp(shade, 0.0, 1.0));
 	METALLIC = 0.0;
+
+	vec4 map_irradiance = vec4(0.0);
+	vec4 map_radiance = vec4(0.0);
+	ship_light(ship, normal, normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+	IRRADIANCE = map_irradiance;
+	RADIANCE = map_radiance;
 }
