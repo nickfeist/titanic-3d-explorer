@@ -30,10 +30,15 @@ func _initialize() -> void:
 		printerr("No pictures of '%s' in %s" % [id, from])
 		quit(1)
 		return
-	var across := 2 if views.size() > 4 else 1
-	var sheet := Image.create(across * 2 * TILE.x, ceili(views.size() / float(across)) * TILE.y, false, Image.FORMAT_RGB8)
+	# With no night pictures at all, the day ones fill the whole width.
+	var times := 1
+	for view in views:
+		if FileAccess.file_exists(from.path_join("%s_%s_night.jpg" % [id, view])):
+			times = 2
+	var across := (2 if views.size() > 4 else 1) * (3 - times)
+	var sheet := Image.create(across * times * TILE.x, ceili(views.size() / float(across)) * TILE.y, false, Image.FORMAT_RGB8)
 	for i in views.size():
-		for night in 2:
+		for night in times:
 			# A picture with no time of day in its name goes on the left.
 			for ending: String in ["_night"] if night else ["_day", ""]:
 				var path := from.path_join("%s_%s%s.jpg" % [id, views[i], ending])
@@ -41,7 +46,7 @@ func _initialize() -> void:
 					var picture := Image.load_from_file(path)
 					picture.convert(Image.FORMAT_RGB8)
 					picture.resize(TILE.x, TILE.y, Image.INTERPOLATE_LANCZOS)
-					sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, TILE), Vector2i(i % across * 2 + night, i / across) * TILE)
+					sheet.blit_rect(picture, Rect2i(Vector2i.ZERO, TILE), Vector2i(i % across * times + night, i / across) * TILE)
 					break
 	DirAccess.make_dir_recursive_absolute("res://build/visual-review/sheets")
 	var out := "res://build/visual-review/sheets/%s.jpg" % id
