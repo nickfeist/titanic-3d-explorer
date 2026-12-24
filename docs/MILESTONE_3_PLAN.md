@@ -86,8 +86,8 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | Merged |
 | [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | Merged |
 | [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | Merged |
-| [F11](#f11-bow-stories) | Bow: 3 stories | F02 | M | Light | In progress |
-| [F12](#f12-bridge-and-promenade-stories) | Bridge and Promenade: 3 stories | F02 | M | Light | In progress |
+| [F11](#f11-bow-stories) | Bow: 3 stories | F02 | M | Light | Merged |
+| [F12](#f12-bridge-and-promenade-stories) | Bridge and Promenade: 3 stories | F02 | M | Light | Merged |
 | [F13](#f13-boat-deck-and-stern-stories) | Boat Deck and Stern: 4 stories | F02 | L | Light | Merged |
 | [F14](#f14-staircase-and-second-class-stories) | Staircase and second class: 3 stories | F02 | M | Light | Merged |
 | [F15](#f15-log-filters-and-class-comparison) | Log filters and class comparison | F01, F02, F24 | M | Light | Merged |
