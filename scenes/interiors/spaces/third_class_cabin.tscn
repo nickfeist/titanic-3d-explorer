@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/room_air/room_air.gd" id="room_air"]
 [ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
 [ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
@@ -21,6 +22,19 @@ transfer = ExtResource("map")
 glow = {
 "Lamp_Globe": Vector2(1.3, 4.2)
 }
+local_reflections = true
+polish = {
+"SalmonLino": Vector2(0.26, 0.6)
+}
+
+[node name="RoomAir" type="Node3D" parent="."]
+script = ExtResource("room_air")
+windows = PackedVector3Array(1.434, 1.406, -0.144, 1.434, 1.694, 0.144)
+round_windows = true
+reach = 4.4
+motes_each = 26
+lamps = PackedVector3Array(-0.3, 2.014, 0)
+core = Vector2(0.35, 0.95)
 
 [node name="CabinMesh" parent="." instance=ExtResource("glb")]
 
