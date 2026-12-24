@@ -16,6 +16,7 @@ const EFFECTS: Array[Resource] = [
 	preload("res://scripts/world/deck_lamps.gd"),
 	preload("res://scripts/world/ensign.gd"),
 	preload("res://scripts/world/sea_birds.gd"),
+	preload("res://scripts/world/warm_up.gd"),
 ]
 
 

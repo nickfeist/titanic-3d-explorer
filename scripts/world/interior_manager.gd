@@ -13,6 +13,8 @@ signal transfer_failed(message: String)
 signal active_anchors_changed()
 
 const FADE_DURATION := 0.35
+const SETTLE_EVEN := 6    ## So many quick frames in a row end the black after a journey.
+const SETTLE_MOST := 24   ## It never waits for more frames than this.
 const ARRIVAL_LIFT := 0.04
 const ARRIVAL_DROP := 0.3
 ## Some authored points sit a few centimetres into a deck, ramp or rail. Settling by
@@ -99,13 +101,23 @@ func _load_room(path: String, instant: bool) -> Node3D:
 		packed = ResourceLoader.load_threaded_get(path) as PackedScene
 	if packed == null or not packed.can_instantiate():
 		return null
-	var inst := packed.instantiate()
+	var inst: Node = packed.instantiate() if instant else await _build_room(packed)
 	if inst != null and not (inst is Node3D):
 		inst.free()
 		return null
 	if inst != null and not instant:
 		await _load_finishes(inst)
 	return inst as Node3D
+
+
+## Making a room's nodes takes up to 25 ms, so that is done off the main thread too.
+func _build_room(packed: PackedScene) -> Node:
+	var made: Array[Node] = [null]
+	var task := WorkerThreadPool.add_task(func() -> void: made[0] = packed.instantiate())
+	while not WorkerThreadPool.is_task_completed(task):
+		await get_tree().process_frame
+	WorkerThreadPool.wait_for_task_completion(task)
+	return made[0]
 
 
 ## The finishes' textures are not part of the room file. Loading them on the main thread
@@ -166,6 +178,8 @@ func _transfer(zone_id: String, arrive: Callable, sfx_key: String, instant: bool
 	if do_fade:
 		await _fade_to(1.0, FADE_DURATION)
 	var ok: bool = await arrive.call()
+	if do_fade:
+		await _settle()
 	# Without a fade this still lifts the cover used while rooms change over.
 	await _fade_to(0.0, FADE_DURATION if do_fade else 0.0)
 
@@ -179,6 +193,20 @@ func _transfer(zone_id: String, arrive: Callable, sfx_key: String, instant: bool
 		transfer_failed.emit("Transfer to %s failed; restored your previous position." % zone_id)
 	transfer_finished.emit(zone_id, ok)
 	return ok
+
+
+## The first pictures of a place are slow: shaders and reflections are made for them. They
+## are drawn behind the black, which lifts once the picture runs evenly.
+func _settle() -> void:
+	var last := Time.get_ticks_usec()
+	var even := 0
+	for _i in SETTLE_MOST:
+		await get_tree().process_frame
+		var now := Time.get_ticks_usec()
+		even = even + 1 if now - last < 20000 else 0
+		last = now
+		if even >= SETTLE_EVEN:
+			return
 
 
 func _lock_player(locked: bool) -> void:

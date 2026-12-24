@@ -47,13 +47,16 @@ func _restyle() -> void:
 	_fit()
 
 
-## The first word in a style would otherwise make the game wait while its halo is drawn, so
-## one is drawn at the start, out of sight.
+## The first use of a letter in a style would otherwise make the game wait while its halo is
+## drawn: 45 ms for the name of a place. So all of them are drawn at the start, out of sight.
+const LETTERS := "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;'’&()–-"
+
+
 static func warm_up(on: Node) -> void:
 	var out_of_sight := Node2D.new()
 	out_of_sight.position = Vector2(-9000, -9000)
 	for type_style: int in [KitType.DISPLAY, KitType.ITEM, KitType.READING, KitType.LABEL]:
-		out_of_sight.add_child(DisplayText.new("Walk", type_style))
+		out_of_sight.add_child(DisplayText.new(LETTERS, type_style))
 	out_of_sight.add_child(KitKey.for_key(KEY_W))
 	on.add_child(out_of_sight)
 	var tree := on.get_tree()
