@@ -26,7 +26,7 @@ const FRAMINGS := [
 ]
 const HOLD := 17.0       ## Seconds of each framing, with the cross-fade that ends it.
 const CROSS := 2.4
-const LEAVING_SCALE := 0.75 ## Resolution of the picture that fades out.
+const LEAVING_SCALE := 0.67 ## Resolution of the picture that fades out.
 const STEP_IN := 1.1     ## From the title to the visitor's own eyes.
 const DARKEN := 0.35
 ## The opening, in seconds: [starts, ends].
@@ -40,6 +40,8 @@ const WARM_LIMIT := 2.5  ## The black never waits longer than this for a steady 
 const TYPE_WIDTH := {Step.HOME: 600.0, Step.BEGIN: 780.0, Step.WALKS: 780.0, Step.CREDITS: 600.0}
 const HINT_LINES := {Step.HOME: 1, Step.BEGIN: 3, Step.WALKS: 3, Step.CREDITS: 1}
 
+const READY_FILE := "user://shaders_ready.txt"
+const WORDS_FRAMES := 3
 const INTRO := "Begin on the Boat Deck. Explore all 269 meters of the ship, from the Crow's Nest to Boiler Room 6 and from first class to third.\n\nTake a guided walk, or go where you like. The map (M) can guide you to any place or story."
 
 var is_open := false
@@ -53,6 +55,9 @@ var _camera: Camera3D
 var _page := KitPage.new()
 var _paper := CreditsPage.new()
 var _black := ColorRect.new()
+var _first_words := KitText.new("Preparing the ship. The first start can take about a minute.", KitType.STRAP)
+## Frames still to wait before anything of the ship is drawn, so that these words show.
+var _words_first := 0
 var _dissolve := TextureRect.new()
 var _dissolve_view: SubViewport
 var _dissolve_camera: Camera3D
@@ -83,6 +88,16 @@ static func wanted(main: Node) -> bool:
 	return DisplayServer.get_name() != "headless" and main.get_tree().current_scene == main and "--no-title" not in OS.get_cmdline_user_args()
 
 
+## True until the shaders of this game, engine and graphics chip have been made once on this
+## computer. That holds the picture still for some 40 seconds.
+static func is_first_start() -> bool:
+	return FileAccess.get_file_as_string(READY_FILE) != _ready_mark() if FileAccess.file_exists(READY_FILE) else true
+
+
+static func _ready_mark() -> String:
+	return "%s %s %s" % [ProjectSettings.get_setting("application/config/version", ""), Engine.get_version_info()["hash"], RenderingServer.get_video_adapter_name()]
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -104,6 +119,10 @@ func _ready() -> void:
 	_black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_black.visible = false
 	add_child(_black)
+	_first_words.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_first_words.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_first_words.visible = false
+	_black.add_child(_first_words)
 	_build_page()
 	GameState.settings_changed.connect(_fit)
 	_fit()
@@ -228,6 +247,10 @@ func open(rig: Node, first: Step = Step.HOME, opening := false) -> void:
 	_show_hints()
 	if opening:
 		_black.visible = true
+		if is_first_start():
+			_first_words.visible = true
+			_words_first = WORDS_FRAMES
+			get_viewport().disable_3d = true
 		_play_opening(0.0)
 	else:
 		_set_parts(1.0, 1.0)
@@ -438,6 +461,11 @@ func _end_dissolve() -> void:
 # --- The opening ---
 
 func _run_opening(delta: float) -> void:
+	if _words_first > 0:
+		_words_first -= 1
+		if _words_first == 0:
+			get_viewport().disable_3d = false
+		return
 	_waited += delta
 	# Behind the black, every framing is drawn once or twice, so that no shader is made later.
 	if _drawn < WARM_FRAMES * FRAMINGS.size():
@@ -447,6 +475,11 @@ func _run_opening(delta: float) -> void:
 	# One slow frame must not swallow a part of the opening.
 	var next := _opening + minf(delta, 0.05) * (HURRY if _hurry else 1.0)
 	_opening = next if steady else minf(next, PICTURE_IN[0] - 0.01)
+	if steady and _first_words.visible:
+		_first_words.visible = false
+		var file := FileAccess.open(READY_FILE, FileAccess.WRITE)
+		if file:
+			file.store_string(_ready_mark())
 	_play_opening(_opening)
 	if _opening >= MENU_IN[1]:
 		_finish_opening()
@@ -462,6 +495,9 @@ func _finish_opening() -> void:
 	if _opening < 0.0:
 		return
 	_opening = -1.0
+	_words_first = 0
+	_first_words.visible = false
+	get_viewport().disable_3d = false
 	_set_sea(1.0)
 	_black.visible = false
 	_set_parts(1.0, 1.0)

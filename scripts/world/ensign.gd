@@ -36,10 +36,8 @@ func _ready() -> void:
 ## AtmosphereController moves it with the other cloth and says when it is night.
 func _join() -> void:
 	var atmosphere := get_tree().root.find_child("AtmosphereController", true, false)
-	print("ATM ", atmosphere)
 	if atmosphere:
 		atmosphere._scan_nightglow_materials(self)
-		print("JOIN ", atmosphere._wind_cloth.size(), " ", material_override in atmosphere._wind_cloth)
 		atmosphere.blend_changed.connect(_set_night)
 		_set_night(atmosphere.night_blend)
 

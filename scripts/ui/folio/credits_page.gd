@@ -17,7 +17,7 @@ const CREDITS := [
 		["Data Collection AB, Joel Palmius and Jonas Hauquier", "Bodies from MPFB 2.0.18, released as CC0. Clothes, hair, tools and movements were made for this game. No face is modelled on a real person."],
 	]],
 	["Sky and timber", [
-		["Greg Zaal and Jarod Guest", "Kloofendal 38d Partly Cloudy (Pure Sky), from Poly Haven, CC0."],
+		["Greg Zaal and Jarod Guest", "The sky of earlier versions: Kloofendal 38d Partly Cloudy (Pure Sky), from Poly Haven, CC0."],
 		["Dario Barresi, Dimitrios Savva and Rico Cilliers", "Dark Wood, from Poly Haven, CC0."],
 	]],
 	["The stars", [

@@ -25,6 +25,9 @@ var done := false
 func _ready() -> void:
 	var main := get_tree().current_scene
 	if main != null and TitleScreen.wanted(main):
+		if TitleScreen.is_first_start():
+			for _i in TitleScreen.WORDS_FRAMES: # The title says first why this takes long.
+				await get_tree().process_frame
 		run(main.get_node("AtmosphereController"))
 
 

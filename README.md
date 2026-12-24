@@ -96,7 +96,7 @@ godot --headless --export-release "macOS" build/RMS_Titanic_3D_Explorer.app
 Full credits and licences are in [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md):
 
 - Ship exterior: KantLex's 3D-Titanic-Model (MIT).
-- Sky and dark wood: Poly Haven (CC0).
+- Dark wood: Poly Haven (CC0).
 - People: bodies from MPFB (CC0 output); clothes and movements are original.
 - Photographs: Library of Congress, Public Record Office of Northern Ireland, National Library of Ireland, National Maritime Museum and other archives, each with its rights line.
 - Interiors, props, drawings and sounds: made for this project. No recording is used.
