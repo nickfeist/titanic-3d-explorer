@@ -46,8 +46,8 @@ static func mirror_in(sea: Node) -> void:
 
 ## The colour of a star by its colour index, brightest channel 1.
 static func tint(index: float) -> Color:
-	var most := maxf(1.0, 1.08 - 0.56 * index)
-	return Color(1.0 / most, clampf((0.93 - 0.20 * index) / most, 0.05, 1.0), clampf((1.08 - 0.56 * index) / most, 0.05, 1.0))
+	var most := maxf(1.0, 1.06 - 0.40 * index)
+	return Color(1.0 / most, clampf((0.95 - 0.15 * index) / most, 0.05, 1.0), clampf((1.06 - 0.40 * index) / most, 0.05, 1.0))
 
 
 func _build() -> ArrayMesh:

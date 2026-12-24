@@ -195,8 +195,8 @@ def loss(height):
 def tint(index):
     """Linear colour of a star, brightest channel 1. scripts/world/sky/night_stars.gd has it too."""
     index = np.asarray(index)[..., None]
-    return np.clip(np.concatenate([1.0 + 0 * index, 0.93 - 0.20 * index, 1.08 - 0.56 * index], -1) /
-                   np.maximum(1.0, 1.08 - 0.56 * index), 0.05, 1)
+    return np.clip(np.concatenate([1.0 + 0 * index, 0.95 - 0.15 * index, 1.06 - 0.40 * index], -1) /
+                   np.maximum(1.0, 1.06 - 0.40 * index), 0.05, 1)
 
 
 def build():

@@ -141,8 +141,9 @@ void fragment() {
 			float streak = pow(0.5 + 0.5 * cos(0.62832 * (z + 69.0)), 3.0);
 			glow += vec3(0.295, 0.135, 0.044) * visible * belt * (0.15 + streak * (0.66 + 0.34 * cos(z * 0.14)));
 		}
+		// The gain makes up for what the engine takes from a dark mirror at a low angle.
 		// Where the ship stands in the way, its own dark side is mirrored.
-		RADIANCE = vec4(mirrored_night(mirror, lost) * mix(0.35, 1.0, open_sky), night_mix);
+		RADIANCE = vec4(mirrored_night(mirror, lost) * mix(0.35, 1.0, open_sky) * 1.8, night_mix);
 		glow *= night_mix * (1.0 - foam);
 	}
 	EMISSION = glow;

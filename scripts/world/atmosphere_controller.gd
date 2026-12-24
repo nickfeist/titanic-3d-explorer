@@ -22,7 +22,7 @@ const SUN_ELEVATION := 24.0
 var _smoke_mat: ShaderMaterial
 var _sky_mat: ShaderMaterial
 ## As night_air.gdshaderinc has it at the horizon.
-const NIGHT_HAZE := Color(0.105, 0.120, 0.134)
+const NIGHT_HAZE := Color(0.120, 0.146, 0.167)
 var day_sky: DaySky
 var night_stars: NightStars
 var _env: Environment
