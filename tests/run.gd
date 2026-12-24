@@ -265,7 +265,8 @@ func _in_main(test: Callable) -> void:
 	await process_frame
 	await physics_frame
 	await test.call(main_inst)
-	main_inst.queue_free()
+	if is_instance_valid(main_inst): # A part may have closed the game and opened it again.
+		main_inst.queue_free()
 	for player_node in root.get_node("AudioManager").get_children():
 		if player_node is AudioStreamPlayer:
 			player_node.stop()
