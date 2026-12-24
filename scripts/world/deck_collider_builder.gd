@@ -207,11 +207,12 @@ func _build_boat_deck() -> void:
 		_add_blocker("Collapsible%d" % side, Vector3(9.2 * side, 18.95, -68.9), Vector3(1.72, 1.55, 5.4), "teak")
 		_add_blocker("WingScreen%d" % side, Vector3(10.03 * side, 19.63, -74.03), Vector3(2.4, 2.5, 0.16), "steel")
 		_add_blocker("Vent%d" % side, Vector3(8.0 * side, 19.0, -48.75 if side > 0 else -48.28), Vector3(1.28, 2.55, 1.4), "steel")
-		for x: float in [4.20, 10.03]: # Telegraphs ahead of the wheelhouse and on the bridge wings
-			_add_blocker("BridgeTelegraph%d_%d" % [side, int(x)], Vector3(x * side, 19.25, -76.05), Vector3(0.46, 1.66, 0.50), "steel")
+		# The pair nearer the wheelhouse, at X = ±4.20, cannot be solid: the only way across the
+		# bridge is the 0.76 m between the wheelhouse and the front rail, and they stand in it.
+		_add_blocker("BridgeTelegraph%d" % side, Vector3(10.03 * side, 19.25, -76.05), Vector3(0.46, 1.66, 0.50), "steel")
 	for i in COWL_VENTS.size():
 		var vent := COWL_VENTS[i]
-		_add_blocker("CowlVent_%d" % i, Vector3(vent.x, sample_boat_deck_y(vent.y) + 1.35, vent.y + 0.23 * vent.z), Vector3(1.28, 2.7, 1.38), "steel")
+		_add_post("CowlVent_%d" % i, Vector3(vent.x, sample_boat_deck_y(vent.y) + 1.35, vent.y + 0.23 * vent.z), Vector3(1.32, 2.7, 1.6), "steel")
 	_add_blocker("TelegraphStand", Vector3(4.35, 19.06, -74.9), Vector3(0.36, 1.3, 0.46), "steel")
 	_add_blocker("BinnacleStand", Vector3(6.2, 19.0, -75.0), Vector3(0.52, 1.22, 0.44), "steel")
 	_add_blocker("ForwardBench", Vector3(6.98, 18.63, -65.0), Vector3(0.55, 0.95, 1.82), "teak")
@@ -605,6 +606,19 @@ func _add_transverse_rail_with_gaps(prefix: String, z_val: float, y_center: floa
 		cur = maxf(cur, g.y)
 	if x1 > cur + 0.1:
 		_add_blocker("%s_%d" % [prefix, idx], Vector3(0.5 * (cur + x1), y_center, z_val), Vector3(x1 - cur, height, 0.30), "teak")
+
+
+## A solid with a corner, not a face, to anyone who comes along or across the ship, so that a
+## visitor or a guided walk slides round it. size is from corner to corner.
+func _add_post(node_name: String, center: Vector3, size: Vector3, surface: String) -> void:
+	_add_blocker(node_name, center, size, surface)
+	var half := size * 0.5
+	var shape := ConvexPolygonShape3D.new()
+	var points := PackedVector3Array()
+	for y: float in [-half.y, half.y]:
+		points.append_array([Vector3(half.x, y, 0), Vector3(0, y, half.z), Vector3(-half.x, y, 0), Vector3(0, y, -half.z)])
+	shape.points = points
+	(get_child(-1).get_child(0) as CollisionShape3D).shape = shape
 
 
 func _add_blocker(node_name: String, center: Vector3, size: Vector3, surface: String) -> void:

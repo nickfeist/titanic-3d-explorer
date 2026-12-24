@@ -24,7 +24,7 @@ BARS = (.75, .50, .25)      # Below that line
 CORNER = math.radians(28)   # A sharper turn is a corner, with a bend. A lesser one is a curve.
 BEND = .10
 OVERHANG = .055             # Teak past an end post
-SCARF = 4.6                 # Least length between scarf joints
+SCARF = 5.5                 # Least length between scarf joints
 STRING_TOP = .137           # Top of a stair's string above the line of the stair
 # Flat below, rounded above: 9 cm across and 6 cm deep.
 TEAK = [(.036, -.020), (.045, -.012), (.045, .008), (.037, .026), (.020, .037), (0, .040),
