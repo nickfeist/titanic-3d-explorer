@@ -39,11 +39,11 @@ with TemporaryDirectory(prefix="titanic-benchmark-") as d:
     (stage/"benchmark").mkdir()
     for script in (root/"tests").glob("benchmark_*.gd"):
         (stage/"benchmark"/script.name).write_text(script.read_text().replace("res://tests/", "res://benchmark/"))
-    # The view lists are read from the repository, but the helper they preload must be in the build.
-    (stage/"benchmark/m2c").mkdir()
-    for script in (root/"tests/m2c").glob("*.gd"):
-        if "const LOCATION" not in (text := script.read_text()):
-            (stage/"benchmark/m2c"/script.name).write_text(text.replace("res://tests/", "res://benchmark/"))
+    # The view lists are read from the repository, but the files they preload must be in the build.
+    for part in ("fixtures", "m2c", "m3"):
+        (stage/"benchmark"/part).mkdir()
+        for script in (root/"tests"/part).glob("*.gd"):
+            (stage/"benchmark"/part/script.name).write_text(script.read_text().replace("res://tests/", "res://benchmark/"))
     (stage/"benchmark.tscn").write_text(f"""[gd_scene format=3]
 [ext_resource type="Script" path="res://benchmark/{driver}" id="1"]
 [node name="Benchmark" type="Node"]

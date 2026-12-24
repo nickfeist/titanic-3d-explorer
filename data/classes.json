@@ -5,7 +5,8 @@
     "second_class_library_sunday": "cabins",
     "third_class_piano": "cabins",
     "second_class_survival": "survival",
-    "third_class_gates": "survival"
+    "third_class_gates": "survival",
+    "cafe_parisien_menus": "meals"
   },
   "topics": [
     {
@@ -637,44 +638,12 @@
       "reference": "Filed 3 October 1912. Gives £17,510 as the passage money for all passengers"
     },
     {
-      "id": "menu_first_luncheon_1912",
-      "title": "First Class Luncheon Menu, 14 April 1912",
-      "author": "White Star Line (via Wikimedia Commons)",
-      "year": 1912,
-      "url": "https://commons.wikimedia.org/wiki/File:The_first_class_menus_of_R.M.S.TITANIC_(April_14._1912).jpg",
-      "reference": "Photograph of the card. The page does not say who holds the original"
-    },
-    {
       "id": "menu_first_dinner_1912",
       "title": "First Class Dinner Menu from Titanic, 14 April 1912",
       "author": "Royal Museums Greenwich, LMQ/1/14/5",
       "year": 1912,
       "url": "https://www.rmg.co.uk/collections/objects/rmgc-object-484126",
       "reference": "Catalogue record only. It does not list the dishes"
-    },
-    {
-      "id": "menu_second_dinner_1912",
-      "title": "Second Class Dinner Menu, 14 April 1912",
-      "author": "White Star Line (via Wikimedia Commons)",
-      "year": 1912,
-      "url": "https://commons.wikimedia.org/wiki/File:The_second_class_menus_of_R.M.S.TITANIC_(April_14._1912%EF%BC%89.jpg",
-      "reference": "Photograph of the card. The page does not say who holds the original"
-    },
-    {
-      "id": "menu_second_dinner_rmg",
-      "title": "Titanic Second Class Dinner Menu",
-      "author": "Royal Museums Greenwich, LMQ/1/7",
-      "year": 1912,
-      "url": "https://www.rmg.co.uk/collections/archive/rmgc-object-483713",
-      "reference": "Catalogue record: a copy from the last dinner before the disaster, saved by Charlotte Collyer"
-    },
-    {
-      "id": "menu_third_1912",
-      "title": "Third Class Menu, 14 April 1912",
-      "author": "White Star Line (via Wikimedia Commons)",
-      "year": 1912,
-      "url": "https://commons.wikimedia.org/wiki/File:The_third_class_menus_of_R.M.S.TITANIC_(April_14._1912%EF%BC%89.jpg",
-      "reference": "Photograph of the card. The page does not say who holds the original"
     }
   ]
 }
