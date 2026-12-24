@@ -9,9 +9,15 @@ out=$(mktemp -d) || exit 1
 extra="$*"
 export out extra
 start=$(date +%s)
-parts="journey_rooms journey_visits journey_reopening journey_failures journey_doors m2c rooms travel walk systems core"
+# The slowest go first, so that none is left running alone at the end.
+slow="third_class guidance_stories sound_set guidance_ways"
+parts=""
+for n in $slow; do [ -e "tests/m3/$n.gd" ] && parts="$parts m3:$n"; done
+parts="$parts journey_rooms journey_visits journey_reopening journey_failures journey_doors m2c rooms travel walk systems core"
 for f in tests/m3/*.gd; do
-  [ -e "$f" ] && parts="$parts m3:$(basename "$f" .gd)"
+  n=$(basename "$f" .gd)
+  case " $slow " in *" $n "*) continue ;; esac
+  [ -e "$f" ] && parts="$parts m3:$n"
 done
 # A fixed step runs walks and timers faster than real time.
 printf '%s\n' $parts | xargs -P "${JOBS:-6}" -n 1 sh -c '

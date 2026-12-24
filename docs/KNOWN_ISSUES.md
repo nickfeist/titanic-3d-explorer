@@ -59,6 +59,6 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 
 | Place | Issue |
 | --- | --- |
-| Decks in general | Many objects are coarse up close, such as the stern dials |
-| Vents, railings, cranes and lifeboats | Basic shapes with little detail |
+| Boat Deck | A visitor can walk through 11 of the 13 cowl vents and the four telegraphs ahead of the bridge |
+| Railings, cranes and lifeboats | Basic shapes with little detail |
 | Every menu | Looks like a web game. To be redesigned in parts U1 to U5 |
