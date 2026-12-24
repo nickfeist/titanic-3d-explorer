@@ -11,6 +11,8 @@ enum {
 	LABEL,    ## Small capitals: tabs, overlines, footer hints. A few words at most.
 	KEY,      ## The letter on a key picture.
 	NUMERAL,  ## Figures that change or line up in a column.
+	TITLE,    ## The name of the game, on the title screen only. Large enough at any text size.
+	STRAP,    ## The quiet line under it, widely spaced.
 }
 
 const FONTS := "res://assets/ui/fonts/"
@@ -23,6 +25,8 @@ const STYLES := {
 	LABEL: ["LibreFranklin-Variable", 19, 560, 3, true],
 	KEY: ["LibreFranklin-Variable", 17, 600, 0, false],
 	NUMERAL: ["LibreCaslonText-Variable", 26, 400, 1, false],
+	TITLE: ["LibreCaslonDisplay-Regular", 236, 0, -3, false],
+	STRAP: ["LibreCaslonText-Variable", 19, 400, 5, true],
 }
 
 static var _fonts: Dictionary = {}
@@ -42,7 +46,7 @@ static func font(style: int) -> Font:
 
 ## In pixels of the 1920 x 1080 page, with the visitor's text size.
 static func size(style: int) -> int:
-	return roundi(STYLES[style][1] * Kit.text_scale())
+	return roundi(STYLES[style][1] * (1.0 if style == TITLE else Kit.text_scale()))
 
 
 static func shown(style: int, text: String) -> String:

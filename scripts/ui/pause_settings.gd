@@ -1,11 +1,10 @@
 extends PanelContainer
 
-## The pause menu (Esc): one full-screen Settings page made from the kit in scripts/ui/kit/.
-## Left: Resume, Return to safe spot, Reset discovery progress (with a confirm step), Quit.
+## The Settings page, opened from the ship's menu or the title screen. Esc goes back there.
+## Left: Back, and Reset discovery progress (with a confirm step).
 ## Right: every setting under four tabs, and one line that explains the setting in focus.
 
 signal closed()
-signal return_safe_spot_requested()
 
 const TABS := ["Looking", "Sound", "Reading", "Picture"]
 const LEFT_WIDTH := 460.0
@@ -15,7 +14,8 @@ var _page := KitPage.new()
 var _tabs := KitTabs.new(TABS)
 var _groups: Array[VBoxContainer] = []
 var _explained := KitText.new("", KitType.READING, "quiet")
-var _resume: KitAction
+var _back: KitItem
+var _over_page := false
 var _reset_btn: KitItem
 
 var _sens_slider: KitSlider
@@ -58,22 +58,12 @@ func _build_menu() -> Control:
 	var column := VBoxContainer.new()
 	column.custom_minimum_size.x = LEFT_WIDTH
 	column.add_theme_constant_override("separation", 0)
-	column.add_child(KitText.new("Paused", KitType.LABEL, "quiet"))
 	column.add_child(KitText.new("Settings", KitType.DISPLAY))
-	column.add_child(_space(52))
-	_resume = KitAction.new("Resume", "Go back to where you were standing.")
-	_resume.pressed.connect(close_menu)
-	column.add_child(_resume)
-	column.add_child(_space(30))
+	column.add_child(_space(40))
 	var menu := KitMenu.new()
 	column.add_child(menu)
-	menu.add("Return to safe spot", "If you are stuck, go back to the last place you arrived at.", func() -> void:
-		close_menu()
-		return_safe_spot_requested.emit())
+	_back = menu.add("Back", "Your settings are saved as you change them.", close_menu)
 	_reset_btn = menu.add("Reset discovery progress", "Empty the Captain’s Log and begin again. Your settings are kept.", _on_reset_pressed)
-	menu.add("Quit", "Leave the ship. Your progress is saved.", func() -> void:
-		GameState.save_state()
-		get_tree().quit())
 	return column
 
 
@@ -175,11 +165,11 @@ func _show_group(index: int) -> void:
 	# The arrow keys go from the menu to the tabs, down the rows, and back.
 	var rows := _groups[index].get_children().map(func(r: Node) -> Control: return (r as KitRow).control)
 	_tabs.focus_neighbor_bottom = rows[0].get_path()
-	_tabs.focus_neighbor_left = _resume.get_path()
+	_tabs.focus_neighbor_left = _back.get_path()
 	for i in rows.size():
 		rows[i].focus_neighbor_top = (_tabs if i == 0 else rows[i - 1]).get_path()
 		rows[i].focus_neighbor_bottom = rows[mini(i + 1, rows.size() - 1)].get_path()
-	for item in PanelFocus.controls_in(_resume.get_parent()):
+	for item in PanelFocus.controls_in(_back.get_parent()):
 		item.focus_neighbor_right = _tabs.get_path()
 
 
@@ -200,18 +190,23 @@ func _explain(item: Control) -> void:
 	_page.footer.show_hints(hints)
 
 
-func open_menu() -> void:
+## `over_page`: another kit page was here a moment ago and will come back.
+func open_menu(over_page: bool = false) -> void:
+	_over_page = over_page
 	_tabs.select(0, true)
 	_sync_from_state()
 	visible = true
-	_page.open(_resume)
+	_page.open(_tabs, over_page)
 
 
 ## Closes the whole page. Esc in the confirm step is dealt with by the page itself.
 func close_menu() -> void:
 	if not visible:
 		return
-	_page.close()
+	if _over_page:
+		_page.leave()
+	else:
+		_page.close()
 	visible = false
 	closed.emit()
 

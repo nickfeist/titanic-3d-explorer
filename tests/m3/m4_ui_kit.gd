@@ -45,7 +45,10 @@ func check(suite_: SceneTree, main_: Node, _space: Node3D) -> void:
 
 func _check_keys_and_focus() -> void:
 	await _press(KEY_ESCAPE)
-	suite._assert(menu.visible and _focus() == menu._resume and main.hud.modulate.a < 1.0, "Esc opens the page on Resume, and the walking display leaves")
+	suite._assert(main.ship_menu.visible and _focus().text == "Resume" and main.hud.modulate.a < 1.0, "Esc opens the ship's menu on Resume, and the walking display leaves")
+	main.ship_menu._items["settings"].grab_focus()
+	await _press(KEY_ENTER)
+	suite._assert(menu.visible and not main.ship_menu.visible and _focus() == menu._tabs, "Settings opens in its place, on the tabs")
 	await _wait(0.4)
 	suite._assert(is_zero_approx(main.hud.modulate.a), "Nothing of the walking display shows behind the page")
 	var lost := []
@@ -67,7 +70,7 @@ func _check_keys_and_focus() -> void:
 	# Arrow keys alone: from Resume to the tabs, down every row and back up.
 	while menu._tabs.current > 0:
 		await _press(KEY_Q)
-	menu._resume.grab_focus()
+	menu._back.grab_focus()
 	await _press(KEY_RIGHT)
 	var problems := []
 	for tab in 4:
@@ -86,7 +89,7 @@ func _check_keys_and_focus() -> void:
 		await _press(KEY_RIGHT)
 	for i in 4:
 		await _press(KEY_LEFT)
-	suite._assert(problems.is_empty() and _focus() == menu._resume, "The arrow keys alone reach every setting and come back to Resume %s" % [problems])
+	suite._assert(problems.is_empty() and _focus() == menu._back, "The arrow keys alone reach every setting and come back to the menu %s" % [problems])
 
 	# Turning the tab from inside a row takes the keyboard along, and every item explains itself.
 	menu._invert_cb.grab_focus()
@@ -102,6 +105,8 @@ func _check_keys_and_focus() -> void:
 			silent.append(control)
 	suite._assert(silent.is_empty(), "Whatever has the focus is explained in one line %s" % [silent])
 	await _press(KEY_ESCAPE)
+	suite._assert(not menu.visible and main.ship_menu.visible, "Esc in Settings goes back to the ship's menu")
+	await _press(KEY_ESCAPE)
 	await _wait(0.4)
 	suite._assert(not menu.visible and main.hud.modulate.a == 1.0 and not main.input_router.has_open_panel(), "Esc closes the page and the display returns")
 
@@ -114,7 +119,7 @@ func _check_settings_save() -> void:
 		"text_scale": [2, menu._text_opt], "captions": [2, menu._captions_cb], "marker_mode": [2, menu._marker_opt],
 		"graphics_quality": [3, menu._quality_opt], "head_bob": [3, menu._bob_cb], "reduced_motion": [3, menu._reduced_cb],
 	}
-	main._on_toggle_pause()
+	_open()
 	var wrong := []
 	for key: String in fields:
 		menu._tabs.select(fields[key][0], true)
@@ -154,12 +159,12 @@ func _check_settings_save() -> void:
 	state.set_setting("graphics_quality", level)
 	await _click(menu._tabs.global_position + menu._tabs.tab_rect(1).get_center())
 	suite._assert(menu._tabs.current == 1, "A click opens a tab")
-	menu.close_menu()
+	_close()
 
 
 func _check_one_step_back() -> void:
 	state.discovered_facts.assign(["bridge_engine_telegraphs"])
-	main._on_toggle_pause()
+	_open()
 	menu._reset_btn.grab_focus()
 	await _press(KEY_ENTER)
 	suite._assert(menu._page.is_asking() and _focus() is KitItem and _focus().text == "Keep my Log", "Reset asks first, and starts on the safe answer")
@@ -173,13 +178,13 @@ func _check_one_step_back() -> void:
 	await _press(KEY_ENTER)
 	suite._assert(state.discovered_facts.is_empty() and menu.visible and _focus() == menu._reset_btn, "The second answer empties the Log and returns to the page")
 	await _press(KEY_ESCAPE)
-	suite._assert(not menu.visible, "The next Esc closes the page")
-	main._on_toggle_pause()
+	suite._assert(not menu.visible and main.ship_menu.visible, "The next Esc goes back to the ship's menu")
+	_open()
 	menu._on_reset_pressed()
 	main._close_all_panels()
-	main._on_toggle_pause()
+	_open()
 	suite._assert(not menu._page.is_asking() and menu._page.content.visible, "A page closed during the question opens afresh")
-	menu.close_menu()
+	_close()
 
 
 ## Part 14 gives the controller its A and B. Until then this test lends them to the actions.
@@ -192,7 +197,7 @@ func _check_devices() -> void:
 		lent[action] = null if InputMap.action_has_event(action, button) else button
 		if lent[action] != null:
 			InputMap.action_add_event(action, button)
-	main._on_toggle_pause()
+	_open()
 	await suite.process_frame
 	await suite.process_frame
 	menu._page.footer.show_hints([[["pause_cancel"], "Back"], [["toggle_map"], "Map"]])
@@ -213,7 +218,7 @@ func _check_devices() -> void:
 	await _pad(JOY_BUTTON_B)
 	suite._assert(menu.visible and not menu._page.is_asking(), "Controller: B leaves the question")
 	await _pad(JOY_BUTTON_B)
-	suite._assert(not menu.visible, "Controller: B closes the page")
+	suite._assert(not menu.visible and main.ship_menu.visible, "Controller: B goes back to the ship's menu")
 	for action: StringName in lent:
 		if lent[action] != null:
 			InputMap.action_erase_event(action, lent[action])
@@ -226,7 +231,7 @@ func _check_layout() -> void:
 	var wrong := []
 	var faint := []
 	var least := 99.0
-	main._on_toggle_pause()
+	_open()
 	for shape: Vector2i in SHAPES:
 		suite.root.size = shape
 		for size: float in SCALES:
@@ -262,7 +267,7 @@ func _check_layout() -> void:
 	suite._assert(faint.is_empty(), "Every word has a contrast of 4.5 or more against a white sky (least %.2f) %s" % [least, faint.slice(0, 8)])
 	state.set_setting("text_scale", 1.0, false)
 	suite.root.size = SHAPES[0]
-	menu.close_menu()
+	_close()
 
 
 func _longest_hint(tab: int) -> void:
@@ -306,7 +311,7 @@ func _words_in(page: KitPage) -> Array:
 
 func _check_reduced_motion() -> void:
 	state.set_setting("reduced_motion", true, false)
-	main._on_toggle_pause()
+	_open()
 	var still := true
 	for i in 12:
 		await suite.process_frame
@@ -325,7 +330,7 @@ func _check_reduced_motion() -> void:
 	var sliding: bool = menu._page.rule._now.position.y > goal + 1.0
 	await _wait(0.4)
 	suite._assert(sliding and is_equal_approx(menu._page.rule._now.position.y, goal), "Otherwise the rule slides, and arrives in under 0.4 seconds")
-	menu.close_menu()
+	_close()
 
 
 func _check_paper() -> void:
@@ -334,6 +339,17 @@ func _check_paper() -> void:
 	var least: float = ["text", "quiet", "brass"].map(func(role: String) -> float: return Kit.contrast(Kit.ON_PAPER[role], ground)).min()
 	suite._assert(least >= 4.5, "Ink on the darkest stain of the paper has a contrast of 4.5 or more (%.2f)" % least)
 	page.free()
+
+
+## Settings, by way of the ship's menu as a visitor would.
+func _open() -> void:
+	if not main.ship_menu.visible:
+		main._on_toggle_pause()
+	main._open_settings()
+
+
+func _close() -> void:
+	main._close_all_panels()
 
 
 func _keys_in(root: Node) -> Array:
@@ -432,7 +448,7 @@ func capture(tool: SceneTree, main_: Node, _space: Node3D, time: String) -> void
 	tool.root.size = Vector2i(2560, 1440)
 	await tool._settle(40)
 	await _shoot(tool, "ui_1440_" + time)
-	menu.close_menu()
+	_close()
 	tool.root.size = Vector2i(1920, 1080)
 	await _capture_paper(tool, time)
 	state.settings = kept

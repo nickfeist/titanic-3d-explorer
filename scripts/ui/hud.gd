@@ -1,9 +1,8 @@
 extends Control
 
 ## In-world HUD: minimal reticle, zone/atmosphere/discovery status, single-target Notice
-## prompt pill, written directions with a pointer, audio captions, and first-visit welcome card.
+## prompt pill, written directions with a pointer, and audio captions.
 
-signal welcome_choice_made(start_guided_route: bool)
 signal post_discovery_open_log()
 
 const WALK_HINTS := "WASD   Walk     ·     Arrows   Look     ·     E   Inspect\nM   Map and guide     ·     J   Log     ·     V   Orbit\nN   Day / Night     ·     Esc   Menu"
@@ -39,8 +38,6 @@ var _toast_panel: PanelContainer
 var _toast_label: Label
 var _toast_log_btn: Button
 var _toast_timer: float = 0.0
-
-var _welcome_panel: PanelContainer
 
 
 func _ready() -> void:
@@ -229,97 +226,6 @@ func _build_ui() -> void:
 	EdwardianTheme.style_button(_toast_log_btn, false)
 	_toast_log_btn.pressed.connect(func() -> void: post_discovery_open_log.emit())
 	tv.add_child(_toast_log_btn)
-
-	# Live establishing shot with a soft scrim behind the type.
-	_welcome_panel = PanelContainer.new()
-	_welcome_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_welcome_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	_welcome_panel.visible = false
-	add_child(_welcome_panel)
-	var shade := TextureRect.new()
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.3, 0.66, 1.0])
-	gradient.colors = PackedColorArray([Color("04111df9"), Color("081929d7"), Color("09192812"), Color("09192800")])
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.width = 1024
-	shade.texture = texture
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_welcome_panel.add_child(shade)
-
-	var inset := MarginContainer.new()
-	inset.add_theme_constant_override("margin_left", 124)
-	_welcome_panel.add_child(inset)
-	var column := VBoxContainer.new()
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	column.add_theme_constant_override("separation", 22)
-	inset.add_child(column)
-	var date := Label.new()
-	date.text = "NORTH ATLANTIC    /    14 APRIL 1912"
-	var spaced := FontVariation.new()
-	spaced.base_font = date.get_theme_default_font()
-	spaced.spacing_glyph = 4
-	date.add_theme_font_override("font", spaced)
-	date.add_theme_font_size_override("font_size", 17)
-	date.add_theme_color_override("font_color", Color("e1bf80"))
-	column.add_child(date)
-	var title := Label.new()
-	title.text = "RMS Titanic"
-	title.add_theme_font_override("font", _serif)
-	title.add_theme_font_size_override("font_size", 96)
-	title.add_theme_color_override("font_color", Color("fff6e6"))
-	column.add_child(title)
-	var rule := ColorRect.new()
-	rule.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	rule.custom_minimum_size = Vector2(75, 2)
-	rule.color = Color("d6b473")
-	column.add_child(rule)
-	var intro := Label.new()
-	intro.text = "Begin on the Boat Deck. Explore all 269 meters of the ship, from the Crow's Nest to Boiler Room 6 and from first class to third.\n\nTake a guided walk, or go where you like. The map (M) can guide you to any place or story."
-	intro.custom_minimum_size.x = 488
-	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	intro.add_theme_constant_override("line_spacing", 6)
-	intro.add_theme_font_size_override("font_size", 21)
-	intro.add_theme_color_override("font_color", Color("edeae4"))
-	column.add_child(intro)
-	column.add_child(Control.new())
-
-	var guided := Button.new()
-	guided.text = "Follow a Message     ·     Guided walk"
-	var classes := Button.new()
-	classes.text = "Three Classes     ·     Guided walk"
-	var free := Button.new()
-	free.text = "Explore freely"
-	for button: Button in [guided, classes, free]:
-		EdwardianTheme.style_button(button, button == guided)
-		button.add_theme_font_size_override("font_size", 19)
-		button.custom_minimum_size.y = 58
-		button.pressed.connect(func() -> void:
-			hide_welcome()
-			welcome_choice_made.emit(button == guided)
-			if button == classes:
-				GameState.start_route("three_classes")
-		)
-		column.add_child(button)
-
-
-func show_welcome() -> PanelContainer:
-	_walk_display(false)
-	_welcome_panel.visible = true
-	return _welcome_panel
-
-
-func hide_welcome() -> void:
-	if _welcome_panel.visible:
-		_welcome_panel.visible = false
-		_walk_display(true)
-
-
-func _walk_display(enabled: bool) -> void:
-	_reticle.visible = enabled
-	_status_card.visible = enabled
-	_controls.visible = enabled
 
 
 func set_camera_mode_display(mode_name: String) -> void:

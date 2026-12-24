@@ -252,7 +252,7 @@ func _check_looking() -> void:
 	main._on_toggle_pause()
 	await _hold(KEY_LEFT, 0.2)
 	suite._assert(is_zero_approx(player.rotation.y), "The view holds still behind a panel")
-	main.pause_menu.close_menu()
+	main.ship_menu.close()
 
 
 # --- Every panel can be used from the keyboard ---
@@ -279,7 +279,10 @@ func _check_panels() -> void:
 	suite._assert(state.current_zone_id == "stern" and _is_free(), "Map: opens on the place asked for, and Enter travels there")
 
 	await _tap(KEY_ESCAPE)
-	suite._assert(main.pause_menu.visible and _focus().text == "Resume", "Menu: opens on Resume")
+	suite._assert(main.ship_menu.visible and _focus().text == "Resume", "Menu: opens on Resume")
+	await _check_tab_order(main.ship_menu, "Ship's menu")
+	main.ship_menu._items["settings"].grab_focus()
+	await _tap(KEY_ENTER)
 	await _check_tab_order(main.pause_menu, "Menu")
 	var slider: HSlider = main.pause_menu._key_look_slider
 	var was: float = state.get_setting("keyboard_look_speed")
@@ -290,6 +293,8 @@ func _check_panels() -> void:
 	slider.release_focus()
 	await _tap(KEY_TAB)
 	suite._assert(PanelFocus.is_in(main.pause_menu), "Menu: Tab brings back a lost keyboard focus")
+	await _tap(KEY_ESCAPE)
+	suite._assert(main.ship_menu.visible and not main.pause_menu.visible and _focus().text == "Settings", "Menu: Esc in Settings goes back to the ship's menu")
 	await _tap(KEY_ESCAPE)
 	suite._assert(_is_free(), "Menu: Esc closes it")
 
