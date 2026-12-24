@@ -12,6 +12,7 @@ import numpy as np
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import deck_fittings
 import deck_seats
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -335,39 +336,38 @@ def lifeboat(s, x, y, z, hook_x):
             tube(ivory,b+Vector((0,dy,0)),b+Vector((s*1.23,dy,0)),.046)
 
 
-def deck_lamps(s):
-    for z in range(-36,75,10):
-        x = s*(13.49 if z == 74 else 13.74)     # The last stands clear of the corner of the rail
-        y = deck(z)
-        tube(ivory,(x,y,z),(x,y+2.19,z),.034)
-        tube(brass,(x,y+2.14,z),(x,y+2.23,z),.119)
-        tube(lamp,(x,y+2.23,z),(x,y+2.46,z),.10)
-        tube(dark,(x,y+2.46,z),(x,y+2.54,z),.137)
-    for z in (-69, -59, -49):
-        x = s*np.interp(z,*np.array(boat).T[[0,1]]) - s*.25
-        y = deck(z)
-        tube(lamp,(x,y-.19,z),(x,y-.04,z),.105)
-    # A-Deck Promenade overhead opal ceiling globes (enclosed & open promenade)
-    for z in range(-70, 73, 12):
-        y_ceil = deck(z) - 0.24
-        x_prom = s * (11.2 if z < -55 else (11.8 if z < 50 else 12.6))
-        tube(brass, (x_prom, y_ceil + 0.08, z), (x_prom, y_ceil + 0.01, z), 0.11, 10)
-        tube(lamp, (x_prom, y_ceil - 0.12, z), (x_prom, y_ceil + 0.01, z), 0.095, 10)
-    # Forecastle, Aft Terrace & Poop Deck lamp posts
-    for z, x_abs, y_base in [
-        (-122.0, 3.3, 15.11), (-106.0, 6.8, 14.13),
-        (82.0, 13.1, 15.07), (108.0, 10.9, 12.94), (120.0, 8.7, 13.35),
-    ]:
-        x = s * x_abs
-        tube(ivory, (x, y_base, z), (x, y_base + 2.15, z), 0.032)
-        tube(brass, (x, y_base + 2.10, z), (x, y_base + 2.19, z), 0.11)
-        tube(lamp, (x, y_base + 2.19, z), (x, y_base + 2.40, z), 0.092)
-        tube(dark, (x, y_base + 2.40, z), (x, y_base + 2.48, z), 0.128)
-    # Docking Bridge wing lamps
-    tube(ivory, (s * 7.20, 16.52, 123.95), (s * 7.20, 18.25, 123.95), 0.028)
-    tube(brass, (s * 7.20, 18.20, 123.95), (s * 7.20, 18.28, 123.95), 0.095)
-    tube(lamp, (s * 7.20, 18.28, 123.95), (s * 7.20, 18.46, 123.95), 0.082)
-    tube(dark, (s * 7.20, 18.46, 123.95), (s * 7.20, 18.53, 123.95), 0.115)
+def deck_lamps():
+    """Lamp posts and ceiling lamps. The posts share two meshes; all the glasses are one node."""
+    tall = deck_fittings.lamp_post('LampPost', ivory, brass, 2.23)
+    short = deck_fittings.lamp_post('LampPostBridge', ivory, brass, 1.76)
+    rose = deck_fittings.ceiling_lamp(brass)
+    posts, bowls = [], []
+
+    def post(x, y, z, mesh=tall, height=2.23):
+        deck_seats.place(f'LampPost_Trim_{len(posts):02d}', mesh, (x, y, z))
+        posts.append((x, y + height, z))
+
+    def bowl(x, y, z):
+        deck_seats.place(f'CeilingLamp_Trim_{len(bowls):02d}', rose, (x, y, z))
+        bowls.append((x, y, z))
+
+    for s in (-1, 1):
+        for z in range(-36,75,10):
+            post(s*(13.49 if z == 74 else 13.74), deck(z), z)     # The last stands clear of the corner of the rail
+        for z in (-69, -59, -49):
+            bowl(s*np.interp(z,*np.array(boat).T[[0,1]]) - s*.25, deck(z)-.012, z)
+        # A-Deck Promenade overhead opal globes (enclosed & open promenade)
+        for z in range(-70, 73, 12):
+            bowl(s * (11.2 if z < -55 else (11.8 if z < 50 else 12.6)), deck(z) - 0.24, z)
+        # Forecastle, Aft Terrace & Poop Deck
+        for z, x_abs, y_base in [
+            (-122.0, 3.3, 15.11), (-106.0, 6.8, 14.13),
+            (82.0, 13.1, 15.07), (108.0, 10.9, 12.94), (120.0, 8.7, 13.35),
+        ]:
+            post(s * x_abs, y_base, z)
+        # Docking Bridge wing lamps
+        post(s * 7.20, 16.52, 123.95, short, 1.76)
+    deck_seats.place('LampGlasses', deck_fittings.lamp_glasses('LampGlasses', lamp, posts, bowls), (0, 0, 0))
 
 
 # --- Milestone 2A full exterior connectivity & hull-fitted details ---
@@ -656,34 +656,31 @@ def hull_fitted_equipment():
     """Fit benches, lifebuoys, mushroom vents, drainage scuppers/pipes, and mooring gear across the ship."""
     bench_mesh = deck_seats.bench("DeckBenchPromenade", seat_teak, dark, brass, 1.76, (-.72, 0, .72), .445, .38, .82, .03)
     rings = [deck_seats.life_ring(buoy_canvas, buoy_red, rope, dark, drop) for drop in (None, .471)]
-    placed = {"DeckBench": 0, "LifeRing": 0}
+    placed = {}
 
-    def put(name, *where):
-        deck_seats.place(f"{name}_Trim_{placed[name]:02d}", *where)
-        placed[name] += 1
+    def put(name, *where, how=deck_seats.place):
+        placed[name] = placed.get(name, -1) + 1
+        how(f"{name}_Trim_{placed[name]:02d}", *where)
 
     def bench(x, y, z, facing_sign):
         put("DeckBench", bench_mesh, (x, y, z), (facing_sign, 0, 0), (a_deck_y(z + .5) - a_deck_y(z - .5)))
 
-    def bollard_pair(x, y, z):
-        box(dark, (x, y + 0.05, z), (0.58, 0.10, 1.42))
-        for dz in (-0.38, 0.38):
-            tube(dark, (x, y + 0.08, z + dz), (x, y + 0.62, z + dz), 0.155, 12)
-            tube(dark, (x, y + 0.56, z + dz), (x, y + 0.66, z + dz), 0.185, 12)
-            tube(brass, (x, y + 0.66, z + dz), (x, y + 0.69, z + dz), 0.08, 10)
+    bow_slope = lambda z: deck_height(z + .5) - deck_height(z - .5)
+    stern_slope = lambda z: poop_y(z + .5) - poop_y(z - .5)
+    pair = deck_fittings.bollards("BollardsLarge", dark, .58, 1.42, .38, .155, .70)
+    coil = deck_fittings.hawser(rope)
+    mushroom = deck_fittings.mushroom_vent(ivory, brass)
+    chock = deck_fittings.fairlead(dark)
 
-    def coiled_hawser(x, y, z, r=0.46):
-        for layer in range(3):
-            yy = y + 0.055 + layer * 0.085
-            pts = [(x + r * cos(a), yy, z + r * sin(a)) for a in np.linspace(0, tau, 25)]
-            for p, q in zip(pts, pts[1:]):
-                tube(rope, p, q, 0.042, 6)
+    def bollard_pair(x, y, z, slope):
+        put("Bollards", pair, (x, y, z), (1, 0, 0), slope)
 
-    def mushroom_vent(x, y, z, h=0.92, r=0.22):
-        tube(ivory, (x, y, z), (x, y + h, z), r * 0.55, 10)
-        tube(dark, (x, y + h - 0.12, z), (x, y + h, z), r * 0.68, 10)
-        tube(ivory, (x, y + h - 0.02, z), (x, y + h + 0.12, z), r, 12)
-        tube(brass, (x, y + 0.02, z), (x, y + 0.08, z), r * 0.68, 10)
+    def coiled_hawser(x, y, z, r, slope):
+        """r is the radius to the middle of the outer turn. The loose end lies inboard."""
+        put("Hawser", coil, (x, y + .004, z), (r + .036) / .48, (-1 if x > 0 else 1, 0, 0), slope, how=deck_fittings.place_scaled)
+
+    def mushroom_vent(x, y, z, h, r):
+        put("MushroomVent", mushroom, (x, y, z), (h + .12) / 1.076, how=deck_fittings.place_scaled)
 
     def lifebuoy(x, y, z, facing, rail_drop=None, slope=0):
         """A life preserver 7 cm in front of what holds it. (x, y, z) is on the wall, or on the
@@ -696,12 +693,12 @@ def hull_fitted_equipment():
         # Forecastle bollards, Panama fairlead chocks, coiled hawsers & mushroom vents
         for z, x_abs in [(-123.5, 2.5), (-115.0, 4.4), (-102.9, 6.7)]:
             yb = deck_height(z)
-            bollard_pair(s * x_abs, yb, z)
+            bollard_pair(s * x_abs, yb, z, bow_slope(z))
             # Fairlead chock near rail
             hx = np.interp(z, *np.array(bow).T[[0, 1]]) - 0.46
-            box(dark, (s * hx, yb + 0.16, z), (0.34, 0.34, 0.88))
-        coiled_hawser(s * 3.25, deck_height(-120.4), -120.4, 0.42)
-        coiled_hawser(s * 6.0, deck_height(-100.5), -100.5, 0.48)
+            put("Fairlead", chock, (s * hx, yb, z), (1, 0, 0), bow_slope(z))
+        coiled_hawser(s * 3.25, deck_height(-120.4), -120.4, 0.42, bow_slope(-120.4))
+        coiled_hawser(s * 6.0, deck_height(-100.5), -100.5, 0.48, bow_slope(-100.5))
         mushroom_vent(s * 5.2, deck_height(-108.5), -108.5, 0.96, 0.24)
         # On the side rail just forward of the stairs, inboard, halfway between two posts
         zs, xs, ys = np.array(bow).T
@@ -713,9 +710,9 @@ def hull_fitted_equipment():
         # Poop Deck bollards, fairleads, hawsers, vents & benches
         for z, x_abs in [(109.4, 10.2), (115.9, 8.6), (126.0, 5.9)]:
             yp = poop_y(z)
-            bollard_pair(s * x_abs, yp, z)
-        coiled_hawser(s * 7.8, poop_y(113.0), 113.0, 0.46)
-        coiled_hawser(s * 4.2, poop_y(129.5), 129.5, 0.42)
+            bollard_pair(s * x_abs, yp, z, stern_slope(z))
+        coiled_hawser(s * 7.8, poop_y(113.0), 113.0, 0.46, stern_slope(113.0))
+        coiled_hawser(s * 4.2, poop_y(129.5), 129.5, 0.42, stern_slope(129.5))
         mushroom_vent(s * 7.2, poop_y(106.0), 106.0, 0.92, 0.23)
         mushroom_vent(s * 6.4, poop_y(117.5), 117.5, 0.88, 0.22)
         lifebuoy(s * 6.62, 16.52 + 0.575, 124.90 - 0.046, (0, 0, -1), 0.471)
@@ -773,7 +770,7 @@ for side in (-1,1):
         (12.15,19.28,33.63,12.15),(12.15,19.28,42.13,12.15),(12.15,19.28,50.63,12.15),(12.15,19.30,59.13,12.15),
     ]:
         lifeboat(side,*spec)
-    deck_lamps(side)
+deck_lamps()
 flush('BoatGear')
 for face in bpy.data.objects['BoatGear_BoatCanvas'].data.polygons:
     face.use_smooth = True

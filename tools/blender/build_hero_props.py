@@ -678,9 +678,12 @@ def build_boat_deck_details():
     # 5. Bridge Binnacle Compass Stand with Port (Red) & Starboard (Green) Kelvin Spheres!
     cx, cy, cz = 6.2, 18.43, -75.0
     binnacle_prof = [
-        (0.24, 0.00), (0.24, 0.05), (0.18, 0.12), (0.15, 0.85), (0.19, 0.94), (0.17, 1.05)
+        (.240, 0), (.240, .032), (.234, .044), (.214, .050), (.204, .060), (.192, .084), (.176, .112), (.170, .126),
+        (.177, .136), (.179, .146), (.175, .156), (.164, .164), (.157, .182), (.151, .32), (.148, .80), (.150, .838),
+        (.160, .846), (.166, .858), (.163, .870), (.154, .878), (.160, .904), (.178, .930), (.190, .944), (.190, .956),
+        (.180, .964), (.170, 1.05)
     ]
-    add_lathe_z("BinnacleStand", binnacle_prof, (cx, -cz, cy), m_mahogany, segs=36)
+    add_lathe_z("BinnacleStand", binnacle_prof, (cx, -cz, cy), m_mahogany, segs=44)
     # Gimballed, glazed compass card. The ship has a fixed heading in this scene.
     start = set(bpy.context.scene.objects)
     ivory = make_mat("CompassIvory", (.84,.78,.62), .43, 0)
@@ -718,7 +721,7 @@ def build_boat_deck_details():
     # Kelvin iron compensating spheres (Port = red, Starboard = green)
     for sx, mat_k in ((-0.32, m_red), (0.32, m_green)):
         add_bevel_box(f"KelvinArm_{sx}", (0.22, 0.035, 0.035), (cx + sx * 0.55, cy + 0.96, cz), m_brass, bevel_w=0.004)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=0.105, location=(cx + sx, -cz, cy + 0.98))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=18, radius=0.105, location=(cx + sx, -cz, cy + 0.98))
         ks = bpy.context.active_object
         ks.data.materials.append(mat_k)
         set_smooth(ks, 45.0)

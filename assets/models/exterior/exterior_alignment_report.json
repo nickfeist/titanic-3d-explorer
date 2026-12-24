@@ -22,12 +22,35 @@
     52.923,
     134.543
   ],
-  "total_triangles": 953384,
-  "node_count": 155,
+  "total_triangles": 1033362,
+  "node_count": 187,
   "nodes": [
     "Anchors",
     "BoatDeck",
+    "Bollards_00",
+    "Bollards_01",
+    "Bollards_02",
+    "Bollards_03",
+    "Bollards_04",
+    "Bollards_05",
+    "Bollards_06",
+    "Bollards_07",
+    "Bollards_08",
+    "Bollards_09",
     "Bridge",
+    "CowlVent_00",
+    "CowlVent_01",
+    "CowlVent_02",
+    "CowlVent_03",
+    "CowlVent_04",
+    "CowlVent_05",
+    "CowlVent_06",
+    "CowlVent_07",
+    "CowlVent_08",
+    "CowlVent_09",
+    "CowlVent_10",
+    "CowlVent_11",
+    "CowlVent_12",
     "Davits",
     "DeckBench_000",
     "DeckBench_001",
@@ -172,6 +195,15 @@
     "DeckChair_102",
     "DeckChair_103",
     "DeckFittings",
+    "DeckTelegraph_00",
+    "DeckTelegraph_01",
+    "DeckTelegraph_02",
+    "DeckTelegraph_03",
+    "DeckTelegraph_04",
+    "DeckTelegraph_05",
+    "DeckTelegraph_06",
+    "DeckTelegraph_07",
+    "DeckTelegraph_08",
     "Deckhouses",
     "Funnel4",
     "Funnels",
@@ -198,8 +230,68 @@
         "teak_margin"
       ]
     },
+    "Bollards_00": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_01": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_02": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_03": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_04": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_05": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_06": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_07": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_08": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
+    "Bollards_09": {
+      "triangles": 1280,
+      "materials": [
+        "deck_iron"
+      ]
+    },
     "Bridge": {
-      "triangles": 8944,
+      "triangles": 4360,
       "materials": [
         "teak.002",
         "wheel_teak",
@@ -210,6 +302,97 @@
         "chart_paper.001",
         "bridge_white",
         "nightglow_bridge_window"
+      ]
+    },
+    "CowlVent_00": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_01": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_02": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_03": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_04": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_05": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_06": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_07": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_08": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_09": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_10": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_11": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
+      ]
+    },
+    "CowlVent_12": {
+      "triangles": 4254,
+      "materials": [
+        "fitting_white",
+        "cowl_red.001"
       ]
     },
     "Davits": {
@@ -1535,28 +1718,24 @@
       ]
     },
     "DeckFittings": {
-      "triangles": 42388,
+      "triangles": 24348,
       "materials": [
-        "fitting_white",
-        "cowl_red",
+        "crane_buff",
         "deck_iron",
+        "cab_glass",
         "brass",
+        "fitting_white",
         "teak",
         "ensign_red",
-        "crane_buff",
-        "cab_glass",
         "hatch_tarpaulin"
       ]
     },
     "Deckhouses": {
-      "triangles": 27172,
+      "triangles": 24880,
       "materials": [
         "house_white",
         "nightglow_house_window",
         "teak.001",
-        "brass.003",
-        "gauge_face.001",
-        "valve_red.001",
         "casing_white",
         "casing_steel",
         "fan_green",
@@ -1571,6 +1750,87 @@
         "buff.001",
         "buff.002",
         "buff.003"
+      ]
+    },
+    "DeckTelegraph_00": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
+      ]
+    },
+    "DeckTelegraph_01": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
+      ]
+    },
+    "DeckTelegraph_02": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
+      ]
+    },
+    "DeckTelegraph_03": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
+      ]
+    },
+    "DeckTelegraph_04": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
+      ]
+    },
+    "DeckTelegraph_05": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
+      ]
+    },
+    "DeckTelegraph_06": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
+      ]
+    },
+    "DeckTelegraph_07": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
+      ]
+    },
+    "DeckTelegraph_08": {
+      "triangles": 4088,
+      "materials": [
+        "brass.005",
+        "gauge_face.002",
+        "InstrumentGlass",
+        "CompassInk"
       ]
     },
     "Funnel4": {
@@ -1721,5 +1981,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 32894632
+  "output_glb_bytes": 32189288
 }

@@ -291,6 +291,13 @@ KINDS = [
     ["source", "DeckBench_.*", ".*", "source bench"],
     [".*", "DeckBench_.*", ".*", "bench"],
     [".*", "LifeRing_.*", ".*", "lifebuoy"],
+    [".*", "CowlVent_.*", ".*", "cowl vent"],
+    [".*", "MushroomVent_.*", ".*", "mushroom vent"],
+    [".*", "Bollards_.*", ".*", "bollards"],
+    [".*", "Hawser_.*", ".*", "coiled hawser"],
+    [".*", "Fairlead_.*", ".*", "fairlead"],
+    [".*", "DeckTelegraph_.*", ".*", "telegraph"],
+    [".*", "LampPost_.*|CeilingLamp_.*|LampGlasses", ".*", "lamp"],
     ["source", "BoatDeck|Superstructure", "deck_.*|teak_margin|joint_.*", "deck"],
     ["source", "Superstructure", "super_.*", "superstructure"],
     ["source", "Superstructure", "promenade_column", "promenade column"],
@@ -309,7 +316,6 @@ KINDS = [
     ["source", "Deckhouses", ".*dome.*|.*skylight", "skylight"],
     ["source", "Deckhouses", ".*", "deckhouse"],
     ["source", "DeckFittings", "crane_buff|cab_glass", "crane"],
-    ["source", "DeckFittings", "cowl_red", "cowl vent"],
     ["source", "DeckFittings", "hatch_tarpaulin", "hatch"],
     ["source", "DeckFittings", "ensign_red", "flag"],
     ["source", "DeckFittings", "teak|deck_rug|chair_cushion|newspaper|straw_boater", "source chair or bench"],
@@ -317,7 +323,6 @@ KINDS = [
     ["source", "DeckFittings", ".*", "?deck fitting"],
     ["details|telegraph", ".*", ".*", "?detail"],
     ["trim", "BoatGear_.*", "BoatCanvas|BoundCanvas", "boat cover"],
-    ["trim", "BoatGear_.*", "Nightglow.*", "lamp"],
     ["trim", "BoatGear_.*", "Ivory enamel|Teak rail|Hemp|Graphite|Brass", "?boat lashing"],
     ["trim", "RailingsAndStays_.*", "deck_planks", "deck"],
     ["trim", "RailingsAndStays_.*", "Graphite", "stay"],
@@ -373,12 +378,6 @@ class Thing:
             have = set(self.materials)
             if have == {"Graphite", "Teak rail"} and 1.7 < self.size[2] < 1.85 and self.size[1] < 1.1:
                 self.kind = "bench"
-            elif have == {"Hemp"}:
-                self.kind = "coiled hawser"
-            elif have == {"Graphite", "Brass"} and 1.3 < self.size[2] < 1.5:
-                self.kind = "bollards"
-            elif have == {"Ivory enamel", "Graphite", "Brass"} and self.size[0] < .6 and .9 < self.size[1] < 1.2:
-                self.kind = "mushroom vent"
         if self.kind == "source chair or bench":
             soft = {"deck_rug", "chair_cushion"} & set(self.materials)
             self.kind = "deck chair" if soft else "source bench" if "deck_iron" in self.materials else "teak fitting"
@@ -390,7 +389,7 @@ class Thing:
         return f"{self.kind} [{self.source}:{node} {'+'.join(self.materials[:3])}]"
 
 
-SEAT = re.compile("DeckChair_|DeckBench_|LifeRing_")
+SEAT = re.compile("DeckChair_|DeckBench_|LifeRing_|CowlVent_|MushroomVent_|Bollards_|Hawser_|Fairlead_|DeckTelegraph_|LampPost_|CeilingLamp_")
 
 
 def make_things(pieces, contacts):
@@ -404,7 +403,7 @@ def make_things(pieces, contacts):
                 and (p.source != "source" or p.node == q.node):
             a.append(i)
             b.append(j)
-    # Each node of the detail model, and each seat or life preserver, is one object already.
+    # Each node of the detail model, and each copy of a shared model, is one object already.
     first = {}
     for i, p in enumerate(pieces):
         if p.source in ("details", "telegraph") or SEAT.match(p.node):
@@ -455,7 +454,7 @@ ALLOWED = [
     ["davit", "superstructure", 1, "davit frames stand across the deck edge"],
     ["hatch", "deck fitting|white fitting", .25, "the tarpaulin is battened down on its coaming"],
     ["white fitting|deck fitting|cowl vent|hatch|crane|flag", "=|white fitting|deck fitting|cowl vent|hatch", .20, "parts of one fitting"],
-    ["white fitting|deck fitting|cowl vent|crane|bollards|coiled hawser|mushroom vent|teak fitting|source bench|bench|deck chair", "deck", .10, "stands on the deck"],
+    ["white fitting|deck fitting|cowl vent|crane|bollards|coiled hawser|mushroom vent|fairlead|telegraph|teak fitting|source bench|bench|deck chair", "deck", .10, "stands on the deck"],
 ]
 
 
