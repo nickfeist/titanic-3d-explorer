@@ -100,7 +100,7 @@ static func _check_text(suite: SceneTree, state: Node, panel: Control, marker: S
 		state.set_setting("text_scale", size, false)
 		for view in 2:
 			await suite.process_frame
-			await suite.process_frame
+			await suite._until(func() -> bool: return panel._media_rect.texture != null)
 			var need := panel.get_combined_minimum_size()
 			fits = fits and need.x <= 1120.0 and need.y <= 780.0
 			panel._toggle_media_view()
@@ -152,7 +152,7 @@ static func check_story(suite: SceneTree, main: Node, id: String) -> void:
 	suite._assert(closed_book and buttons.size() == 1 and main.dossier_panel.visible and main.dossier_panel._current_fact_id == id
 		and state.discovered_facts.count(id) == 1, "%s opens from the Log once found" % id)
 	var listed: String = main.dossier_panel._sources_label.text
-	suite._assert(listed.begins_with("Sources:") and not listed.contains(".0)") and sources.all(func(s: Dictionary) -> bool: return listed.contains("(%d)" % int(s["year"]))),
+	suite._assert(main.dossier_panel._sources_head.text == "Sources" and listed != "" and not listed.contains(".0)") and sources.all(func(s: Dictionary) -> bool: return listed.contains("(%d)" % int(s["year"]))),
 		"%s lists its sources with whole years" % id)
 	main.dossier_panel.close_dossier()
 	await suite.process_frame
@@ -161,5 +161,4 @@ static func check_story(suite: SceneTree, main: Node, id: String) -> void:
 
 
 static func _read_buttons(log_panel: Control) -> Array:
-	return log_panel._list_vb.find_children("*", "Button", true, false).filter(
-		func(b: Button) -> bool: return b.text == "Read Dossier" and not b.get_parent().get_parent().get_parent().is_queued_for_deletion())
+	return log_panel._cards.filter(func(c: FolioCard) -> bool: return c.found).map(func(c: FolioCard) -> Button: return c.mount)

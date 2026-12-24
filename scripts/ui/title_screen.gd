@@ -50,7 +50,7 @@ var place_id := ""
 var _rig: Node
 var _camera: Camera3D
 var _page := KitPage.new()
-var _paper := KitPage.new(KitPage.Kind.PAPER)
+var _paper := CreditsPage.new()
 var _black := ColorRect.new()
 var _dissolve := TextureRect.new()
 var _dissolve_view: SubViewport
@@ -65,8 +65,10 @@ var _items: Dictionary = {}  ## Name -> KitItem.
 var _walks := WalkList.new()
 var _begin_walks := WalkList.new()
 var _hint := KitText.new("", KitType.READING, "quiet")
-var _credits := ScrollContainer.new()
-var _credits_back: KitItem
+var _credits: ScrollContainer:  ## What scrolls on the credits page.
+	get:
+		return _paper.scroll
+var _credits_back: KitItem = _paper.back
 var _clock := 0.0            ## Seconds into the present framing.
 var _opening := -1.0         ## Seconds into the opening, or -1 when it is over.
 var _hurry := false
@@ -102,7 +104,6 @@ func _ready() -> void:
 	_black.visible = false
 	add_child(_black)
 	_build_page()
-	_build_credits()
 	GameState.settings_changed.connect(_fit)
 	_fit()
 
@@ -248,7 +249,7 @@ func step_aside() -> void:
 func step_back() -> void:
 	if not is_open or _is_leaving:
 		return
-	if _page.step_back():
+	if _page.step_back() or step == Step.CREDITS and _paper.leave_full():
 		return
 	match step:
 		Step.HOME:
@@ -264,9 +265,7 @@ func show_step(to: Step) -> void:
 	step = to
 	if to == Step.CREDITS:
 		_page.leave()
-		_credits.scroll_vertical = 0
-		_paper.open(_credits_back, true)
-		_paper.footer.show_hints([[["ui_up", "ui_down"], "Read on"], [["pause_cancel"], "Back"]])
+		_paper.open_credits()
 		return
 	KitSound.paper()
 	_show_only(to)
@@ -498,84 +497,3 @@ func _input(event: InputEvent) -> void:
 	elif step == Step.HOME and _page.visible and not _page.is_asking() and event.is_action_pressed("toggle_night"):
 		get_viewport().set_input_as_handled()
 		GameState.toggle_night()
-	elif step == Step.CREDITS and _paper.visible:
-		var way := {&"ui_up": -1, &"ui_down": 1, &"ui_page_up": -5, &"ui_page_down": 5}
-		for action: StringName in way:
-			if event.is_action_pressed(action, true):
-				_credits.scroll_vertical += way[action] * 110
-				get_viewport().set_input_as_handled()
-				return
-
-
-# --- Credits ---
-
-## The words of assets/ATTRIBUTION.md, without its checksums and code marks.
-func _build_credits() -> void:
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 0)
-	_paper.content.add_child(column)
-	var top := HBoxContainer.new()
-	column.add_child(top)
-	var title := KitText.new("Credits", KitType.DISPLAY)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
-	_credits_back = KitItem.new("Back", "Return to the title.")
-	_credits_back.size_flags_vertical = Control.SIZE_SHRINK_END
-	_credits_back.pressed.connect(step_back)
-	top.add_child(_credits_back)
-	column.add_child(_space(10))
-	column.add_child(KitRule.new())
-	column.add_child(_space(10))
-	_credits.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_credits.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_credits.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	_credits.focus_mode = Control.FOCUS_NONE
-	column.add_child(_credits)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 12)
-	var columns := HFlowContainer.new()  # Two columns, or one if the text is large.
-	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_theme_constant_override("h_separation", 64)
-	_credits.add_child(columns)
-	columns.add_child(list)
-	column.add_child(_space(8))
-	column.add_child(KitRule.new())
-	var source := FileAccess.get_file_as_string("res://assets/ATTRIBUTION.md")
-	var long := 0
-	for entry: Array in read_credits(source):
-		if entry[0] == KitType.HEADING:
-			if long * 2 > source.length() and columns.get_child_count() == 1:
-				list = list.duplicate(0) as VBoxContainer
-				for old in list.get_children():
-					old.free()
-				columns.add_child(list)
-			list.add_child(_space(26))
-		var text := KitText.new(entry[1], entry[0], "brass" if entry[0] == KitType.LABEL else "text")
-		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		list.add_child(text)
-		long += int(entry[1].length() * 1.1)
-
-
-## [style, words] for each heading and paragraph.
-static func read_credits(source: String) -> Array:
-	var link := RegEx.create_from_string("\\[([^\\]]+)\\]\\([^)]*\\)")
-	var hash_ := RegEx.create_from_string("[`(]*[0-9a-f]{40,64}[`)]*")
-	var number := RegEx.create_from_string("^[0-9]+\\. ")
-	var entries := []
-	for raw in source.split("\n"):
-		var line := raw.strip_edges()
-		if line == "" or line.begins_with("---") or line.begins_with("|--") or line.begins_with("| --") or line.begins_with("# "):
-			continue
-		if hash_.search(line) != null and not line.begins_with("|") or line.contains("Checksum"):
-			continue
-		line = link.sub(hash_.sub(line, "", true), "$1", true).replace("**", "").replace("`", "")
-		if line.begins_with("### "):
-			entries.append([KitType.LABEL, number.sub(line.trim_prefix("### "), "")])
-		elif line.begins_with("## "):
-			entries.append([KitType.HEADING, line.trim_prefix("## ")])
-		elif line.begins_with("|"):
-			var cells := Array(line.split("|")).map(func(c: String) -> String: return c.strip_edges()).filter(func(c: String) -> bool: return c != "")
-			entries.append([KitType.READING, ". ".join(cells)])
-		else:
-			entries.append([KitType.READING, line.trim_prefix("- ")])
-	return entries

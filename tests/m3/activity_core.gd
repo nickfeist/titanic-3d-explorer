@@ -260,7 +260,7 @@ func _check_looking() -> void:
 func _check_panels() -> void:
 	state.discovered_facts.assign(["bridge_engine_telegraphs"])
 	await _tap(KEY_J)
-	suite._assert(main.captains_log.visible and _focus() != null and _focus().text == "Read Dossier", "Log: opens on a story to read")
+	suite._assert(main.captains_log.visible and _focus() is FolioCard.Mount and _focus().card.found, "Log: opens on a story to read")
 	await _check_tab_order(main.captains_log, "Log")
 	await _tap(KEY_J)
 	state.discovered_facts.clear()

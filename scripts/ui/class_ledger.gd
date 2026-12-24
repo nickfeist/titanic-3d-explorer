@@ -1,23 +1,25 @@
 extends Control
 
-## The three classes side by side, one topic at a time. It covers the screen above the dossier,
-## which owns it, as it owns the photograph viewer.
-## Keys: Left and Right move along the topics and Enter opens one. Up, Down, Page Up and
-## Page Down scroll. Esc goes back.
+## The three classes side by side, as a printed table, one topic at a time. The dossier and the
+## Log each own one, and hide their page while it shows.
+## Keys: Left and Right turn to another topic. Up, Down, Page Up and Page Down read on. Esc
+## goes back.
 
 signal closed()
 
-const LINE_STEP := 90.0
+const FIRST := 372.0  ## The column of the row titles. The classes share the rest.
+const PAD := 22
 
 var _topic: Dictionary = {}
-var _panel: PanelContainer
-var _title: Label
-var _intro: Label
-var _close_btn: Button
-var _topic_buttons: Dictionary = {}
+var _page := FolioSheet.new()
+var _panel: Control          ## The printed part of the sheet.
+var _tabs: KitTabs
+var _close_btn := KitItem.new("Back")
+var _intro := FolioText.new()
 var _heads: Array[Label] = []
-var _scroll: ScrollContainer
-var _rows: VBoxContainer
+var _table := FolioScroll.new()
+var _scroll: ScrollContainer = _table.scroll
+var _rows: VBoxContainer = _table.column
 
 
 func _ready() -> void:
@@ -25,189 +27,143 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
-
-	var shade := ColorRect.new()
-	shade.color = Color(0.015, 0.025, 0.045, 0.82)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(shade)
-
-	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(EdwardianTheme.COL_NAVY_DEEP, EdwardianTheme.COL_BRASS, 12, 2, 24))
-	_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_panel.offset_left = -740
-	_panel.offset_right = 740
-	_panel.offset_top = -490
-	_panel.offset_bottom = 490
-	add_child(_panel)
+	add_child(_page)
+	_page.back_requested.connect(close)
 
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 12)
-	_panel.add_child(column)
-
+	column.add_theme_constant_override("separation", 0)
+	FolioSheet.fill(_page, column)
+	_panel = column
 	var top := HBoxContainer.new()
 	column.add_child(top)
-	_title = _label(top, EdwardianTheme.COL_BRASS)
-	_title.text = "THE THREE CLASSES COMPARED"
-	_title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_close_btn = Button.new()
-	_close_btn.text = "Back to the story [Esc]"
-	EdwardianTheme.style_button(_close_btn, false)
+	var title := KitText.new("The three classes compared", KitType.HEADING)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(title)
 	_close_btn.pressed.connect(close)
+	_close_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(_close_btn)
 
-	var tabs := HFlowContainer.new()
-	tabs.add_theme_constant_override("h_separation", 10)
-	tabs.add_theme_constant_override("v_separation", 8)
-	column.add_child(tabs)
-	var last: Button = _close_btn
-	for topic: Dictionary in ClassComparison.topics():
-		var button := Button.new()
-		button.pressed.connect(func() -> void:
-			AudioManager.play_ui("ui_click")
-			show_topic(topic["id"])
-		)
-		tabs.add_child(button)
-		_topic_buttons[topic["id"]] = button
-		last = button
-	# Tab stays inside the ledger.
-	last.focus_next = last.get_path_to(_close_btn)
-	_close_btn.focus_previous = _close_btn.get_path_to(last)
+	_tabs = KitTabs.new(ClassComparison.topics().map(func(t: Dictionary) -> String: return t["title"]))
+	_tabs.hint = ""
+	_tabs.changed.connect(func(at: int) -> void: show_topic(ClassComparison.topics()[at]["id"]))
+	column.add_child(_tabs)
+	column.add_child(FolioSheet.gap(14))
+	column.add_child(_intro)
+	column.add_child(FolioSheet.gap(14))
+	column.add_child(KitRule.new())
 
-	_intro = _label(column, EdwardianTheme.COL_PARCHMENT)
-
-	# The names of the classes stay in place while the rows scroll. The bar is always shown,
-	# so that they keep the width of the columns below.
-	var frame := MarginContainer.new()
-	column.add_child(frame)
-	var heads := _columns(frame)
+	# The names of the classes stay in place while the rows scroll.
+	var heads := _columns(column)
+	_cell(heads, 0)
 	for class_id: String in ClassComparison.CLASSES:
-		var head := _label(heads, EdwardianTheme.COL_BRASS)
-		head.text = str(ClassComparison.CLASSES[class_id]).to_upper()
-		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var head := FolioText.new(str(ClassComparison.CLASSES[class_id]), KitType.LABEL, "brass")
+		_cell(heads, 1).add_child(head)
 		_heads.append(head)
-
-	_scroll = ScrollContainer.new()
-	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
-	column.add_child(_scroll)
-	frame.add_theme_constant_override("margin_right", int(_scroll.get_v_scroll_bar().get_combined_minimum_size().x))
-	_rows = VBoxContainer.new()
-	_rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_rows.add_theme_constant_override("separation", 10)
-	_scroll.add_child(_rows)
-
-	GameState.settings_changed.connect(func() -> void:
-		if visible:
-			show_topic(_topic["id"])
-	)
+	column.add_child(_table)
+	_rows.add_theme_constant_override("separation", 0)
+	FolioSheet.close_ring(_page.content)
 
 
 func open(topic_id: String) -> void:
 	visible = true
 	show_topic(topic_id)
-	(_topic_buttons[_topic["id"]] as Button).grab_focus()
+	_page.footer.show_hints([[["ui_left", "ui_right"], "Turn"], [["ui_up", "ui_down"], "Read on"], [["pause_cancel"], "Back"]])
+	_page.open(_tabs, true)
 
 
 func close() -> void:
 	if not visible:
 		return
+	_page.leave()
 	visible = false
 	closed.emit()
 
 
 func show_topic(topic_id: String) -> void:
 	var topics := ClassComparison.topics()
-	_topic = topics[maxi(0, topics.find_custom(func(t: Dictionary) -> bool: return t["id"] == topic_id))]
-	for topic: Dictionary in topics:
-		var button: Button = _topic_buttons[topic["id"]]
-		var chosen: bool = topic["id"] == _topic["id"]
-		# A mark as well as a colour shows which one is open.
-		button.text = ("▶ " if chosen else "") + str(topic["title"])
-		EdwardianTheme.style_button(button, chosen)
-		_font(button, 17)
-	_font(_title, 26)
-	_font(_close_btn, 16)
-	_intro.text = str(_topic["intro"])
-	_font(_intro, 18)
-	for head in _heads:
-		_font(head, 20)
-
+	var at := maxi(0, topics.find_custom(func(t: Dictionary) -> bool: return t["id"] == topic_id))
+	_topic = topics[at]
+	_tabs.current = at
+	_tabs.queue_redraw()
+	_intro.text = FolioDates.written(str(_topic["intro"]))
 	for old in _rows.get_children():
 		_rows.remove_child(old)
 		old.queue_free()
 	for row: Dictionary in _topic["rows"]:
 		_add_row(row)
 	_add_sources()
-	_scroll.scroll_vertical = 0
+	_table.to_top()
+	KitMotion.arrive(_table)
 
 
 func _add_row(row: Dictionary) -> void:
-	var title := _label(_rows, EdwardianTheme.COL_PARCHMENT)
-	title.text = str(row["title"])
-	_font(title, 22)
-	var basis := _label(_rows, EdwardianTheme.COL_MUTED)
-	basis.text = str(row["basis"])
-	_font(basis, 15)
-	var cells := _columns(_rows)
+	var line := _columns(_rows)
+	line.draw.connect(func() -> void: Kit.hairline(line, 0, line.size.x, 0, Color(Kit.ON_PAPER["text"], 0.42)))
+	var name_ := _cell(line, 0)
+	name_.add_child(FolioText.new(FolioDates.written(str(row["title"])), KitType.ITEM))
+	name_.add_child(FolioText.new(FolioDates.written(str(row["basis"])), KitType.READING, "quiet", true))
 	for class_id: String in ClassComparison.CLASSES:
 		var entry: Dictionary = row["entries"][class_id]
 		var found: bool = entry["status"] == "found"
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var style := EdwardianTheme.make_panel_style(Color(0.10, 0.16, 0.26, 0.95) if found else Color(0.05, 0.07, 0.11, 0.9),
-			EdwardianTheme.COL_BRASS if found else EdwardianTheme.COL_BRASS_DIM, 6, 1, 14)
-		style.shadow_size = 0
-		card.add_theme_stylebox_override("panel", style)
-		cells.add_child(card)
-		var text := VBoxContainer.new()
-		text.add_theme_constant_override("separation", 4)
-		card.add_child(text)
-		var value := _label(text, Color(0.95, 0.84, 0.56) if found else EdwardianTheme.COL_MUTED)
-		value.text = ClassComparison.value_of(entry)
-		_font(value, 21)
-		var detail := _label(text, EdwardianTheme.COL_PARCHMENT if found else EdwardianTheme.COL_MUTED)
-		detail.text = str(entry["detail"])
-		_font(detail, 17)
+		var cell := _cell(line, 1)
+		cell.add_child(FolioText.new(FolioDates.written(ClassComparison.value_of(entry)), KitType.ITEM, "text" if found else "quiet"))
+		if int(entry.get("aboard", 0)) > 0:
+			cell.add_child(_share(float(entry["saved"]) / float(entry["aboard"])))
+		cell.add_child(FolioText.new(FolioDates.written(str(entry["detail"])), KitType.READING, "text" if found else "quiet"))
 		var numbers: Array = entry["source_ids"].map(func(id: Variant) -> String: return str(ClassComparison.source_ids(_topic).find(str(id)) + 1))
-		var note := _label(text, EdwardianTheme.COL_MUTED)
-		note.text = "%s: %s" % ["Source" if found and numbers.size() == 1 else "Sources" if found else "Looked in", ", ".join(numbers)]
-		_font(note, 14)
-	_rows.add_child(HSeparator.new())
+		cell.add_child(FolioText.new("%s: %s" % ["Source" if found and numbers.size() == 1 else "Sources" if found else "Looked in", ", ".join(numbers)], KitType.READING, "quiet", true))
+
+
+## An engraved bar: how large a part of the whole.
+func _share(part: float) -> Control:
+	var bar := Control.new()
+	bar.custom_minimum_size.y = 20
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.draw.connect(func() -> void:
+		var ink: Color = Kit.ON_PAPER["brass"]
+		bar.draw_rect(Rect2(0, 5, bar.size.x * part, 9), Color(ink, 0.85))
+		bar.draw_rect(Rect2(0.5, 5, bar.size.x - 1.0, 9), Color(Kit.ON_PAPER["text"], 0.55), false, 1.0))
+	return bar
 
 
 func _add_sources() -> void:
-	var lines: Array[String] = ["Sources:"]
+	_rows.add_child(KitRule.new())
+	_rows.add_child(FolioSheet.gap(16))
+	_rows.add_child(FolioText.new("Sources", KitType.LABEL, "brass"))
+	_rows.add_child(FolioSheet.gap(6))
+	var lines: Array[String] = []
 	var ids := ClassComparison.source_ids(_topic)
 	for i in ids.size():
 		var source := ClassComparison.source(ids[i])
 		var year := "" if source.get("year") == null else " (%d)" % int(source["year"])
-		lines.append("%d. %s, %s%s — %s" % [i + 1, source.get("title", ids[i]), source.get("author", ""), year, source.get("reference", "")])
-	var label := _label(_rows, Color(0.68, 0.74, 0.82))
-	label.text = "\n".join(lines)
-	_font(label, 14)
+		lines.append("%d. %s, %s%s — %s" % [i + 1, FolioDates.written(str(source.get("title", ids[i]))), source.get("author", ""), year, FolioDates.written(str(source.get("reference", "")))])
+	_rows.add_child(FolioText.new("\n".join(lines), KitType.READING, "quiet", true))
 
 
 func _columns(parent: Control) -> HBoxContainer:
 	var box := HBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 0)
 	parent.add_child(box)
 	return box
 
 
-func _label(parent: Control, colour: Color) -> Label:
-	var label := Label.new()
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_color_override("font_color", colour)
-	parent.add_child(label)
-	return label
-
-
-func _font(control: Control, size_at_100: int) -> void:
-	control.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(size_at_100))
+## A cell of the table with a hairline at its left, but for the first.
+func _cell(line: Control, which: int) -> VBoxContainer:
+	var room := MarginContainer.new()
+	room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	room.custom_minimum_size.x = FIRST if which == 0 else (FolioSheet.WIDE - FIRST) / 3.0
+	room.add_theme_constant_override("margin_left", 0 if which == 0 else PAD)
+	room.add_theme_constant_override("margin_right", PAD)
+	room.add_theme_constant_override("margin_top", 12)
+	room.add_theme_constant_override("margin_bottom", 14)
+	if which > 0:
+		room.draw.connect(func() -> void: room.draw_line(Vector2(0, 0), Vector2(0, room.size.y), Color(Kit.ON_PAPER["text"], 0.30), 1.2, true))
+	line.add_child(room)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 4)
+	room.add_child(words)
+	return words
 
 
 func _input(event: InputEvent) -> void:
@@ -217,20 +173,5 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if not event.is_echo():
 			close()
-		return
-	if not (event is InputEventKey):
-		return
-	var by := 0.0
-	match (event as InputEventKey).keycode:
-		KEY_DOWN:
-			by = LINE_STEP
-		KEY_UP:
-			by = -LINE_STEP
-		KEY_PAGEDOWN:
-			by = _scroll.size.y * 0.8
-		KEY_PAGEUP:
-			by = -_scroll.size.y * 0.8
-		_:
-			return
-	_scroll.scroll_vertical += int(by)
-	get_viewport().set_input_as_handled()
+	elif _table.read_on(event):
+		get_viewport().set_input_as_handled()
