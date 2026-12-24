@@ -25,6 +25,7 @@ void vertex() {
 		swell -= waves[i].xy * waves[i].z * sin(phase);
 	}
 	swell *= keep;
+	if (wake_enabled) d.y += ship_height(rest, 0.1 * r + 0.3, night_mix);
 	VERTEX = vec3(rest.x, 0.0, rest.y) + d * keep - vec3(MODEL_MATRIX[3].x, 0.0, MODEL_MATRIX[3].z);
 }
 
@@ -36,8 +37,12 @@ void fragment() {
 	float far = smoothstep(80.0, 900.0, length(rest - CAMERA_POSITION_WORLD.xz));
 	vec2 chop = texture(sea, p.yx / 17.0).gr + texture(sea, p / 4.5).rg * 0.6 - 0.8;
 	vec2 slope = swell + chop * mix(0.5, 0.1, far) * mix(1.0, 0.1, night_mix);
+	ShipWater ship = no_ship_water();
+	if (wake_enabled) ship = ship_water(sea, rest, slope, ocean_drift, night_mix);
+	slope = slope * (1.0 - 0.6 * ship.calm) + ship.slope;
 	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(-slope.x, 1.0, -slope.y));
-	float foam = wake_enabled ? ship_foam(sea, rest, slope, ocean_drift) * mix(1.0, 0.34, night_mix) : 0.0;
+	float foam = ship.foam;
+	EMISSION = ship.lamplight * foam * night_mix;
 	ALBEDO = mix(mix(vec3(0.006, 0.030, 0.043), vec3(0.0012, 0.005, 0.010), night_mix), vec3(0.74, 0.80, 0.82), foam);
 	ROUGHNESS = mix(mix(mix(0.2, 0.42, far), 0.12, night_mix), 0.85, foam);
 	SPECULAR = 0.36;
