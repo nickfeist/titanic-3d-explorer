@@ -3,7 +3,7 @@ extends MiniInteraction
 ## Tactile 3D Chadburn Engine Order Telegraph interaction on Titanic's Navigating Bridge.
 ## Supports arrow keys, A/D, mouse drag, or button clicks. Animates the brass OrderLever
 ## immediately with a double brass gong, then receives a delayed red ReplyPointer confirmation
-## from the Engine Room six decks below.
+## from the Engine Room far below.
 
 signal order_sent(order_name: String, engine_reply_text: String)
 
@@ -14,7 +14,7 @@ const ORDERS: Array[Dictionary] = [
 	{"id": "stop",        "label": "STOP",        "angle_deg": 0.0,   "reply": "Engine Room replies STOP — throttle valves shut; red STOP lamps lit in boiler rooms."},
 	{"id": "slow_ahead",  "label": "SLOW AHEAD",  "angle_deg": 24.0,  "reply": "Engine Room replies SLOW AHEAD — maneuvering speed engaged."},
 	{"id": "half_ahead",  "label": "HALF AHEAD",  "angle_deg": 48.0,  "reply": "Engine Room replies HALF AHEAD — wing engines at half steam."},
-	{"id": "full_ahead",  "label": "FULL AHEAD",  "angle_deg": 72.0,  "reply": "Engine Room replies FULL AHEAD — 46,000 hp steam ahead (cruising ~21.5 knots)."},
+	{"id": "full_ahead",  "label": "FULL AHEAD",  "angle_deg": 72.0,  "reply": "Engine Room replies FULL AHEAD — about 21½ knots, by Lightoller's estimate."},
 ]
 
 const START_INDEX := 6 # FULL AHEAD (cruising on April 14!)

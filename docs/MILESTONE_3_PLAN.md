@@ -81,19 +81,19 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F03](#f03-people-proof) | People proof, ending in a user decision | Entry check | L | Heavy | Merged |
 | [F04](#f04-sound-set) | Sound set | Entry check | M | Light | Merged |
 | [F05](#f05-crows-nest-bell-and-telephone) | Crow's Nest: bell and telephone, 2 stories | F01, F02 | L | Heavy | Merged |
-| [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | In progress |
+| [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | Merged |
 | [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | Merged |
 | [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | Merged |
 | [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | Merged |
 | [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | Merged |
-| [F11](#f11-bow-stories) | Bow: 3 stories | F02 | M | Light | In progress |
-| [F12](#f12-bridge-and-promenade-stories) | Bridge and Promenade: 3 stories | F02 | M | Light | In progress |
+| [F11](#f11-bow-stories) | Bow: 3 stories | F02 | M | Light | Merged |
+| [F12](#f12-bridge-and-promenade-stories) | Bridge and Promenade: 3 stories | F02 | M | Light | Merged |
 | [F13](#f13-boat-deck-and-stern-stories) | Boat Deck and Stern: 4 stories | F02 | L | Light | Merged |
 | [F14](#f14-staircase-and-second-class-stories) | Staircase and second class: 3 stories | F02 | M | Light | Merged |
 | [F15](#f15-log-filters-and-class-comparison) | Log filters and class comparison | F01, F02, F24 | M | Light | Merged |
 | [F16](#f16-guidance-and-second-route) | Guidance and second route | F01, F14 | M | Light | In progress |
 | [F17](#f17-cast) | Cast: models and movements | F03 accepted | L | Heavy | In progress |
-| [F18](#f18-routines) | Routines: how people behave | F02, F03 accepted | L | Light | Not started |
+| [F18](#f18-routines) | Routines: how people behave | F02, F03 accepted | L | Light | In progress |
 | [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | Merged |
 | [F20](#f20-life-on-deck) | Life on deck | F05, F07, F11, F12, F13, F17, F18, F19 | L | Heavy | Not started |
 | [F21](#f21-life-in-first-class-and-the-marconi-room) | Life in first class and the Marconi Room | F06, F09, F14, F17, F18, F19 | M | Heavy | Not started |
