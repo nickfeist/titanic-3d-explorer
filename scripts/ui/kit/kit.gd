@@ -22,7 +22,7 @@ const ON_PICTURE := {
 const ON_PAPER := {
 	"text": Color(0.095, 0.110, 0.155),
 	"quiet": Color(0.270, 0.255, 0.235),
-	"brass": Color(0.435, 0.270, 0.070),
+	"brass": Color(0.385, 0.232, 0.055),
 	"hair": Color(0.095, 0.110, 0.155, 0.28),
 }
 

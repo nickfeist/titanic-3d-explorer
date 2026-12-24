@@ -40,7 +40,7 @@ func _ready() -> void:
 	add_child(_page)
 	_page.back_requested.connect(close_menu)
 	_page.chosen.connect(_explain)
-	_page.set_window(Vector2(0.70, 0.86), Vector2(0.52, 0.42))
+	_page.set_window(Vector2(0.80, 0.92), Vector2(0.44, 0.44))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 0)
 	_page.content.add_child(columns)
@@ -119,15 +119,15 @@ func _build_settings() -> Control:
 	_add_group(column, [
 		KitRow.new("Text size", "The size of the words on every page and on deck.", _text_opt),
 		KitRow.new("Captions", "Write out sounds and messages at the foot of the screen.", _captions_cb),
-		KitRow.new("Story markers", "How stories are marked on the ship. Hidden leaves only the words when you look at one.", _marker_opt),
+		KitRow.new("Story markers", "How stories are marked. Hidden shows words only when you look.", _marker_opt),
 	])
 	_quality_opt = KitChoice.new([[GraphicsQuality.LOW, "Low"], [GraphicsQuality.MEDIUM, "Medium"], [GraphicsQuality.HIGH, "High"], [GraphicsQuality.ULTRA, "Ultra"]])
 	_bob_cb = KitSwitch.new()
 	_reduced_cb = KitSwitch.new()
 	_add_group(column, [
-		KitRow.new("Picture quality", "Sharpness, shadows and reflections. Choose a lower one if the ship moves in jerks.", _quality_opt),
+		KitRow.new("Picture quality", "Shadows and reflections. Choose a lower one if the ship moves in jerks.", _quality_opt),
 		KitRow.new("Walking motion", "The view rises and falls a little with each step.", _bob_cb),
-		KitRow.new("Reduced motion", "Stills the camera flights, the walking motion and the movement in menus.", _reduced_cb),
+		KitRow.new("Reduced motion", "Stills camera flights, the walking motion and moving menus.", _reduced_cb),
 	])
 
 	_sens_slider.value_changed.connect(_save.bind("mouse_sensitivity"))

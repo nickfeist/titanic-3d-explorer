@@ -189,7 +189,7 @@ def build_switch():
         part.matrix_parent_inverse = pivot.matrix_world.inverted()
     sheet = np.zeros((216 * 3, 432 * 3, 4), np.float32)
     for frame in range(FRAMES):
-        pivot.rotation_euler.y = -math.radians(27.0 * (1.0 - frame / (FRAMES - 1.0)))
+        pivot.rotation_euler.y = -math.radians(23.0 * (1.0 - frame / (FRAMES - 1.0)))
         y, x = divmod(frame, 3)
         sheet[y * 216:(y + 1) * 216, x * 432:(x + 1) * 432] = render("switch")
     save("switch", sheet)

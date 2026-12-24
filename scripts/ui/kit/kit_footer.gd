@@ -9,6 +9,13 @@ var hints: Array = []
 func _ready() -> void:
 	add_theme_constant_override("separation", 40)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	KitDevice.watch().changed.connect(_hide_empty, CONNECT_DEFERRED)
+
+
+## A hint without a single key picture for this device would be only a word.
+func _hide_empty() -> void:
+	for pair in get_children():
+		pair.visible = pair.get_children().any(func(c: Node) -> bool: return c is KitKey and c.visible)
 
 
 func show_hints(wanted: Array) -> void:
@@ -27,3 +34,4 @@ func show_hints(wanted: Array) -> void:
 		var words := KitText.new(hint[1], KitType.LABEL, "quiet")
 		pair.add_child(words)
 		add_child(pair)
+	_hide_empty()

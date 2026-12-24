@@ -34,11 +34,11 @@ void fragment() {
 	vec2 off = (SCREEN_UV - 0.5) * vec2(1.05, 1.15);
 	float corner = 1.0 - 0.62 * smoothstep(0.22, 0.85, length(off));
 	graded = max(graded, vec3(0.0)) * 0.60 * corner;
-	graded *= 1.0 + 0.75 * window;
+	graded *= 1.0 + 1.2 * window;
 	float limit = ceiling * (1.0 + window);
 	graded = limit * (1.0 - exp(-graded / limit));
 	if (window_size.x > 0.0) { // the rest of the page sinks into navy, so the type sits on a calm ground
-		graded = mix(graded, vec3(0.020, 0.040, 0.078), 0.50 * (1.0 - window));
+		graded = mix(graded, vec3(0.018, 0.042, 0.092), 0.58 * (1.0 - window));
 	}
 	graded += vec3(0.004, 0.010, 0.022);
 	COLOR = vec4(mix(soft, graded, amount), 1.0);

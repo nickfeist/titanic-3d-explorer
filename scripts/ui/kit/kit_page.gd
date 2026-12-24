@@ -132,19 +132,20 @@ func set_window(middle: Vector2, reach: Vector2) -> void:
 	(_picture.material as ShaderMaterial).set_shader_parameter("window_size", reach)
 
 
-## The brightest the ground can be behind `rect`, in shares of the screen, over a white sky.
-func brightest_behind(rect: Rect2) -> Color:
+## The ground hardest to read on behind `rect`, in shares of the screen: a white sky through
+## the grading, or the darkest stain of the paper. A mirror of the two shaders, for tests.
+func hardest_ground(rect: Rect2) -> Color:
 	if kind == Kind.PAPER:
-		return Color(1.0, 0.96, 0.87)
+		return Color(0.78, 0.71, 0.60)
 	var window := 0.0
 	if _window[1].x > 0.0:
 		for i in 25:
 			var at: Vector2 = rect.position + rect.size * Vector2(i % 5, i / 5) / 4.0
 			window = maxf(window, 1.0 - smoothstep(0.35, 1.0, ((at - _window[0]) / _window[1]).length()))
 	var level := CEILING * (1.0 + window)
-	var tone := level * (1.0 - exp(-0.60 * 1.08 * (1.0 + 0.75 * window) / level))
+	var tone := level * (1.0 - exp(-0.60 * 1.08 * (1.0 + 1.2 * window) / level))
 	if _window[1].x > 0.0:
-		tone = lerpf(tone, 0.078, 0.50 * (1.0 - window))
+		tone = lerpf(tone, 0.092, 0.58 * (1.0 - window))
 	return Color(tone + 0.004, tone + 0.010, tone + 0.022)
 
 
