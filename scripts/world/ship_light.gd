@@ -69,6 +69,11 @@ func materials() -> Array[ShaderMaterial]:
 	return found
 
 
+## What is drawn in place of an imported finish, or null.
+func worn_for(mat: StandardMaterial3D) -> ShaderMaterial:
+	return _worn.get(mat)
+
+
 func _set_night(t: float) -> void:
 	for mat in _lit:
 		mat.set_shader_parameter("ship_light_night", t)
@@ -89,7 +94,9 @@ func _light_mesh(mi: MeshInstance3D) -> void:
 			if not _worn.has(mat):
 				_worn[mat] = wear(mat)
 				_take(_worn[mat])
-			mi.set_surface_override_material(i, _worn[mat])
+			# Only the renderer is told. The node keeps its own finish, which other scripts and
+			# the tests ask for, and a finish set on it later takes over as usual.
+			RenderingServer.instance_set_surface_override_material(mi.get_instance(), i, _worn[mat].get_rid())
 
 
 func _take(mat: Material) -> void:

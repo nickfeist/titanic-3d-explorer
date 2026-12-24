@@ -14,7 +14,7 @@ const float SHIP_LIGHT_LAMP = 0.5;     // LAMP_MOST
 const float SHIP_LIGHT_WARMTH = 0.36;   // of the sunlit teak's colour. Eyes discount the rest, as cameras do.
 const float SHIP_LIGHT_HAZE = 0.16;    // skylight that finds its way in everywhere
 const float SHIP_LIGHT_GAIN = 1.3;     // Four bounces and one cell in front of a wall lose some light
-const vec3 SHIP_LAMP = vec3(1.0, 0.429, 0.138);
+const vec3 SHIP_LAMP = vec3(0.6, 0.31, 0.145); // Paler than the lamps, and part of it only: night was lit by eye before
 
 float ship_light_sheer(float z) {
 	float fore = max(-z - 30.0, 0.0) / 104.53;
@@ -39,7 +39,7 @@ void ship_light(vec3 place, vec3 normal, vec3 view, inout vec4 irradiance, inout
 		vec4 way = textureLod(ship_light_way, at, 0.0) * 2.0 - 1.0;
 		vec3 from = sky.gba * 2.0 - 1.0;
 		vec3 mirror = reflect(-view, normal);
-		float seen = mix(pow(clamp(sky.r + dot(from, normal), 0.0, 1.0), 0.8), 1.0, SHIP_LIGHT_HAZE);
+		float seen = mix(pow(clamp(sky.r + dot(from, normal), 0.0, 1.0), 0.8), 1.0, mix(SHIP_LIGHT_HAZE, 0.45, ship_light_night));
 		float mirrored = clamp(sky.r + dot(from, mirror) * 1.3, 0.0, 1.0);
 		vec3 day = sun.rgb * sun.rgb * (SHIP_LIGHT_SUN * SHIP_LIGHT_GAIN) * (1.0 - ship_light_night);
 		day = mix(vec3(dot(day, vec3(0.2126, 0.7152, 0.0722))), day, SHIP_LIGHT_WARMTH);
