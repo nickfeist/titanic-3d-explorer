@@ -193,6 +193,7 @@ func _check_one_at_a_time() -> void:
 	_quiet()
 	state.discovered_facts.erase("bridge_engine_telegraphs")
 	await rooms.travel_to_location("bridge", false, true)
+	main.passage.card.dismiss() # The news would wait for the bridge's name.
 	main._start_interaction_by_id("engine_telegraph", main._find_hotspot_by_fact("bridge_engine_telegraphs"))
 	await suite._physics(60)
 	var during: bool = hud._notice.visible or main.passage.card.visible
