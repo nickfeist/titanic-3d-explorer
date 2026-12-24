@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://dspltydtyoiwi"
+path="res://.godot/imported/ocean_assemble.glsl-bed7b2b1d6999e09d19e29f17e4eab61.res"
+
+[deps]
+
+source_file="res://assets/materials/ocean_assemble.glsl"
+dest_files=["res://.godot/imported/ocean_assemble.glsl-bed7b2b1d6999e09d19e29f17e4eab61.res"]
+
+[params]
+
