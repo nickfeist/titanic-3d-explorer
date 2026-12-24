@@ -153,7 +153,7 @@ Any agent or person may take a part marked *Open* below. *Level* is the model le
 | F22a | Life in the Boiler Room | 2 | Merged |
 | F22b | Life in third class: General Room and cabin | 2 | Merged |
 | F22c | Life in second class: library and stateroom | 2 | Merged |
-| F23a | Whole-milestone tests: stories in random orders, activities with people about, keyboard-only routes, 20 visits to each room, people fading out in the full-ship orbit. Known: `Parameter "scenario" is null` seen once; a route's highlight is missed if its room loads after the route starts; Crow's Nest mast and anchor head colliders; the Boiler Room is blue for under a second on arrival by day | 3: hunts unknown faults in shared code | Next |
+| F23a | Whole-milestone tests: stories in random orders, activities with people about, keyboard-only routes, 20 visits to each room, people fading out in the full-ship orbit. Known: `Parameter "scenario" is null` seen once; a route's highlight is missed if its room loads after the route starts; Crow's Nest mast and anchor head colliders; the Boiler Room is blue for under a second on arrival by day | 3: hunts unknown faults in shared code | Merged |
 | F23b | Content review: every source link opens and supports its text. Settle from sources which ensign *Titanic* flew (Blue or Red), its design, and whether it was struck at night: the model's is plain red | 3: facts shown to visitors; page checks can be 1 | Next |
 | F23c | Packaged build: photographs show, every benchmark set, HUD and map looked at again | 2 | After F23a |
 | F23d | Documents: IMPLEMENTATION_PLAN, INTERIOR_AND_DATA_CONTRACT (with `walkways.json` and life scenes), AGENTS, README, the skills, ATTRIBUTION, benchmark page | 2 | Last |
