@@ -2,7 +2,7 @@
 # Run every part of tests/run.gd as separate processes. Same checks as running it whole.
 # Every file in tests/m3/ is a part of its own, found by itself.
 # Fails if any part fails, reports a script error, or never prints its summary.
-# JOBS is how many run at once. Each needs up to 0.9 GB, so 6 leave room for a graphics job.
+# JOBS is how many run at once. Each needs up to 0.9 GB, so 8 take about 7 of 16 GB. Use JOBS=6 beside a graphics job.
 # Arguments go to run.gd, for example: sh tests/run_parallel.sh --milestone-complete
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d) || exit 1
