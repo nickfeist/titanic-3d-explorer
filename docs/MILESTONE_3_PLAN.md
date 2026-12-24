@@ -34,7 +34,7 @@ Milestone 3 brings people and everyday life aboard, completes the 28 stories and
 
 | # | Decision | Recommendation | Needed by |
 | --- | --- | --- | --- |
-| 1 | Approve a `milestone-3` branch, feature branches, worktrees and local commits | **Approved 24 December 2026**, local only. Pushing, pull requests and merging into `main` stay separate approvals | Settled |
+| 1 | Approve a `milestone-3` branch, feature branches, worktrees and local commits | **Approved 24 December 2026**, local only. Later that day the user also asked other agents to take on open work and submit pull requests ([rules](#taking-on-open-work-by-pull-request)). Pushing `milestone-3` itself and merging into `main` stay separate approvals | Settled |
 | 2 | How to make the people | **Decided 24 December 2026: try MPFB.** The user approved downloading the [MPFB add-on](https://extensions.blender.org/add-ons/mpfb/) for Blender (GPL tool, 43.8 MB) when F03 starts. Its page lists its asset packs as CC0 or CC-BY, so record the licence of each asset used. F03 compared it with figures built from our own scripts, which the user rejected | Settled |
 | 3 | Accept or reject the look of the people | **Decided 24 December 2026: the MPFB people are accepted. Figures from our own scripts are not.** Every person aboard uses an MPFB body. Our scripts still make their clothes, textures and movements | Settled |
 | 4 | Real people | Show only unnamed, representative figures. Tell named people's stories in the dossiers | F03 |
@@ -97,7 +97,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | Merged |
 | [F20](#f20-life-on-deck) | Life on deck | F05, F07, F11, F12, F13, F17, F18, F19 | L | Heavy | Not started |
 | [F21](#f21-life-in-first-class-and-the-marconi-room) | Life in first class and the Marconi Room | F06, F09, F14, F17, F18, F19 | M | Heavy | Not started |
-| [F22](#f22-life-in-second-class-third-class-and-the-boiler-room) | Life in second class, third class and the Boiler Room | F08, F10, F14, F17, F18, F19 | L | Heavy | Not started |
+| [F22](#f22-life-in-second-class-third-class-and-the-boiler-room) | Life in second class, third class and the Boiler Room | F08, F10, F14, F17, F18, F19 | L | Heavy | In progress |
 | [F24](#f24-photograph-archive-and-gallery) | Photograph archive and gallery | Entry check | L | Light | Merged |
 | [F23](#f23-integration-and-sign-off) | Integration and sign-off | All others | L | Heavy | Not started |
 
@@ -136,6 +136,31 @@ The diagram groups features. The table's Needs column is exact.
 - **Limit: five agents, no more than two of them heavy.** They share one Mac with 16 GB of memory. Drop to three if tests start to time out or memory runs short.
 - The wait for the user's decision about people does not hold up any story, activity or prop.
 - Within F20 to F22, do not split work further. Each needs one person's eye for composition.
+
+### Taking on open work by pull request
+
+Any agent or person may take an open part below. Each part is one place with its own files, so parts can run at the same time. **Read [the one-page brief](milestone-3/LIFE_BRIEF.md)**, `AGENTS.md` and your feature in section 6. Skip the rest of this plan.
+
+| Part | Work | Taken by |
+| --- | --- | --- |
+| F20a | Life on the Boat Deck and promenade | Open |
+| F20b | Life on the stern | Open |
+| F20c | Life on the bridge, bow and Crow's Nest. No solid person fits in the nest: use a figure with no solid body, or leave it empty | Open |
+| F20d | Flags and canvas in the wind (`material_enhancer.gd`) | Open |
+| F21a | Life on the Grand Staircase | Open |
+| F21b | Life in the Café Parisien | Open |
+| F21c | The Marconi Room operator | Open |
+| F22a | Life in the Boiler Room | Orchestrator |
+| F22b | Life in third class: General Room and cabin | Orchestrator |
+| F22c | Life in second class: library and stateroom | Orchestrator |
+| F23 | Integration and sign-off | Not yet: needs every part merged |
+
+1. **Claim it.** Branch from the latest `milestone-3` as `m3-<part>-<name>`, for example `m3-f21b-cafe-life`. Open a **draft** pull request at once, into `milestone-3` and never `main`, titled `M3-F21b: Life in the Café Parisien`. The earliest open draft holds the part. A draft with no commit for two days is open again.
+2. **Build it** by the brief. Change only your part's files. Do not edit this plan: the orchestrator updates the table.
+3. **Finish it.** Merge the latest `milestone-3`, run `sh tests/run_parallel.sh`, and mark the pull request ready. Its description gives the result, the final `TOTAL` line, each *Done when* item with its evidence, a day and an evening picture, and anything not checked.
+4. **Do not merge it.** The orchestrator or the user reviews it as in section 7 and merges one at a time. Fix review comments on the same branch.
+
+Never put secrets, personal details or paths from your own computer in a commit or pull request: the repository is public. If you cannot run rendered captures, say so, and the reviewer will make them.
 
 ### Working alone
 
@@ -220,7 +245,7 @@ lockf -k /tmp/titanic-m3-test.lock sh tests/run_parallel.sh
 - The whole suite passes, with no fewer checks than when you started.
 - You looked at captures of everything you changed, by day and by night.
 - `docs/milestone-3/handoffs/FNN.md` is written, under a page, with the headings *Result*, *Checks run and their results*, *Differences from the brief*, *Notes for later features* and *Open problems*.
-- Commits start with `M3-FNN:`. Never push, merge or edit the status table.
+- Commits start with `M3-FNN:`. Never merge or edit the status table. Push only your own branch, and only for a [pull request](#taking-on-open-work-by-pull-request).
 
 **Stop and ask when** a fixed name must change, a dependency does not behave as described, evidence contradicts the brief, or the performance budget cannot be met without dropping something the brief requires.
 
@@ -827,7 +852,7 @@ Read these first, in order:
 
 Own only the files that section 3 gives to FNN. Use the locks in section 4.
 Text marked "Lead" is unverified: check it before using it.
-You may commit to your branch. Do not push, merge or edit the status table.
+You may commit to your branch. Do not push, merge or edit the status table. (By pull request: push only your own branch.)
 Finish by writing docs/milestone-3/handoffs/FNN.md.
 Reply with the result, checks run and their output, differences from the brief, and open problems.
 If you are blocked, or a fixed name must change, stop and tell me.
