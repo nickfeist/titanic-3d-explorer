@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/><rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">FROM THE NEST TO THE BRIDGE</text>
+  <circle cx="190" cy="176" r="84" fill="#1B3357" stroke="#C8A252" stroke-width="4"/>
+  <circle cx="190" cy="184" r="26" fill="#2A2F38" stroke="#9BB3D1" stroke-width="1.2"/>
+  <text x="190" y="188" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">Mast</text>
+  <text x="190" y="72" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">↑ BOW</text>
+  <text x="66" y="180" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">PORT</text>
+  <text x="316" y="232" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">STARBOARD</text>
+  <circle cx="146" cy="132" r="13" fill="#C8A252"/>
+  <text x="146" y="136" text-anchor="middle" fill="#10213A" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">1</text>
+  <text x="144" y="156" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">Bell</text>
+  <circle cx="248" cy="154" r="13" fill="#C8A252"/>
+  <text x="248" y="158" text-anchor="middle" fill="#10213A" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">2</text>
+  <text x="242" y="180" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">Telephone</text>
+  <path d="M162 128 Q200 104 232 140" fill="none" stroke="#F4ECD8" stroke-width="1.6" stroke-dasharray="4 3"/>
+  <path d="M262 154 H352" stroke="#C8A252" stroke-width="2"/><path d="M346 149 L356 154 L346 159" fill="none" stroke="#C8A252" stroke-width="2"/>
+  <rect x="360" y="120" width="222" height="112" rx="4" fill="#35577F" stroke="#F4ECD8" stroke-width="1.2"/>
+  <text x="471" y="140" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">WHEELHOUSE ON THE BRIDGE</text>
+  <text x="374" y="162" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">Bridge: “What do you see?”</text>
+  <text x="374" y="184" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">Fleet: “Iceberg right ahead.”</text>
+  <text x="374" y="206" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">Bridge: “Thank you.”</text>
+  <circle cx="582" cy="120" r="13" fill="#C8A252"/>
+  <text x="582" y="124" text-anchor="middle" fill="#10213A" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">3</text>
+  <text x="190" y="294" text-anchor="middle" fill="#F0B070" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">1  Three strokes: something right ahead</text>
+  <text x="376" y="294" text-anchor="middle" fill="#F0B070" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">2  To the telephone</text>
+  <text x="500" y="294" text-anchor="middle" fill="#F0B070" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">3  The report</text>
+  <text x="320" y="312" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Words as Fleet gave them to the British inquiry in May 1912</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="11" font-weight="normal">Modern diagram, not to scale. The bell's place is our estimate.</text>
+</svg>

@@ -620,18 +620,7 @@ def foremast_and_crows_nest():
     box(brass, (0.0, y_cn + 0.045, -89.30), (0.62, 0.025, 0.56))
     box(dark, (0.0, y_cn + 0.052, -89.30), (0.48, 0.022, 0.42))
     tube(brass, (-0.09, y_cn + 0.075, -89.45), (0.09, y_cn + 0.075, -89.45), 0.014, 8)
-    # Cast-brass Lookout Bell on curved wrought-iron bracket at port-forward rim (clear of dead-ahead sightline!)
-    bx = -0.62
-    tube(dark, (bx, 29.52, -90.86), (bx, 29.92, -90.86), 0.020, 8)
-    tube(dark, (bx, 29.92, -90.86), (bx + 0.14, 29.92, -90.70), 0.018, 8)
-    tube(brass, (bx + 0.14, 29.89, -90.70), (bx + 0.14, 29.80, -90.70), 0.040, 12)
-    tube(brass, (bx + 0.14, 29.80, -90.70), (bx + 0.14, 29.64, -90.70), 0.105, 14)
-    tube(brass, (bx + 0.14, 29.64, -90.70), (bx + 0.14, 29.59, -90.70), 0.122, 14)
-    tube(rope, (bx + 0.14, 29.60, -90.70), (bx + 0.14, 29.22, -90.70), 0.013, 6)
-    # Bridge telephone box on foremast column (within easy reach inside lookout)
-    box(wood, (0.38, 29.48, -90.05), (0.18, 0.34, 0.24))
-    box(brass, (0.47, 29.48, -90.05), (0.03, 0.16, 0.14))
-    tube(brass, (0.49, 29.48, -90.13), (0.53, 29.34, -90.13), 0.018, 8)
+    # The lookout bell, telephone and glasses box are a separate moving model: build_lookout_bell.py
 
 
 def hull_fitted_equipment():
