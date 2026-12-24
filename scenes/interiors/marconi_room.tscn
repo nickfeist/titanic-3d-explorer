@@ -1,5 +1,6 @@
 [gd_scene load_steps=15 format=3]
 
+[ext_resource type="Script" path="res://scripts/world/room_air/room_air.gd" id="room_air"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/marconi_room.glb" id="1_glb"]
 [ext_resource type="Script" path="res://scripts/world/ocean_surface.gd" id="2_ocean"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="3_door"]
@@ -36,6 +37,17 @@ size = Vector3(0.55, 0.93, 0.52)
 script = ExtResource("5_light")
 probe_centers = PackedVector3Array(0.4, 1.56, 0)
 probe_sizes = PackedVector3Array(6.4, 3.3, 5.3)
+live_sun = true
+sun_day = 2.2
+
+[node name="RoomAir" type="Node3D" parent="."]
+script = ExtResource("room_air")
+windows = PackedVector3Array(2.72, 1.17, -1.04, 2.72, 2.09, -0.32, 2.72, 1.17, -0.28, 2.72, 2.09, 0.44)
+reach = 5.2
+motes_each = 24
+lamps = PackedVector3Array(-0.3, 1.13, -1.5, 0.2, 2.72, 0)
+spark_at = Vector3(-1.035, 1.68, -1.3)
+spark_size = Vector2(0.42, 0.58)
 
 [node name="MarconiRoomMesh" parent="." instance=ExtResource("1_glb")]
 

@@ -17,6 +17,7 @@ const PRIMARY_DEFAULT := Color(0.93, 0.97, 1.0)
 const PRIMARY_GAIN := 1.2
 ## Only this many fire lights waver at once: those nearest the camera.
 const LIVELY_FIRES := 2
+const WEAR := preload("res://assets/textures/finish_roughness.png")
 
 @export var probe_centers := PackedVector3Array()
 @export var probe_sizes := PackedVector3Array()
@@ -38,6 +39,9 @@ const LIVELY_FIRES := 2
 ## Strength of each probe's reflection, in the order of probe_centers. Lower it where polished
 ## metal faces only bright paint, and would mirror it as a flat, pale disc.
 @export var probe_intensities := PackedFloat32Array()
+## Polished finishes by name, as Vector2(roughness, wear): "Tile" is Room_Tile and RoomV_Tile.
+## Wear from 0 to 1 breaks the reflection in patches, as feet and cloths do.
+@export var polish: Dictionary = {}
 
 @export_group("Rooms without daylight")
 ## From 0 to 1, hold this day/night blend whatever the time, keep the lamps at
@@ -51,6 +55,8 @@ const LIVELY_FIRES := 2
 
 var shells: Array[ShaderMaterial] = []
 var fire_strength := 1.0
+## Shafts, dust, glare and fires, if the room has them.
+var air: RoomAir
 var _glowing: Array = []
 var _lights: Array[Light3D] = []
 var _fires: Array[Light3D] = []
@@ -91,6 +97,8 @@ static func fire_level(seconds: float, amount: float) -> float:
 
 func set_fire(strength: float, delta: float) -> void:
 	fire_strength = strength
+	if air:
+		air.set_fire(strength)
 	for shell in shells:
 		if shell.has_meta("room_surface"):
 			shell.set_shader_parameter("day_gain", PRIMARY_GAIN * strength)
@@ -150,6 +158,11 @@ func collect() -> void:
 							mat.set_shader_parameter("day_light", Vector3(primary_color.r, primary_color.g, primary_color.b))
 						if fixed_blend >= 0.0:
 							mat.set_shader_parameter("day_lamp_share", 1.0)
+						var finish: String = mat.resource_name.get_slice("_", 1).get_slice(".", 0)
+						if polish.has(finish):
+							mat.set_shader_parameter("roughness", polish[finish].x)
+							mat.set_shader_parameter("wear", polish[finish].y)
+							mat.set_shader_parameter("wear_map", WEAR)
 					shells.append(mat)
 			elif fixed_blend >= 0.0 and mat is BaseMaterial3D and not mat.disable_ambient_light:
 				# Baked finishes replace the sky's ambient light, but plain materials
@@ -161,6 +174,9 @@ func collect() -> void:
 						seen[mat] = mat.duplicate()
 						seen[mat].disable_ambient_light = true
 					mi.set_surface_override_material(i, seen[mat])
+	air = room.get_node_or_null("RoomAir") as RoomAir
+	if air:
+		air.dress(self)
 
 
 func apply(t: float) -> void:
@@ -185,6 +201,8 @@ func apply(t: float) -> void:
 		if entry[3]:
 			entry[0].emission = primary_color
 			entry[0].emission_energy_multiplier *= fire_strength
+	if air:
+		air.apply(t)
 
 
 func ambient(t: float) -> float:

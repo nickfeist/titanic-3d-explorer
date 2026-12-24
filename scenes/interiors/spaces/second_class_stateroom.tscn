@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/room_air/room_air.gd" id="room_air"]
 [ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
 [ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
@@ -23,6 +24,18 @@ glow = {
 }
 local_reflections = true
 probe_intensities = PackedFloat32Array(1, 0.1)
+polish = {
+"MirrorGlass": Vector2(0.06, 0.05)
+}
+
+[node name="RoomAir" type="Node3D" parent="."]
+script = ExtResource("room_air")
+windows = PackedVector3Array(3.684, 1.456, -1.244, 3.684, 1.744, -0.956)
+round_windows = true
+reach = 4.4
+motes_each = 26
+lamps = PackedVector3Array(0, 2.148, -0.12)
+core = Vector2(0.35, 0.95)
 
 [node name="StateroomMesh" parent="." instance=ExtResource("glb")]
 

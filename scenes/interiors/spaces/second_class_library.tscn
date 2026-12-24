@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/room_air/room_air.gd" id="room_air"]
 [ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
 [ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
@@ -25,6 +26,17 @@ glow = {
 "Stair_Glass": Vector2(0.3, 0.5)
 }
 local_reflections = true
+polish = {
+"Mahogany": Vector2(0.42, 0.4)
+}
+
+[node name="RoomAir" type="Node3D" parent="."]
+script = ExtResource("room_air")
+windows = PackedVector3Array(13.755, 0.92, -5.78, 13.755, 2.18, -4.42, 13.755, 0.92, -4.08, 13.755, 2.18, -2.72, 13.755, 0.92, -2.38, 13.755, 2.18, -1.02, 13.755, 0.92, -0.68, 13.755, 2.18, 0.68, 13.755, 0.92, 1.02, 13.755, 2.18, 2.38, 13.755, 0.92, 2.72, 13.755, 2.18, 4.08, 13.755, 0.92, 4.42, 13.755, 2.18, 5.78)
+reach = 5.4
+motes_each = 8
+lamps = PackedVector3Array(-11.3, 2.53, -3.925, -11.3, 2.53, -0.445, -11.3, 2.53, 3.9, -8.653, 1.234, -3.175, -8.653, 1.234, -0.325, -6.335, 2.61, 5.662, -6.225, 2.61, -4.795, -6.225, 2.61, -1.315, -6.225, 2.61, 2.165, -4.51, 2.61, 3.912, -4.475, 2.61, -3.055, -4.475, 2.61, 0.425, -2.7, 2.61, -4.795, -2.7, 2.61, -1.315, -2.7, 2.61, 2.165, -2.7, 2.61, 5.662, -0.9, 2.61, -3.055, -0.9, 2.61, 0.425, -0.9, 2.61, 3.912, 0.9, 2.61, -3.055, 0.9, 2.61, 0.425, 0.9, 2.61, 3.912, 2.7, 2.61, -4.795, 2.7, 2.61, -1.315, 2.7, 2.61, 2.165, 2.7, 2.61, 5.662, 4.475, 2.61, -3.055, 4.475, 2.61, 0.425, 4.51, 2.61, 3.912, 6.225, 2.61, -4.795, 6.225, 2.61, -1.315, 6.225, 2.61, 2.165, 6.335, 2.61, 5.662, 8.653, 1.234, -3.175, 8.653, 1.234, -0.325, 11.3, 2.53, -3.925, 11.3, 2.53, -0.445, 11.3, 2.53, 3.9)
+core = Vector2(0.35, 0.95)
 
 [node name="LibraryMesh" parent="." instance=ExtResource("mesh")]
 
