@@ -3,20 +3,84 @@
   "set": "bridge",
   "sources": [
     {
-      "id": "bot_inq_structure",
-      "title": "Report on the Loss of the 'Titanic' (S.S.) — Section 1: Description of the Ship",
-      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "id": "bot_inq_boxhall_orders",
+      "title": "Testimony of Joseph Boxhall, Fourth Officer",
+      "author": "British Wreck Commissioner's Inquiry",
       "year": 1912,
-      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepStructure.php",
-      "reference": "British Inquiry Report, Structure & Equipment"
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq13Boxhall01.php",
+      "reference": "Day 13, questions 15334 to 15355: working in the chart room, the order and the telegraph bells, \"Full speed astern\", and what Murdoch told the captain"
     },
     {
-      "id": "us_inq_barrett_bell",
-      "title": "Testimony of Frederick Barrett & Bridge/Engine Room Orders",
-      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "id": "bot_inq_boxhall_captain",
+      "title": "Testimony of Joseph Boxhall, continued",
+      "author": "British Wreck Commissioner's Inquiry",
       "year": 1912,
-      "url": "https://www.titanicinquiry.org/USInq/AmInq10Barrett01.php",
-      "reference": "Day 10 Testimony — Engine Room Telegraph Orders & Reply Signals"
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Boxhall01.php",
+      "reference": "Day 14, questions 16918 to 16933: Captain Smith about the bridge from 9 o'clock until the collision"
+    },
+    {
+      "id": "bot_inq_dillon_engines",
+      "title": "Testimony of Thomas Dillon, Trimmer",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq05Dillon01.php",
+      "reference": "Day 5, questions 3715 to 3729: the telegraph rang two seconds before the shock, and what the engines did next"
+    },
+    {
+      "id": "us_inq_olliver_orders",
+      "title": "Testimony of Alfred Olliver, Quartermaster",
+      "author": "United States Senate Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq07Olliver01.php",
+      "reference": "Day 7: relieved from the wheel at 10 o'clock, and \"hard aport\" after the ship struck"
+    },
+    {
+      "id": "us_inq_olliver_half_ahead",
+      "title": "Testimony of Alfred Olliver, continued",
+      "author": "United States Senate Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq07Olliver02.php",
+      "reference": "Day 7: the captain telegraphed half speed ahead, with the ship almost stopped"
+    },
+    {
+      "id": "bot_inq_collision",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — The Collision",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepCollision.php",
+      "reference": "Murdoch's orders, the turn of two points to port, and about 37 seconds for the same turn in tests with Olympic"
+    },
+    {
+      "id": "helm_orders_2013",
+      "title": "A Note on Helm Orders after the Coming of Steam",
+      "author": "John Wilde Crosbie, The Journal of Navigation, volume 66, issue 2",
+      "year": 2013,
+      "url": "https://www.cambridge.org/core/product/95ADBFAF035D8BD5400D601A44E7FA66/core-reader",
+      "reference": "Pages 315 to 320: orders named the tiller, not the bow, and British law ended this on 1 January 1933"
+    },
+    {
+      "id": "bot_inq_lightoller_watches",
+      "title": "Testimony of Charles Lightoller, Second Officer",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq11Lightoller01.php",
+      "reference": "Day 11, questions 13443 to 13446 and 13516 to 13519: the officers' watches, the quartermasters and the lookouts"
+    },
+    {
+      "id": "bot_inq_lightoller_captain",
+      "title": "Testimony of Charles Lightoller, continued",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq11Lightoller02.php",
+      "reference": "Day 11, questions 13614 to 13658: his talk with Captain Smith, the captain's order, and the message to the crow's nest"
+    },
+    {
+      "id": "bot_inq_lightoller_handover",
+      "title": "Testimony of Charles Lightoller, handing over the watch",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq11Lightoller03.php",
+      "reference": "Day 11, questions 13701 to 13720: what he told Murdoch at 10 o'clock"
     }
   ]
 }
