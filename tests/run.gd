@@ -985,7 +985,7 @@ func _test_rooms(main_inst: Node) -> void:
 	dmap.open_map(0.0, "grand_staircase")
 	await process_frame
 	await process_frame
-	var pins: Dictionary = dmap._profile_canvas._pin_rects
+	var pins: Dictionary = dmap._drawing._pin_rects
 	_assert(pins.size() == db.get_all_locations().size(), "Map shows all %d places" % pins.size())
 	var clashes: Array[String] = []
 	for a in pins:

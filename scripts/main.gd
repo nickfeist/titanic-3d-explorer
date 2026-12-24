@@ -380,17 +380,14 @@ func _open_map_panel(highlight_zone: String = "") -> void:
 	_go_on_to(deck_map)
 	_aim_before = _aim()
 	var heading := float(player.get_heading_degrees()) if player.has_method("get_heading_degrees") else 0.0
-	deck_map.open_map(heading, highlight_zone)
+	deck_map.open_map(heading, highlight_zone, ship_menu in input_router._panel_stack)
 	input_router.push_panel(deck_map)
 	_focus_panel(deck_map, _travel_button.bind(highlight_zone))
 
 
-## The map lists one card for each location, in the database's order.
-func _travel_button(zone_id: String) -> Control:
-	var buttons := PanelFocus.buttons_named(deck_map, "Travel Here")
-	var ids := FactDatabase.get_all_locations().map(func(loc: Dictionary) -> String: return str(loc.get("id", "")))
-	var index := maxi(ids.find(zone_id), 0)
-	return buttons[index] if index < buttons.size() else PanelFocus.first_in(deck_map)
+## The drawing has the keyboard when the chart opens, with `zone_id` chosen. Enter travels there.
+func _travel_button(_zone_id: String) -> Control:
+	return deck_map.first_control()
 
 
 func _on_toggle_map() -> void:
