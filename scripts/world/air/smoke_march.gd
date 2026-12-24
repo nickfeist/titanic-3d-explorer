@@ -1,14 +1,16 @@
-extends CompositorEffect
+extends RefCounted
 
-## Draws the funnel smoke into a small map just before each picture, for that picture's own
-## camera, so the two never disagree. FunnelSmoke sets the values. All of it runs on the
-## render thread.
+## Draws the funnel smoke into a small map just before each picture. FunnelSmoke sets the
+## values. It is not a CompositorEffect, because breaking into the picture's own pass costs
+## 0.6 ms with 8x MSAA. Names with an underscore run on the render thread.
 
 const SHADER := preload("res://scripts/world/air/funnel_smoke.glsl")
 const SHAPE := preload("res://assets/textures/sky/cloud_shape.png")
 const DETAIL := preload("res://assets/textures/sky/cloud_detail.png")
 
 var map := Texture2DRD.new()
+## Where in the map there is smoke, and how far away: one point for 8 x 8.
+var tiles := Texture2DRD.new()
 var drift := 0.0
 var clock := 0.0
 var night := 0.0
@@ -31,7 +33,6 @@ var _size := Vector2i.ZERO
 
 func setup(device: RenderingDevice) -> void:
 	_device = device
-	effect_callback_type = EFFECT_CALLBACK_TYPE_PRE_OPAQUE
 	RenderingServer.call_on_render_thread(_create)
 	RenderingServer.force_sync()
 
@@ -40,9 +41,11 @@ func resize(size: Vector2i) -> void:
 	if size == _size or not _pipeline.is_valid():
 		return
 	map.texture_rd_rid = RID()
+	tiles.texture_rd_rid = RID()
 	RenderingServer.call_on_render_thread(_create_map.bind(size))
 	RenderingServer.force_sync()
 	map.texture_rd_rid = _sized[0]
+	tiles.texture_rd_rid = _sized[1]
 
 
 func is_ready() -> bool:
@@ -50,8 +53,8 @@ func is_ready() -> bool:
 
 
 func release() -> void:
-	enabled = false
 	map.texture_rd_rid = RID()
+	tiles.texture_rd_rid = RID()
 	if _device != null:
 		RenderingServer.call_on_render_thread(DaySky._free_all.bind(_device, _kept + _sized))
 	_set = RID()
@@ -108,8 +111,11 @@ func _create_map(size: Vector2i) -> void:
 	format.height = size.y
 	format.usage_bits = RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_STORAGE_BIT
 	_sized.append(_device.texture_create(format, RDTextureView.new()))
+	format.width = size.x / 8
+	format.height = size.y / 8
+	_sized.append(_device.texture_create(format, RDTextureView.new()))
 	var uniforms: Array[RDUniform] = []
-	for rids: Array in [[_sized[0]], [_sampler, _shape], [_sampler, _detail]]:
+	for rids: Array in [[_sized[0]], [_sampler, _shape], [_sampler, _detail], [_sized[1]]]:
 		var uniform := RDUniform.new()
 		uniform.binding = uniforms.size()
 		uniform.uniform_type = RenderingDevice.UNIFORM_TYPE_IMAGE if rids.size() == 1 else RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE
@@ -120,14 +126,12 @@ func _create_map(size: Vector2i) -> void:
 	_sized.append(_set)
 
 
-func _render_callback(_type: int, data: RenderData) -> void:
-	if not _set.is_valid() or data == null:
-		return
-	var scene := data.get_render_scene_data()
-	var eye := scene.get_cam_transform()
-	var lens := scene.get_cam_projection()
+## Draws the smoke as this camera sees it. Call it when the camera has its last place.
+func draw(camera: Camera3D) -> void:
+	var eye := camera.get_camera_transform()
+	var lens := camera.get_camera_projection()
 	var right := eye.basis.x / lens.x.x
-	var up := eye.basis.y / absf(lens.y.y)
+	var up := eye.basis.y / lens.y.y
 	var ahead := -eye.basis.z + right * lens.z.x + up * lens.z.y
 	var at := eye.origin
 	var floats := PackedFloat32Array([
@@ -135,10 +139,17 @@ func _render_callback(_type: int, data: RenderData) -> void:
 		ahead.x, ahead.y, ahead.z, clock, to_sun.x, to_sun.y, to_sun.z, speed])
 	for rim in rims:
 		floats.append_array([rim.x, rim.y, rim.z, 0.0])
-	var bytes := floats.to_byte_array()
+	RenderingServer.call_on_render_thread(_march.bind(floats.to_byte_array()))
+
+
+func _march(bytes: PackedByteArray) -> void:
+	if not _set.is_valid():
+		return
+	_device.capture_timestamp("smoke_start")
 	var list := _device.compute_list_begin()
 	_device.compute_list_bind_compute_pipeline(list, _pipeline)
 	_device.compute_list_bind_uniform_set(list, _set, 0)
 	_device.compute_list_set_push_constant(list, bytes, bytes.size())
-	_device.compute_list_dispatch(list, ceili(_size.x / 8.0), ceili(_size.y / 8.0), 1)
+	_device.compute_list_dispatch(list, _size.x / 8, _size.y / 8, 1)
 	_device.compute_list_end()
+	_device.capture_timestamp("smoke_end")

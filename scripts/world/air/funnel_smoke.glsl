@@ -12,6 +12,11 @@ layout(rgba16f, set = 0, binding = 0) uniform restrict writeonly image2D smoke_m
 layout(set = 0, binding = 1) uniform sampler3D shape_noise;
 layout(set = 0, binding = 2) uniform sampler3D detail_noise;
 
+layout(rgba16f, set = 0, binding = 3) uniform restrict writeonly image2D tile_map;
+
+// One group of 8 x 8 is one tile of the sheet that shows the smoke.
+shared vec2 cells[64];
+
 layout(push_constant, std430) uniform Params {
 	vec4 eye;     // w: how far the smoke has drifted (m), wrapped at 96
 	vec4 right;   // w: most steps
@@ -114,8 +119,6 @@ float body(Smoke o, vec3 at, float footprint, bool fine) {
 void main() {
 	ivec2 size = imageSize(smoke_map);
 	ivec2 cell = ivec2(gl_GlobalInvocationID.xy);
-	if (any(greaterThanEqual(cell, size)))
-		return;
 	vec2 ndc = (vec2(cell) + 0.5) / vec2(size) * 2.0 - 1.0;
 	// One unit along `ray` is 1 m along the camera's axis.
 	vec3 ray = p.ahead.xyz + p.right.xyz * ndc.x - p.up.xyz * ndc.y;
@@ -128,6 +131,8 @@ void main() {
 	vec3 hi = max(a, b);
 	float t = max(max(lo.x, max(lo.y, lo.z)), 0.0);
 	float end = min(hi.x, min(hi.y, hi.z));
+	if (dir.y < 0.0)
+		end = min(end, -p.eye.y / dir.y); // the sea
 	vec4 total = vec4(0.0);
 	if (t < end) {
 		float dither = (float((cell.x & 1) * 2 + ((cell.x + cell.y) & 1)) + 0.5) / 4.0;
@@ -142,14 +147,19 @@ void main() {
 			vec3 at = p.eye.xyz + dir * t;
 			Smoke o = look(at);
 			if (o.away > 0.3) {
-				t += max(o.away * 0.8, 0.5);
+				// Rays that skim along a trail must not use up their steps on it.
+				t += max(o.away * 0.85, 0.22 * o.r + 0.006 * t);
 				first = true;
 				continue;
 			}
-			float len = max(0.26 * o.r, 0.9) * (1.0 + t * 0.0012);
+			// All rays stop at the same distances, a whole power of two apart for each size of
+			// trail. Stops that began at the smoke's edge would draw its outline again inside.
+			float ratio = exp2(floor(log2(max(0.42 * o.r, 1.0) * (1.0 + t * 0.002) / max(t, 4.0))));
+			float len = t * ratio;
 			if (first) {
 				first = false;
-				t += len * dither;
+				t = max(t, 0.5);
+				t = exp((floor(log(t) / ratio - dither) + 1.0 + dither) * ratio);
 				continue;
 			}
 			float dens = body(o, o.noise_at, max(pixel * t, len * 0.35) * 2.0, true);
@@ -157,15 +167,15 @@ void main() {
 			dens *= smoothstep(-0.5, 0.4, at.y - p.rims[0].y + 0.3 + 1e3 * step(12.0, o.s));
 			if (dens > 0.003) {
 				// The trail thins around an eye that is in it, or it would only be a fog.
-				float sigma = 0.95 * o.strength * dens * mix(1.0, smoothstep(6.0, 60.0, t), smoothstep(40.0, 90.0, o.s));
+				float sigma = 0.95 * o.strength * dens * mix(1.0, smoothstep(6.0, 130.0, t), smoothstep(60.0, 130.0, o.s));
 				float gone = 1.0 - exp(-sigma * len);
 				// Way out to the light: what is left of the round trail, and the next billow.
 				vec2 l = p.to_sun.xy;
 				float l2 = max(dot(l, l), 0.05);
 				float ql = dot(o.across, l);
 				float out_ = (sqrt(max(ql * ql + l2 * (1.0 - min(dot(o.across, o.across), 1.0)), 0.0)) - ql) / l2;
-								float next = body(o, o.noise_at + p.to_sun.xyz * 1.3, 1.0, false);
-				float shade = 0.95 * o.strength * o.r * (0.22 * out_ + 0.6 * next * mix(0.4, 1.0, dens));
+								float next = body(o, o.noise_at + p.to_sun.xyz * mix(1.3, 3.0, clamp(o.s / 150.0, 0.0, 1.0)), 1.0, false);
+				float shade = 0.95 * o.strength * o.r * (0.2 * out_ + 0.8 * next * mix(0.4, 1.0, dens));
 				float sun = 0.75 * exp(-shade) * phase + 0.25 * exp(-0.25 * shade);
 				float sky = (0.62 + 0.38 * clamp(o.across.y, -1.0, 1.0)) * mix(1.0, 0.55, clamp(o.inside, 0.0, 1.0) * min(o.strength * 1.5, 1.0));
 				float warm = exp(-o.s / 2.2) * exp(-max(at.y - p.rims[0].y, 0.0) / 2.5) * (0.4 + 0.6 * dens);
@@ -173,10 +183,19 @@ void main() {
 				total += weight * vec4(mix(sun, warm, p.up.w), sky, 1.0, t / stretch);
 				through *= 1.0 - gone;
 			}
-			t += len;
+			t = exp((floor(log(t) / ratio - dither + 0.01) + 1.0 + dither) * ratio);
 		}
 		// Thin distant smoke melts into the air.
 		total *= exp(-total.w / max(total.z, 1e-4) / 2200.0);
 	}
 	imageStore(smoke_map, cell, total);
+	// For each tile: x most cover, y cover, z distance times cover.
+	cells[gl_LocalInvocationIndex] = total.zw;
+	barrier();
+	if (gl_LocalInvocationIndex == 0) {
+		vec3 tile = vec3(0.0);
+		for (int i = 0; i < 64; i++)
+			tile = vec3(max(tile.x, cells[i].x), tile.yz + cells[i] / 64.0);
+		imageStore(tile_map, ivec2(gl_WorkGroupID.xy), vec4(tile, 0.0));
+	}
 }
