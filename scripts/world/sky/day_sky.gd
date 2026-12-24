@@ -33,6 +33,8 @@ var moving := false
 var clock := START
 ## False where nobody can see the day: at night, and in rooms without a window.
 var watched := true
+## A window shows little of the sky, so rooms take fewer steps through the clouds.
+var indoors := false
 ## Rows drawn so far, for tests.
 var rows_drawn := 0
 var shade := Texture2DRD.new()
@@ -299,7 +301,7 @@ func _draw(bands: Array[Vector3i], at: float, with_shade: bool) -> void:
 
 func _push(list: int, at: float, mode: int, row: int, layer: int) -> void:
 	var data := PackedFloat32Array([to_sun.x, to_sun.y, to_sun.z, at, WIND.x * at, 0.0, WIND.y * at, SHADE_WIDTH]).to_byte_array()
-	data.append_array(PackedInt32Array([mode, row, layer, _level["steps"]]).to_byte_array())
+	data.append_array(PackedInt32Array([mode, row, layer, int(_level["steps"] * (0.5 if indoors else 1.0))]).to_byte_array())
 	_device.compute_list_set_push_constant(list, data, data.size())
 
 

@@ -15,7 +15,7 @@ uniform float radiance_turn = 0.0; // changed to refresh the radiance map
 const vec3 SUNLIGHT = vec3(1.02, 0.86, 0.66);   // on a cloud, spread over all directions
 const vec3 SKYLIGHT = vec3(0.31, 0.40, 0.53);    // on a cloud from the sky and the sea
 // Keeps the ship's ambient light as it was with the photographed sky.
-const vec3 AMBIENT_GRADE = vec3(1.0);
+const vec3 AMBIENT_GRADE = vec3(0.836, 0.866, 0.870);
 
 vec4 cumulus(vec3 dir, float layer, vec2 moved) {
 	// Where this piece of cloud was, or will be, when the map was drawn.

@@ -126,20 +126,7 @@ func capture(tool: SceneTree, main_scene: Node, _space: Node3D, time: String) ->
 	main_scene.get_node("UILayer").hide()
 	main_scene.player.set_physics_process(false)
 	if time == "day":
-		var device := RenderingServer.get_rendering_device()
-		var spent: Array[float] = []
-		for _i in 60:
-			await tool.process_frame
-			var begun := 0
-			var sum := 0.0
-			for i in device.get_captured_timestamps_count():
-				if device.get_captured_timestamp_name(i) == "day_sky_start":
-					begun = device.get_captured_timestamp_gpu_time(i)
-				elif device.get_captured_timestamp_name(i) == "day_sky_end":
-					sum += (device.get_captured_timestamp_gpu_time(i) - begun) * 1e-6
-			spent.append(sum)
-		spent.sort()
-		print("day sky: clouds %.3f ms GPU, at most %.3f ms; %d rows drawn" % [spent[30], spent[-1], sky.rows_drawn])
+		await _time_clouds(tool, "deck")
 		await tool._pose(VIEWS[0], Transform3D.IDENTITY)
 		var pictures: Array[Image] = []
 		for i in 3:
@@ -152,7 +139,8 @@ func capture(tool: SceneTree, main_scene: Node, _space: Node3D, time: String) ->
 		if moved < 0.002:
 			push_error("The clouds do not move")
 		for yaw: int in [0, 90, 180, 270]:
-			await tool._pose(["horizon", Vector3(0.0, 28.47, -90.4), yaw, 0], Transform3D.IDENTITY)
+			# The mast is in the way of looking aft from the Crow's Nest.
+			await tool._pose(["horizon", Vector3(3.2, 16.52, 123.97) if yaw == 180 else Vector3(0.0, 28.47, -90.4), yaw, 0], Transform3D.IDENTITY)
 			await tool._settle(6)
 			_meet(tool.root.get_texture().get_image(), yaw)
 		await main_scene.interior_manager.travel_to_location("cafe_parisien", false, true)
@@ -161,8 +149,26 @@ func capture(tool: SceneTree, main_scene: Node, _space: Node3D, time: String) ->
 		await tool._pose(WINDOW, main_scene.interior_manager.active_space.global_transform)
 		await tool._settle(24)
 		await tool._capture("m4_sky_cafe_window_day")
+		await _time_clouds(tool, "room")
 		main_scene.player.set_physics_process(true)
 		await main_scene.interior_manager.travel_to_location(LOCATION, false, true)
+
+
+func _time_clouds(tool: SceneTree, where: String) -> void:
+	var device := RenderingServer.get_rendering_device()
+	var spent: Array[float] = []
+	for _i in 60:
+		await tool.process_frame
+		var begun := 0
+		var sum := 0.0
+		for i in device.get_captured_timestamps_count():
+			if device.get_captured_timestamp_name(i) == "day_sky_start":
+				begun = device.get_captured_timestamp_gpu_time(i)
+			elif device.get_captured_timestamp_name(i) == "day_sky_end":
+				sum += (device.get_captured_timestamp_gpu_time(i) - begun) * 1e-6
+		spent.append(sum)
+	var mean: float = spent.reduce(func(a: float, b: float) -> float: return a + b) / spent.size()
+	print("day sky: clouds, %s: mean %.3f ms GPU, at most %.3f ms" % [where, mean, spent.max()])
 
 
 func _difference(a: Image, b: Image) -> float:
