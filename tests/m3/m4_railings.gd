@@ -28,8 +28,8 @@ const RAILS := {
 	"end of the Boat Deck": Vector3(0.7, 17.86, 75.69), "break of the poop": Vector3(0.7, 12.81, 102.53),
 	"terrace": Vector3(0.7, 15.15, 86.82), "brow": Vector3(0.7, 15.72, -80.70),
 }
-const DAVITS: Array[Vector2] = [Vector2(-74.40, -73.56), Vector2(-71.33, -65.81), Vector2(-58.25, -57.31), Vector2(-49.75, -48.81),
-	Vector2(-41.25, -40.41), Vector2(28.85, 29.69), Vector2(37.25, 38.19), Vector2(45.75, 46.69), Vector2(54.25, 55.19), Vector2(62.75, 63.59)]
+const DAVITS: Array[Vector2] = [Vector2(-72.87, -72.03), Vector2(-67.27, -65.56), Vector2(-58.33, -57.23), Vector2(-49.83, -48.73),
+	Vector2(-41.50, -40.66), Vector2(29.10, 29.94), Vector2(37.17, 38.27), Vector2(45.67, 46.77), Vector2(54.17, 55.27), Vector2(62.50, 63.34)]
 
 
 func check(suite: SceneTree, main: Node, _space: Node3D) -> void:

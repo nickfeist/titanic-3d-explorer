@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deck_fittings
 import deck_machinery
 import deck_seats
+import lifeboats
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_GLB = os.path.join(REPO_ROOT, "assets", "models", "exterior", "titanic_exterior.glb")
@@ -146,101 +147,65 @@ def _bbox_godot_single(obj):
     return mn, mx
 
 
-def _transform_boat_in_godot(obj, scale_xyz=(1.0, 1.0, 1.0), target_center_godot=None, shift_godot=(0.0, 0.0, 0.0)):
-    """Scale a boat around its own center and shift/place it cleanly in canonical Godot coordinates."""
-    mn, mx = _bbox_godot_single(obj)
-    cur_c = (mn + mx) * 0.5
-    dst_c = Vector(target_center_godot) if target_center_godot is not None else (cur_c + Vector(shift_godot))
-    sx, sy, sz = scale_xyz
-    # Convert Godot (gx, gy, gz) <-> Blender (bx = gx, by = -gz, bz = gy)
-    cur_b = Vector((cur_c.x, -cur_c.z, cur_c.y))
-    dst_b = Vector((dst_c.x, -dst_c.z, dst_c.y))
-    for v in obj.data.vertices:
-        p = v.co - cur_b
-        # Godot X -> Blender X, Godot Z -> Blender -Y, Godot Y -> Blender Z
-        p.x *= sx
-        p.y *= sz
-        p.z *= sy
-        v.co = p + dst_b
-    obj.data.update()
+def take_boats(boats, davits, houses):
+    """Remove the source's boats and davits. Returns their finishes, and for each collapsible the
+    height and rise of what it stands on: the deck, or the roof of the officers' house."""
+    assert len(boats) == 20 and len(davits) == 32, "Expected 20 boats and 32 davits; the source model has changed."
+    for obj in boats:
+        low, high = _bbox_godot_single(obj)
+        x, _, z = (low + high) / 2
+        number = obj.name.split("_")[1]
+        if number.isdigit() and int(number) > 2:
+            # The raw boats were longer, and up to 0.45 m further inboard than they stand now.
+            want = lifeboats.BOATS[(int(number) - 3) // 2]
+            assert abs(abs(x) - want[0]) < .5 and abs(z - want[1]) < .3 and (x > 0) == (int(number) % 2 == 1), f"{obj.name} is not where it was; the source model has changed."
+    finishes = {}
+    for obj in boats + davits:
+        for mat in obj.data.materials:
+            finishes.setdefault(mat.name.split(".")[0], mat)
+        bpy.data.objects.remove(obj, do_unlink=True)
+    verts, faces = [], []
+    for obj in houses:
+        faces += [tuple(i + len(verts) for i in f.vertices) for f in obj.data.polygons]
+        verts += [ship(v.co) for v in obj.data.vertices]
+    roof = BVHTree.FromPolygons(verts, faces)
+    beds = {}
+    for name, (x, z) in lifeboats.COLLAPSIBLES.items():
+        if name in "CD":
+            beds[name] = (lifeboats.deck_y(z), lifeboats.slope(z, 1.6))
+            continue
+        fore, aft = (max(roof.ray_cast(Vector((x + dx, 22.5, z + dz)), Vector((0, -1, 0)), 3)[0].y for dx in (-.6, 0, .6)) for dz in (-2.1, 2.1))
+        beds[name] = ((fore + aft) / 2, (aft - fore) / 4.2)
+    return finishes, beds
 
 
-def fix_lifeboat_placements(lifeboat_objs, house_objs):
-    """
-    Resolve overlaps in raw KantLex lifeboats.glb while improving 1912 accuracy:
-      - Standard boats #3-#16: fit cleanly inside their 8.5m davit bays with ~0.7m bow/stern clearance
-        and clear gym_house on starboard.
-      - Emergency cutters #1 & #2: swung slightly outboard (historically ready for sea rescue) and clear
-        of bridge_house & boat #3/#4.
-      - Collapsibles A & B: raised cleanly onto Officers' Quarters roof (Y = 21.12m).
-      - Collapsibles C & D: stowed cleanly inboard of swung-out cutters #1 & #2, clearing officers_house,
-        bridge_house, and the starboard/port Boat Deck walkways.
-    Asserts strictly zero >5 cm overlaps between all 20 boats and deckhouses.
-    """
-    for obj in lifeboat_objs:
-        lname = obj.name.lower()
-        mn, mx = _bbox_godot_single(obj)
-        cur_c = (mn + mx) * 0.5
-        size = mx - mn
-        side = 1.0 if cur_c.x >= 0.0 else -1.0
-
-        if lname in ("boat_1", "boat_2"):
-            # Emergency cutters: swung outboard at Z in [-71.6, -66.0], X outboard of collapsible C/D
-            target_z = -68.85
-            scale_z = 5.6 / max(size.z, 0.1)
-            target_x = side * 11.45
-            _transform_boat_in_godot(obj, (0.90, 0.96, scale_z), (target_x, cur_c.y + 0.08, target_z))
-        elif lname in ("boat_3", "boat_4", "boat_5", "boat_6", "boat_7", "boat_8"):
-            # Forward lifeboat group (#3/#4 @ -61.8, #5/#6 @ -53.3, #7/#8 @ -44.8)
-            scale_z = 7.55 / max(size.z, 0.1)
-            shift_x = side * (0.42 if lname in ("boat_7", "boat_8") else 0.12)
-            _transform_boat_in_godot(obj, (0.92, 1.0, scale_z), (cur_c.x + shift_x, cur_c.y, cur_c.z))
-        elif lname.startswith("boat_"):
-            # Aft lifeboat group (#9-#16): fit cleanly inside 8.5m bays with 0.9m clear gap
-            scale_z = 7.55 / max(size.z, 0.1)
-            _transform_boat_in_godot(obj, (0.94, 1.0, scale_z), cur_c)
-        elif lname in ("collapsible_a", "collapsible_b"):
-            # Rest squarely atop Officers' Quarters roof (top Y = 21.08m)
-            new_center_y = 21.12 + size.y * 0.5
-            _transform_boat_in_godot(obj, (0.94, 1.0, 0.88), (cur_c.x, new_center_y, cur_c.z))
-        elif lname in ("collapsible_c", "collapsible_d"):
-            # Stowed cleanly on Boat Deck inboard of swung-out cutters #1 & #2, clearing officers_house (6.62m)
-            scale_x = 1.72 / max(size.x, 0.1)
-            scale_z = 5.40 / max(size.z, 0.1)
-            target_x = side * 9.20  # Occupies [8.34, 10.06] -> 1.72m wide clear walkway from 6.62 to 8.34!
-            target_z = -68.90       # Occupies [-71.60, -66.20] -> clears bridge (-72.02) and boat_3 (-65.6)!
-            _transform_boat_in_godot(obj, (scale_x, 0.94, scale_z), (target_x, cur_c.y, target_z))
-
-    # Automated overlap audit across all 20 boats & adjacent deckhouses
-    boat_boxes = {o.name: _bbox_godot_single(o) for o in lifeboat_objs}
-    house_boxes = {}
-    for h in house_objs:
-        hl = h.name.lower()
-        if any(k in hl for k in ("officers_house", "bridge_house", "marconi_house", "gym_house")):
-            house_boxes[h.name] = _bbox_godot_single(h)
-
-    bnames = sorted(boat_boxes.keys())
-    overlaps = []
-    for i in range(len(bnames)):
-        for j in range(i + 1, len(bnames)):
-            a, b = bnames[i], bnames[j]
-            am, aM = boat_boxes[a]
-            bm, bM = boat_boxes[b]
-            ox = min(aM.x, bM.x) - max(am.x, bm.x)
-            oy = min(aM.y, bM.y) - max(am.y, bm.y)
-            oz = min(aM.z, bM.z) - max(am.z, bm.z)
-            if ox > 0.05 and oy > 0.05 and oz > 0.05:
-                overlaps.append(f"{a}<->{b} ({ox:.2f},{oy:.2f},{oz:.2f})")
-    for bn, (am, aM) in boat_boxes.items():
-        for hn, (bm, bM) in house_boxes.items():
-            ox = min(aM.x, bM.x) - max(am.x, bm.x)
-            oy = min(aM.y, bM.y) - max(am.y, bm.y)
-            oz = min(aM.z, bM.z) - max(am.z, bm.z)
-            if ox > 0.05 and oy > 0.05 and oz > 0.05:
-                overlaps.append(f"{bn}<->{hn} ({ox:.2f},{oy:.2f},{oz:.2f})")
-    if overlaps:
-        raise AssertionError(f"Lifeboat/house clipping detected after alignment: {overlaps}")
-    print(f"[align_exterior_model] Verified 0 overlaps across {len(boat_boxes)} lifeboats/collapsibles and deckhouses.")
+def put_boats(finishes, beds):
+    """The models of lifeboats.py. Copies share one mesh for each sort."""
+    f = finishes
+    brass = plain_finish("Detail_Brass_Boats", (.85, .66, .25), .22, .94)
+    white, wood, trim, iron, paint, rope, canvas = (f[k] for k in ("boat_white", "boat_wood", "boat_trim", "davit_iron", "davit_paint", "rope", "canvas"))
+    standard = lifeboats.lifeboat(white, trim, iron, rope)
+    cutter = lifeboats.cutter(white, wood, trim, iron, rope, canvas, brass)
+    for i, (x, z) in enumerate([lifeboats.CUTTER] + lifeboats.BOATS):
+        for side in (1, -1):
+            # Odd numbers are to starboard, even ones to port, from the bow.
+            lifeboats.put(f"Lifeboat_{2 * i + (1 if side > 0 else 2):02d}", standard if i else cutter, lifeboats.boat_matrix(side, x, z, i == 0))
+    folded = {"A": lifeboats.collapsible("CollapsibleRoof", 7.30, 2.30, white, wood, trim, iron, rope, canvas, brass),
+              "C": lifeboats.collapsible("CollapsibleDeck", 5.28, 1.62, white, wood, trim, iron, rope, canvas, brass)}
+    folded |= {"B": folded["A"], "D": folded["C"]}
+    for name, (x, z) in lifeboats.COLLAPSIBLES.items():
+        height, rise = beds[name]
+        lifeboats.put(f"Collapsible_{name}", folded[name], lifeboats.place_matrix((x, height, z), 1, rise))
+    arm = lifeboats.davit_arm(paint, iron)
+    frame = [lifeboats.davit_frame(twin, paint, iron, rope) for twin in (False, True)]
+    for side, tag in ((1, "Stbd"), (-1, "Port")):
+        for i, (z, twin) in enumerate(lifeboats.frames()):
+            lifeboats.put(f"DavitFrame_{tag}_{i:02d}", frame[twin], lifeboats.frame_matrix(side, z))
+        for i, (z, frame_z, x, _) in enumerate(lifeboats.arms()):
+            lifeboats.put(f"DavitArm_{tag}_{i:02d}", arm, lifeboats.arm_matrix(side, z, frame_z, x))
+        for aft in (False, True):
+            mesh = lifeboats.falls(side, aft, trim, iron, rope, canvas)
+            lifeboats.put(mesh.name, mesh, Matrix.Identity(4))
 
 
 def fit_entrance_house(obj):
@@ -989,8 +954,7 @@ def build_kantlex():
             o.data.materials.clear()
             o.data.materials.append(lit_mat)
 
-    # Fix raw KantLex lifeboat/collapsible overlaps and assert zero clipping before joining
-    fix_lifeboat_placements(lifeboat_objs, group_objs["Deckhouses"] + group_objs["Bridge"])
+    boats = take_boats(lifeboat_objs, davit_objs, group_objs["Deckhouses"])
 
     fit_funnels(group_objs)
     fit_deck_gear(group_objs)
@@ -1008,14 +972,6 @@ def build_kantlex():
         final_nodes["PortholesLit"] = join_objects(porthole_lit_objs, "PortholesLit")
     if boat_deck_objs:
         final_nodes["BoatDeck"] = join_objects(boat_deck_objs, "BoatDeck")
-    if davit_objs:
-        dv = join_objects(davit_objs, "Davits")
-        smooth_curved_object(dv, 42.0)
-        final_nodes["Davits"] = dv
-    if lifeboat_objs:
-        lb = join_objects(lifeboat_objs, "Lifeboats")
-        smooth_curved_object(lb, 42.0)
-        final_nodes["Lifeboats"] = lb
     if funnel4_objs:
         f4 = join_objects(funnel4_objs, "Funnel4")
         smooth_curved_object(f4, 36.0)
@@ -1029,6 +985,7 @@ def build_kantlex():
     put_seats(*seats)
     put_fittings(*fittings)
     put_machinery(*machinery)
+    put_boats(*boats)
     clean_materials_for_godot()
     return "kantlex"
 
@@ -1211,7 +1168,12 @@ def main():
 
     report = measure_and_validate(src)
 
+    # Only the lifeboats' planks carry colours, a shadow under each land. See lifeboats.py.
+    for mesh in bpy.data.meshes:
+        for layer in [c for c in mesh.color_attributes if c.name != "Shade"]:
+            mesh.color_attributes.remove(layer)
     bpy.ops.export_scene.gltf(
+        export_vertex_color="ACTIVE",
         filepath=args.out,
         export_format="GLB",
         export_yup=True,

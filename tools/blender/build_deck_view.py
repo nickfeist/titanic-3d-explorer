@@ -10,6 +10,7 @@ Rerun after rebuilding titanic_exterior, boat_deck_details or ship_detail:
   blender --background --factory-startup --python-exit-code 1 \
       --python tools/blender/build_deck_view.py
 """
+import json
 import os
 
 import bmesh
@@ -64,7 +65,15 @@ def main():
     for path in SOURCES:
         before = set(bpy.data.materials)
         bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, path))
+        with open(os.path.join(MODELS, path), "rb") as file:
+            size = int.from_bytes(file.read(20)[12:16], "little")
+            named = {m["name"] for m in json.loads(file.read(size))["materials"]}
         for mat in set(bpy.data.materials) - before:
+            if mat.name not in named:
+                # The importer splits a finish in two where only some of its meshes carry colours.
+                mat.user_remap(bpy.data.materials[mat.name.rsplit(".", 1)[0]])
+                bpy.data.materials.remove(mat)
+                continue
             # A renamed duplicate would silently pick up the wrong finish.
             assert mat.name not in owner, mat.name
             owner[mat.name] = path

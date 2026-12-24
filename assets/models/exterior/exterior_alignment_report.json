@@ -13,21 +13,25 @@
     134.543
   ],
   "all_min_godot": [
-    -14.205,
+    -14.444,
     -10.54,
     -134.53
   ],
   "all_max_godot": [
-    14.205,
+    14.444,
     52.923,
     134.543
   ],
-  "total_triangles": 1340856,
-  "node_count": 214,
+  "total_triangles": 1679624,
+  "node_count": 290,
   "nodes": [
     "AnchorCables",
     "Anchors",
     "BoatDeck",
+    "BoatFalls_Port_Aft",
+    "BoatFalls_Port_Fwd",
+    "BoatFalls_Stbd_Aft",
+    "BoatFalls_Stbd_Fwd",
     "Bollards_00",
     "Bollards_01",
     "Bollards_02",
@@ -65,6 +69,10 @@
     "CargoWinch_04",
     "CargoWinch_05",
     "CentreAnchor_00",
+    "Collapsible_A",
+    "Collapsible_B",
+    "Collapsible_C",
+    "Collapsible_D",
     "CowlVent_00",
     "CowlVent_01",
     "CowlVent_02",
@@ -78,7 +86,60 @@
     "CowlVent_10",
     "CowlVent_11",
     "CowlVent_12",
-    "Davits",
+    "DavitArm_Port_00",
+    "DavitArm_Port_01",
+    "DavitArm_Port_02",
+    "DavitArm_Port_03",
+    "DavitArm_Port_04",
+    "DavitArm_Port_05",
+    "DavitArm_Port_06",
+    "DavitArm_Port_07",
+    "DavitArm_Port_08",
+    "DavitArm_Port_09",
+    "DavitArm_Port_10",
+    "DavitArm_Port_11",
+    "DavitArm_Port_12",
+    "DavitArm_Port_13",
+    "DavitArm_Port_14",
+    "DavitArm_Port_15",
+    "DavitArm_Stbd_00",
+    "DavitArm_Stbd_01",
+    "DavitArm_Stbd_02",
+    "DavitArm_Stbd_03",
+    "DavitArm_Stbd_04",
+    "DavitArm_Stbd_05",
+    "DavitArm_Stbd_06",
+    "DavitArm_Stbd_07",
+    "DavitArm_Stbd_08",
+    "DavitArm_Stbd_09",
+    "DavitArm_Stbd_10",
+    "DavitArm_Stbd_11",
+    "DavitArm_Stbd_12",
+    "DavitArm_Stbd_13",
+    "DavitArm_Stbd_14",
+    "DavitArm_Stbd_15",
+    "DavitFrame_Port_00",
+    "DavitFrame_Port_01",
+    "DavitFrame_Port_02",
+    "DavitFrame_Port_03",
+    "DavitFrame_Port_04",
+    "DavitFrame_Port_05",
+    "DavitFrame_Port_06",
+    "DavitFrame_Port_07",
+    "DavitFrame_Port_08",
+    "DavitFrame_Port_09",
+    "DavitFrame_Port_10",
+    "DavitFrame_Stbd_00",
+    "DavitFrame_Stbd_01",
+    "DavitFrame_Stbd_02",
+    "DavitFrame_Stbd_03",
+    "DavitFrame_Stbd_04",
+    "DavitFrame_Stbd_05",
+    "DavitFrame_Stbd_06",
+    "DavitFrame_Stbd_07",
+    "DavitFrame_Stbd_08",
+    "DavitFrame_Stbd_09",
+    "DavitFrame_Stbd_10",
     "DeckBench_000",
     "DeckBench_001",
     "DeckBench_002",
@@ -235,7 +296,22 @@
     "Funnel4",
     "Funnels",
     "Hull",
-    "Lifeboats",
+    "Lifeboat_01",
+    "Lifeboat_02",
+    "Lifeboat_03",
+    "Lifeboat_04",
+    "Lifeboat_05",
+    "Lifeboat_06",
+    "Lifeboat_07",
+    "Lifeboat_08",
+    "Lifeboat_09",
+    "Lifeboat_10",
+    "Lifeboat_11",
+    "Lifeboat_12",
+    "Lifeboat_13",
+    "Lifeboat_14",
+    "Lifeboat_15",
+    "Lifeboat_16",
     "Masts",
     "SternGear",
     "Superstructure"
@@ -261,6 +337,40 @@
         "deck_beams",
         "joint_brass",
         "teak_margin"
+      ]
+    },
+    "BoatFalls_Port_Aft": {
+      "triangles": 20672,
+      "materials": [
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "BoatFalls_Port_Fwd": {
+      "triangles": 21204,
+      "materials": [
+        "boat_trim",
+        "davit_iron",
+        "rope",
+        "canvas"
+      ]
+    },
+    "BoatFalls_Stbd_Aft": {
+      "triangles": 20672,
+      "materials": [
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "BoatFalls_Stbd_Fwd": {
+      "triangles": 21204,
+      "materials": [
+        "boat_trim",
+        "davit_iron",
+        "rope",
+        "canvas"
       ]
     },
     "Bollards_00": {
@@ -537,6 +647,54 @@
         "rope"
       ]
     },
+    "Collapsible_A": {
+      "triangles": 8170,
+      "materials": [
+        "boat_white",
+        "boat_wood",
+        "boat_trim",
+        "canvas",
+        "Detail_Brass_Boats",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Collapsible_B": {
+      "triangles": 8170,
+      "materials": [
+        "boat_white",
+        "boat_wood",
+        "boat_trim",
+        "canvas",
+        "Detail_Brass_Boats",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Collapsible_C": {
+      "triangles": 8170,
+      "materials": [
+        "boat_white",
+        "boat_wood",
+        "boat_trim",
+        "canvas",
+        "Detail_Brass_Boats",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Collapsible_D": {
+      "triangles": 8170,
+      "materials": [
+        "boat_white",
+        "boat_wood",
+        "boat_trim",
+        "canvas",
+        "Detail_Brass_Boats",
+        "davit_iron",
+        "rope"
+      ]
+    },
     "CowlVent_00": {
       "triangles": 4254,
       "materials": [
@@ -628,13 +786,404 @@
         "cowl_red.001"
       ]
     },
-    "Davits": {
-      "triangles": 99584,
+    "DavitArm_Port_00": {
+      "triangles": 2496,
       "materials": [
         "davit_paint",
-        "davit_steel",
-        "rope",
         "davit_iron"
+      ]
+    },
+    "DavitArm_Port_01": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_02": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_03": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_04": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_05": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_06": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_07": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_08": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_09": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_10": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_11": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_12": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_13": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_14": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Port_15": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_00": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_01": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_02": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_03": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_04": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_05": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_06": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_07": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_08": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_09": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_10": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_11": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_12": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_13": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_14": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitArm_Stbd_15": {
+      "triangles": 2496,
+      "materials": [
+        "davit_paint",
+        "davit_iron"
+      ]
+    },
+    "DavitFrame_Port_00": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_01": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_02": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_03": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_04": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_05": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_06": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_07": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_08": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_09": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Port_10": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_00": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_01": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_02": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_03": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_04": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_05": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_06": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_07": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_08": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_09": {
+      "triangles": 11388,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "DavitFrame_Stbd_10": {
+      "triangles": 5894,
+      "materials": [
+        "davit_paint",
+        "davit_iron",
+        "rope"
       ]
     },
     "DeckBench_000": {
@@ -2106,13 +2655,154 @@
         "porthole_rim_white"
       ]
     },
-    "Lifeboats": {
-      "triangles": 218392,
+    "Lifeboat_01": {
+      "triangles": 22864,
       "materials": [
         "boat_white",
         "boat_wood",
         "boat_trim",
-        "canvas"
+        "davit_iron",
+        "rope",
+        "canvas",
+        "Detail_Brass_Boats"
+      ]
+    },
+    "Lifeboat_02": {
+      "triangles": 22864,
+      "materials": [
+        "boat_white",
+        "boat_wood",
+        "boat_trim",
+        "davit_iron",
+        "rope",
+        "canvas",
+        "Detail_Brass_Boats"
+      ]
+    },
+    "Lifeboat_03": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_04": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_05": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_06": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_07": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_08": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_09": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_10": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_11": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_12": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_13": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_14": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_15": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
+      ]
+    },
+    "Lifeboat_16": {
+      "triangles": 16436,
+      "materials": [
+        "boat_white",
+        "boat_trim",
+        "davit_iron",
+        "rope"
       ]
     },
     "Masts": {
@@ -2211,5 +2901,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 35975244
+  "output_glb_bytes": 27518920
 }

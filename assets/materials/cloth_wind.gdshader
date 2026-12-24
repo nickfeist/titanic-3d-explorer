@@ -4,7 +4,8 @@ render_mode cull_disabled;
 // Cloth in the wind, moved by the vertices alone. AtmosphereController sets "phase" and
 // "wind"; MaterialEnhancer sets the rest. There are two kinds of cloth:
 // - the ensign, a flat sheet centred on its node, with the hoist at its forward edge;
-// - the lifeboat covers, whose vertices are in ship space.
+// - the lifeboat covers. On the ship each repeats one mesh, centred on its boat. In the view
+//   from the Grand Staircase they are one mesh in ship space, placed by BOATS.
 // Every speed below has at most two decimals, so nothing jumps when "phase" wraps.
 
 uniform bool flag = false;
@@ -24,11 +25,18 @@ const float FLY = 3.2;
 // The model's weave repeats this many times in a metre.
 const float WEAVE = 3.33;
 
-// Distance from the centreline and ship z of each pair of boats, from build_ship_detail.py.
+// From tools/blender/lifeboats.py; tests/m3/m4_lifeboats.gd compares them. Distance from the
+// centreline and ship z of each pair of boats, then the length and beam of half a hull, the
+// distance from one lashing to the next, and that of the gripes from the middle.
 const vec2 BOATS[7] = {
-	vec2(10.99, -61.8), vec2(11.56, -53.3), vec2(12.26, -44.8),
-	vec2(12.15, 33.63), vec2(12.15, 42.13), vec2(12.15, 50.63), vec2(12.15, 59.13)
+	vec2(10.99, -62.03), vec2(11.56, -53.53), vec2(12.26, -45.03),
+	vec2(12.15, 33.47), vec2(12.15, 41.97), vec2(12.15, 50.47), vec2(12.15, 58.97)
 };
+const float HALF_LENGTH = 3.57;
+const float HALF_BEAM = 1.27;
+const float POST = 0.034;
+const float LACE = 0.72;
+const float GRIPE = 1.44;
 
 varying vec3 cloth_position;
 varying vec3 axis_weight;
@@ -51,17 +59,18 @@ vec3 ensign(float s, float h) {
 }
 
 
-// How far a boat's cover lifts. It stays down at the ridge, the gunwale, every lashing
-// and the two gripes, so no rope is ever left behind or covered.
+// How far a boat's cover lifts, "at" being across and along from the boat's middle. It stays
+// down at the ridge, the gunwale, every lashing and the two gripes, so no rope is ever left
+// behind or covered.
 float cover_lift(vec2 at, vec2 boat) {
-	float d = at.y - boat.y;
-	float q = d + 0.2;
-	float half_width = 1.32 - 0.035 * q * q - 0.00235 * q * q * q * q;
-	float across = clamp(abs(at.x - boat.x) / half_width, 0.0, 1.0);
-	float held = sin(PI * across) * sin(PI * (d + 3.44) / 0.72);
-	held *= held * (1.0 - smoothstep(2.3, 2.75, abs(q)));
-	held *= smoothstep(0.06, 0.24, abs(abs(d) - 1.81));
-	float ripple = sin(5.0 * at.y - 3.1 * phase) * 0.6 + sin(8.0 * at.x + 3.0 * at.y - 5.3 * phase) * 0.4;
+	float d = at.y;
+	float half_width = 0.067 + POST + (HALF_BEAM - POST) * pow(max(1.0 - pow(min(abs(d) / HALF_LENGTH, 1.0), 2.7), 0.0), 0.7);
+	float across = clamp(abs(at.x) / half_width, 0.0, 1.0);
+	float held = sin(PI * across) * sin(PI * (d + 0.5 * LACE) / LACE);
+	held *= held * (1.0 - smoothstep(2.3, 2.75, abs(d)));
+	held *= smoothstep(0.06, 0.24, abs(abs(d) - GRIPE));
+	vec2 place = at + boat;
+	float ripple = sin(5.0 * place.y - 3.1 * phase) * 0.6 + sin(8.0 * place.x + 3.0 * place.y - 5.3 * phase) * 0.4;
 	return 0.016 * wind * held * (0.5 + 0.5 * ripple);
 }
 
@@ -85,17 +94,23 @@ void vertex() {
 		// Godot's own triplanar frame, as on the still canvas.
 		TANGENT = normalize(vec3(axis_weight.y + axis_weight.z, 0.0, -axis_weight.x));
 		BINORMAL = normalize(vec3(0.0, axis_weight.x + axis_weight.z, -axis_weight.y));
-		vec2 at = vec2(abs(VERTEX.x), VERTEX.z);
-		for (int i = 0; i < 7; i++) {
-			if (abs(at.y - BOATS[i].y) < 3.0) {
-				float lift = cover_lift(at, BOATS[i]);
-				float slope_x = (cover_lift(at + vec2(0.01, 0.0), BOATS[i]) - lift) / 0.01 * sign(VERTEX.x);
-				float slope_z = (cover_lift(at + vec2(0.0, 0.01), BOATS[i]) - lift) / 0.01;
-				VERTEX.y += lift;
-				NORMAL = normalize(NORMAL - NORMAL.y * vec3(slope_x, 0.0, slope_z));
-				break;
+		vec2 boat = abs(MODEL_MATRIX[3].xz);
+		vec2 at = VERTEX.xz;
+		float side = 1.0;
+		if (abs(VERTEX.x) > 5.0) {
+			side = sign(VERTEX.x);
+			for (int i = 0; i < 7; i++) {
+				if (abs(VERTEX.z - BOATS[i].y) < 4.0) {
+					boat = BOATS[i];
+				}
 			}
+			at = vec2(abs(VERTEX.x), VERTEX.z) - boat;
 		}
+		float lift = cover_lift(at, boat);
+		float slope_x = (cover_lift(at + vec2(0.01, 0.0), boat) - lift) / 0.01 * side;
+		float slope_z = (cover_lift(at + vec2(0.0, 0.01), boat) - lift) / 0.01;
+		VERTEX.y += lift;
+		NORMAL = normalize(NORMAL - NORMAL.y * vec3(slope_x, 0.0, slope_z));
 	}
 	axis_weight /= dot(axis_weight, vec3(1.0));
 }
