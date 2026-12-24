@@ -311,8 +311,9 @@ func _test_systems(main_inst: Node) -> void:
 		_assert(_count_nonempty_meshes(ext_slot.find_child(part, true, false)) > 0, part + " has geometry")
 	var canvas := ext_slot.find_child("BoatGear_BoatCanvas", true, false) as MeshInstance3D
 	if canvas:
-		var fabric := canvas.get_active_material(0) as StandardMaterial3D
-		_assert(fabric != null and fabric.normal_enabled and fabric.normal_texture.get_width() == 2048, "Canvas uses the 2K weave")
+		var fabric := canvas.get_active_material(0) as ShaderMaterial
+		var weave: Texture2D = fabric.get_shader_parameter("relief") if fabric != null else null
+		_assert(weave != null and weave.get_width() == 2048, "Canvas uses the 2K weave")
 
 	# Check telegraph prop & pivots
 	var tele := main_inst.find_child("BridgeEngineTelegraph", true, false)
