@@ -21,6 +21,7 @@ extends Node3D
 
 ## The bridge telegraph's panel. The other activities' panels are made when they start.
 var telegraph_overlay: PanelContainer
+var exterior_effects: ExteriorEffects
 
 const DEFAULT_REACH := 3.0
 
@@ -36,6 +37,9 @@ func _ready() -> void:
 	var ext_slot := ship_root.get_node_or_null("ExteriorVisualSlot")
 	if ext_slot != null and atmosphere.has_method("register_exterior_root"):
 		atmosphere.register_exterior_root(ext_slot)
+	exterior_effects = ExteriorEffects.new()
+	exterior_effects.name = "ExteriorEffects"
+	ship_root.add_child(exterior_effects)
 
 	# Place explorer at Boat Deck starting position facing forward toward the Navigating Bridge
 	var start_loc := FactDatabase.get_location("boat_deck")

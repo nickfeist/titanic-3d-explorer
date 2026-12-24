@@ -242,6 +242,10 @@ static func _walk_and_enhance(node: Node, is_exterior: bool, finishes: Dictionar
 
 
 static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Material:
+	if is_exterior:
+		var own := ExteriorFinishes.finish(src)
+		if own != null:
+			return own
 	var room_key := src.resource_name.get_slice(".", 0)
 	if room_key.begins_with("Room_") or room_key.begins_with("RoomV_"):
 		return _room_finish(room_key)

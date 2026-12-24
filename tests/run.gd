@@ -1085,7 +1085,8 @@ func _test_m2c(main_inst: Node) -> void:
 func _check_views_and_routes(main_inst: Node, id: String, consts: Dictionary, origin: Transform3D, layer: int) -> void:
 	var imgr := main_inst.get_node("InteriorManager")
 	var player := main_inst.get_node("Player") as CharacterBody3D
-	var views: Array = consts.get("VIEWS", [])
+	# Views given as dictionaries are orbit or free cameras, where nobody stands.
+	var views: Array = consts.get("VIEWS", []).filter(func(view: Variant) -> bool: return view is Array)
 	var blocked: Array = views.filter(func(view: Array) -> bool: return not imgr._can_stand(origin * (view[1] as Vector3), layer))
 	_assert(views.size() > 0 and blocked.is_empty(), "%s review cameras stand clear %s" % [id, blocked])
 	for route in consts.get("ROUTES", []):
