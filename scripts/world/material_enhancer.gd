@@ -176,7 +176,7 @@ const PROP_FINISHES := {
 	"BottleGlass": {"tint": Vector3(0.010, 0.026, 0.012), "roughness": 0.07},
 	"Tea": {"tint": Vector3(0.115, 0.036, 0.010), "roughness": 0.06},
 	"Crust": {"tint": Vector3(0.40, 0.23, 0.09), "roughness": 0.9},
-	"Flame": {"tint": Vector3(1.0, 0.7, 0.35), "roughness": 1.0, "glow": 5.0},
+	"Flame": {"tint": Vector3(1.0, 0.7, 0.35), "roughness": 1.0, "glow": 3.0},
 	# Painted toys
 	"ToyRed": {"tint": Vector3(0.36, 0.040, 0.026), "roughness": 0.42, "worn": 0.5},
 	"ToyBlue": {"tint": Vector3(0.035, 0.085, 0.21), "roughness": 0.42, "worn": 0.5},
@@ -448,7 +448,16 @@ static func _prop_spec(key: String) -> Dictionary:
 	return PROP_FINISHES.get(finish, ROOM_FINISHES.get(finish, {}))
 
 
-static func _prop_finish(key: String, lighting: RoomLighting) -> ShaderMaterial:
+static func _prop_finish(key: String, lighting: RoomLighting) -> Material:
+	if key == "Prop_Glass":
+		var glass := StandardMaterial3D.new()
+		glass.resource_name = key
+		glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		glass.albedo_color = Color(0.86, 0.92, 0.92, 0.10)
+		glass.roughness = 0.06
+		# The sky's ambient light would tint it blue in a room whose light is baked.
+		glass.disable_ambient_light = not PropLight.textures(lighting).is_empty()
+		return glass
 	var mat := ShaderMaterial.new()
 	mat.resource_name = key
 	if key == "Prop_Contact":

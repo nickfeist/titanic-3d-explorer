@@ -240,8 +240,16 @@ def folded(k, mat, width, depth, layers, t, wave=.004, sag=.006, n=10):
 
 
 def strap(k, mat, path, w, t, n):
-    """A flat strap along a path, w wide across n x its direction."""
-    k.sweep(mat, path, [(-w / 2, 0), (-w / 2, t * .7), (-w / 2 + t * .4, t), (w / 2 - t * .4, t), (w / 2, t * .7), (w / 2, 0)], n)
+    """A flat strap bent along a path in one plane. n is that plane's normal, and the
+    strap is w wide along it."""
+    e = t * .3
+    k.sweep(mat, path, [(-t / 2, -w / 2 + e), (-t / 2 + e, -w / 2), (t / 2 - e, -w / 2), (t / 2, -w / 2 + e), (t / 2, w / 2 - e), (t / 2 - e, w / 2), (-t / 2 + e, w / 2), (-t / 2, w / 2 - e)], n)
+
+
+def band(k, mat, base, profile, segs=36):
+    """A turned ring from a closed (radius, height) section, open in the middle."""
+    rings = [[V(base) + V(q * math.cos(a), h, q * math.sin(a)) for a in [i * math.tau / segs for i in range(segs)]] for q, h in profile]
+    k._loft(mat, rings, True, True, soft=True)
 
 
 def ring(c, r, axis=UP, n=20, sx=1.0):
@@ -368,7 +376,7 @@ def suitcase(k):
     for x in (-.20, .20):
         rbox(k, "Prop_Brass", (x, h + .002, .000), (.042, .006, .050), .002, 2)
         rbox(k, "Prop_Brass", (x, h + .006, -.010), (.020, .006, .022), .002, 2)
-    with At(k, turned(.13, .22, -.0822, 0, -90, 4)):
+    with At(k, turned(.13, .22, -.0822, 0, -90) @ turned(yaw=184)):
         plate(k, "label", .085, .085, .0006, .003)
 
 
@@ -397,7 +405,7 @@ def cabin_trunk(k):
     lock(k, 0, h - .095, -d / 2 - .012, .060, .056)
     for x in (-.17, .17):
         rbox(k, "Prop_Brass", (x, h - .085, -d / 2 - .007), (.030, .075, .008), .003, 2)
-    with At(k, turned(-.15, .155, -d / 2 - .0002, 0, -90, -5)):
+    with At(k, turned(-.15, .155, -d / 2 - .0002, 0, -90) @ turned(yaw=175)):
         plate(k, "label", .10, .10, .0006, .003)
 
 
@@ -435,7 +443,7 @@ def hat_box(k):
     oval(k, "Prop_HideDark", (0, .150, 0), [(.160, 0), (.1645, .001), (.1645, .044), (.161, .052), (.150, .057), (.08, .061), (.0001, .062)], 1, .88, 40)
     for y in (.004, .148, .192):
         oval(k, "Prop_Hide", (0, y, 0), [(.158, 0), (.1655, .001), (.1668, .005), (.1655, .009), (.158, .010)], 1, .88, 40)
-    strap(k, "Prop_Hide", smooth([(0, .010, -.1425), (0, .15, -.1445), (0, .195, -.146), (0, .213, -.128), (0, .2135, 0), (0, .213, .128), (0, .195, .146), (0, .010, .1425)], 3), .022, .003, V(1, 0, 0).cross(UP) * 0 + V(1, 0, 0))
+    strap(k, "Prop_Hide", smooth([(0, .010, -.1425), (0, .15, -.1445), (0, .195, -.146), (0, .213, -.128), (0, .2135, 0), (0, .213, .128), (0, .195, .146), (0, .010, .1425)], 3), .022, .003, V(1, 0, 0))
     k.tube("Prop_Hide", smooth([(0, .213, -.050), (0, .232, -.034), (0, .238, 0), (0, .232, .034), (0, .213, .050)], 4), .0055, 8)
     k.tube("Prop_Brass", ring((0, .120, -.1475), .013, (0, 0, 1), 4, 1.1), .0022, 6, True)
 
@@ -448,7 +456,7 @@ def bucket_wood(k):
                                            (wall(h) - .015, h), (wall(h) - .018, h - .004), (wall(.03) - .018, .030), (.0001, .029)], 48, flute=(n, .022))
     for y in (.045, .205):
         r = wall(y) + .0015
-        k.lathe("Prop_Galvanised", (0, y, 0), [(r - .004, 0), (r + .0005, .001), (r + .0025, .013), (r + .002, .024), (r - .004, .025)], 40)
+        band(k, "Prop_Galvanised", (0, y, 0), [(r - .004, 0), (r + .0005, .001), (r + .0025, .013), (r + .002, .024), (r - .004, .025)], 40)
     for s in (-1, 1):
         rbox(k, "Prop_BucketWood", (s * (wall(h) - .004), h + .012, 0), (.018, .056, .056), .008, 3)
     path = smooth([(-.150, .278, .030), (-.160, .274, 0), (-.158, .285, -.040), (-.120, .305, -.110), (-.045, .300, -.160), (.045, .300, -.160), (.120, .305, -.110), (.158, .285, -.040), (.160, .274, 0), (.150, .278, .030)], 5)
@@ -535,7 +543,7 @@ def hand_lantern(k):
     m = "Prop_Galvanised"
     k.lathe(m, (0, 0, 0), [(.070, 0), (.074, .003), (.074, .012), (.068, .018), (.068, .052), (.063, .062), (.040, .070), (.036, .080), (.048, .086), (.050, .094), (.038, .098)], 36)
     k.lathe("Prop_Brass", (0, .096, 0), [(.022, 0), (.024, .006), (.018, .014), (.011, .020), (.004, .021)], 20)
-    k.lathe("InstrumentGlass", (0, .094, 0), [(.040, 0), (.052, .025), (.055, .055), (.050, .088), (.040, .110), (.0385, .110), (.0485, .088), (.0535, .055), (.0505, .025), (.0385, 0)], 28)
+    k.lathe("Prop_Glass", (0, .094, 0), [(.040, 0), (.052, .025), (.055, .055), (.050, .088), (.040, .110), (.0385, .110), (.0485, .088), (.0535, .055), (.0505, .025), (.0385, 0)], 28)
     k.lathe(m, (0, .200, 0), [(.050, 0), (.052, .004), (.044, .012), (.034, .018), (.034, .040), (.048, .046), (.050, .052), (.030, .066), (.012, .072), (.0001, .073)], 32)
     k.lathe("Prop_Brass", (.030, .062, -.038), [(.011, -.006), (.011, .006), (.0085, .009), (.0001, .010)], 14)       # Filler cap
     for a in (45, 135, 225, 315):
@@ -544,7 +552,7 @@ def hand_lantern(k):
     k.tube(m, ring((0, .148, 0), .0675, n=32), .0025, 6, True)
     for s in (-1, 1):
         k.tube(m, ring((s * .037, .232, 0), .006, (0, 0, 1), 8), .002, 5, True)
-    k.tube(m, smooth([(-.042, .232, 0), (-.060, .255, .012), (-.052, .300, .030), (0, .325, .040), (.052, .300, .030), (.060, .255, .012), (.042, .232, 0)], 4), .0028, 6)
+    k.tube(m, smooth([(-.042, .232, 0), (-.060, .255, .012), (-.052, .300, .030), (0, .325, .040), (.052, .300, .030), (.060, .255, .012), (.042, .232, 0)], 7), .0028, 6)
     k.lathe("Prop_Flame", (0, .118, 0), [(.0035, 0), (.0075, .008), (.0070, .015), (.0035, .027), (.0004, .036)], 10)
 
 
@@ -595,7 +603,7 @@ def letters_tied(k):
     t = .0010
     for a, b, half in ((V(1, 0, 0), V(0, 0, 1), .0745), (V(0, 0, 1), V(1, 0, 0), .052)):
         out = [a * -half + UP * .0, a * -half + UP * (y + .0004), a * half + UP * (y + .0004), a * half]
-        strap(k, "Prop_Ribbon", out, .007, t, b.cross(V(0, 1, 0)).cross(b) if False else b)
+        strap(k, "Prop_Ribbon", out, .007, t, b)
     for s in (-1, 1):
         k.tube("Prop_Ribbon", smooth([(0, y + .002, 0), (s * .014, y + .010, .006), (s * .026, y + .008, .002), (s * .016, y + .003, -.004), (0, y + .002, 0)], 4), .0019, 5)
         k.tube("Prop_Ribbon", smooth([(0, y + .002, 0), (s * .010, y + .003, .014), (s * .020, y + .0018, .030)], 3), .0018, 5)
@@ -644,10 +652,10 @@ def handle(k, mat, x, y0, y1, out, r, dz=0, sides=8):
 @prop("cup_saucer", "Cup of tea and saucer", "Café, library, staterooms", "table", 10)
 def cup_saucer(k):
     k.lathe("Prop_China", (0, 0, 0), [(.026, .002), (.028, 0), (.031, 0), (.032, .004), (.056, .009), (.072, .017), (.074, .0185), (.0725, .0195), (.055, .0125), (.030, .0075), (.0001, .0070)], 40)
-    k.lathe("Prop_GiltLine", (0, .0187, 0), [(.0700, -.0008), (.0722, .0006), (.0732, .0008), (.0738, 0)], 40)
+    band(k, "Prop_GiltLine", (0, .0187, 0), [(.0700, -.0008), (.0722, .0006), (.0732, .0008), (.0738, 0)], 40)
     c = V(.002, .0072, 0)
     k.lathe("Prop_China", c, [(.017, .002), (.019, 0), (.021, 0), (.0205, .005), (.029, .013), (.036, .028), (.0395, .045), (.0415, .056), (.0408, .0570), (.0395, .0560), (.0375, .045), (.034, .029), (.027, .015), (.0001, .009)], 36)
-    k.lathe("Prop_GiltLine", c + UP * .0560, [(.0408, -.003), (.0418, -.0022), (.0418, .0003), (.0409, .0012), (.0398, .0004)], 36)
+    band(k, "Prop_GiltLine", c + UP * .0560, [(.0408, -.003), (.0418, -.0022), (.0418, .0003), (.0409, .0012), (.0398, .0004)], 36)
     k.lathe("Prop_Tea", c + UP * .0440, [(.0370, -.0006), (.0373, 0), (.0001, .0002)], 28)
     with At(k, turned(yaw=-35)):
         handle(k, "Prop_China", .040, .020, .048, .024, .0030)
@@ -665,7 +673,7 @@ def spoon(k):
 def teapot(k):
     k.lathe("Prop_China", (0, 0, 0), [(.036, .003), (.040, 0), (.043, 0), (.043, .006), (.058, .020), (.071, .044), (.074, .064), (.069, .085), (.054, .102), (.042, .108), (.040, .112), (.036, .112)], 40)
     k.lathe("Prop_China", (0, .1105, 0), [(.0405, 0), (.041, .003), (.036, .008), (.020, .014), (.008, .017), (.006, .022), (.010, .027), (.0105, .031), (.007, .036), (.0001, .0375)], 32)
-    k.lathe("Prop_GiltLine", (0, .109, 0), [(.0410, -.0020), (.0425, -.0008), (.0422, .0012), (.0405, .0018)], 40)
+    band(k, "Prop_GiltLine", (0, .109, 0), [(.0410, -.0020), (.0425, -.0008), (.0422, .0012), (.0405, .0018)], 40)
     k.tube("Prop_China", smooth([(-.060, .034, 0), (-.090, .048, 0), (-.104, .074, 0), (-.118, .100, 0), (-.132, .108, 0)], 4), [.018, .017, .016, .0145, .013, .012, .011, .010, .0095, .009, .0085, .008, .0078, .0076, .0075, .0078, .0082], 14)
     k.lathe("Prop_Ink", (-.1325, .1082, 0), [(.0055, 0), (.0055, .0006)], 12, V(-.86, .5, 0))
     handle(k, "Prop_China", .062, .036, .094, .050, .0060, sides=10)
@@ -674,7 +682,7 @@ def teapot(k):
 @prop("plate_used", "Plate, knife and fork", "Café, General Room, staterooms", "table", 11)
 def plate_used(k):
     k.lathe("Prop_China", (0, 0, 0), [(.060, .003), (.064, 0), (.068, 0), (.070, .004), (.088, .012), (.122, .019), (.1245, .0205), (.122, .0215), (.088, .0155), (.076, .009), (.066, .0065), (.0001, .0060)], 48)
-    k.lathe("Prop_BlueLine", (0, .0207, 0), [(.1165, -.0002), (.1185, .0004), (.1215, .0010), (.1230, .0008), (.1238, 0)], 48)
+    band(k, "Prop_BlueLine", (0, .0207, 0), [(.1165, -.0002), (.1185, .0004), (.1215, .0010), (.1230, .0008), (.1238, 0)], 48)
     with At(k, turned(.014, .0125, -.012, 8, 5)):
         rbox(k, "Prop_Bone", (0, .004, .080), (.017, .010, .080), .004, 3)
         k._loft("Prop_Silver", [[V(x * w + .0015, .004 + y, z) for x, y in ((-1, 0), (0, .0011), (1, 0), (0, -.0011))] for z, w in ((.042, .006), (.030, .0085), (-.04, .0095), (-.075, .0080), (-.090, .0025))], True, False)
@@ -692,7 +700,7 @@ def plate_used(k):
 @prop("enamel_mug", "Enamel mug", "Boiler Room, third class, crew spaces, decks", "table or floor", 14)
 def enamel_mug(k):
     k.lathe("Prop_CrewEnamel", (0, 0, 0), [(.036, .003), (.039, 0), (.041, .002), (.0415, .020), (.0425, .080), (.0415, .0805), (.0405, .020), (.038, .005), (.0001, .0045)], 32)
-    k.lathe("Prop_EnamelBlue", (0, .080, 0), [(.0412, -.004), (.0432, -.003), (.0440, 0), (.0430, .0022), (.0412, .0015)], 32)
+    band(k, "Prop_EnamelBlue", (0, .080, 0), [(.0412, -.004), (.0432, -.003), (.0440, 0), (.0430, .0022), (.0412, .0015)], 32)
     k.lathe("Prop_Tea", (0, .050, 0), [(.0400, 0), (.0001, .0002)], 24)
     k.sweep("Prop_CrewEnamel", smooth([(.041, .066, 0), (.064, .070, 0), (.072, .048, 0), (.060, .022, 0), (.0405, .018, 0)], 5), [(-.0015, -.006), (.0015, -.006), (.0022, 0), (.0015, .006), (-.0015, .006)], V(0, 0, 1))
 
@@ -720,7 +728,7 @@ def lunch_tin(k):
 def tea_can(k):
     k.lathe("Prop_EnamelBlue", (0, 0, 0), [(.048, .003), (.052, 0), (.054, .002), (.055, .012), (.055, .140), (.050, .152), (.046, .156), (.046, .164), (.044, .165)], 36)
     k.lathe("Prop_EnamelBlue", (0, .160, 0), [(.0478, -.002), (.0492, -.001), (.0485, .036), (.0465, .040), (.0001, .041)], 36)
-    k.lathe("Prop_Iron", (0, .1585, 0), [(.0480, -.0015), (.0502, -.0005), (.0502, .0015), (.0480, .002)], 36)
+    band(k, "Prop_Iron", (0, .1585, 0), [(.0480, -.0015), (.0502, -.0005), (.0502, .0015), (.0480, .002)], 36)
     k.tube("Prop_EnamelBlue", smooth([(.047, .190, 0), (.066, .190, 0), (.068, .172, 0), (.048, .168, 0)], 4), .0026, 6)
     for s in (-1, 1):
         rbox(k, "Prop_EnamelBlue", (0, .136, s * .0555), (.018, .022, .005), .002, 2)
@@ -780,21 +788,22 @@ def coat_hung(k):
     for s in (-1, 1):
         outline = [(s * .004, -.028), (s * .050, -.034), (s * .078, -.072), (s * .085, -.120), (s * .104, -.130), (s * .098, -.168), (s * .064, -.215), (s * .026, -.290), (s * .008, -.300), (s * .012, -.200), (s * .010, -.100)]
         m = len(outline)
-        top = [V(x, y, front(x, y) - .0075) for x, y in outline]
-        low = [p + V(0, 0, .014) for p in top]
+        top = [V(x, y, front(x, y) - .0125) for x, y in outline]
+        low = [p + V(0, 0, .018) for p in top]
         # A fan from the middle follows the curve of the cloth.
         c = sum(outline[i][0] for i in range(m)) / m, sum(outline[i][1] for i in range(m)) / m
-        mid = V(c[0], c[1], front(*c) - .011)
-        verts = top + low + [mid, mid + V(0, 0, .016)]
+        mid = V(c[0], c[1], front(*c) - .0165)
+        verts = top + low + [mid, mid + V(0, 0, .021)]
         faces = [(i, (i + 1) % m, 2 * m) for i in range(m)] + [(m + (i + 1) % m, m + i, 2 * m + 1) for i in range(m)] + [((i + 1) % m, i, m + i, m + (i + 1) % m) for i in range(m)]
         uvs = [[(verts[i].y / 2.3, verts[i].x / 1.16) for i in f] for f in faces]
-        k._solid(k.detail, "Prop_CoatVelvet" if s else "", verts, faces, uvs, True)
+        k._solid(k.detail, "Prop_CoatWool", verts, faces, uvs, True)
         # Sleeve: it hangs from the shoulder, forward of the side.
-        arm = smooth([(s * .118, -.092, -.066), (s * .170, -.175, -.088), (s * .196, -.320, -.104), (s * .204, -.460, -.116), (s * .198, -.590, -.132), (s * .190, -.690, -.142)], 5)
+        arm = smooth([(s * .112, -.098, -.062), (s * .166, -.180, -.086), (s * .196, -.320, -.104), (s * .204, -.460, -.116), (s * .198, -.590, -.132), (s * .190, -.690, -.142)], 5)
         rows = []
         for i, p in enumerate(arm):
             t = i / (len(arm) - 1)
             rad = .050 + .014 * math.sin(math.pi * min(1, t * 1.5)) - .006 * t
+            rad *= .45 + .55 * min(1, t / .16)
             crease = .004 * math.exp(-((t - .58) / .16) ** 2)
             rows.append([p + V(math.cos(a) * rad * .92, 0, math.sin(a) * rad * .72) * (1 + .07 * math.sin(3 * a + 9 * t) + crease * 14 * math.sin(t * 95 + 2 * a))
                          + V(0, s * math.cos(a) * rad * .5 * (1 - t), 0) for a in [j * math.tau / 20 for j in range(20)]])
@@ -827,9 +836,6 @@ def coat_folded(k):
     k._loft("Prop_CoatWool", rows, True, False, soft=True)
     for i in range(3):
         button(k, V(.168 - .020 * i, top + .0205 - .0005 * i, -.088 + .008 * i), UP, .0070)
-    # Collar at the open side
-    k._loft("Prop_CoatVelvet", [[V(x, top - .012 + h * (1 - .4 * abs(x) / .12), z) for z, h in ((-.150, 0), (-.153, .014), (-.140, .022), (-.112, .021), (-.102, .012), (-.105, 0))]
-                                for x in [-.12 + .03 * i for i in range(9)]], True, False, soft=True)
 
 
 @prop("bowler_hat", "Bowler hat", "Tables, seats and berths, all classes", "table or seat", 20)
@@ -845,22 +851,40 @@ def bowler(k):
 @prop("flat_cap", "Tweed cap", "General Room, third-class cabin, Boiler Room, decks. Dyed: set wash", "table or seat", 20)
 def flat_cap(k):
     rings = []
-    for r, y, fwd in ((.078, .010, 0), (.084, .002, 0), (.088, .006, 0), (.089, .022, 0), (.098, .034, -.004), (.116, .044, -.010), (.126, .052, -.016), (.124, .059, -.020), (.104, .066, -.022), (.070, .071, -.022), (.030, .0735, -.022), (.0002, .074, -.022)):
-        rings.append([V(math.cos(a) * r * .97, y - .010 * max(0, -math.sin(a)) * min(1, (y - .02) / .03) * (y > .02) + .0022 * math.sin(8 * a) * (.09 < r < .125) + .0014 * math.sin(3 * a + r * 60), math.sin(a) * r * 1.08 + fwd) for a in [i * math.tau / 40 for i in range(40)]])
+    for r, y, fwd in ((.078, .010, 0), (.084, .002, 0), (.088, .006, 0), (.089, .022, 0), (.096, .034, -.002), (.107, .043, -.005), (.113, .051, -.008), (.110, .058, -.012), (.094, .066, -.016), (.066, .071, -.017), (.030, .0735, -.017), (.0002, .074, -.017)):
+        rings.append([V(math.cos(a) * r * .97, y - .010 * max(0, -math.sin(a)) * min(1, (y - .02) / .03) * (y > .02) + .0022 * math.sin(8 * a) * (.09 < r < .112) + .0014 * math.sin(3 * a + r * 60), math.sin(a) * r * 1.08 + fwd) for a in [i * math.tau / 40 for i in range(40)]])
     k._loft("Prop_Tweed", rings, True, False, soft=True)
-    k.lathe("Prop_Tweed", (0, .0725, -.022), [(.0085, 0), (.0080, .0035), (.0045, .0055), (.0001, .006)], 14)
+    k.lathe("Prop_Tweed", (0, .0725, -.017), [(.0085, 0), (.0080, .0035), (.0045, .0055), (.0001, .006)], 14)
     # Peak: a crescent out over the brow, meeting the crown.
     rows = []
     for i in range(17):
         t = i / 16
         a = math.pi * (1.08 + .84 * t)
-        reach = .052 * math.sin(math.pi * t) ** .7
+        reach = .070 * math.sin(math.pi * t) ** .7
         inner = V(math.cos(a) * .082, .011, math.sin(a) * .091)
         d = V(math.cos(a) * .55, 0, math.sin(a)).normalized()
         out = inner + d * (reach + .006)
-        drop = -.007 * math.sin(math.pi * t)
+        drop = -.008 * math.sin(math.pi * t)
         rows.append([inner + V(0, .004, 0), inner.lerp(out, .6) + V(0, .003 + drop * .4, 0), out + V(0, drop + .001, 0), out + V(0, drop - .002, 0), inner.lerp(out, .6) + V(0, -.002 + drop * .4, 0), inner + V(0, -.002, 0)])
     k._loft("Prop_Tweed", rows, True, False, soft=True)
+
+
+def rose(k, mat, c, way, r):
+    """Cupped rings of petals round a bud, opening along `way`."""
+    x = way.cross(UP).normalized()
+    z = way.cross(x)
+    at = lambda a, q, h: c + (x * math.cos(a) + z * math.sin(a)) * q * r + way * h * r
+    for n, turn, foot, wide, high, curl in ((5, .0, .25, .98, .30, .10), (5, .63, .22, .76, .48, .05), (4, .2, .18, .53, .60, .0), (3, .9, .12, .32, .68, -.06)):
+        rings = []
+        for t, side in ((0, 0), (.6, 0), (1, 0), (1, 1), (.5, 1)):
+            row = []
+            for j in range(20):
+                a = j * math.tau / 20
+                lobe = abs(math.cos(n * (a + turn) / 2)) ** .45           # Notched between petals
+                q = foot + (wide - foot) * math.sin(t * math.pi / 2) * (.80 + .20 * lobe) - .045 * side
+                row.append(at(a, q, high * t ** 1.3 * (.72 + .28 * lobe) - curl * max(0, t - .7) * 3 + .03 * side))
+            rings.append(row)
+        k._loft(mat, rings, True, False, soft=True)
 
 
 @prop("ladys_hat", "Lady's wide hat with roses", "Staterooms, library, first-class seats", "table or seat", 25)
@@ -874,13 +898,7 @@ def ladys_hat(k):
         t = math.radians(a)
         c = V(math.cos(t) * .100, y, math.sin(t) * .098)
         way = V(math.cos(t), .55, math.sin(t)).normalized()
-        x = way.cross(UP).normalized()
-        z = way.cross(x)
-        for row, (count, open_, size) in enumerate(((1, 0, .34), (3, .34, .46), (5, .66, .56))):       # Petals round a bud
-            for j in range(count):
-                b = j * math.tau / count + row + i
-                p = c + way * r * (.50 - .30 * row * .6) + (x * math.cos(b) + z * math.sin(b)) * r * open_
-                k.ball("Prop_Rose" if i % 2 else "Prop_RosePale", p, r * size, 8, (1, .8, 1))
+        rose(k, "Prop_Rose" if i % 2 else "Prop_RosePale", c, way, r)
     for a, y in ((188, .022), (272, .020), (236, .012), (206, .012), (258, .056)):
         t = math.radians(a)
         c, d = V(math.cos(t) * .108, y, math.sin(t) * .106), V(math.cos(t), -.1, math.sin(t))
@@ -920,6 +938,7 @@ def shoe(k, s, leather, length, shaft, laces=5, heel=.024, width=1.0, toe=1.0):
     k._loft("Prop_Lining", [[p + V(0, .0008, 0) for p in deep], [c + (p - c) * .82 + V(0, -.003 if low else -.012, 0) for p in deep], [c + (p - c) * .01 + V(0, -.0035 if low else -.016, 0) for p in deep]], True, False, soft=True)
     # Welted sole and stacked heel.
     out = [(t, w * 1.07 * width + .0022) for t, w, h in table[:-1]] + [(1.012, .010 * toe)]
+    out = [(p.x, max(p.y, .003)) for p in smooth([(t, w, 0) for t, w in out], 3)]
     line = [(-inner(t) + w, t) for t, w in out] + [(-inner(t) - w, t) for t, w in reversed(out)]
     m = len(line)
     top = [V(x, lift(t) + .0005, z(t)) for x, t in line]
@@ -990,7 +1009,7 @@ def spectacles(k):
     for s in (-1, 1):
         lens = ring((s * .031, .019, -.004), .0185, (0, .12, 1), 26, 1.14)
         k.tube("Prop_Gilt", lens, .0009, 6, True)
-        k.lathe("InstrumentGlass", (s * .031, .019, -.004), [(.0185, -.0004), (.0185, .0004)], 24, V(0, .12, 1))
+        k.lathe("Prop_Glass", (s * .031, .019, -.004), [(.0185, -.0004), (.0185, .0004)], 24, V(0, .12, 1))
         k.tube("Prop_Gilt", smooth([(s * .0525, .022, -.0045), (s * .058, .022, .003), (s * .060, .021, .040), (s * .055, .018, .088), (s * .050, .007, .108), (s * .047, .001, .112)], 3), .0008, 5)
     k.tube("Prop_Gilt", smooth([(-.0105, .022, -.004), (-.005, .027, -.007), (.005, .027, -.007), (.0105, .022, -.004)], 3), .0011, 6)
 
@@ -1046,8 +1065,8 @@ def knitting(k):
 def teddy(k):
     parts = [((0, .100, .010), (.056, .070, .050)), ((0, .205, -.002), (.050, .046, .046)), ((0, .192, -.044), (.021, .018, .024)),
              ((-.041, .246, .004), (.019, .019, .010)), ((.041, .246, .004), (.019, .019, .010))]
-    limbs = [((s * .066, .140 - .030 * i, -.020 - .024 * i), (.021, .024, .021)) for s in (-1, 1) for i in range(3)]
-    limbs += [((s * (.040 + .010 * i), .030 - .001 * i, -.030 - .032 * i), (.027, .026, .026)) for s in (-1, 1) for i in range(3)]
+    limbs = [((s * .064, .144 - .011 * i, -.012 - .0105 * i), (.0185, .0205, .0185)) for s in (-1, 1) for i in range(7)]
+    limbs += [((s * (.040 + .0042 * i), .029, -.028 - .0135 * i), (.0235, .0235, .0235)) for s in (-1, 1) for i in range(6)]
     limbs += [((s * .063, .036, -.112), (.024, .031, .017)) for s in (-1, 1)]
     k.figure("Prop_Mohair", parts + limbs, Matrix.Identity(4), .010)
     for s in (-1, 1):
@@ -1115,7 +1134,7 @@ def toy_blocks(k):
     for i, (c, x, y, z, yaw) in enumerate(rows):
         with At(k, turned(x, y, z, yaw)):
             rbox(k, "Prop_ToyWood", (0, e / 2, 0), (e, e, e), .0022, 2)
-            faces = [turned(0, e / 2 - .0002, 0), *(turned(yaw=a) @ turned(0, 0, -e / 2 + .0002, 0, -90) for a in (0, 90, 180, 270))]
+            faces = [turned(0, e / 2 - .0002, 0), *(turned(yaw=a) @ turned(0, 0, -e / 2 + .0002, 0, -90) @ turned(yaw=180) for a in (0, 90, 180, 270))]
             for j, m in enumerate(faces):
                 with At(k, turned(0, e / 2, 0) @ m):
                     plate(k, "block" + "ABCDEF"[("ABCDEF".index(c) + j) % 6], e * .93, e * .93, .0004, .002, seg=2)
@@ -1160,16 +1179,17 @@ def oil_can(k):
 
 @prop("cotton_waste", "Handful of cotton waste", "Boiler Room, crew spaces", "floor or table", 10)
 def cotton_waste(k):
+    # Soft lumps, hidden under loose threads that lie every way.
     rng = k.rng
-    oval(k, "Prop_CottonDirty", (0, 0, 0), [(.040, .001), (.052, .006), (.050, .020), (.036, .032), (.016, .038), (.0001, .040)], 1.15, .85, 16)
-    for i in range(46):
-        a, b = rng.uniform(0, math.tau), rng.uniform(.10, 1.35)
-        pts = []
-        for j in range(6):
-            a += rng.uniform(.25, .75) * (1 if i % 2 else -1)
-            b = min(1.5, max(.02, b + rng.uniform(-.3, .3)))
-            r = 1.04 + rng.uniform(0, .16)
-            pts.append(V(.060 * r * math.cos(a) * math.cos(b), .003 + .040 * r * math.sin(b), .045 * r * math.sin(a) * math.cos(b)))
-        if i % 5 == 0:
-            pts += [V(pts[-1].x * 1.25, .003, pts[-1].z * 1.25), V(pts[-1].x * 1.55, .0025, pts[-1].z * 1.45 + .01)]
-        k.tube("Prop_CottonDirty", smooth(pts, 3), .0019, 4)
+    lumps = ((-.030, .004, .036, .030), (.026, -.012, .038, .034), (.008, .026, .032, .024), (-.006, -.022, .030, .027), (.052, .016, .022, .016), (-.058, -.010, .020, .014))
+    for x, z, r, h in lumps:
+        oval(k, "Prop_CottonDirty", (x, 0, z), [(r * .8, .0005), (r, h * .25), (r * .86, h * .62), (r * .5, h * .9), (.0001, h)], 1.1, .9, 12)
+    top = lambda x, z: max([h * math.sqrt(max(0, 1 - ((x - a) ** 2 + (z - b) ** 2) / (r * 1.05) ** 2)) for a, b, r, h in lumps])
+    for i in range(110):
+        x, z, _, _ = lumps[rng.choice((0, 0, 1, 1, 2, 3, 4, 5))]
+        x, z, a, pts = x + rng.gauss(0, .020), z + rng.gauss(0, .015), rng.uniform(0, math.tau), []
+        for j in range(5):
+            pts.append(V(x, max(.0016, top(x, z) + rng.uniform(.0004, .0045)), z))
+            a += rng.uniform(-1.3, 1.3)
+            x, z = x + .013 * math.cos(a), z + .013 * math.sin(a)
+        k.tube("Prop_CottonDirty", smooth(pts, 2), .0011, 3)

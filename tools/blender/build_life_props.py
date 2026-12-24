@@ -36,7 +36,8 @@ SCENES = os.path.join(ROOT, "scenes", "props", "life")
 QUICK = "--quick" in sys.argv
 RAYS, SHADE_RAYS = (24, 24) if QUICK else (96, 160)
 CELL, GRID = 128, 8               # One picture of the shade for each prop
-APART = {"InstrumentGlass": "Glass", "Prop_Flame": "Flame"}
+APART = {"Prop_Glass": "Glass", "Prop_Flame": "Flame"}
+PATCH, LIFT = .0009, .0013       # Heights of the shade and of the prop: too small to see, enough to sort
 FAR = .30                         # Metres beyond which nothing shades
 
 
@@ -123,10 +124,9 @@ def ground(tree, lo, hi, index, sheet, wall):
     full[[0, -1]] = full[:, [0, -1]] = 0
     r, c = divmod(index, GRID)
     sheet[r * n:(r + 1) * n, c * n:(c + 1) * n] = full
-    up = .0009
     corners = [(a0, b0), (a1, b0), (a1, b1), (a0, b1)]
     mesh = bpy.data.meshes.new("Contact")
-    pts = [place(a, b) + normal * up for a, b in corners]
+    pts = [place(a, b) + normal * PATCH for a, b in corners]
     order = (0, 1, 2, 3) if (pts[1] - pts[0]).cross(pts[2] - pts[0]).dot(normal) > 0 else (3, 2, 1, 0)
     mesh.from_pydata(pts, [], [order])
     uv = mesh.uv_layers.new(name="UVMap")
@@ -154,7 +154,7 @@ def scene(key, spec, parts, lit=False):
             text += "visible = false\n"
         text += f"visibility_range_end = {end:.1f}\n"
     if lit:
-        text += '\n[node name="Glow" type="OmniLight3D" parent="." index="%d"]\nposition = Vector3(0, 0.135, 0)\nlight_color = Color(1, 0.68, 0.36, 1)\nlight_energy = 0.55\nlight_size = 0.02\nlight_cull_mask = 1\nomni_range = 3.2\nomni_attenuation = 1.4\n' % len(parts)
+        text += '\n[node name="Glow" type="OmniLight3D" parent="." index="%d"]\nposition = Vector3(0, 0.135, 0)\nlight_color = Color(1, 0.68, 0.36, 1)\nlight_energy = 0.4\nlight_size = 0.02\nlight_cull_mask = 1\nomni_range = 3.2\nomni_attenuation = 1.4\n' % len(parts)
         text += "distance_fade_enabled = true\ndistance_fade_begin = 30.0\n"
     with open(os.path.join(SCENES, key + ("_lit" if lit else "") + ".tscn"), "w") as f:
         f.write(text)
@@ -175,11 +175,11 @@ def main():
         spec["build"](k)
         every = [p for part in k.detail.values() for p in part[0]]
         if not spec["hung"]:
-            # Rest it exactly on the ground, under its own middle.
+            # Rest it on the ground, above its patch of shade.
             foot = min(p.y for p in every)
             assert -.012 < foot < .012, f"{key} is {foot * 1000:.1f} mm from the ground"
             for part in k.detail.values():
-                part[0][:] = [V(p.x, p.y - foot, p.z) for p in part[0]]
+                part[0][:] = [V(p.x, p.y - foot + LIFT, p.z) for p in part[0]]
         clear = {APART[m]: {m: k.detail.pop(m)} for m in list(k.detail) if m in APART}
         body = k.make_object("Body", k.detail, True)
         co = np.array([v.co for v in body.data.vertices])
@@ -193,7 +193,7 @@ def main():
         for mat in bpy.data.materials:
             mat.use_nodes = True
             bsdf = mat.node_tree.nodes.get("Principled BSDF")
-            if mat.name == "InstrumentGlass":
+            if mat.name == "Prop_Glass":
                 bsdf.inputs["Base Color"].default_value, bsdf.inputs["Roughness"].default_value = (.8, .9, .88, 1), .05
         path = os.path.join(OUT, key + ".glb")
         bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_yup=True, export_apply=True, export_materials="EXPORT",
