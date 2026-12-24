@@ -274,7 +274,7 @@ Keep navy (`#0E1726`), parchment (`#F4ECD8`), brass (`#C8A252`) and serif headin
 | **2B** | **First class (complete)** | **Visit the Grand Staircase and Café Parisien.** |
 | **2C** | **Passenger and engineering spaces (built, awaiting acceptance)** | **Explore second and third class and Boiler Room #6, completing all seven interiors.** |
 | **3** | **Life aboard and historical storytelling (built, awaiting the user's review)** | Encounter passengers and crew, try seven interactions and discover 28 stories. |
-| 4 | Cinematic polish, optimisation and release | Explore the complete ship at a sustained 60 FPS on the target Mac. |
+| **4** | **Cinematic polish, optimisation and release (built, awaiting the user's review)** | Explore the complete ship at a sustained 60 FPS on the target Mac. |
 
 ### Milestone 1 — Prove one complete visit
 
@@ -325,7 +325,14 @@ Built and merged. The [plan](MILESTONE_3_PLAN.md) and [handoff notes](milestone-
 - **Open for the user:** people wear the same clothes by day and in the evening. The stern ensign is plain red, but the [evidence](milestone-3/handoffs/F23b.md#the-stern-ensign) points to a Blue Ensign. Dates appear in two styles.
 - **Sign-off:** awaiting the user's review.
 
-### Milestone 4 — Cinematic polish, optimisation and release
+### Milestone 4 — Cinematic polish, optimisation and release (built, awaiting the user's review)
+
+Built in the parts of the [plan](MILESTONE_4_PLAN.md): a simulated sea, wake and spray, moving clouds, the true stars, smoke, lamps, bounced light, painted steel, rooms behind windows, closer people, light and air in rooms, placed sound, ship motion, a new interface with changeable keys and controller buttons, and four quality levels. Photo mode was dropped by the user. See the [release measurements](M4_BENCHMARK.md) and [before and after](milestone-4/after/).
+
+**Left:** a person has to listen to the sound, play the release build by hand, try a real controller, and watch a new visitor take the short tour. One title cross-fade misses 60 FPS, and the first start takes about 35 seconds. The rest is in [known issues](KNOWN_ISSUES.md).
+
+The original goals were:
+
 
 - Compare spectral ocean waves, bow spray, propeller wash and ship-light reflections with the existing sea shader. Test volumetric clouds, atmospheric scattering, light shafts and wind-driven funnel smoke in daylight and on the calm, moonless night. Keep effects that improve the view within the frame budget. Make subtle ship motion optional and disable it with reduced motion.
 - Finish room tones, surface footsteps, muffling, volume controls, atmospheric detail and night legibility. Use emissive surfaces for distant windows and reserve shadow-casting lights for nearby fixtures. Profile again after each major visual change.

@@ -18,9 +18,6 @@ func _ready() -> void:
 	var sky := Sky.new()
 	sky.sky_material = ShaderMaterial.new()
 	sky.sky_material.shader = preload("res://assets/materials/atlantic_sky.gdshader")
-	sky.sky_material.set_shader_parameter("panorama", preload("res://assets/textures/kloofendal_38d_partly_cloudy_puresky_4k.hdr"))
-	sky.sky_material.set_shader_parameter("sun_azimuth", deg_to_rad(47.0))
-	sky.sky_material.set_shader_parameter("sun_elevation", deg_to_rad(24.0))
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY

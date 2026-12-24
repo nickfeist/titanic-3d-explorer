@@ -3,7 +3,7 @@ sunlight and skylight bounced from teak and paint, and the lamps' light bounced 
 
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_ship_light.py
 Run it after changing the exterior, boat_deck_details, ship_detail, the deck lamps in
-atmosphere_controller.gd or the sun. "-- --quick" makes a noisy preview; never commit one.
+deck_lamps.gd or the sun. "-- --quick" makes a noisy preview; never commit one.
 
 Every cell has six small white faces, one each way, which Cycles bakes. No ray sees them.
 Layers follow the sheer, so that they lie along the decks. Writes assets/textures/

@@ -1,6 +1,6 @@
 # Known issues
 
-What is wrong, uncertain or unchecked at the end of Milestone 3 (24 December 2026). No issue here stops a visit: every story, activity, route and room can be reached and finished.
+What is wrong, uncertain or unchecked at the end of Milestone 4 (25 December 2026). No issue here stops a visit: every story, activity, route and room can be reached and finished.
 
 When you fix one, delete its row. Add new ones with the place, the time of day and what you saw.
 
@@ -23,7 +23,17 @@ When you fix one, delete its row. Add new ones with the place, the time of day a
 | Rooms with loose props | A prop on a sharp edge of light can look slightly too bright or too dark. |
 | Seated people | Their knees reach a little past their solid box, so a visitor can come very close to them. |
 | Photograph viewer | The Southampton picture is only 500 × 333, so it is soft in full screen. |
-| Whole game | Orbit, zoom and activity keys cannot be changed yet. Remappable keys are planned for Milestone 4. |
+| First start | On a new computer, or after an update of the game or macOS, the screen stays black for about 35 seconds while shaders are made. It says so. Doors into some rooms take 1 to 6 seconds the first time. Baking the shaders into the build needs Apple's Metal toolchain, which is not installed here. |
+| Title | One of the three cross-fades runs below 60 FPS (see the [benchmark](M4_BENCHMARK.md)). The picture that fades out is drawn at half resolution, so it looks a little soft. |
+| Title to ship | One frame of up to 53 ms as the title gives way to the ship. |
+| Second-Class Stateroom | The mirror is dark, tinted glass, but shows no reflection of the room. |
+| Hull | Two spots at the ship's ends where black and red plates overlap by up to 3 mm may flicker. `find_clipping.py` counts 70 against a limit of 68; the saved `clipping.json` still says 68. Needs the exterior rebuilt. |
+| Hull, starboard bow | A thin white bar hangs over the gilt line near z -95. Needs the exterior rebuilt. |
+| Ship view from high abeam, day | The far end of the smoke breaks into faint upright streaks. |
+| Staircase windows | Fittings on the deck outside do not take the baked bounced light. Lamp fittings and glass do not take it anywhere. |
+| Deck lamps | The side lights do not tint the water. Lamps over doors cast no shadows. |
+| Windows of rooms | The ship's own wash does not show on the sea outside. |
+| People, close to | Hat ribbons and men's coats do not move in the wind. Collars and lapels are coarse from one metre. Lamp shadows on faces have ragged edges at night. |
 | Whole game | Forcing the game to quit printed a small memory-leak warning. Memory settles during play. |
 
 The Crow's Nest and the third-class cabin have no people. This is deliberate.
@@ -40,26 +50,20 @@ The Crow's Nest and the third-class cabin have no people. This is deliberate.
 | Engine telegraphs | One, beside the wheelhouse, marked "Chadburn" | Several, in front of it. The maker is not confirmed |
 | A-Deck screen | A plain wall on the inside | It had windows |
 | Watertight door | Two racks | A 1911 photograph shows one |
+| Side lights, masthead lights and wall lamps | Places partly estimated; no stern light | No plan in the repository shows them |
+| Smoke, steam, gulls | Amount, colour and places are estimates | No source |
 | Passages between decks | Short cuts through doors | The real stairs are not built |
 
 Room sizes, colours and furniture that are estimates are listed in the [Milestone 2C estimates](milestone-2c/ESTIMATES.md).
 
 ## Not checked
 
-- **Sound:** nobody has judged the new sounds by ear. The voices are the least certain. There is a [listening list](M3_BENCHMARK.md#for-the-owners-ears).
-- **Playing by hand:** no full playthrough of the release build has been recorded, and the guide pointer has not been tried with a mouse.
+- **Sound:** nobody has listened to any sound in the game, old or new. Levels and loop joins were only measured. The voices are the least certain. There is a [listening list](M3_BENCHMARK.md#for-the-owners-ears).
+- **Movement:** nobody has felt the walk, the camera flights or the ship's slow motion by hand.
+- **Controller:** the buttons were tested with made-up input only, never with a real controller.
+- **Playing by hand:** no full playthrough of the release build has been recorded, the guide pointer has not been tried with a mouse, and no new visitor has been watched on the short tour.
+- **Quality levels:** only `HIGH` was timed in the release build. The others were timed in the editor build.
+- **Skylights:** the two lit skylights of the source model were never judged by eye.
 - **Other computers:** speed was measured on one Mac (Apple M6, 1920 × 1080).
 - **Photograph pages:** [12 pages](M3_BENCHMARK.md#not-verified) refuse automated checks. A person should confirm each picture and its rights.
 - **Sources:** some were not opened a second time in the final review, including the menu cards, the cargo list and most room tables. [F23b](milestone-3/handoffs/F23b.md#not-checked-again) has the full list.
-
-## Reported by the user on 24 December 2026
-
-Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
-
-| Place | Issue |
-| --- | --- |
-| Deck chairs | They are not solid, so a visitor can walk through them |
-| Lifeboats | The standard boats are shorter than the real ones, so their falls slant about 25 degrees |
-| Second-Class Stateroom | The mirror looks blank. Its reflection probe gives one flat colour, so a more metallic glass did not help (part 19). It needs a better probe position or a painted reflection |
-| Hull | Two spots at the ship's ends where black and red plates overlap by up to 3 mm may flicker. `find_clipping.py` counts 70 against a limit of 68; the saved `clipping.json` still says 68 |
-| Hull, starboard bow | A thin white bar hangs over the gilt line near z -95 |

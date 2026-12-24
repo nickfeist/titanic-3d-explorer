@@ -1,6 +1,9 @@
 """Stage a clean release build with a test-only entry point. Run from repo root.
 
-usage: export_benchmark.py [--driver benchmark_m2b.gd] [--pack-only] [macos.zip template]
+usage: export_benchmark.py [--driver benchmark_m2b.gd] [--pack-only] [--cold] [macos.zip template]
+
+--cold writes Cold.app under a name and an id never used before. The first run of it
+starts with no stored shaders, and the visitor's own game data is not touched.
 
 --pack-only needs no export template. It writes Benchmark.pck. A release engine
 refuses --main-pack, so put the pack into a copy of an earlier Benchmark.app:
@@ -14,6 +17,7 @@ from shutil import copytree
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from time import time
 
 root = Path(__file__).resolve().parents[1]
 out = root / "build/visual-review"
@@ -23,6 +27,11 @@ driver = "benchmark_m15.gd"
 pack_only = "--pack-only" in args
 if pack_only:
     args.remove("--pack-only")
+name, bundle, app = "Titanic Benchmark", "org.titanic3d.benchmark", "Benchmark.app"
+if "--cold" in args:
+    args.remove("--cold")
+    stamp = str(int(time()))
+    name, bundle, app = "Titanic Cold " + stamp, "org.titanic3d.cold" + stamp, "Cold.app"
 if "--driver" in args:
     at = args.index("--driver")
     driver = Path(args[at+1]).name
@@ -33,7 +42,7 @@ with TemporaryDirectory(prefix="titanic-benchmark-") as d:
         copytree(root/folder, stage/folder)
     config = (root/"project.godot").read_text()
     config = config.replace('res://scenes/main.tscn', 'res://benchmark.tscn')
-    config = config.replace('config/name="RMS Titanic 3D Explorer"', 'config/name="Titanic Benchmark"')
+    config = config.replace('config/name="RMS Titanic 3D Explorer"', f'config/name="{name}"')
     (stage/"project.godot").write_text(config)
     # The preset leaves tests/ out of builds, so stage the drivers elsewhere.
     (stage/"benchmark").mkdir()
@@ -50,14 +59,15 @@ with TemporaryDirectory(prefix="titanic-benchmark-") as d:
 script = ExtResource("1")
 """)
     preset = (root/"export_presets.cfg").read_text()
+    preset = preset.replace("org.titanic3d.explorer", bundle)
     if args:
         template = Path(args[0]).resolve(strict=True)
         preset = preset.replace('custom_template/release=""', f'custom_template/release="{template}"')
         preset = preset.replace('custom_template/debug=""', f'custom_template/debug="{template}"')
     (stage/"export_presets.cfg").write_text(preset)
-    for name, step in [('import', ['--import']), ('export', ['--export-pack', 'macOS', out/'Benchmark.pck'] if pack_only
-                                                 else ['--export-release', 'macOS', out/'Benchmark.app'])]:
-        log = out/f'{name}.log'
+    for job, step in [('import', ['--import']), ('export', ['--export-pack', 'macOS', out/'Benchmark.pck'] if pack_only
+                                                 else ['--export-release', 'macOS', out/app])]:
+        log = out/f'{job}.log'
         with log.open('w') as f:
             subprocess.run(['godot', '--headless', *step], cwd=stage, check=True,
                            stdout=f, stderr=subprocess.STDOUT)
