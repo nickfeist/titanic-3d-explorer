@@ -2,11 +2,11 @@ extends PanelContainer
 
 ## Stylized Fast-Travel Deck Map (M) showing interactive 269m ship side-profile
 ## schematic (with deck tiers, stair runs, Foremast Ladder, and deck-change shortcuts),
-## current deck & facing, location cards, discovery progress, Guide Me, and Travel Here.
+## current deck & facing, location cards, discovery progress and Travel Here. Guide Me gives
+## directions to any place or story, and the buttons along the foot start and leave the routes.
 
 signal closed()
 signal travel_requested(zone_id: String)
-signal guide_route_requested()
 
 ## Lettered decks from the top down, as they are named in the "deck" field of locations.json.
 const DECKS: Array[String] = ["Boat Deck", "A-Deck", "B-Deck", "C-Deck", "D-Deck", "E-Deck", "F-Deck", "G-Deck"]
@@ -15,6 +15,9 @@ var _title_label: Label
 var _status_label: Label
 var _profile_canvas: ShipProfileSchematic
 var _list_vb: VBoxContainer
+var _route_bar: HFlowContainer
+## Places whose stories are listed.
+var _unfolded: Dictionary = {}
 var _highlighted_zone: String = ""
 var _heading_deg: float = 0.0
 
@@ -332,25 +335,22 @@ func _build_ui() -> void:
 	_list_vb.add_theme_constant_override("separation", 8)
 	scroll.add_child(_list_vb)
 
-	var foot := HBoxContainer.new()
-	foot.alignment = BoxContainer.ALIGNMENT_END
-	vb.add_child(foot)
-
-	var guide_btn := Button.new()
-	guide_btn.text = "Guide Me: Follow a Message Route"
-	EdwardianTheme.style_button(guide_btn, false)
-	guide_btn.pressed.connect(func() -> void:
-		guide_route_requested.emit()
-		close_map()
-	)
-	foot.add_child(guide_btn)
+	_route_bar = HFlowContainer.new()
+	_route_bar.alignment = FlowContainer.ALIGNMENT_END
+	_route_bar.add_theme_constant_override("h_separation", 10)
+	_route_bar.add_theme_constant_override("v_separation", 6)
+	vb.add_child(_route_bar)
 
 
 func open_map(heading_deg: float = 0.0, highlight_zone: String = "") -> void:
 	_heading_deg = heading_deg
 	_highlighted_zone = highlight_zone
+	_unfolded = {highlight_zone: true}
 	_populate()
 	visible = true
+	# With a goal, the map opens on the way there, unless a place was asked for.
+	if highlight_zone == "" and not _guide().goal().is_empty():
+		PanelFocus.give(self, PanelFocus.first_in(_list_vb))
 
 
 func close_map() -> void:
@@ -380,6 +380,9 @@ func _populate() -> void:
 	_profile_canvas.here_spot = here["spot"]
 	_profile_canvas.apply_text_size()
 	_profile_canvas.queue_redraw()
+	_fill_route_bar()
+	if not _guide().goal().is_empty():
+		_list_vb.add_child(_directions_card())
 
 	for loc in FactDatabase.get_all_locations():
 		var lid := str(loc.get("id", ""))
@@ -439,6 +442,12 @@ func _populate() -> void:
 			conn_lbl.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(12))
 			info.add_child(conn_lbl)
 
+		var actions := VBoxContainer.new()
+		actions.alignment = BoxContainer.ALIGNMENT_CENTER
+		actions.add_theme_constant_override("separation", 6)
+		row.add_child(actions)
+		_add_stories(info, actions, lid)
+
 		var b_go := Button.new()
 		b_go.text = "Travel Here"
 		EdwardianTheme.style_button(b_go, not is_here)
@@ -446,7 +455,136 @@ func _populate() -> void:
 			close_map()
 			travel_requested.emit(lid)
 		)
-		row.add_child(b_go)
+		actions.add_child(b_go)
+		actions.move_child(b_go, 0)
+		if not is_here:
+			var guide_me := _button(actions, "Guide Me", _start_guiding.bind("place", lid))
+			actions.move_child(guide_me, 1)
+
+
+# --- Guidance ---
+
+func _guide() -> Guide:
+	return owner.hud.guide
+
+
+func _button(parent: Control, text: String, pressed: Callable, primary := false) -> Button:
+	var button := Button.new()
+	button.text = text
+	EdwardianTheme.style_button(button, primary)
+	button.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
+	button.pressed.connect(pressed)
+	parent.add_child(button)
+	return button
+
+
+func _label(parent: Control, text: String, size_: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(size_))
+	parent.add_child(label)
+	return label
+
+
+func _start_guiding(kind: String, id: String) -> void:
+	if kind == "place":
+		_guide().to_place(id)
+	else:
+		_guide().to_story(id)
+	close_map()
+
+
+## The whole way in words, from where the visitor stands.
+func _directions_card() -> PanelContainer:
+	var guide := _guide()
+	guide.refresh()
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(Color(0.14, 0.22, 0.34, 0.96), EdwardianTheme.COL_PARCHMENT, 8, 2, 12))
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	card.add_child(column)
+	var on_route := guide.chosen_kind == ""
+	var title := "The way to %s" % guide.goal_name()
+	if on_route:
+		var route := FactDatabase.get_route(GameState.active_route_id)
+		title = "%s, stop %d of %d: the way there" % [route["title"], GameState.active_route_stop + 1, route["stops"].size()]
+	_label(column, title, 16, EdwardianTheme.COL_BRASS)
+	var steps := guide.steps(true)
+	for i in steps.size():
+		_label(column, "%d.  %s" % [i + 1, steps[i]], 14, EdwardianTheme.COL_PARCHMENT)
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 10)
+	column.add_child(row)
+	_button(row, "Walk There", close_map, true)
+	var zone: String = guide.goal()["zone"]
+	if zone != GameState.current_zone_id:
+		_button(row, "Travel There", func() -> void:
+			close_map()
+			travel_requested.emit(zone)
+		)
+	if not on_route:
+		_button(row, "Stop Guiding", func() -> void:
+			guide.stop()
+			close_map()
+		)
+	return card
+
+
+## Each place's stories, folded away so that the list of places stays short.
+func _add_stories(info: Control, actions: Control, zone: String) -> void:
+	var facts := FactDatabase.get_facts_by_zone(zone)
+	if facts.is_empty():
+		return
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 6)
+	rows.visible = _unfolded.has(zone)
+	info.add_child(rows)
+	for fact in facts:
+		var id := str(fact["id"])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		rows.add_child(row)
+		var guide_me := _button(row, "Guide Me", _start_guiding.bind("story", id))
+		guide_me.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_label(row, "%s: %s" % ["Found" if GameState.is_fact_discovered(id) else "Not found", Guide.story_name(id)], 14, EdwardianTheme.COL_PARCHMENT)
+	var words := "%s Stories (" + str(facts.size()) + ")"
+	var fold := _button(actions, words % ("Hide" if rows.visible else "Show"), func() -> void: rows.visible = not rows.visible)
+	rows.visibility_changed.connect(func() -> void: fold.text = words % ("Hide" if rows.visible else "Show"))
+
+
+func _fill_route_bar() -> void:
+	for old in _route_bar.get_children():
+		_route_bar.remove_child(old)
+		old.queue_free()
+	for id: String in FactDatabase.routes_by_id:
+		var route := FactDatabase.get_route(id)
+		var found := Guide.found_on(id)
+		var total: int = route["stops"].size()
+		if id == GameState.active_route_id:
+			_button(_route_bar, "Leave Route: %s (%d / %d)" % [route["title"], found, total], func() -> void:
+				GameState.clear_route()
+				close_map()
+			)
+		elif found == total:
+			var done := _label(_route_bar, "%s: complete" % route["title"], 14, EdwardianTheme.COL_MUTED)
+			done.autowrap_mode = TextServer.AUTOWRAP_OFF
+			done.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			done.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		else:
+			_button(_route_bar, "%s Route: %s (%d / %d)" % ["Start" if found == 0 else "Resume", route["title"], found, total], func() -> void:
+				_guide().stop()
+				GameState.start_route(id)
+				close_map()
+			)
+	var pointer := bool(GameState.get_setting("guide_pointer", true))
+	_button(_route_bar, "Pointer: %s" % ("On" if pointer else "Off"), func() -> void:
+		GameState.set_setting("guide_pointer", not bool(GameState.get_setting("guide_pointer", true)))
+		_fill_route_bar()
+		PanelFocus.give(self, _route_bar.get_child(-1))
+	)
 
 
 ## The visitor's deck and height. In a room with two spaces, such as the General Room and
