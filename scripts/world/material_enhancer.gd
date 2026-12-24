@@ -107,6 +107,87 @@ const ROOM_FINISHES := {
 }
 
 
+## Finishes of the loose props built by tools/blender/build_life_props.py, named "Prop_X".
+## A finish that is not here is looked up in ROOM_FINISHES. "wear" is uneven colour and
+## polish, "relief_repeat" repeats the relief apart from the picture, and "dyed" lets a
+## prop choose its colour with the instance shader parameter "wash".
+const LIFE := "res://assets/models/props/life/"
+const PROP_FINISHES := {
+	"Print": {"diffuse": LIFE + "life_prints.webp", "roughness": 0.86},
+	"PrintHalf": {"diffuse": LIFE + "life_prints.webp", "roughness": 0.92},
+	"Newsprint": {"tint": Vector3(0.66, 0.60, 0.47), "roughness": 0.92},
+	# Cloth
+	"Tartan": {"diffuse": LIFE + "life_tartan.webp", "repeat": Vector2(2.3, 1.16) / 0.19, "tint": Vector3(1.5, 1.5, 1.5), "roughness": 0.96, "sheen": 0.25, "relief": LINEN, "relief_depth": 0.8, "relief_repeat": Vector2(2.3, 1.16) * 3.0},
+	"TartanFringe": {"tint": Vector3(0.045, 0.06, 0.05), "roughness": 0.96},
+	"Wool": {"tint": Vector3(0.50, 0.46, 0.38), "roughness": 0.97, "sheen": 0.3, "relief": LINEN, "relief_depth": 1.0, "repeat": Vector2(2.3, 1.16) * 1.8, "worn": 0.25, "dyed": true},
+	"Yarn": {"diffuse": LIFE + "life_rope.webp", "tint": Vector3(0.80, 1.0, 1.5), "roughness": 0.97, "sheen": 0.3, "relief": LIFE + "life_rope_normal.webp", "relief_depth": 0.9, "dyed": true},
+	"CoatWool": {"tint": Vector3(0.060, 0.057, 0.055), "roughness": 0.96, "sheen": 0.3, "relief": LINEN, "relief_depth": 0.8, "repeat": Vector2(2.3, 1.16) * 2.2, "worn": 0.35, "dyed": true},
+	"CoatVelvet": {"tint": Vector3(0.020, 0.018, 0.018), "roughness": 0.9, "sheen": 0.5, "relief": LINEN, "relief_depth": 0.3, "repeat": 5.0},
+	"Tweed": {"tint": Vector3(0.155, 0.125, 0.088), "roughness": 0.97, "sheen": 0.2, "relief": LINEN, "relief_depth": 1.2, "repeat": Vector2(2.3, 1.16) * 1.6, "worn": 0.8, "dyed": true},
+	"Felt": {"tint": Vector3(0.018, 0.017, 0.017), "roughness": 0.82, "sheen": 0.35, "worn": 0.2},
+	"Ribbon": {"tint": Vector3(0.022, 0.018, 0.020), "roughness": 0.45, "sheen": 0.3, "relief": LINEN, "relief_depth": 0.25, "repeat": 8.0},
+	"RibbonRose": {"tint": Vector3(0.30, 0.055, 0.075), "roughness": 0.42, "sheen": 0.4, "relief": LINEN, "relief_depth": 0.2, "repeat": 8.0},
+	"Rose": {"tint": Vector3(0.42, 0.07, 0.10), "roughness": 0.75, "sheen": 0.3},
+	"RosePale": {"tint": Vector3(0.62, 0.34, 0.33), "roughness": 0.75, "sheen": 0.3},
+	"Straw": {"diffuse": "res://assets/textures/wicker_albedo.png", "tint": Vector3(1.5, 1.35, 1.0), "repeat": Vector2(38.3, 19.3) * 1.6, "roughness": 0.75, "relief": "res://assets/textures/wicker_normal.png", "relief_depth": 0.5},
+	"Mohair": {"tint": Vector3(0.36, 0.225, 0.095), "roughness": 0.97, "sheen": 0.45, "relief": LINEN, "relief_depth": 1.6, "repeat": Vector2(2.3, 1.16) * 3.2, "worn": 0.6},
+	"Pad": {"tint": Vector3(0.50, 0.36, 0.20), "roughness": 0.95, "relief": LINEN, "relief_depth": 0.5, "repeat": 9.0},
+	"Lining": {"tint": Vector3(0.055, 0.040, 0.028), "roughness": 0.9},
+	"UmbrellaSilk": {"tint": Vector3(0.020, 0.021, 0.024), "roughness": 0.55, "sheen": 0.4, "relief": LINEN, "relief_depth": 0.3, "repeat": 6.0},
+	"CottonCord": {"diffuse": LIFE + "life_rope.webp", "tint": Vector3(1.0, 1.12, 1.45), "roughness": 0.96, "relief": LIFE + "life_rope_normal.webp", "relief_depth": 0.8},
+	"Cotton": {"tint": Vector3(0.52, 0.46, 0.36), "roughness": 0.95, "relief": LINEN, "relief_depth": 0.8, "repeat": 9.0},
+	"CottonDirty": {"tint": Vector3(0.30, 0.27, 0.22), "roughness": 0.96, "worn": 1.0},
+	# Leather, canvas and book covers
+	"Hide": {"tint": Vector3(0.245, 0.108, 0.040), "roughness": 0.52, "relief": LIFE + "life_hide.webp", "relief_depth": 0.45, "relief_repeat": Vector2(2.3, 1.16) / 0.13, "worn": 0.75},
+	"HideDark": {"tint": Vector3(0.105, 0.043, 0.019), "roughness": 0.50, "relief": LIFE + "life_hide.webp", "relief_depth": 0.4, "relief_repeat": Vector2(2.3, 1.16) / 0.11, "worn": 0.75},
+	"ShoeBlack": {"tint": Vector3(0.016, 0.015, 0.015), "roughness": 0.26, "worn": 0.3},
+	"ShoeBrown": {"tint": Vector3(0.105, 0.042, 0.020), "roughness": 0.32, "worn": 0.5},
+	"WorkLeather": {"tint": Vector3(0.062, 0.043, 0.030), "roughness": 0.72, "relief": LIFE + "life_hide.webp", "relief_depth": 0.6, "relief_repeat": Vector2(2.3, 1.16) / 0.09, "worn": 1.0},
+	"Sole": {"tint": Vector3(0.050, 0.030, 0.018), "roughness": 0.6, "worn": 0.6},
+	"Lace": {"tint": Vector3(0.020, 0.017, 0.015), "roughness": 0.9},
+	"Canvas": {"tint": Vector3(0.150, 0.142, 0.098), "roughness": 0.88, "relief": LINEN, "relief_depth": 0.7, "repeat": Vector2(2.3, 1.16) * 1.4, "worn": 0.8},
+	"BookCloth": {"tint": Vector3(0.24, 0.045, 0.036), "roughness": 0.78, "relief": LINEN, "relief_depth": 0.5, "repeat": Vector2(2.3, 1.16) * 3.0, "worn": 0.4, "dyed": true},
+	"BookRed": {"tint": Vector3(0.155, 0.032, 0.026), "roughness": 0.78, "relief": LINEN, "relief_depth": 0.5, "repeat": Vector2(2.3, 1.16) * 3.0, "worn": 0.4},
+	"BookGreen": {"tint": Vector3(0.036, 0.072, 0.045), "roughness": 0.78, "relief": LINEN, "relief_depth": 0.5, "repeat": Vector2(2.3, 1.16) * 3.0, "worn": 0.4},
+	"BookBlue": {"tint": Vector3(0.032, 0.050, 0.094), "roughness": 0.78, "relief": LINEN, "relief_depth": 0.5, "repeat": Vector2(2.3, 1.16) * 3.0, "worn": 0.4},
+	# Wood, rope and bristle. Timber grain runs along the first texture axis, as in the rooms
+	"ToolWood": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.33, 0.215, 0.118), "roughness": 0.80, "worn": 0.6},
+	"TrunkWood": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.24, 0.125, 0.056), "roughness": 0.60, "worn": 0.6},
+	"BucketWood": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.30, 0.175, 0.085), "roughness": 0.72, "worn": 0.6},
+	"ToyWood": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.50, 0.36, 0.20), "roughness": 0.60},
+	"Briar": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.13, 0.045, 0.020), "roughness": 0.26},
+	"Rope": {"diffuse": LIFE + "life_rope.webp", "roughness": 0.93, "relief": LIFE + "life_rope_normal.webp", "relief_depth": 1.0},
+	"Bristle": {"tint": Vector3(0.20, 0.125, 0.060), "roughness": 0.92, "worn": 1.0},
+	"Cork": {"tint": Vector3(0.36, 0.22, 0.11), "roughness": 0.9, "worn": 0.8},
+	"Horn": {"tint": Vector3(0.030, 0.022, 0.017), "roughness": 0.30},
+	"Bone": {"tint": Vector3(0.66, 0.58, 0.43), "roughness": 0.35, "worn": 0.2},
+	# Metal, enamel and china
+	"Brass": {"tint": Vector3(0.62, 0.42, 0.18), "roughness": 0.34, "metallic": 0.9, "worn": 0.7},
+	"Gilt": {"tint": Vector3(0.72, 0.50, 0.20), "roughness": 0.34, "metallic": 0.85},
+	"Steel": {"tint": Vector3(0.46, 0.46, 0.45), "roughness": 0.35, "metallic": 0.85},
+	"WornSteel": {"tint": Vector3(0.20, 0.195, 0.185), "roughness": 0.45, "metallic": 0.6, "worn": 1.0},
+	"Galvanised": {"tint": Vector3(0.30, 0.31, 0.31), "roughness": 0.50, "metallic": 0.55, "worn": 0.9},
+	"WornTin": {"tint": Vector3(0.36, 0.35, 0.33), "roughness": 0.42, "metallic": 0.6, "worn": 1.0},
+	"OilyCopper": {"tint": Vector3(0.34, 0.165, 0.085), "roughness": 0.36, "metallic": 0.7, "worn": 1.0},
+	"CrewEnamel": {"tint": Vector3(0.72, 0.71, 0.66), "roughness": 0.22, "worn": 0.15},
+	"EnamelBlue": {"tint": Vector3(0.030, 0.060, 0.155), "roughness": 0.20, "worn": 0.3},
+	"BlueLine": {"tint": Vector3(0.045, 0.080, 0.20), "roughness": 0.15},
+	"GiltLine": {"tint": Vector3(0.50, 0.33, 0.12), "roughness": 0.28, "metallic": 0.5},
+	"BottleGlass": {"tint": Vector3(0.010, 0.026, 0.012), "roughness": 0.07},
+	"Tea": {"tint": Vector3(0.115, 0.036, 0.010), "roughness": 0.06},
+	"Crust": {"tint": Vector3(0.40, 0.23, 0.09), "roughness": 0.9},
+	"Flame": {"tint": Vector3(1.0, 0.7, 0.35), "roughness": 1.0, "glow": 5.0},
+	# Painted toys
+	"ToyRed": {"tint": Vector3(0.36, 0.040, 0.026), "roughness": 0.42, "worn": 0.5},
+	"ToyBlue": {"tint": Vector3(0.035, 0.085, 0.21), "roughness": 0.42, "worn": 0.5},
+	"ToyYellow": {"tint": Vector3(0.56, 0.34, 0.055), "roughness": 0.42, "worn": 0.5},
+	"ToyGreen": {"tint": Vector3(0.042, 0.115, 0.055), "roughness": 0.42, "worn": 0.5},
+	"ToyWhite": {"tint": Vector3(0.58, 0.55, 0.47), "roughness": 0.50, "worn": 0.6},
+	"ToyGrey": {"tint": Vector3(0.17, 0.165, 0.155), "roughness": 0.55},
+	"ToyMane": {"tint": Vector3(0.045, 0.036, 0.030), "roughness": 0.95},
+}
+
+
 ## Nodes in this group, and everything under them, keep the materials they were made with.
 const OWN_MATERIALS := &"own_materials"
 
@@ -128,6 +209,15 @@ static func _walk_and_enhance(node: Node, is_exterior: bool, finishes: Dictionar
 			for idx in range(mi.mesh.get_surface_count()):
 				var base_mat := mi.get_active_material(idx)
 				if not (base_mat is StandardMaterial3D):
+					continue
+				if base_mat.resource_name.begins_with("Prop_"):
+					# Every prop model has its own copy of a finish, so these go by name.
+					var key := base_mat.resource_name.get_slice(".", 0)
+					if not finishes.has(key):
+						finishes[key] = _prop_finish(key, PropLight.lighting_for(mi))
+					if key == "Prop_Contact":
+						mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					mi.set_surface_override_material(idx, finishes[key])
 					continue
 				# Share finishes within this assembly only. Unloading a room
 				# releases its shader state and keeps the next instance independent.
@@ -309,9 +399,16 @@ static func _collect_finish_textures(node: Node, paths: Array[String]) -> void:
 	if part != null and part.mesh != null:
 		for i in part.mesh.get_surface_count():
 			var source := part.mesh.surface_get_material(i)
-			if source == null or not source.resource_name.begins_with("Room"):
+			if source == null:
 				continue
-			var spec: Dictionary = ROOM_FINISHES.get(source.resource_name.get_slice("_", 1), {})
+			var spec := {}
+			if source.resource_name.begins_with("Room"):
+				spec = ROOM_FINISHES.get(source.resource_name.get_slice("_", 1), {})
+			elif source.resource_name.begins_with("Prop_"):
+				spec = _prop_spec(source.resource_name)
+				for path in PropLight.textures(PropLight.lighting_for(part)):
+					if not path in paths:
+						paths.append(path)
 			for slot in ["diffuse", "relief"]:
 				if spec.has(slot) and not spec[slot] in paths:
 					paths.append(spec[slot])
@@ -343,4 +440,42 @@ static func _room_finish(key: String) -> ShaderMaterial:
 	if spec.has("finish"):
 		mat.set_shader_parameter("finish", preload("res://assets/textures/finish_roughness.png"))
 		mat.set_shader_parameter("finish_channel", spec["finish"])
+	return mat
+
+
+static func _prop_spec(key: String) -> Dictionary:
+	var finish := key.get_slice(".", 0).trim_prefix("Prop_")
+	return PROP_FINISHES.get(finish, ROOM_FINISHES.get(finish, {}))
+
+
+static func _prop_finish(key: String, lighting: RoomLighting) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.resource_name = key
+	if key == "Prop_Contact":
+		mat.shader = load(LIFE + "life_contact.gdshader")
+		mat.set_shader_parameter("shade", load(LIFE + "life_contact.webp"))
+		return mat
+	var spec := _prop_spec(key)
+	if spec.is_empty():
+		push_warning("MaterialEnhancer: no prop finish for %s" % key)
+	mat.shader = load(LIFE + "life_prop.gdshader")
+	for name: String in ["tint", "roughness", "metallic", "sheen", "grain_mean", "worn", "glow", "dyed"]:
+		if spec.has(name):
+			mat.set_shader_parameter(name, spec[name])
+	var repeat: Variant = spec.get("repeat", 1.0)
+	repeat = repeat if repeat is Vector2 else Vector2.ONE * float(repeat)
+	mat.set_shader_parameter("repeat_uv", repeat)
+	if spec.has("diffuse"):
+		mat.set_shader_parameter("diffuse", load(spec["diffuse"]))
+	if spec.has("relief"):
+		mat.set_shader_parameter("relief", load(spec["relief"]))
+		mat.set_shader_parameter("relief_depth", spec.get("relief_depth", 0.4))
+		mat.set_shader_parameter("relief_repeat", spec.get("relief_repeat", repeat))
+	if spec.has("finish"):
+		mat.set_shader_parameter("finish", preload("res://assets/textures/finish_roughness.png"))
+		mat.set_shader_parameter("finish_channel", spec["finish"])
+	if spec.has("worn"):
+		mat.set_shader_parameter("wear", load(LIFE + "life_wear.webp"))
+	if lighting != null:
+		PropLight.light(mat, lighting)
 	return mat

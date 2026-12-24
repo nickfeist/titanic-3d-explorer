@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/props/life/letters_tied.glb" id="model"]
+
+[node name="LettersTied" instance=ExtResource("model")]
+
+[node name="Body" parent="." index="0"]
+visibility_range_end = 10.0
+
+[node name="Contact" parent="." index="1"]
+cast_shadow = 0
+visibility_range_end = 6.0
