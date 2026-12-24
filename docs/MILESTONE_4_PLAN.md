@@ -12,6 +12,8 @@ Seen in fresh captures from this commit, worst first.
 | --- | --- | --- |
 | The sea is three sine waves and a repeating texture. It streaks at a distance and has no whitecaps | Every outdoor view | Part 01 |
 | The ship floats on the sea without pushing it: a thin foam line, no bow wave or spray | Orbit, bow, stern | Part 05 |
+| Parts cut into each other: Funnel 4's pipes pass through its casing and end in mid-air, benches stand inside other benches, life preservers pass through rails. **Reported by the user** | Boat Deck, well decks, stern | Parts G1, G2 |
+| Deck objects are coarse: life preservers are 32 straight blocks, dials have corners, cranes are plain boxes. **Reported by the user** | Every deck | Parts G3, G4 |
 | Anything in shade is flat grey: promenade ceiling, deckhouse sides, under boats | Every deck | Part 08 |
 | Hull, deckhouses and funnels are plain colour, and funnels are too orange | Orbit, well decks | Part 06 |
 | Windows are flat teal by day and flat yellow by night | Every deckhouse | Part 07 |
@@ -36,7 +38,7 @@ Seen in fresh captures from this commit, worst first.
 
 ## Shared rules
 
-- `AGENTS.md`, [EFFECT_BRIEF](milestone-4/EFFECT_BRIEF.md) for parts seen on the ship, [SYSTEM_BRIEF](milestone-4/SYSTEM_BRIEF.md) for camera, sound, menus and tools.
+- `AGENTS.md`, [EFFECT_BRIEF](milestone-4/EFFECT_BRIEF.md) for parts seen on the ship, [GEOMETRY_BRIEF](milestone-4/GEOMETRY_BRIEF.md) for models, [SYSTEM_BRIEF](milestone-4/SYSTEM_BRIEF.md) for camera, sound, menus and tools.
 - Part 00 adds the slots that let later parts work without sharing files. If a part needs a shared file changed, it reports that instead.
 - Every effect has a cheaper form at lower quality levels, and stands still with reduced motion.
 - Locks: `/tmp/titanic-m3-test.lock` and `/tmp/titanic-m3-gpu.lock`, as before.
@@ -48,6 +50,10 @@ In order of effect on the picture, so that stopping early still leaves a finishe
 | Part | Result | Needs | Files it owns | Level and score | Steps | Check | Taken by |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | **00 Groundwork** | Quality levels, a day/night signal, a hook for exterior finishes, hero views, one-command contact sheets, a quick timing tool | none | `scripts/autoload/graphics_quality.gd`, `exterior_finishes.gd`, slots in `atmosphere_controller.gd`, `material_enhancer.gd`, `main.gd`, `tests/contact_sheet.gd`, `tests/time_views.gd`, `tests/m3/m4_hero.gd` | 3 (1+2+0+2) | 45 | Suite; pictures unchanged | |
+| **G1 Clipping finder** | A tool that lists every pair of ship parts that cut into each other, hang in the air or stand twice, with position and size, and a sorted list of what to fix | 00 | `tools/blender/find_clipping.py`, `docs/milestone-4/CLIPPING.md` | 3 (2+0+1+1), raised because others rely on it | 40 | It finds the four faults already seen | |
+| **G2 Clean joins** | Funnels, casings, pipes, benches and rails meet properly. No unexplained overlaps left | G1 | `align_exterior_model.py`, `build_ship_detail.py`, `build_fourth_funnel.py` | 3 (1+1+1+2) | 60 | G1's tool; `fourth_funnel` checks | |
+| **G3 Fine deck fittings** | New life preservers with canvas, lashings and grab line; benches, vents, bollards, hawsers, dials and binnacles that stay round at arm's length | G2 | `tools/blender/deck_parts.py`, calls in `build_ship_detail.py`, `build_hero_props.py` | 3 (1+1+2+1) | 60 | G1's tool; close-up views | |
+| **G4 Fine deck machinery** | Cranes, capstans, windlass, anchor gear, davits and stairs with real shapes, bevels and fastenings | G3 | `tools/blender/deck_machinery.py`, `align_exterior_model.py` | 3 (1+1+2+1) | 60 | G1's tool; close-up views | |
 | **01 Ocean** | A simulated sea (wave spectrum on the GPU) with whitecaps, sun glitter, light through crests, and no repeats or streaks to the horizon. Nearly flat at night | 00 | `ocean_*` shaders, `ocean_surface.gd`, `scripts/world/ocean/` | 3 (2+1+2+2) | 60 | `m4_ocean`: wave height by time, headless fallback, rooms' sea | |
 | **02 Day sky** | Drifting layered clouds with depth and lit edges, real air colour, a soft horizon, cloud shadows on the sea | 00 | `atlantic_sky.gdshader`, `scripts/world/sky/` | 3 (2+1+2+1) | 55 | `m4_sky`: sun direction agrees with the light | |
 | **03 Real night** | The true stars and Milky Way for 41°46′N 50°14′W at 10:20 pm ship's time, sharp and faintly twinkling, reflected in calm water | 02 | `night_sky.gdshaderinc`, `tools/sky/`, `assets/textures/stars*` | 3 (1+2+1+1) | 45 | `m4_stars`: Polaris at 41.8° altitude, due north of the ship's heading | |
@@ -55,7 +61,7 @@ In order of effect on the picture, so that stopping early still leaves a finishe
 | **05 Ship in the water** | Bow wave, spray, foam along the plates, spreading wake and boiling propeller wash | 01 | `scripts/world/ship_wash.gd`, `ship_wash*` shaders and textures | 3 (2+1+2+1) | 55 | `m4_wash`: off in rooms, still with reduced motion | |
 | **06 Painted steel** | Overlapping plates, rivet rows, faint buckling, rust and salt streaks, a wet waterline, correct buff | 00 | `ship_paint.gdshader`, `scripts/world/finishes/paint.gd` | 3 (2+1+2+0) | 50 | `m4_paint`: every painted surface covered, none twice | |
 | **07 Windows** | Rooms with depth behind the glass, curtains, some lamps out, varied warm light, sky in the panes | 00 | `ship_window.gdshader`, `finishes/windows.gd` | 3 (2+1+1+1) | 45 | `m4_windows`: lit share by day and night | |
-| **08 Bounced light** | Soft shade and warm deck bounce over the whole ship, from a baked 3D light map | 06 | `tools/blender/bake_ship_light.py`, `ship_light.gdshaderinc`, its texture, `deck.gdshader` | 3 (2+1+2+2) | 60 | `m4_shade`: probe points under cover darker than open deck | |
+| **08 Bounced light** | Soft shade and warm deck bounce over the whole ship, from a baked 3D light map | 06, G4 | `tools/blender/bake_ship_light.py`, `ship_light.gdshaderinc`, its texture, `deck.gdshader` | 3 (2+1+2+2) | 60 | `m4_shade`: probe points under cover darker than open deck | |
 | **09 Smoke, steam and breath** | Lit, rolling funnel smoke with a shadow side; steam wisps; breath in the freezing night | 02 | `funnel_smoke.gdshader`, `scripts/world/air/` | 3 (2+0+2+1) | 45 | `m4_air`: three working funnels only | |
 | **10 Deck lamps** | Shadows from the nearest lamps, shaped pools, glare around bulbs, side and masthead lights | 04 | `scripts/world/deck_lamps.gd` | 3 (1+1+1+2) | 45 | `m4_lamps`: at most 4 shadowed lamps, no pops | |
 | **11 Rooms** | Shafts and dust under the dome, boiler room embers, steam and heat shimmer, true reflections in polished floors | 04 | `scripts/world/room_air/`, room scenes' lighting nodes | 3 (1+1+2+2) | 60 | `m4_rooms`: each room's effects on layer 2 only | |
@@ -94,4 +100,4 @@ The implementation plan also asks for a new visitor to be watched taking the sho
 
 ## Estimate
 
-Fifteen level 3 parts at 1 to 1.5 million weighted tokens and six level 2 parts at 0.4 to 0.6 million: **about 18 to 26 million**. Milestones 2C and 3 used about 104 million together. The weekly limit stood at 68% used when this was written, so the work may have to pause until it renews on 29 December.
+Nineteen level 3 parts at 1 to 1.5 million weighted tokens and six level 2 parts at 0.4 to 0.6 million: **about 21 to 32 million**. Milestones 2C and 3 used about 104 million together. The weekly limit stood at 68% used when this was written, so the work may have to pause until it renews on 29 December.

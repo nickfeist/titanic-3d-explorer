@@ -52,3 +52,14 @@ Room sizes, colours and furniture that are estimates are listed in the [Mileston
 - **Other computers:** speed was measured on one Mac (Apple M6, 1920 × 1080).
 - **Photograph pages:** [12 pages](M3_BENCHMARK.md#not-verified) refuse automated checks. A person should confirm each picture and its rights.
 - **Sources:** some were not opened a second time in the final review, including the menu cards, the cargo list and most room tables. [F23b](milestone-3/handoffs/F23b.md#not-checked-again) has the full list.
+
+## Reported by the user on 24 December 2026
+
+Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G4.
+
+| Place | Issue |
+| --- | --- |
+| Funnel 4 | Its pipes pass through the casing's rim and end in mid-air. The funnel cuts into the casing's edge |
+| Beside Funnel 4 and the aft skylight | Two sets of benches stand inside each other |
+| Life preservers | Made of 32 straight blocks. Some pass through railings |
+| Decks in general | Many objects are coarse up close, such as the stern dials and the cranes |

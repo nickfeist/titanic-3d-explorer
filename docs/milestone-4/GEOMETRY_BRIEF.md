@@ -1,0 +1,39 @@
+# Models and joins: one-page brief
+
+For parts G1 to G4. Read this page, `AGENTS.md`, `.agents/skills/blender-pipeline/SKILL.md` and the goal in your prompt. Skip the plan. Look up sizes in `docs/SHIP_GEOMETRY_REFERENCE.md` before measuring anything.
+
+**The bar:** every object survives being looked at from 50 cm. Round things are round, edges catch the light, and things that touch are really joined: bolted, lashed or standing on something.
+
+## Rules
+
+- **Sizes and shapes** come from evidence or existing models. Note anything estimated in your handoff. Never add a famous detail that has no source.
+- **Round parts:** at 50 cm no straight edge may show in the outline. About 64 sides for a 0.7 m ring, 24 for a 5 cm pipe. Sweep one continuous curve, never a chain of short cylinders.
+- **Edges:** bevel 2 to 6 mm, with smooth shading and weighted normals. Turnings are lathed profiles.
+- **Joins:** a part may enter another only where a real one would, by less than 2 cm, and with a flange, bracket or weld to show for it. Nothing hangs in the air. Leave 5 mm between faces that would flicker.
+- **Triangles:** at most 400,000 more for the whole ship. Repeat one mesh as linked copies. Give anything smaller than 1 m its own node group so part 19 can hide it far away.
+- **Names stay.** Material names choose the finish, node names are used by scripts and tests. Check with `grep -rn '<name>' scripts scenes tests` before changing one.
+- **Walking routes stay clear.** Solid shapes come from `deck_collider_builder.gd`, not the model. If an object moves, report the collider that must follow.
+- `fittings.py` has the pivot rule in `AGENTS.md`, point 1. Read it.
+- After a rebuild also run what depends on it: `bake_deck_ao.py` (forward Boat Deck), `build_deck_view.py`, and `build_fourth_funnel.py` when Funnel 4 changes.
+- No downloads.
+
+## Checking
+
+```sh
+B="lockf -k /tmp/titanic-m3-gpu.lock blender --background --factory-startup --python-exit-code 1 --python"
+$B tools/blender/<script>.py 2>&1 | grep -E 'Error|Traceback|WARN' ; $B tools/blender/find_clipping.py
+lockf -k /tmp/titanic-m3-test.lock godot --headless --import 2>&1 | grep -E 'ERROR|Parse'
+lockf -k /tmp/titanic-m3-test.lock godot --headless --fixed-fps 60 --script res://tests/run.gd -- --part=m3 --only=m4_<part> 2>&1 | grep -E 'FAIL|Summary|SCRIPT ERROR'
+lockf -k /tmp/titanic-m3-test.lock godot --headless --script res://tests/run.gd -- --part=walk 2>&1 | grep -E 'FAIL|Summary'
+lockf -k /tmp/titanic-m3-gpu.lock godot --script res://tests/capture_m3.gd -- --only=m4_<part>
+godot --headless --script res://tests/contact_sheet.gd -- m4_<part>      # prints the sheet's path
+```
+
+Your `tests/m3/m4_<part>.gd` follows `tests/m3/m4_hero.gd` and holds close-up views, 0.5 to 2 m from the objects.
+
+## Keeping it lean
+
+- Filter all logs. Print parts of files.
+- One contact sheet per round. Fix by class of object, not one at a time.
+- Commit after each working step. Stop at the step budget with something finished.
+- Report in under 200 words: result, final test line, clipping count before and after, triangles added, contact sheet path, open problems.
