@@ -108,6 +108,14 @@ const STERN_HALF_BEAM: Array[Vector2] = [
 	Vector2(134.38, 0.55),
 ]
 
+## The cowl vents (X, Z, and 1 for a mouth that looks aft or -1 for one that looks forward), as
+## align_exterior_model.py places them. The two beside the Marconi Room are "Vent1" and "Vent-1".
+const COWL_VENTS: Array[Vector3] = [
+	Vector3(-9.0, -35.53, 1), Vector3(-8.3, -16.63, -1), Vector3(8.5, -16.53, 1),
+	Vector3(8.0, 2.47, 1), Vector3(-8.0, 2.47, -1), Vector3(8.0, 25.47, 1), Vector3(-8.0, 25.47, -1),
+	Vector3(9.0, 38.22, 1), Vector3(-9.0, 38.47, -1), Vector3(4.0, 69.47, 1), Vector3(-4.0, 69.47, -1),
+]
+
 const CROWS_NEST_Y := 28.47
 const DOCKING_BRIDGE_Y := 16.52
 
@@ -199,6 +207,11 @@ func _build_boat_deck() -> void:
 		_add_blocker("Collapsible%d" % side, Vector3(9.2 * side, 18.95, -68.9), Vector3(1.72, 1.55, 5.4), "teak")
 		_add_blocker("WingScreen%d" % side, Vector3(10.03 * side, 19.63, -74.03), Vector3(2.4, 2.5, 0.16), "steel")
 		_add_blocker("Vent%d" % side, Vector3(8.0 * side, 19.0, -48.75 if side > 0 else -48.28), Vector3(1.28, 2.55, 1.4), "steel")
+		for x: float in [4.20, 10.03]: # Telegraphs ahead of the wheelhouse and on the bridge wings
+			_add_blocker("BridgeTelegraph%d_%d" % [side, int(x)], Vector3(x * side, 19.25, -76.05), Vector3(0.46, 1.66, 0.50), "steel")
+	for i in COWL_VENTS.size():
+		var vent := COWL_VENTS[i]
+		_add_blocker("CowlVent_%d" % i, Vector3(vent.x, sample_boat_deck_y(vent.y) + 1.35, vent.y + 0.23 * vent.z), Vector3(1.28, 2.7, 1.38), "steel")
 	_add_blocker("TelegraphStand", Vector3(4.35, 19.06, -74.9), Vector3(0.36, 1.3, 0.46), "steel")
 	_add_blocker("BinnacleStand", Vector3(6.2, 19.0, -75.0), Vector3(0.52, 1.22, 0.44), "steel")
 	_add_blocker("ForwardBench", Vector3(6.98, 18.63, -65.0), Vector3(0.55, 0.95, 1.82), "teak")
@@ -410,6 +423,8 @@ func _build_all_exterior_stairs() -> void:
 		_add_blocker("Landing_AftWell_Back_%s" % tag, Vector3(al_cx, 12.65, 92.97), Vector3(4.0, 1.9, 0.2), "steel")
 		_add_blocker("Landing_AftWell_Out_%s" % tag, Vector3(float(s) * 12.14, 12.65, 92.25), Vector3(0.2, 1.9, 1.5), "steel")
 		_add_blocker("Landing_AftWell_In_%s" % tag, Vector3(float(s) * 8.22, 12.65, 92.25), Vector3(0.2, 1.9, 1.5), "steel")
+		# The rail between the heads of the two flights
+		_add_blocker("Landing_AftWell_Mid_%s" % tag, Vector3(float(s) * 10.15, 12.65, 91.45), Vector3(0.9, 1.9, 0.16), "steel")
 
 		# Run 5: Aft Well Deck <-> Poop Deck
 		_add_stair_ramp_z("Stair_Poop_%s" % tag, float(s) * 9.60, 1.50, 97.88, 9.85, 102.65, 12.81, "teak")
