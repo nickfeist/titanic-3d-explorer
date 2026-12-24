@@ -30,17 +30,19 @@ func _initialize() -> void:
 		printerr("No pictures of '%s' in %s" % [id, from])
 		quit(1)
 		return
-	# With no night pictures at all, the day ones fill the whole width.
-	var times := 1
-	for view in views:
-		if FileAccess.file_exists(from.path_join("%s_%s_night.jpg" % [id, view])):
-			times = 2
+	# With pictures of only one time, they fill the whole width.
+	var endings: Array[Array] = []
+	for time: Array in [["_day", ""], ["_night"]]:
+		if views.any(func(view: String) -> bool: return time.any(func(ending: String) -> bool:
+				return FileAccess.file_exists(from.path_join("%s_%s%s.jpg" % [id, view, ending])))):
+			endings.append(time)
+	var times := endings.size()
 	var across := (2 if views.size() > 4 else 1) * (3 - times)
 	var sheet := Image.create(across * times * TILE.x, ceili(views.size() / float(across)) * TILE.y, false, Image.FORMAT_RGB8)
 	for i in views.size():
 		for night in times:
 			# A picture with no time of day in its name goes on the left.
-			for ending: String in ["_night"] if night else ["_day", ""]:
+			for ending: String in endings[night]:
 				var path := from.path_join("%s_%s%s.jpg" % [id, views[i], ending])
 				if FileAccess.file_exists(path):
 					var picture := Image.load_from_file(path)

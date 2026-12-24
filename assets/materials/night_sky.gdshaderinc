@@ -10,9 +10,10 @@ vec3 night_sky(vec3 dir, bool for_radiance) {
 	float altitude = max(dir.y, 0.0);
 	if (for_radiance) {
 		// The light on the ship and in the rooms. Eyes used to the dark see far more than the
-		// black sky would give, so it is stronger than what is drawn.
-		vec3 night = mix(vec3(0.001, 0.003, 0.012), vec3(0.026, 0.059, 0.123), exp(-altitude * 5.8));
-		return mix(vec3(0.003, 0.007, 0.017), night, smoothstep(-0.08, 0.0, dir.y));
+		// black sky would give, so it is stronger than what is drawn,
+		// and nearly without colour, because white paint under stars alone is grey.
+		vec3 night = mix(vec3(0.0042, 0.0044, 0.0048), vec3(0.054, 0.056, 0.060), exp(-altitude * 5.8));
+		return mix(vec3(0.0070, 0.0072, 0.0076), night, smoothstep(-0.08, 0.0, dir.y));
 	}
 	vec3 night = night_air(dir);
 	if (dir.y > 0.0) {
