@@ -306,7 +306,7 @@ func _test_systems(main_inst: Node) -> void:
 	_assert(wrong_materials.is_empty(), "Only deck plates use caulked planks (mismatches %s)" % [wrong_materials])
 	var atmosphere := main_inst.get_node("AtmosphereController")
 	var light_rig := main_inst.get_node("ShipRoot/NightLightingRig")
-	_assert(light_rig.find_children("*", "MultiMeshInstance3D", true, false).size() == 3, "Smoke on three working funnels")
+	_assert(main_inst.find_child("FunnelSmoke", true, false).WORKING.size() == 3, "Smoke on three working funnels")
 	_assert(ext_slot.has_node("ShipDetail"), "Batched railings and deck fittings loaded")
 	for part in ["EntranceDoor", "CompassCard", "BoatGear_BoatCanvas", "BulkheadLamp"]:
 		_assert(_count_nonempty_meshes(ext_slot.find_child(part, true, false)) > 0, part + " has geometry")
