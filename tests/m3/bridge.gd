@@ -27,8 +27,8 @@ const AIMS := [
 	[WATCH, [Vector3(8.4, 18.42, -74.6), Vector3(7.2, 18.42, -75.4), Vector3(5.4, 18.42, -74.2), Vector3(9.8, 18.42, -74.9)]],
 	[WHEEL, [Vector3(-6.0, 18.42, -74.6), Vector3(-5.2, 18.42, -73.2), Vector3(-5.4, 18.45, -75.9), Vector3(-8.0, 18.42, -73.4)]],
 	# The nearest doors. The first two are on A-Deck, straight below the wings.
-	["ADeckScreenPortal_Stbd_In", [Vector3(10.45, 14.7, -75.5), Vector3(11.2, 14.7, -74.6)]],
-	["ADeckScreenPortal_Port_In", [Vector3(-10.45, 14.7, -75.5), Vector3(-11.2, 14.7, -74.6)]],
+	["ADeckScreenPortal_Stbd_In", [Vector3(10.45, 15.56, -75.5), Vector3(11.2, 15.56, -74.6)]],
+	["ADeckScreenPortal_Port_In", [Vector3(-10.45, 15.56, -75.5), Vector3(-11.2, 15.56, -74.6)]],
 	["BoatToADeckShortcut_Stbd", [Vector3(3.5, 17.9, -51.8)]],
 ]
 
