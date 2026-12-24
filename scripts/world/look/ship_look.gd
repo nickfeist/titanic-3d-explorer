@@ -177,5 +177,7 @@ func _use_air() -> void:
 
 func _use_level() -> void:
 	if _sun:
+		# Blur is a dither of single pixels, which shows as a net on white rails.
+		_sun.shadow_contact_shadows_blur = 0.0
 		_sun.shadow_contact_shadows_allow = GraphicsQuality.current()["contact"]
 	_step(0.0)
