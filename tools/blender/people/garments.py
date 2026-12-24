@@ -1,4 +1,4 @@
-"""Hair, hats, clothes and boots shared by both methods. Each function returns a fine Part."""
+"""Hair, hats, clothes and boots that figures share. Each function returns a fine Part."""
 import math
 
 import numpy as np

@@ -1,4 +1,4 @@
-"""Method A: take an anatomical body from MPFB, as arrays, and leave MPFB behind.
+"""Take an anatomical body from MPFB, as arrays, and leave MPFB behind.
 
 Only the hm08 base mesh, its shape targets, UV map and "game_engine" rig are used. All
 are CC0 data inside the add-on. No separate asset pack is needed. See README.md for the

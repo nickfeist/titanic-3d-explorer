@@ -1,8 +1,7 @@
 """Quick workbench-style pictures of a figure's fine parts while shaping it. Not used by the build.
 
-blender ... --python preview.py -- woman|fireman OUT_FOLDER
+blender ... --python preview.py -- FIGURE OUT_FOLDER
 """
-import importlib
 import math
 import os
 import sys
@@ -10,7 +9,7 @@ import sys
 import bpy
 
 sys.path.insert(0, os.path.dirname(__file__))
-COLOURS = dict(skin=(.62, .42, .33), eyes=(.8, .8, .8), hair=(.13, .07, .035), bodice=(.32, .40, .50), skirt=(.28, .36, .46), overskirt=(.34, .42, .52),
+COLOURS = dict(jacket=(.12, .13, .16), lapel=(.16, .17, .21), front=(.8, .8, .76), collar=(.9, .9, .86), tie=(.25, .03, .04), cuffs=(.9, .9, .86), buttons=(.6, .4, .1), felt=(.03, .03, .03), hatband=(.01, .01, .01), peak=(.01, .01, .01), badge=(.6, .4, .1), skin=(.62, .42, .33), eyes=(.8, .8, .8), hair=(.13, .07, .035), bodice=(.32, .40, .50), skirt=(.28, .36, .46), overskirt=(.34, .42, .52),
                sash=(.06, .07, .12), frill=(.8, .76, .66), hat=(.10, .11, .17), ribbon=(.55, .30, .33), shoes=(.05, .035, .03), singlet=(.42, .40, .36),
                trousers=(.10, .11, .14), belt=(.09, .05, .03), scarf=(.45, .12, .09), cap=(.13, .12, .11), moustache=(.12, .07, .04), wood=(.35, .22, .11), blade=(.10, .10, .11))
 
@@ -60,13 +59,13 @@ def shoot(path, target, distance, yaw, height, size, lens=60):
 if __name__ == "__main__":
     which, out = sys.argv[sys.argv.index("--") + 1:][:2]
     import mpfb_body
-    if not which.startswith("own"):
-        assert mpfb_body.available()
-    fig = importlib.import_module(which).make()
+    assert mpfb_body.available()
+    import build_people
+    fig = build_people.figure_of(which)[0]
     parts = fig["parts"]
     for p in parts.values():
         print("PART", p.name, len(p.co), p.triangles())
-    scene({k: p for k, p in parts.items() if k not in ('wood', 'blade')})
+    scene({k: p for k, p in parts.items() if k not in ("wood", "blade", "book", "tray")})
     top = parts["skin"].co[:, 2].max()
     for name, yaw in (("front", 0), ("quarter", 35), ("back", 150)):
         shoot(f"{out}/{which}_{name}.png", (0, 0, top * .5), 5, yaw, .2, (560, 860), 82)

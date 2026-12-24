@@ -40,6 +40,13 @@ def main():
     bump = nodes.new("ShaderNodeNormalMap")
     links.new(both.outputs[0], bump.inputs["Color"])
     links.new(bump.outputs[0], bsdf.inputs["Normal"])
+    # The game does not draw the backs of faces. Here they are magenta, so that a part made inside out is plain to see.
+    back, pick, side = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeNewGeometry")
+    back.inputs[0].default_value = (1, 0, 1, 1)
+    links.new(side.outputs["Backfacing"], pick.inputs[0])
+    links.new(bsdf.outputs[0], pick.inputs[1])
+    links.new(back.outputs[0], pick.inputs[2])
+    links.new(pick.outputs[0], next(n for n in nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
     rig = None
     for o in bpy.data.objects:
         if o.type == "MESH":
@@ -57,11 +64,11 @@ def main():
         rig.animation_data.action = act
         for o in bpy.data.objects:
             if "Tool" in o.name:
-                o.hide_render = clip != "work"
+                o.hide_render = not o.name.endswith("Tool" if clip == "work" else "Tool_" + clip)
         bpy.context.scene.frame_set(int(float(t) * bpy.context.scene.render.fps) + 1)
         head = rig.matrix_world @ rig.pose.bones["head"].tail
         path = f"{out[:-4]}_{k}.png"
-        if more and more[0].startswith("hand"):
+        if more and more[0] in rig.pose.bones:
             hand = rig.matrix_world @ rig.pose.bones[more[0]].head
             preview.shoot(path, hand, 1.0, float(yaw), .25, (620, 760), 90)
         elif more:
@@ -73,8 +80,10 @@ def main():
         im.pixels.foreach_get(px)
         images.append(px.reshape(760, 620, 4))
         os.remove(path)
-    sheet = np.concatenate(images, 1)
-    im = bpy.data.images.new("sheet", sheet.shape[1], 760)
+    row = 5
+    images += [np.zeros_like(images[0])] * (-len(images) % min(row, len(images)))
+    sheet = np.concatenate([np.concatenate(images[k:k + row], 1) for k in range(0, len(images), row)][::-1], 0)
+    im = bpy.data.images.new("sheet", sheet.shape[1], sheet.shape[0])
     im.pixels.foreach_set(sheet.ravel())
     im.filepath_raw = out
     im.file_format = "PNG"

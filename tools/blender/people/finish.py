@@ -11,16 +11,17 @@ from mathutils import Matrix, Vector
 
 import clips
 import paint
-from part import Part, limit_weights, smoothstep
+from part import Part, join, limit_weights, smoothstep
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 OUT = os.path.join(ROOT, "assets", "models", "people")
 QUICK = "--quick" in sys.argv
 
 
-def hidden(parts, skip=("wood", "blade")):
+def hidden(parts, skip, whole=("shoes", "sash", "collar", "belt", "blouse")):
     """For each part, the vertices that nothing outside the figure can see.
-    Views from straight below do not count, because nobody looks up a skirt or a trouser leg."""
+    Views from straight below do not count, because nobody looks up a skirt or a trouser leg.
+    Parts named in `whole` are kept, because walking and sitting uncover them."""
     from mathutils.bvhtree import BVHTree
     co, faces, at = [], [], 0
     for k, p in parts.items():
@@ -38,7 +39,7 @@ def hidden(parts, skip=("wood", "blade")):
     out = {}
     for k, p in parts.items():
         buried = np.zeros(len(p.co), bool)
-        if k not in skip:
+        if k not in (*skip, *whole):
             for v, (c, m) in enumerate(zip(p.co, p.normals())):
                 m = Vector(m)
                 o = Vector(c) + m * .0012
@@ -71,9 +72,31 @@ def select(*obs):
     bpy.context.view_layer.objects.active = obs[-1]
 
 
+def weld(part, near=.004):
+    """Simplifying a mesh pulls the layout apart by hairs. Close them, or it falls into shards."""
+    at = {}
+    uv = [[list(c) for c in f] for f in part.uv]
+    for f, face in enumerate(part.faces):
+        for k, v in enumerate(face):
+            at.setdefault(v, []).append((f, k))
+    for corners in at.values():
+        todo = list(corners)
+        while todo:
+            first = np.array(uv[todo[0][0]][todo[0][1]])
+            mine = [c for c in todo if np.abs(np.array(uv[c[0]][c[1]]) - first).max() < near]
+            mean = np.mean([uv[f][k] for f, k in mine], 0)
+            for f, k in mine:
+                uv[f][k] = list(mean)
+            todo = [c for c in todo if c not in mine]
+    part.uv = [[tuple(c) for c in f] for f in uv]
+
+
 def unwrap(parts, density, size):
     """One layout for all parts. Skin keeps the body's own seams, and cloth is cut by angle."""
     names = list(parts)
+    for p in parts.values():
+        if p.uv is not None:
+            weld(p)
     co, faces, owner, at = [], [], [], 0
     for k, n in enumerate(names):
         p = parts[n]
@@ -138,7 +161,7 @@ def unwrap(parts, density, size):
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=3.0 / size, scale=True)
+    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=3.0 / size, scale=True, shape_method="CONVEX")
     bpy.ops.object.mode_set(mode="OBJECT")
     layer = me.uv_layers[0]
     layer.data.foreach_get("uv", uv.ravel())
@@ -150,6 +173,7 @@ def unwrap(parts, density, size):
     count = {}
     for rows in groups.values():
         count[names[owner[rows[0]]]] = count.get(names[owner[rows[0]]], 0) + 1
+    # No two faces may share a texel, or one shows in the other's place.
     print("layout:", count)
     bpy.data.objects.remove(ob)
     bpy.data.meshes.remove(me)
@@ -198,7 +222,7 @@ class Baker:
         return px.reshape(self.size, self.size, 4)
 
 
-def bake(low, high, size):
+def bake(low, high, size, apart=()):
     """Position, part number, normal, relief from the fine parts and contact shading, per texel."""
     b = Baker(size)
     names = list(low)
@@ -228,8 +252,16 @@ def bake(low, high, size):
     world = bpy.context.scene.world or bpy.data.worlds.new("w")
     bpy.context.scene.world = world
     world.light_settings.distance = .16
-    select(*[o for o, n in zip(obs, names)])
-    maps["ao"] = b.run("AO", img, 24 if QUICK else 160)[..., 0].copy()
+    # Hats and tools can be put away, so they cast no contact shade on the person.
+    maps["ao"] = np.ones((size, size), np.float32)
+    for group in ([n for n in names if n not in apart], [n for n in names if n in apart]):
+        if group:
+            for o, n in zip(obs, names):
+                o.hide_render = n not in group
+            select(*[o for o, n in zip(obs, names) if n in group])
+            px = b.run("AO", img, 24 if QUICK else 160)[..., 0]
+            mine = np.isin(maps["id"], [names.index(n) + 1 for n in group])
+            maps["ao"][mine] = px[mine]
     img = b.image("relief")
     relief = np.zeros((size, size, 3), np.float32)
     relief[..., 2] = 1
@@ -253,6 +285,24 @@ def bake(low, high, size):
         bpy.data.objects.remove(o)
         bpy.data.meshes.remove(me)
     return maps, names
+
+
+def overlaps(parts, maps, names):
+    """Share of face centres whose texel was drawn by some other place on the figure."""
+    size = maps["id"].shape[0]
+    wrong, total = {}, 0
+    for k, n in enumerate(names):
+        p = parts[n]
+        mid = np.array([np.mean(f, 0) for f in p.uv])
+        co = np.array([p.co[list(f)].mean(0) for f in p.faces])
+        i = (mid * size).astype(int).clip(0, size - 1)
+        there = maps["where"][i[:, 1], i[:, 0]]
+        known = maps["id"][i[:, 1], i[:, 0]] > 0
+        off = known & (np.linalg.norm(there - co, axis=1) > .012)
+        if off.any():
+            wrong[n] = int(off.sum())
+        total += len(co)
+    return wrong, total
 
 
 def spread(image, known, steps):
@@ -356,16 +406,108 @@ def animate(ob, rig, clip_names, lady):
     return speeds
 
 
+# Frames between kept keys. Slow clips need few, and Godot draws a smooth line between them.
+KEEP = dict(stand=6, talk=3, sit=6, sit_read=4, lean_rail=6, work=2, walk=1)
+
+
+def slim(path):
+    """Rewrite the finished model with fewer and smaller keys: the movements are most of the file."""
+    import struct
+    raw = open(path, "rb").read()
+    size = struct.unpack_from("<I", raw, 12)[0]
+    doc = json.loads(raw[20:20 + size])
+    blob = raw[28 + size:]
+    kinds = {5120: np.int8, 5121: np.uint8, 5122: np.int16, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+    wide = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4, MAT4=16)
+    acc, views = doc["accessors"], doc["bufferViews"]
+
+    def read(i):
+        a = acc[i]
+        v = views[a["bufferView"]]
+        assert "byteStride" not in v
+        at = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        return np.frombuffer(blob, kinds[a["componentType"]], a["count"] * wide[a["type"]], at).reshape(a["count"], -1)
+    data = {i: read(i) for i in range(len(acc))}
+    new_acc, chunks, new_views, at = [], [], [], 0
+
+    def put(values, like, **more):
+        nonlocal at
+        b = values.tobytes()
+        b += b"\0" * (-len(b) % 4)
+        view = dict(buffer=0, byteOffset=at, byteLength=len(b))
+        if like and "target" in views[like["bufferView"]]:
+            view["target"] = views[like["bufferView"]]["target"]
+        new_views.append(view)
+        chunks.append(b)
+        at += len(b)
+        new_acc.append({**{k: v for k, v in (like or {}).items() if k not in ("bufferView", "byteOffset", "count", "min", "max")},
+                        **({"min": like["min"], "max": like["max"]} if like and "min" in like else {}), **more, "bufferView": len(new_views) - 1, "count": len(values)})
+        return len(new_acc) - 1
+    moved = {}
+
+    def same(i):
+        if i not in moved:
+            moved[i] = put(data[i], acc[i])
+        return moved[i]
+    for mesh in doc["meshes"]:
+        for prim in mesh["primitives"]:
+            prim["indices"] = same(prim["indices"])
+            prim["attributes"] = {k: same(v) for k, v in prim["attributes"].items()}
+    for skin in doc.get("skins", []):
+        skin["inverseBindMatrices"] = same(skin["inverseBindMatrices"])
+    worst, where = 0, None
+    for anim in doc["animations"]:
+        times, step = {}, KEEP.get(anim["name"], 1)
+        for sm in anim["samplers"]:
+            t, v = data[sm["input"]][:, 0], data[sm["output"]]
+            n = len(t)
+            if v.shape[1] == 4:      # The same turn has two signs. Keep to one, so that blending is safe
+                flips = np.cumprod(np.r_[1, np.where((v[1:] * v[:-1]).sum(1) < 0, -1, 1)])
+                v = v * flips[:, None].astype(np.float32)
+            if n > 2 and step > 1:
+                rows = np.unique(np.r_[np.arange(0, n - 1, step), n - 1])
+                line = np.stack([np.interp(t, t[rows], v[rows, k]) for k in range(v.shape[1])], 1)
+                if v.shape[1] == 4:
+                    line /= np.linalg.norm(line, axis=1, keepdims=True)
+                    off = 2 * np.arccos(np.clip(np.abs((line * v).sum(1)), 0, 1))
+                    if off.max() > worst:
+                        worst = float(off.max())
+                        where = (anim["name"], round(float(t[off.argmax()]), 2)) + tuple(doc["nodes"][c["target"]["node"]]["name"] for c in anim["channels"] if anim["samplers"][c["sampler"]] is sm)
+                t, v = t[rows], v[rows]
+            key = t.tobytes()
+            if key not in times:
+                times[key] = put(t.astype(np.float32)[:, None], None, componentType=5126, type="SCALAR", min=[float(t.min())], max=[float(t.max())])
+            sm["input"] = times[key]
+            if v.shape[1] == 4:
+                sm["output"] = put(np.rint(v.clip(-1, 1) * 32767).astype(np.int16), None, componentType=5122, normalized=True, type="VEC4")
+            else:
+                sm["output"] = put(v.astype(np.float32), None, componentType=5126, type="VEC3")
+    doc["accessors"], doc["bufferViews"], doc["buffers"] = new_acc, new_views, [dict(byteLength=at)]
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    body = b"".join(chunks)
+    with open(path, "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, 28 + len(text) + len(body)) + struct.pack("<II", len(text), 0x4E4F534A) + text + struct.pack("<II", len(body), 0x004E4942) + body)
+    print(f"slimmed from {len(raw) // 1024} to {(28 + len(text) + len(body)) // 1024} KB, joints off by {math.degrees(worst):.2f} degrees at most, at {where}")
+
+
 def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
     started = time.time()
     size = 1024 if QUICK else 2048
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     parts = figure["parts"]
-    buried = hidden(parts)
+    tools = figure.get("tools", {"work": [k for k in parts if k in ("wood", "blade")]})
+    held = [k for group in tools.values() for k in group]
+    loose = figure.get("loose", {})       # Hats that come off: {label: parts}
+    apart = held + [k for group in loose.values() for k in group]
+    buried = hidden(parts, apart)
     high, low = {}, {}
     for k, p in parts.items():
         high[k] = cull(p, buried[k]) if buried[k].any() else p
+        if k == "skin" and "shoes" in parts:   # Feet bend a little differently from boots, and would show through
+            top = parts["shoes"].co[:, 2].max() - .035
+            high[k] = high[k].of_faces(k, [i for i, f in enumerate(high[k].faces) if high[k].co[list(f)][:, 2].max() > top])
         if not high[k].faces:
             del high[k]
             continue
@@ -374,7 +516,8 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
             high[k] = high[k].subdivide(1)
     print("parts:", {k: (parts[k].triangles(), high[k].triangles(), p.triangles()) for k, p in low.items()}, f"{time.time() - started:.0f} s")
     unwrap(low, density, size)
-    maps, names = bake(low, high, size)
+    maps, names = bake(low, high, size, held + [k for g in loose.values() for k in g])
+    print("faces drawn over by others: %s of %d" % overlaps(low, maps, names))
     print(f"baked {time.time() - started:.0f} s")
     colour, relief = paint.paint(maps, names, figure["marks"], name)
     known = maps["id"] > 0
@@ -387,38 +530,53 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500)):
     arm = armature(figure, rig)
     mat = bpy.data.materials.new("person_" + name)
     total = {}
-    tools = [k for k in low if k in ("wood", "blade")]
-    body = [k for k in low if k not in tools]
+    body = [k for k in low if k not in held]
     sizes = {k: low[k].triangles() for k in body}
     whole = sum(sizes.values())
-    for level, want in enumerate((None,) + tuple(far)):
-        for group, label in ((body, f"LOD{level}"), (tools, "Tool")):
-            if not group or (label == "Tool" and level):
-                continue
-            made = []
-            for k in group:
-                p = low[k] if want is None else low[k].decimate(max(24, int(want * paint.FAR_SHARE.get(k, 1) * sizes[k] / whole)))
-                p = p.copy()
-                p.co[:, 2] += rig.rise if label != "Tool" else 0
-                made.append(limit_weights(p))
-            from part import join
-            p = join(name + "_" + label, made)
-            ob = add(bpy.data.objects.new(p.name, p.mesh()))
-            ob.data.materials.append(mat)
-            for b, w in p.weights.items():
-                vg = ob.vertex_groups.new(name=b)
-                for v in np.nonzero(w > 0)[0]:
-                    vg.add([int(v)], float(w[v]), "REPLACE")
-            ob.modifiers.new("Rig", "ARMATURE").object = arm
-            ob.parent = arm
-            total[label] = p.triangles()
-    speeds = animate(arm, rig, clip_names, lady)
-    path = os.path.join(OUT, name + ".glb")
-    select(*[o for o in bpy.data.objects])
-    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_animations=True,
-                              export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_optimize_animation_size=True,
-                              export_materials="EXPORT", export_image_format="NONE", export_skins=True, export_all_influences=False,
-                              export_tangents=False, export_apply=False)
+    # One mesh for each distance, because Person expects just that. A hat that comes off gets a second
+    # file, <name>_bare.glb, which shares the textures.
+    hats = [k for group in loose.values() for k in group]
+    speeds = None
+    for suffix, wear in (("", body),) + ((("_bare", [k for k in body if k not in hats]),) if hats else ()):
+        made_here = []
+        for level, want in enumerate((None,) + tuple(far)):
+            jobs = [(wear, f"LOD{level}")]
+            if not level:
+                jobs += [([k for k in group if k in low], "Tool" if clip == "work" else "Tool_" + clip) for clip, group in tools.items()]
+            for group, label in jobs:
+                if not group:
+                    continue
+                tool = "Tool" in label
+                made = []
+                for k in group:
+                    p = low[k] if want is None else low[k].decimate(max(24, int(want * paint.FAR_SHARE.get(k, 1) * sizes[k] / whole)))
+                    p = p.copy()
+                    p.co[:, 2] += 0 if tool else rig.rise
+                    made.append(limit_weights(p))
+                p = join(name + "_" + label, made)
+                ob = add(bpy.data.objects.new(p.name, p.mesh()))
+                made_here.append(ob)
+                ob.data.materials.append(mat)
+                for b, w in p.weights.items():
+                    vg = ob.vertex_groups.new(name=b)
+                    for v in np.nonzero(w > 0)[0]:
+                        vg.add([int(v)], float(w[v]), "REPLACE")
+                ob.modifiers.new("Rig", "ARMATURE").object = arm
+                ob.parent = arm
+                if not suffix:
+                    total["Tool" if tool else label] = p.triangles()
+        speeds = speeds or animate(arm, rig, clip_names, lady)
+        path = os.path.join(OUT, name + suffix + ".glb")
+        select(arm, *made_here)
+        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True, export_animations=True,
+                                  export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_optimize_animation_size=True,
+                                  export_materials="EXPORT", export_image_format="NONE", export_skins=True, export_all_influences=False,
+                                  export_tangents=False, export_apply=False)
+        slim(path)
+        for ob in made_here:
+            me = ob.data
+            bpy.data.objects.remove(ob)
+            bpy.data.meshes.remove(me)
     height = float(max(p.co[:, 2].max() for k, p in low.items() if k in body) + rig.rise)
     info_path = os.path.join(OUT, "people.json")
     info = json.load(open(info_path)) if os.path.exists(info_path) else {}
