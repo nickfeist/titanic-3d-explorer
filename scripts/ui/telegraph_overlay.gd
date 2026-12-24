@@ -32,4 +32,4 @@ func _build_controls(area: VBoxContainer) -> void:
 
 
 func _refresh() -> void:
-	_reply_label.text = "Select any order to ring the Engine Room six decks below and watch the red reply pointer respond."
+	_reply_label.text = "Select any order to ring the Engine Room and watch the red reply pointer respond."

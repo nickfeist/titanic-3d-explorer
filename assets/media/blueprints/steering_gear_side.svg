@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+<rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="0" />
+<rect x="14" y="14" width="612" height="332" fill="none" stroke="#C8A252" stroke-width="2" />
+<rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1" />
+<text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">FROM THE WHEEL TO THE RUDDER</text>
+<text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Modern simplified side view, not to scale. After the inquiry's report and The Shipbuilder</text>
+<path d="M60 172 L78 236 L560 236 C576 224 584 206 586 172 L520 172 L520 184 L486 184 L486 158 L132 158 L132 184 L104 184 L104 172 Z" fill="#27456F" stroke="#F4ECD8" stroke-width="1.5" />
+<rect x="134" y="142" width="350" height="16" fill="#33557F" stroke="#F4ECD8" stroke-width="1" />
+<rect x="134" y="128" width="26" height="14" fill="#C8A252" stroke="#F4ECD8" stroke-width="1" />
+<path d="M180 142 L185 88 H209 L204 142 Z" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1" />
+<path d="M240 142 L245 88 H269 L264 142 Z" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1" />
+<path d="M300 142 L305 88 H329 L324 142 Z" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1" />
+<path d="M360 142 L365 88 H389 L384 142 Z" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1" />
+<path d="M40 222 H600" fill="none" stroke="#6FA8DC" stroke-width="1.2" stroke-dasharray="7 4"/>
+<path d="M562 236 L562 205 L578 205 C584 214 582 232 576 240 L562 240 Z" fill="#F2B87C" stroke="#F4ECD8" stroke-width="1" />
+<rect x="534" y="178" width="24" height="14" fill="#C8A252" stroke="#F4ECD8" stroke-width="1" />
+<path d="M150 136 V166 H546 V178" fill="none" stroke="#F2B87C" stroke-width="1.6" stroke-dasharray="5 3"/>
+<path d="M556 192 L568 205" fill="none" stroke="#F2B87C" stroke-width="2" />
+<path d="M147 128 V86" fill="none" stroke="#9BB3D1" stroke-width="1" />
+<text x="50" y="78" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">Wheelhouse: the steering wheel and a compass</text>
+<path d="M546 178 V112" fill="none" stroke="#9BB3D1" stroke-width="1" />
+<text x="600" y="90" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">Under the poop: steam steering</text>
+<text x="600" y="105" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">engines, with a second set ready</text>
+<path d="M572 240 V262" fill="none" stroke="#9BB3D1" stroke-width="1" />
+<text x="600" y="276" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">Rudder</text>
+<text x="62" y="262" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11">Bow</text>
+<text x="320" y="204" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11">The wheel controlled the engines from a distance</text>
+<text x="320" y="306" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11">Hichens gave the largest angle of the helm as 40 degrees</text>
+</svg>

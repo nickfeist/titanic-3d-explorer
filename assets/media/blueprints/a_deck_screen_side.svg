@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+<rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="0" />
+<rect x="14" y="14" width="612" height="332" fill="none" stroke="#C8A252" stroke-width="2" />
+<rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1" />
+<text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">TWO SISTERS, TWO PROMENADES</text>
+<text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Modern comparison of A-Deck from the port side, simplified</text>
+<text x="52" y="84" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">Titanic, 1912</text>
+<rect x="52" y="96" width="536" height="9" fill="#33557F" stroke="#F4ECD8" stroke-width="1" />
+<rect x="52" y="148" width="536" height="7" fill="#33557F" stroke="#F4ECD8" stroke-width="1" />
+<rect x="52" y="105" width="536" height="43" fill="#0B1729" stroke="none" stroke-width="0" />
+<rect x="52" y="105" width="205.824" height="43" fill="#DDE3EA" stroke="#F4ECD8" stroke-width="1" />
+<rect x="58" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="78" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="98" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="118" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="138" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="158" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="178" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="198" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="218" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<rect x="238" y="113" width="14" height="16" fill="#27456F" stroke="#10213A" stroke-width="1" />
+<path d="M258 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M282 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M306 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M330 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M354 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M378 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M402 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M426 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M450 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M474 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M498 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M522 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M546 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M570 105 V148" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M258 129 H588" fill="none" stroke="#C8A252" stroke-width="1.8" />
+<path d="M258 136 H588" fill="none" stroke="#F4ECD8" stroke-width="0.8" />
+<path d="M258 142 H588" fill="none" stroke="#F4ECD8" stroke-width="0.8" />
+<text x="52" y="200" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">Olympic</text>
+<rect x="52" y="212" width="536" height="9" fill="#33557F" stroke="#F4ECD8" stroke-width="1" />
+<rect x="52" y="264" width="536" height="7" fill="#33557F" stroke="#F4ECD8" stroke-width="1" />
+<rect x="52" y="221" width="536" height="43" fill="#0B1729" stroke="none" stroke-width="0" />
+<path d="M52 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M76 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M100 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M124 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M148 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M172 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M196 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M220 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M244 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M268 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M292 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M316 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M340 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M364 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M388 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M412 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M436 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M460 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M484 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M508 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M532 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M556 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M580 221 V264" fill="none" stroke="#F4ECD8" stroke-width="2.2" />
+<path d="M52 245 H588" fill="none" stroke="#C8A252" stroke-width="1.8" />
+<path d="M52 252 H588" fill="none" stroke="#F4ECD8" stroke-width="0.8" />
+<path d="M52 258 H588" fill="none" stroke="#F4ECD8" stroke-width="0.8" />
+<path d="M52 170 H258 M52 165 V175 M258 165 V175" fill="none" stroke="#F2B87C" stroke-width="1.3" />
+<text x="154.912" y="185" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12">Screen, 192 ft</text>
+<text x="422.91200000000003" y="185" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">Open deck</text>
+<path d="M258 84 V96" fill="none" stroke="#FF8A70" stroke-width="2" />
+<text x="257.824" y="79" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="11" font-weight="bold">This spot</text>
+<text x="320" y="294" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">Open all the way</text>
+<text x="588" y="79" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11">Stern ►</text>
+<text x="320" y="313" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11">The whole deck was about 500 ft long</text>
+</svg>

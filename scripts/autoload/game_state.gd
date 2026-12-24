@@ -55,6 +55,7 @@ func _default_settings() -> Dictionary:
 		"head_bob": true,
 		"reduced_motion": false,
 		"captions": true,
+		"guide_pointer": true,
 		"marker_mode": "subtle", # "subtle" | "high_contrast" | "hidden"
 		"text_scale": 1.0,       # 0.9 | 1.0 | 1.15 | 1.3
 		"master_volume": 0.85,
@@ -348,6 +349,7 @@ func _apply_loaded_dict(data: Dictionary) -> void:
 	if not rid.is_empty() and not FactDatabase.get_route(rid).is_empty():
 		active_route_id = rid
 		active_route_stop = max(0, int(data.get("active_route_stop", 0)))
+		_advance_route_if_matching("") # Past any stop already found.
 	else:
 		active_route_id = ""
 		active_route_stop = 0

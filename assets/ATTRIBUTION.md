@@ -181,7 +181,26 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 - `assets/media/archival/three_menus_plate.svg` and `assets/media/blueprints/dining_saloons_by_class.svg` (with their PNG copies): original modern drawings for this project. They copy the dishes' names, not the look of any card.
 - The menu pages in `scripts/interactions/mini_interactions/period_menu.gd` are typed from photographs of three cards dated 14 April 1912, listed as sources in `data/sources/cafe_parisien.json`. No scan, emblem or picture from a card is included, because no clear rights record was found for the scans of the second- and third-class cards.
 
+## Milestone 3 — bridge and promenade stories (M3-F12)
+
+All eight pictures are modern, simplified drawings made for this project in SVG, with PNG copies. None is a photograph or a builder's plan, and none is to scale.
+
+- `assets/media/archival/bridge_telegraph_plate.svg` and `assets/media/blueprints/telegraph_schematic.svg`: redrawn. The maker's name, the "6 decks" label and the wording "archival" are gone, because no source we opened supports them.
+- `assets/media/blueprints/helm_order_1912.svg`: after *A Note on Helm Orders after the Coming of Steam* (Journal of Navigation, 2013) and the British inquiry's report.
+- `assets/media/blueprints/steering_gear_side.svg`: after the British inquiry's report and *The Shipbuilder* (1911).
+- `assets/media/blueprints/bridge_watch_rota.svg` and `bridge_evening_timeline.svg`: from testimony to the British inquiry.
+- `assets/media/blueprints/a_deck_screen_side.svg`: the length is from the British inquiry's report. The number of windows and posts is not evidence.
+- `assets/media/blueprints/a_deck_boat_4.svg`: after Charles Lightoller's testimony. The figures and davit are only symbols.
+
 ## Milestone 3 fourth funnel
 
 - `assets/models/props/fourth_funnel_cutaway.glb` is built with Blender 5.3.1 in `build_fourth_funnel.py`. Its outer plating is cut from this project's `Funnel4` mesh, which comes from the KantLex exterior model (MIT, listed above). Everything inside is an original reconstruction.
 - `assets/media/blueprints/fourth_funnel_section.svg` and `assets/media/archival/fourth_funnel_plate.svg`: original modern drawings, after the text of *The Shipbuilder*, June 1911. Not to scale. No plan or photograph is copied.
+
+## Milestone 3 Marconi Room
+
+- `morse_key_plate` and `marconi_cabin_plate` in `assets/media/archival/`, and `marconi_distress_signs` and `marconi_wireless_schematic` in `assets/media/blueprints/`: original modern drawings for this project (SVG and PNG). `marconi_cabin_plate` and `marconi_wireless_schematic` replace earlier drawings of the same names. The two plates show this project's own model and copy no historical picture. The figures come from the 1912 British inquiry, and the code from ITU-R M.1677-1.
+
+## Milestone 3 bow stories
+
+`centre_anchor_parts`, `centre_anchor_stowage`, `riveted_seam`, `rivet_question`, `mail_hatch_section` and `mail_sacks_loaded` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). They copy no historical picture. Their figures come from *The Shipbuilder* (1911), the 1912 British inquiry, the Black Country Living Museum, NIST report 6118 (1998), press reports of 2008 and GG Archives.

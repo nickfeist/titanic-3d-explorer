@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+<rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="0" />
+<rect x="14" y="14" width="612" height="332" fill="none" stroke="#C8A252" stroke-width="2" />
+<rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1" />
+<text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">THROUGH THE WINDOW INTO LIFEBOAT 4</text>
+<text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Modern simplified section after Charles Lightoller's testimony, 1912. Not to scale</text>
+<rect x="60" y="112" width="300" height="9" fill="#33557F" stroke="#F4ECD8" stroke-width="1" />
+<rect x="60" y="232" width="300" height="9" fill="#33557F" stroke="#F4ECD8" stroke-width="1" />
+<path d="M60 121 V232" fill="none" stroke="#F4ECD8" stroke-width="3" />
+<text x="100" y="104" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11">Boat Deck</text>
+<text x="72" y="256" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11">A-Deck</text>
+<rect x="350" y="121" width="8" height="30" fill="#DDE3EA" stroke="#F4ECD8" stroke-width="1" />
+<rect x="350" y="192" width="8" height="40" fill="#DDE3EA" stroke="#F4ECD8" stroke-width="1" />
+<rect x="350" y="151" width="8" height="41" fill="none" stroke="#F2B87C" stroke-width="1.5" stroke-dasharray="4 3"/>
+<circle cx="170" cy="202" r="4.6" fill="#F4ECD8"/><path d="M170 208 V221 M164 232 L170 221 L176 232 M163 218 L170 211 L177 218" fill="none" stroke="#F4ECD8" stroke-width="2.4" />
+<circle cx="215" cy="202" r="4.6" fill="#F4ECD8"/><path d="M215 208 V221 M209 232 L215 221 L221 232 M208 218 L215 211 L222 218" fill="none" stroke="#F4ECD8" stroke-width="2.4" />
+<rect x="318" y="212" width="22" height="4" fill="#C8A252" stroke="#F4ECD8" stroke-width="1" />
+<path d="M320 216 V232 M338 216 V232 M318 212 V194" fill="none" stroke="#C8A252" stroke-width="2" />
+<circle cx="330" cy="181" r="4.6" fill="#F2B87C"/><path d="M330 187 V200 M324 211 L330 200 L336 211 M323 197 L330 190 L337 197" fill="none" stroke="#F2B87C" stroke-width="2.4" />
+<path d="M338 112 V84 C338 62 380 58 412 62" fill="none" stroke="#C8A252" stroke-width="4" />
+<path d="M412 62 V188" fill="none" stroke="#F4ECD8" stroke-width="1.2" />
+<path d="M372 186 C376 226 448 226 452 186 Z" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1.5" />
+<circle cx="396" cy="172.0" r="3.6799999999999997" fill="#F4ECD8"/><path d="M396 176.8 V187.2 M391.2 196 L396 187.2 L400.8 196 M390.4 184.8 L396 179.2 L401.6 184.8" fill="none" stroke="#F4ECD8" stroke-width="1.92" />
+<circle cx="428" cy="172.0" r="3.6799999999999997" fill="#F4ECD8"/><path d="M428 176.8 V187.2 M423.2 196 L428 187.2 L432.8 196 M422.4 184.8 L428 179.2 L433.6 184.8" fill="none" stroke="#F4ECD8" stroke-width="1.92" />
+
+<path d="M354 160 H470" fill="none" stroke="#9BB3D1" stroke-width="0.8" />
+<text x="476" y="156" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">The window, lowered</text>
+<text x="476" y="171" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">to let people through</text>
+<path d="M448 206 H470" fill="none" stroke="#9BB3D1" stroke-width="0.8" />
+<text x="476" y="210" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">Lifeboat 4</text>
+<path d="M329 216 V268" fill="none" stroke="#9BB3D1" stroke-width="0.8" />
+<text x="329" y="281" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12">A chair as a step</text>
+<text x="430" y="300" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12"></text>
+<text x="320" y="308" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11">Lightoller stood with one foot on the ship and one in the boat</text>
+</svg>
