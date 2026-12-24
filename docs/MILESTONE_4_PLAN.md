@@ -72,7 +72,7 @@ In order of effect on the picture, so that stopping early still leaves a finishe
 | **11 Rooms** | Shafts and dust under the dome, boiler room embers, steam and heat shimmer, true reflections in polished floors | 04 | `scripts/world/room_air/`, room scenes' lighting nodes | 3 (1+1+2+2) | 60 | `m4_rooms`: each room's effects on layer 2 only | Merged 25 Dec. Staircase 12.9, General Room 12.3, Marconi 12.1 ms: trim in part 19 |
 | **12 People up close** | Living skin and eyes, cloth sheen, glances, blinking | 04 | `scripts/world/people/`, people shaders | 3 (2+1+2+0) | 50 | `m4_people`, existing people checks | |
 | **13 Camera and ship motion** | Weighted walk and look, eased orbit, a gentle roll, an opening flight over the ship | 00 | `scripts/player/`, `scripts/world/ship_motion.gd`, `title_flight.gd` | 3 (2+2+1+2) | 55 | `m4_camera`: reduced motion removes all of it; one active camera | |
-| **14 Settings and keys** | Quality choice, resolution scale, remappable keys, controller-friendly focus | U2 | `pause_settings.gd`, `scripts/ui/key_bindings.gd` | 2 (1+2+0+1) | 45 | `m4_settings`: save, clash, reset | |
+| **14 Settings and keys** | Quality choice, resolution scale, remappable keys, controller-friendly focus | U2 | `pause_settings.gd`, `scripts/ui/key_bindings.gd` | 2 (1+2+0+1) | 45 | `m4_settings`: save, clash, reset | Merged 25 Dec. Controller and full screen not tried by hand |
 | **16 Flag, birds and rigging** | Blue Ensign at 4.57 × 2.29 m by day and a bare staff at night, a few gulls astern, moving lines | 00 | `scripts/world/ensign.gd`, `sea_birds.gd`, flag art | 2 (1+1+1+1) | 40 | `m4_flag`, `cloth_wind` | |
 | **17 Sound** | Echo suited to each room, sea and wind placed in space, hull creaks, gusts, steps by surface | 13 | `audio_manager.gd`, `generate_sfx.py`, new sounds | 2 (1+1+2+0) | 45 | `m4_sound` | |
 | **U1 Design language** | The new look proved on one full-screen page: type, colour, paper, brass, focus rule, sliders, switches, tabs, key pictures, motion and menu sounds, as a kit the other pages use | 00 | `scripts/ui/kit/`, `edwardian_theme.gd`, `tools/ui/`, `assets/ui/` | 3 (2+2+2+1) | 60 | `m4_ui_kit`: contrast, focus, text scale | Merged 25 Dec. Kit and Settings page |
@@ -83,7 +83,7 @@ In order of effect on the picture, so that stopping early still leaves a finishe
 | **19 Speed** | Detail levels, hidden-object culling, no first-view stutter, shared drawing of repeated chairs, benches and rings (the chair row takes 1,640 draw calls), lower memory, tuned quality levels | 01 to 12 | import settings, `scripts/world/detail_levels.gd`, `graphics_quality.gd` | 3 (2+1+0+2) | 60 | Release timing of every view | |
 | **20 Release** | Release build timed and checked, documents, known issues, before-and-after page | all | `docs/`, `tests/benchmark_m4.gd` | 2 (0+1+1+1) | 40 | *Done when* below | |
 
-**Dropped by the user on 25 December:** part 15, photo mode.
+**Dropped by the user on 25 December:** part 15, photo mode. With 90% of the weekly limit used, the order is now 12, 13, 16, 19, 20, then 17.
 
 **Running order:** 00, G1 to G7, U1, U2, 01 to 04, then U3 to U5 between the remaining parts. One part at a time, so the G parts can take turns with the same builder scripts. Parts 06 and 07 may run beside each other if time is short.
 
