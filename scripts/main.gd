@@ -98,7 +98,6 @@ func _connect_signals() -> void:
 
 	deck_map.closed.connect(func() -> void: input_router.pop_panel(deck_map))
 	deck_map.travel_requested.connect(_on_map_travel_requested)
-	deck_map.guide_route_requested.connect(func() -> void: GameState.start_route("follow_a_message"))
 
 	pause_menu.closed.connect(func() -> void: input_router.pop_panel(pause_menu))
 	pause_menu.return_safe_spot_requested.connect(_on_return_safe_spot)

@@ -1,12 +1,18 @@
 extends Control
 
 ## In-world HUD: minimal reticle, zone/atmosphere/discovery status, single-target Notice
-## prompt pill, optional guided route strip, audio captions, and first-visit welcome card.
+## prompt pill, written directions with a pointer, audio captions, and first-visit welcome card.
 
 signal welcome_choice_made(start_guided_route: bool)
 signal post_discovery_open_log()
 
-const WALK_HINTS := "WASD   Walk     ·     E   Inspect     ·     V   Orbit     ·     N   Day / Night\nM   Map     ·     J   Log     ·     Esc   Menu"
+const WALK_HINTS := "WASD   Walk     ·     Arrows   Look     ·     E   Inspect\nM   Map and guide     ·     J   Log     ·     V   Orbit\nN   Day / Night     ·     Esc   Menu"
+const ORBIT_HINTS := "Drag or arrows   Orbit     ·     Scroll or + / −   Zoom\nN   Day / Night     ·     V   Return"
+## Switches the pointer, or answers the offer when a route is complete.
+const GUIDE_KEY := KEY_G
+
+var guide: Guide
+var _pointer: GuidePointer
 var _serif := SystemFont.new()
 var _status_card: PanelContainer
 var _controls: VBoxContainer
@@ -15,6 +21,7 @@ var _reticle: ColorRect
 var _zone_label: Label
 var _atmo_label: Label
 var _progress_label: Label
+var _hints_card: PanelContainer
 var _hints_label: Label
 var _route_panel: PanelContainer
 var _route_label: Label
@@ -45,9 +52,14 @@ func _ready() -> void:
 	GameState.lighting_changed.connect(func(_n: bool) -> void: _refresh_status())
 	GameState.discovery_added.connect(_on_discovery_added)
 	GameState.progress_reset.connect(_refresh_status)
-	GameState.route_changed.connect(func(_r: String, _s: int) -> void: _refresh_route())
 	GameState.settings_changed.connect(_refresh_fonts)
 	GameState.caption_posted.connect(_on_caption_posted)
+
+	guide = Guide.new()
+	guide.name = "Guide"
+	guide.main = owner
+	guide.changed.connect(_refresh_route)
+	add_child(guide)
 
 	_refresh_status()
 	_refresh_route()
@@ -98,10 +110,14 @@ func _build_ui() -> void:
 	_progress_label.add_theme_color_override("font_color", EdwardianTheme.COL_MUTED)
 	sub_row.add_child(_progress_label)
 
+	_pointer = GuidePointer.new()
+	_pointer.visible = false
+	add_child(_pointer)
+
 	# Top-right Controls & Route Strip
 	_controls = VBoxContainer.new()
 	_controls.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_controls.offset_left = -492
+	_controls.offset_left = -520
 	_controls.offset_right = -36
 	_controls.offset_top = 36
 	_controls.offset_bottom = 200
@@ -109,17 +125,17 @@ func _build_ui() -> void:
 	_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_controls)
 
-	var hints_card := PanelContainer.new()
-	hints_card.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(Color("071527bc"), Color.TRANSPARENT, 2, 0, 13))
-	hints_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_controls.add_child(hints_card)
+	_hints_card = PanelContainer.new()
+	_hints_card.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(Color("071527bc"), Color.TRANSPARENT, 2, 0, 13))
+	_hints_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_controls.add_child(_hints_card)
 
 	_hints_label = Label.new()
 	_hints_label.text = WALK_HINTS
 	_hints_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hints_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hints_label.add_theme_color_override("font_color", EdwardianTheme.COL_MUTED)
-	hints_card.add_child(_hints_label)
+	_hints_card.add_child(_hints_label)
 
 	_route_panel = PanelContainer.new()
 	_route_panel.add_theme_stylebox_override("panel", EdwardianTheme.make_panel_style(EdwardianTheme.COL_NAVY, EdwardianTheme.COL_BRASS, 8, 2, 11))
@@ -137,7 +153,8 @@ func _build_ui() -> void:
 	_prompt_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt_panel.offset_left = -260
 	_prompt_panel.offset_right = 260
-	_prompt_panel.offset_top = -175
+	_prompt_panel.offset_top = -78
+	_prompt_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_prompt_panel.offset_bottom = -78
 	_prompt_panel.visible = false
 	_prompt_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -170,11 +187,18 @@ func _build_ui() -> void:
 	_caption_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	_caption_panel.offset_left = -360
 	_caption_panel.offset_right = 360
-	_caption_panel.offset_top = -62
+	_caption_panel.offset_top = -18
+	_caption_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_caption_panel.offset_bottom = -18
 	_caption_panel.visible = false
 	_caption_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_caption_panel)
+	# A long caption grows upwards, and lifts the prompt above it.
+	for change: Signal in [_caption_panel.resized, _caption_panel.visibility_changed]:
+		change.connect(func() -> void:
+			var bottom := -maxf(78.0, _caption_panel.size.y + 34.0 if _caption_panel.visible else 0.0)
+			_prompt_panel.offset_top = bottom
+			_prompt_panel.offset_bottom = bottom)
 
 	_caption_label = Label.new()
 	_caption_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -188,7 +212,8 @@ func _build_ui() -> void:
 	_toast_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_toast_panel.offset_left = 20
 	_toast_panel.offset_right = 380
-	_toast_panel.offset_top = -146
+	_toast_panel.offset_top = -20
+	_toast_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_toast_panel.offset_bottom = -20
 	_toast_panel.visible = false
 	add_child(_toast_panel)
@@ -251,7 +276,7 @@ func _build_ui() -> void:
 	rule.color = Color("d6b473")
 	column.add_child(rule)
 	var intro := Label.new()
-	intro.text = "Begin on the Boat Deck. Explore all 269 meters from the Forecastle prow and Crow's Nest to the A-Deck Promenade, Marconi Room, and Poop Deck."
+	intro.text = "Begin on the Boat Deck. Explore all 269 meters of the ship, from the Crow's Nest to Boiler Room 6 and from first class to third.\n\nTake a guided walk, or go where you like. The map (M) can guide you to any place or story."
 	intro.custom_minimum_size.x = 488
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.add_theme_constant_override("line_spacing", 6)
@@ -262,15 +287,19 @@ func _build_ui() -> void:
 
 	var guided := Button.new()
 	guided.text = "Follow a Message     ·     Guided walk"
+	var classes := Button.new()
+	classes.text = "Three Classes     ·     Guided walk"
 	var free := Button.new()
 	free.text = "Explore freely"
-	for button in [guided, free]:
+	for button: Button in [guided, classes, free]:
 		EdwardianTheme.style_button(button, button == guided)
 		button.add_theme_font_size_override("font_size", 19)
 		button.custom_minimum_size.y = 58
 		button.pressed.connect(func() -> void:
 			hide_welcome()
 			welcome_choice_made.emit(button == guided)
+			if button == classes:
+				GameState.start_route("three_classes")
 		)
 		column.add_child(button)
 
@@ -297,11 +326,11 @@ func set_camera_mode_display(mode_name: String) -> void:
 	_orbiting = mode_name == "orbit"
 	_refresh_status()
 	_reticle.visible = (mode_name == "first_person")
-	if mode_name == "orbit":
+	# An activity or a story has its own controls on its panel.
+	_hints_card.visible = mode_name != "inspect"
+	_hints_label.text = ORBIT_HINTS if _orbiting else WALK_HINTS
+	if _orbiting:
 		_prompt_panel.visible = false
-		_hints_label.text = "Drag   Orbit     ·     Scroll   Zoom\nN   Day / Night     ·     V   Return"
-	else:
-		_hints_label.text = WALK_HINTS
 
 
 func update_target_prompt(target: Node) -> void:
@@ -327,25 +356,54 @@ func _refresh_status(_unused: String = "") -> void:
 	_progress_label.text = "Log   %d / %d" % [GameState.get_discovery_count(), total]
 
 
+## The present step in words. The map has the whole way.
 func _refresh_route() -> void:
-	if GameState.active_route_id.is_empty():
-		_route_panel.visible = false
-		return
 	var route := FactDatabase.get_route(GameState.active_route_id)
-	var stops: Array = route.get("stops", [])
-	var stop := GameState.get_current_route_stop()
-	_route_panel.visible = true
-	if stop.is_empty():
-		_route_label.text = "Route Complete: %s (%d/%d)\nOpen Captain's Log [J] or continue exploring." % [
-			str(route.get("title", "")), stops.size(), stops.size()
-		]
+	var goal := guide.goal()
+	_route_panel.visible = not (goal.is_empty() and route.is_empty())
+	if not _route_panel.visible:
+		return
+	if goal.is_empty():
+		var next := Guide.next_route()
+		_route_label.text = "%s: complete\n%s" % [route["title"], "G   Close     ·     M   Map and guide" if next.is_empty()
+			else "Next walk: %s. %s\n\nG   Start it     ·     M   Other choices" % [next["title"], next["description"]]]
+		return
+	var lines: Array[String] = []
+	if guide.chosen_kind == "":
+		lines.append("%s  (%d / %d)" % [route["title"], GameState.active_route_stop + 1, route["stops"].size()])
+		lines.append(str(GameState.get_current_route_stop().get("direction_hint", "")) + "\n")
 	else:
-		_route_label.text = "%s  (%d / %d)\n%s" % [
-			str(route.get("title", "")),
-			GameState.active_route_stop + 1,
-			stops.size(),
-			str(stop.get("direction_hint", ""))
-		]
+		lines.append("Guiding you to %s\n" % guide.goal_name())
+	lines.append(guide.current_step())
+	lines.append("\nG   %s pointer     ·     M   Whole way, or stop" % ("Hide" if _pointer_on() else "Show"))
+	_route_label.text = "\n".join(lines)
+
+
+func _pointer_on() -> bool:
+	return bool(GameState.get_setting("guide_pointer", true))
+
+
+func _refresh_pointer() -> void:
+	var walking: bool = _pointer_on() and _reticle.visible and owner != null and not owner.input_router.has_open_panel() \
+		and not owner.input_router.has_active_interaction() and not owner.interior_manager.is_transferring
+	var to := guide.pointer() if walking else {}
+	_pointer.visible = not to.is_empty()
+	if _pointer.visible:
+		_pointer.point(owner.player.head, to, guide.step_length())
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not key.pressed or key.echo or GUIDE_KEY not in [key.physical_keycode, key.keycode] or not _reticle.visible or owner == null \
+			or owner.input_router.has_open_panel() or owner.input_router.has_active_interaction() or not _route_panel.visible:
+		return
+	get_viewport().set_input_as_handled()
+	if not guide.goal().is_empty():
+		GameState.set_setting("guide_pointer", not _pointer_on())
+	elif Guide.next_route().is_empty():
+		GameState.clear_route()
+	else:
+		GameState.start_route(Guide.next_route()["id"])
 
 
 func _on_discovery_added(fact_id: String) -> void:
@@ -373,14 +431,17 @@ func _refresh_fonts() -> void:
 	_atmo_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
 	_progress_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
 	_hints_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
-	_route_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
+	_route_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(15))
 	_prompt_title.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
 	_prompt_question.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(17))
 	_prompt_action.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(13))
 	_caption_label.add_theme_font_size_override("font_size", EdwardianTheme.scaled_font(14))
+	_pointer.refresh_fonts()
+	_refresh_route()
 
 
 func _process(delta: float) -> void:
+	_refresh_pointer()
 	if _caption_timer > 0.0:
 		_caption_timer -= delta
 		if _caption_timer <= 0.0:
