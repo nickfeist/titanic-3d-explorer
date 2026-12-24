@@ -45,6 +45,7 @@ const SPARK_ENERGY := 0.7
 ## A dome of obscured glass: its middle and its size across. Its daylight falls softly.
 @export var dome_at := Vector3.ZERO
 @export var dome_size := Vector2.ZERO
+@export var dome_reach := 5.0
 @export var dome_strength := 0.05
 ## Middles of the lamps, for their glare, and its strength by day and night.
 @export var lamps := PackedVector3Array()
@@ -200,7 +201,7 @@ func _add_shafts() -> void:
 		tints.append(Color(SUN_COLOR.r * shaft_strength, SUN_COLOR.g * shaft_strength, SUN_COLOR.b * shaft_strength, float(round_windows)))
 	if dome_size != Vector2.ZERO:
 		# Obscured glass scatters the sun, so its light leans only a little.
-		var fall := Vector3(-0.16, -1.0, -0.15) * reach
+		var fall := Vector3(-0.16, -1.0, -0.15) * dome_reach
 		_shafts.append(Transform3D(Basis(Vector3(dome_size.x, 0, 0), Vector3(0, 0, dome_size.y), fall), dome_at + fall * 0.5))
 		tints.append(Color(0.88 * dome_strength, 0.94 * dome_strength, dome_strength, 1.0))
 	if _shafts.is_empty():

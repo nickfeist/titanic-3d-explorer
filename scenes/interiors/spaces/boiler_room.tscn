@@ -149,56 +149,56 @@ omni_range = 4
 [node name="FireLight0" type="OmniLight3D" parent="InteriorLights"]
 position = Vector3(-8.2, 1.4, -3.2)
 light_color = Color(1, 0.4, 0.11, 1)
-light_energy = 4.2
+light_energy = 4.25
 light_size = 0.15
 light_cull_mask = 2
 omni_range = 3.8
-metadata/fire_energy = 4.2
+metadata/fire_energy = 4.25
 
 [node name="FireLight1" type="OmniLight3D" parent="InteriorLights"]
 position = Vector3(-1.52, 1.9, -3.2)
 light_color = Color(1, 0.4, 0.11, 1)
-light_energy = 4.2
+light_energy = 4.25
 light_size = 0.15
 light_cull_mask = 2
 omni_range = 3.8
-metadata/fire_energy = 4.2
+metadata/fire_energy = 4.25
 
 [node name="FireLight2" type="OmniLight3D" parent="InteriorLights"]
 position = Vector3(9.58, 1.9, -3.2)
 light_color = Color(1, 0.4, 0.11, 1)
-light_energy = 4.2
+light_energy = 4.25
 light_size = 0.15
 light_cull_mask = 2
 omni_range = 3.8
-metadata/fire_energy = 4.2
+metadata/fire_energy = 4.25
 
 [node name="FireLight3" type="OmniLight3D" parent="InteriorLights"]
 position = Vector3(-4.28, 1.9, 3.6)
 light_color = Color(1, 0.4, 0.11, 1)
-light_energy = 4.2
+light_energy = 4.25
 light_size = 0.15
 light_cull_mask = 2
 omni_range = 3.8
-metadata/fire_energy = 4.2
+metadata/fire_energy = 4.25
 
 [node name="FireLight4" type="OmniLight3D" parent="InteriorLights"]
 position = Vector3(1.52, 1.9, 3.6)
 light_color = Color(1, 0.4, 0.11, 1)
-light_energy = 4.2
+light_energy = 4.25
 light_size = 0.15
 light_cull_mask = 2
 omni_range = 3.8
-metadata/fire_energy = 4.2
+metadata/fire_energy = 4.25
 
 [node name="FireLight5" type="OmniLight3D" parent="InteriorLights"]
 position = Vector3(8.2, 1.4, 3.6)
 light_color = Color(1, 0.4, 0.11, 1)
-light_energy = 4.2
+light_energy = 4.25
 light_size = 0.15
 light_cull_mask = 2
 omni_range = 3.8
-metadata/fire_energy = 4.2
+metadata/fire_energy = 4.25
 
 [node name="BoilerRoomExitDoor" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.2)

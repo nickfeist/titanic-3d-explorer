@@ -31,8 +31,8 @@ size = Vector3(0.008, 0.17, 0.003)
 
 [node name="RoomLighting" type="Node" parent="."]
 script = ExtResource("5_light")
-probe_centers = PackedVector3Array(0, 4.6, 0, 0, 1.45, 3.1)
-probe_sizes = PackedVector3Array(10.8, 6.4, 8.1, 10.8, 2.7, 8.0)
+probe_centers = PackedVector3Array(0, 1.45, 3.1)
+probe_sizes = PackedVector3Array(10.8, 2.7, 8.0)
 ambient_day = 0.5
 ambient_night = 0.35
 live_sun = true
@@ -55,8 +55,9 @@ reach = 5.2
 motes_each = 16
 floor_y = 2.88
 dome_at = Vector3(0, 5.75, 0)
-dome_size = Vector2(5.2, 6)
-dome_strength = 0.1
+dome_size = Vector2(4.4, 5.2)
+dome_strength = 0.15
+dome_reach = 3.6
 lamps = PackedVector3Array(-4.7, 5.257, 0.3, -4.6, 5.257, -3.1, -4.6, 5.257, 3.1, -4.45, 2.487, 2.5, -4.45, 2.487, 4.33, -4.45, 2.487, 6.1, -4.35, 2.487, -3.2, -4.35, 2.487, -1.6, -4.35, 2.487, 0.15, -1.75, 2.487, 2.5, -1.75, 2.487, 4.33, -1.75, 2.487, 6.1, 1.75, 2.487, 2.5, 1.75, 2.487, 4.33, 1.75, 2.487, 6.1, 4.35, 2.487, -3.2, 4.35, 2.487, -1.6, 4.35, 2.487, 0.15, 4.45, 2.487, 2.5, 4.45, 2.487, 4.33, 4.45, 2.487, 6.1, 4.6, 5.257, -3.1, 4.6, 5.257, 3.1, 4.7, 5.257, 0.3, 0, 6.4, 0, 0.15, 2.24, 0.58)
 
 [node name="GrandStaircaseMesh" parent="." instance=ExtResource("1_glb")]

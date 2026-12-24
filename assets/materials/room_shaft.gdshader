@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
+render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled, fog_disabled;
 
 // Daylight in the air of a room, below one window. The mesh is a unit box, and its transform
 // lays it from the opening (z = 0) along the sunlight (z = 1). Each pixel adds up how much lit
@@ -7,7 +7,7 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 //
 // Reading the depth picture to stop at furniture cost 0.65 ms, and in air this thin nobody
 // sees the difference. So the near side of the box is drawn, which things before it hide. For
-// an eye inside, the box is drawn small round the eye instead.
+// an eye inside, the box is drawn small round the eye instead, and turned inside out.
 
 uniform float floor_y = 0.0;
 uniform float day = 1.0;
@@ -19,7 +19,6 @@ varying flat vec4 look; // colour times strength, and 1 for a round opening
 varying flat vec3 world_eye;
 varying vec3 world_at;
 varying vec3 at;
-varying flat float inside;
 
 const int STEPS = 3;
 
@@ -30,8 +29,8 @@ void vertex() {
 	look = COLOR;
 	vec3 size = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	// Within 0.3 m the near plane could cut the side open.
-	inside = float(all(lessThan(abs(eye - 0.5), vec3(0.5) + 0.3 / size)));
-	world_at = inside > 0.5 ? world_eye + VERTEX : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	bool inside = all(lessThan(abs(eye - 0.5), vec3(0.5) + 0.3 / size));
+	world_at = inside ? world_eye + VERTEX * vec3(-1.0, 1.0, 1.0) : (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	at = (to_box * vec4(world_at, 1.0)).xyz + 0.5;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(world_at, 1.0)).xyz;
 	// A reflection probe has a square picture.
@@ -51,9 +50,6 @@ float lit(vec3 p) {
 }
 
 void fragment() {
-	if (inside < 0.5 && !FRONT_FACING) {
-		discard;
-	}
 	vec3 line = world_at - world_eye;
 	vec3 way = at - eye;
 	way += vec3(lessThan(abs(way), vec3(1e-5))) * 1e-5;
@@ -67,9 +63,7 @@ void fragment() {
 		stop = min(stop, (floor_y - world_eye.y) / line.y);
 	}
 	float span = stop - start;
-	if (span <= 0.0) {
-		discard;
-	}
+	span = max(span, 0.0);
 	float sum = 0.0;
 	for (int i = 0; i < STEPS; i++) {
 		sum += lit(eye + way * (start + span * (float(i) + 0.5) / float(STEPS)));
