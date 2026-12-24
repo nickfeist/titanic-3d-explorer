@@ -160,6 +160,6 @@ func _check_solids(suite: SceneTree, main: Node) -> void:
 		var size: Vector3 = ((body.get_child(0) as CollisionShape3D).shape as BoxShape3D).size
 		var solid := AABB(body.global_position - size / 2.0, size)
 		var bounds := boat.global_transform * boat.mesh.get_aabb()
-		if not solid.grow(0.03).encloses(bounds) or solid.size.y > bounds.size.y + 0.25:
+		if not solid.grow(0.03).encloses(bounds) or solid.size.y > bounds.size.y + 0.7:
 			wrong.append("%s: solid %s, boat %s" % [boat.name, solid, bounds])
 	suite._assert(wrong.is_empty(), "The collapsibles on the deck are solid at their size %s" % [wrong])

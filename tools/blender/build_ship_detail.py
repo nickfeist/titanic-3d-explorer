@@ -331,7 +331,7 @@ def marconi():
 
 def boat_covers():
     """The covers of the standard boats. Each repeats one mesh, which cloth_wind.gdshader moves."""
-    mesh = lifeboats.boat_cover(canvas, seam, rope, brass, dark)
+    mesh = lifeboats.boat_cover(canvas, seam, dark)
     for i, (x, z) in enumerate(lifeboats.BOATS):
         for side in (1, -1):
             number = 2 * i + (3 if side > 0 else 4)

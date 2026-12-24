@@ -4,13 +4,14 @@ extends RefCounted
 ## After a repair, the same views show whether the fault is gone. See docs/milestone-4/CLIPPING.md.
 
 ## The most faults of each sort the report may list. Lower them after a repair; never raise them.
-const LIMITS := {"cut": 18, "float": 33, "twin": 0, "flicker": 68}
-## Repaired in parts G2 and G6. None may come back.
+const LIMITS := {"cut": 4, "float": 17, "twin": 0, "flicker": 68}
+## Repaired in parts G2, G5 and G6. None may come back.
 const REPAIRED: Array[String] = ["casing/funnel", "casing/funnel pipe", "funnel pipe", "lifebuoy",
 	"lifebuoy/railing", "lifebuoy/window", "deckhouse/lifebuoy", "lifebuoy/superstructure", "bench/source bench", "bench", "bench/lifebuoy", "source bench", "deck chair",
 	"deck fitting/railing", "deck chair/white fitting", "cowl vent/deck chair", "cowl vent/stay", "telegraph", "bollards", "fairlead", "cowl vent/mushroom vent",
 	"mushroom vent/white fitting", "crane jib/crane jib", "joinery/mast", "bollards/source bench",
-	"davit/railing", "lifeboat/railing", "promenade column/railing", "railing/stay", "railing", "bollards/railing", "lamp/railing", "joinery", "deck fitting", "lamp", "coiled hawser", "mushroom vent", "teak fitting"]
+	"davit/railing", "lifeboat/railing", "promenade column/railing", "railing/stay", "railing", "bollards/railing", "lamp/railing", "joinery", "deck fitting", "lamp", "coiled hawser", "mushroom vent", "teak fitting",
+	"davit/lifeboat", "lifeboat", "boat lashing", "boat falls/bridge", "bridge/davit", "boat falls/joinery", "deck/lifeboat", "boat cover/davit"]
 
 const LOCATION := "boat_deck"
 const REPORT := "res://docs/milestone-4/clipping.json"

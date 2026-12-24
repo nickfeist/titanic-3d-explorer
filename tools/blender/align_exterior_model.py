@@ -183,28 +183,28 @@ def put_boats(finishes, beds):
     """The models of lifeboats.py. Copies share one mesh for each sort."""
     f = finishes
     brass = plain_finish("Detail_Brass_Boats", (.85, .66, .25), .22, .94)
-    white, wood, trim, iron, steel, paint, rope, canvas = (f[k] for k in ("boat_white", "boat_wood", "boat_trim", "davit_iron", "davit_steel", "davit_paint", "rope", "canvas"))
-    standard = lifeboats.lifeboat(white, wood, trim, iron, rope)
+    white, wood, trim, iron, paint, rope, canvas = (f[k] for k in ("boat_white", "boat_wood", "boat_trim", "davit_iron", "davit_paint", "rope", "canvas"))
+    standard = lifeboats.lifeboat(white, trim, iron, rope)
     cutter = lifeboats.cutter(white, wood, trim, iron, rope, canvas, brass)
     for i, (x, z) in enumerate([lifeboats.CUTTER] + lifeboats.BOATS):
         for side in (1, -1):
             # Odd numbers are to starboard, even ones to port, from the bow.
             lifeboats.put(f"Lifeboat_{2 * i + (1 if side > 0 else 2):02d}", standard if i else cutter, lifeboats.boat_matrix(side, x, z, i == 0))
     folded = {"A": lifeboats.collapsible("CollapsibleRoof", 7.30, 2.30, white, wood, trim, iron, rope, canvas, brass),
-              "C": lifeboats.collapsible("CollapsibleDeck", 5.30, 1.66, white, wood, trim, iron, rope, canvas, brass)}
+              "C": lifeboats.collapsible("CollapsibleDeck", 5.28, 1.62, white, wood, trim, iron, rope, canvas, brass)}
     folded |= {"B": folded["A"], "D": folded["C"]}
     for name, (x, z) in lifeboats.COLLAPSIBLES.items():
         height, rise = beds[name]
         lifeboats.put(f"Collapsible_{name}", folded[name], lifeboats.place_matrix((x, height, z), 1, rise))
-    arm = lifeboats.davit_arm(paint, steel, iron)
-    frame = [lifeboats.davit_frame(twin, paint, steel, iron, rope) for twin in (False, True)]
+    arm = lifeboats.davit_arm(paint, iron)
+    frame = [lifeboats.davit_frame(twin, paint, iron, rope) for twin in (False, True)]
     for side, tag in ((1, "Stbd"), (-1, "Port")):
         for i, (z, twin) in enumerate(lifeboats.frames()):
             lifeboats.put(f"DavitFrame_{tag}_{i:02d}", frame[twin], lifeboats.frame_matrix(side, z))
         for i, (z, frame_z, x, _) in enumerate(lifeboats.arms()):
             lifeboats.put(f"DavitArm_{tag}_{i:02d}", arm, lifeboats.arm_matrix(side, z, frame_z, x))
         for aft in (False, True):
-            mesh = lifeboats.falls(side, aft, trim, iron, steel, rope, canvas)
+            mesh = lifeboats.falls(side, aft, trim, iron, rope, canvas)
             lifeboats.put(mesh.name, mesh, Matrix.Identity(4))
 
 

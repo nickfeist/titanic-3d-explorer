@@ -121,7 +121,8 @@ def place_matrix(at, side=1, rise=0.0):
 
 
 def frame_matrix(side, z):
-    return place_matrix((side * (edge_x(z) - FRAME_IN), deck_y(z), z), side, slope(z, 1.0))
+    y = max(deck_y(z), (deck_y(z - SINGLE) + deck_y(z + SINGLE)) / 2)
+    return place_matrix((side * (edge_x(z) - FRAME_IN), y, z), side, slope(z, SINGLE))
 
 
 def arm_matrix(side, z, frame_z, x):
@@ -295,7 +296,7 @@ def clinker(m, hull, white, wood, trim, steps, inside):
     count = int(hull.l * 1.86 / .229)
     for i in range(count + 1):
         s = -.93 + 1.86 * i / count
-        for k in range(2, hull.n):
+        for k in range(2, hull.n - 1):
             a = hull.at(s, k / hull.n - lap * .25, thick * .86)
             b = hull.at(s, k / hull.n - lap * .25, thick * .86 + .0045)
             out = (b - a).normalized()
@@ -314,7 +315,7 @@ def clinker(m, hull, white, wood, trim, steps, inside):
     m.sweep(trim, line, flat(.078, .100, .008), side=(1, 0, 0))
     m.bar(trim, low + Vector((0, .015, 0)), high + Vector((0, .035, 0)), .078, .092, (1, 0, 0), .008)
     for side in (-1, 1):
-        cap = [mirror(hull.at(s, 1) + Vector((.004, .012, 0)), side) for s in hull.stations(steps)]
+        cap = [mirror(hull.at(s, 1) + Vector((.004, .012, 0)), side) for s in hull.stations(steps) if abs(s) < .992]
         m.sweep(trim, cap, [(.040, -.012), (.040, .010), (.030, .019), (-.030, .019), (-.040, .010), (-.040, -.012), (-.030, -.021), (.030, -.021)], side=(1, 0, 0))
         band = [mirror(hull.at(s, RUB, .020), side) for s in hull.stations(steps)]
         m.sweep(trim, band, oval(.050, .032, .012), side=(0, 1, 0))
@@ -368,10 +369,10 @@ def chock(m, hull, wood, iron, z):
     m.bar(wood, (-1.02, .024, z), (1.02, .024, z), .17, .040, (0, 0, 1), .004)
 
 
-def lifeboat(white, wood, trim, iron, rope):
+def lifeboat(white, trim, iron, rope):
     """A standard 30 ft boat. Its cover hides the inside, so it has a plain lid under it."""
     m = Gear("LifeboatStandard")
-    clinker(m, STANDARD, white, wood, trim, 40, False)
+    clinker(m, STANDARD, white, trim, trim, 40, False)
     grab_lines(m, STANDARD, rope, iron, 10)
     straps(m, STANDARD, iron)
     for k in (-1, 1):
@@ -398,7 +399,8 @@ LACE = .72                  # From one lashing to the next. They are at .36, 1.0
 def cover_point(d, u, off=0.0):
     """d along the boat; u is -1 and 1 at the gunwales, 0 on the ridge and 2 at the hem."""
     a, z = abs(u), max(-L, min(L, d))
-    w = STANDARD.edge(z) + .067
+    ends = max(0, min(1, (abs(z) - 2.8) / .77))
+    w = STANDARD.edge(z * (1 - .026 * ends)) + .067            # Fuller than the hull at the ends
     ripple = math.cos(TAU * (d + LACE / 2) / LACE)              # 1 at a lashing
     crown = (1 - min(a, 1) ** 1.4) * (.31 + .020 * ripple) * min(1, w / .78)
     y = STANDARD.sheer(z) + .048 + crown
@@ -410,23 +412,25 @@ def cover_point(d, u, off=0.0):
         x += .004 + .55 * fold * (a - 1) + (.012 * (1 - ripple) * (a - 1))
     over = max(abs(d) - L, 0)                                   # Drawn down over the stem
     if over:
-        t = min(over / .09, 1)
-        y = y * (1 - t) + min(y, STANDARD.sheer(z) - .02 - .10 * min(a, 1.4)) * t
-        x *= 1 - .25 * t
+        t = min(over / .095, 1) ** 2
+        y = y * (1 - t) + (STANDARD.sheer(z) + .050 - .11 * a) * t
+        x = x * (1 - t) + .062 * min(a, 1) * t
+        if abs(d) > 3.67:                                       # Sewn up in front of the post
+            x = 0
     return Vector((math.copysign(x, u) if u else 0, y + fold + off * (1 - .6 * min(a, 1) ** 3), d))
 
 
-def boat_cover(canvas, seam, rope, brass, iron):
+def boat_cover(canvas, seam, iron):
     m = Gear("BoatGear_BoatCanvas")
     across = [-2, -1.65, -1.3, -1.12] + [i / 9 for i in range(-9, 10)] + [1.12, 1.3, 1.65, 2]
-    stations = [-3.66, -3.62] + [-L + 2 * L * i / 80 for i in range(81)] + [3.62, 3.66]
+    stations = [-3.676, -3.662, -3.650, -3.632, -3.602] + [-L + 2 * L * i / 80 for i in range(81)] + [3.602, 3.632, 3.650, 3.662, 3.676]
     n = len(across)
     verts = [cover_point(d, u) for d in stations for u in across]
     faces = [(r * n + c, r * n + c + 1, (r + 1) * n + c + 1, (r + 1) * n + c) for r in range(len(stations) - 1) for c in range(n - 1)]
     m.add(canvas, verts, faces, [[(verts[i].x, verts[i].z) for i in f] for f in faces])
     strip = [(.011, 0), (0, .0045), (-.011, 0), (0, -.004)]
     for u in (-1.94, 0, 1.94):
-        m.sweep(seam, [cover_point(d, u, .002) for d in stations[2:-2]], strip, side=(1, 0, 0) if u == 0 else (0, 1, 0))
+        m.sweep(seam, [cover_point(d, u, .002) for d in stations[5:-5]], strip, side=(1, 0, 0) if u == 0 else (0, 1, 0))
     ties = [LACE * (i + .5) for i in range(-5, 5)]
     for d in ties:
         m.sweep(seam, [cover_point(d, u, .002) for u in across], strip, side=(0, 0, 1))
@@ -435,14 +439,14 @@ def boat_cover(canvas, seam, rope, brass, iron):
         lace = []
         for i, d in enumerate(ties):
             eye = cover_point(d, 1.80 * side, .006)
-            m.ring(brass, eye, .013, .0045, (0, 1, 0), (0, 0, 1), 10, 4)
+            m.ring(iron, eye, .013, .0045, (0, 1, 0), (0, 0, 1), 10, 4)
             lace.append(eye + Vector((side * .006, -.006, 0)))
             if i < len(ties) - 1:
                 pin = STANDARD.at((d + LACE / 2) / L, RUB, .052)
                 pin = mirror(Vector((pin.x, pin.y - .006, pin.z)), side)
-                m.rod(brass, pin - Vector((side * .022, 0, 0)), pin + Vector((side * .010, 0, 0)), .007, 6, .001)
+                m.rod(iron, pin - Vector((side * .022, 0, 0)), pin + Vector((side * .010, 0, 0)), .007, 6, .001)
                 lace.append(pin + Vector((side * .003, -.004, 0)))
-        m.sweep(rope, lace, round_bar(.0065, 5), side=(1, 0, 0))
+        m.sweep(seam, lace, round_bar(.0065, 5), side=(1, 0, 0))
     # A collar where each lifting hook comes through
     for k in (-1, 1):
         top = cover_point(k * HOOK_Z, 0)
@@ -455,7 +459,7 @@ def boat_cover(canvas, seam, rope, brass, iron):
         ends = [Vector((side * foot, .055, d)) for side in (-1, 1)]
         knees = [b.lerp(e, .03) for b, e in ((band[0], ends[0]), (band[-1], ends[1]))]
         low = [b.lerp(e, .72) for b, e in ((band[0], ends[0]), (band[-1], ends[1]))]
-        m.sweep(rope, [low[0], knees[0]] + band + [knees[1], low[1]], flat(.066, .007, .002), side=(0, 0, 1))
+        m.sweep(seam, [low[0], knees[0]] + band + [knees[1], low[1]], flat(.066, .007, .002), side=(0, 0, 1))
         for side, a, b in ((-1, low[0], ends[0]), (1, low[1], ends[1])):
             way = (b - a).normalized()
             long = (b - a).length
@@ -491,10 +495,11 @@ def cutter(white, wood, trim, iron, rope, canvas, brass):
     # Bottom boards on bearers, thwarts with iron knees, side benches and stern sheets
     floor = hull.y + .115
     for i in range(-2, 3):
-        reach = 1.75 - .22 * abs(i)
+        reach = next(z for z in np.arange(1.75, 0, -.05) if min(inner(z, floor - .012), inner(-z, floor - .012)) > abs(i) * .125 + .062)
         m.bar(wood, (i * .125, floor, -reach), (i * .125, floor, reach), .112, .018, (1, 0, 0), .003)
     for z in (-1.2, 0, 1.2):
-        m.bar(wood, (-.32, floor - .024, z), (.32, floor - .024, z), .06, .030, (0, 0, 1), 0)
+        x = min(.303, inner(z, floor - .040) - .010)
+        m.bar(wood, (-x, floor - .024, z), (x, floor - .024, z), .06, .030, (0, 0, 1), 0)
     for z in THWARTS:
         x = inner(z, THWART_Y - .02) - .004
         m.bar(wood, (-x, THWART_Y - .016, z), (x, THWART_Y - .016, z), .200, .032, (0, 0, 1), .004)
@@ -517,7 +522,7 @@ def cutter(white, wood, trim, iron, rope, canvas, brass):
         for i, x in enumerate(OARS):
             k = 1 if (i + (side > 0)) % 2 else -1
             y = THWART_Y + OAR_R
-            m.lathe(wood, (side * x, y, -k * 1.72), (0, 0, k), [(0, 0), (.015, .004), (.017, .09), (.021, .10), (OAR_R, .16), (OAR_R, 2.40), (.019, 2.70), (0, 2.74)], 10)
+            m.lathe(wood, (side * x, y, -k * 1.72), (0, 0, k), [(0, 0), (.015, .004), (.017, .09), (.021, .10), (OAR_R, .16)] + [(OAR_R, h) for h in sorted(1.72 + k * z for z in THWARTS) if h < 2.4] + [(OAR_R, 2.40), (.019, 2.70), (0, 2.74)], 12)
             blade = [(.017, .021), (.030, .015), (.055, .009), (.062, .007), (.060, .006), (.040, .005)]
             path = [(side * x, y, k * (.86 + d)) for d in (0, .10, .26, .45, .66, .74)]
             m.sweep(wood, path, lambda q, b=blade: [(b[q][0], 0), (b[q][0] * .5, b[q][1]), (-b[q][0] * .5, b[q][1]), (-b[q][0], 0), (-b[q][0] * .5, -b[q][1]), (b[q][0] * .5, -b[q][1])], side=(1, 0, 0))
@@ -642,7 +647,7 @@ def collapsible(name, length, width, white, wood, trim, iron, rope, canvas, bras
 TOOTH = TAU / 40            # Angle between the quadrant's teeth
 
 
-def davit_arm(paint, steel, iron):
+def davit_arm(paint, iron):
     """The arm and its quadrant, upright, from the block that the screw moves."""
     m = Gear("DavitArm")
     line = curve([(0, -.06), (0, .55), (0, 1.25), (-.045, 1.82), (-.23, 2.40), (-.60, 2.83), (-1.05, 3.05), (HEAD.x + .02, HEAD.y)], [2, 3, 4, 4, 4, 4, 4])
@@ -675,23 +680,23 @@ def davit_arm(paint, steel, iron):
     for i in range(low, high):
         for q, a in ((r - .022, i + .08), (r + .018, i + .30), (r + .018, i + .70), (r - .022, i + .92)):
             teeth.append(at(q, a * TOOTH))
-    m.prism_ring(steel, teeth, [at(r - .085, a) for a in np.linspace((high - .08) * TOOTH, (low + .08) * TOOTH, 14)], .100)
+    m.prism_ring(iron, teeth, [at(r - .085, a) for a in np.linspace((high - .08) * TOOTH, (low + .08) * TOOTH, 14)], .100)
     # The screw block's trunnion, and the eye at the head
-    m.rod(steel, (0, 0, -.172), (0, 0, .172), .052, 20, .004)
+    m.rod(iron, (0, 0, -.172), (0, 0, .172), .052, 20, .004)
     m.rod(iron, HEAD + Vector((.012, 0, 0)), HEAD + Vector((-.028, 0, 0)), .060, 16, .006)
     return m.build()
 
 
-def davit_frame(twin, paint, steel, iron, rope):
+def davit_frame(twin, paint, iron, rope):
     """The bed, cheeks, rack, screw and crank for one arm or two, with the falls' lead and coil."""
     m = Gear("DavitFrameTwin" if twin else "DavitFrameSingle")
     half = TWIN if twin else SINGLE
-    m.bar(paint, (-.52, .019, 0), (.48, .019, 0), 2 * half, .030, (0, 0, 1), .004)
+    m.bar(paint, (-.50, .0165, 0), (.465, .0165, 0), 2 * half, .035, (0, 0, 1), .004)
     cheeks = (-.52, 0, .52) if twin else (-.24, .24)
     for i in range(6):
         for side in (-1, 1):
-            m.dome(paint, (-.46 + .182 * i, .033, side * (half - .025 if not twin else half - .008)), (0, 1, 0), .017, .013, 6)
-    shape = [(-.50, .018), (.50, .018), (.50, .10), (.41, .30), (.33, .80), (.27, .86), (-.27, .86), (-.33, .80), (-.41, .30), (-.50, .10)]
+            m.dome(paint, (-.46 + .176 * i, .033, side * (half - .025 if not twin else half - .008)), (0, 1, 0), .017, .013, 6)
+    shape = [(-.495, .018), (.460, .018), (.460, .10), (.41, .30), (.33, .80), (.27, .86), (-.27, .86), (-.33, .80), (-.41, .30), (-.495, .10)]
     for z in cheeks:
         thick = .022
         m.prism(paint, [Vector((x, y, z)) for x, y in shape], (0, 0, thick))
@@ -713,11 +718,11 @@ def davit_frame(twin, paint, steel, iron, rope):
             points += [Vector(((i + d) * pitch, top + h, z0)) for d, h in ((.40, -.024), (.19, .017), (-.19, .017), (-.40, -.024))]
         points.append(Vector((-.30, top - .024, z0)))
         outline = points[3:-1][::-1]
-        m.prism_ring(steel, outline, [Vector((p.x, .018, z0)) for p in points[3:-1]], .104)
+        m.prism_ring(iron, outline, [Vector((p.x, .018, z0)) for p in points[3:-1]], .104)
         # Screw, its bearings on the cheek, and the crank inboard
         zs = z0 + way * .140
         wall = z0 + way * (.24 if not twin else .30) - way * .011
-        m.lathe(steel, (-.56, PIVOT_Y, zs), (1, 0, 0), [(0, 0), (.020, 0), (.020, .13)] + [(r, .13 + .82 * i / 48) for i in range(1, 48) for r in ((.027,) if i % 2 else (.021,))] + [(.018, .95), (.018, 1.02), (0, 1.02)], 10)
+        m.lathe(iron, (-.56, PIVOT_Y, zs), (1, 0, 0), [(0, 0), (.020, 0), (.020, .13)] + [(r, .13 + .82 * i / 48) for i in range(1, 48) for r in ((.027,) if i % 2 else (.021,))] + [(.018, .95), (.018, 1.02), (0, 1.02)], 10)
         for x in (-.335, .335):
             y0 = PIVOT_Y
             m.lathe(paint, (x - .030, y0, zs), (1, 0, 0), [(.020, 0), (.044, 0), (.048, .004), (.048, .056), (.044, .060), (.020, .060)], 16)
@@ -731,28 +736,28 @@ def davit_frame(twin, paint, steel, iron, rope):
         zr = z0 - way * .140
         near = z0 - way * (.24 if not twin else .22)
         lead = Vector((-.47, .20, zr))
-        m.lathe(steel, lead - Vector((0, 0, .022)), (0, 0, 1), [(.012, 0), (.060, 0), (.062, .005), (.050, .016), (.050, .028), (.062, .039), (.060, .044), (.012, .044)], 18)
+        m.lathe(iron, lead - Vector((0, 0, .022)), (0, 0, 1), [(.012, 0), (.060, 0), (.062, .005), (.050, .016), (.050, .028), (.062, .039), (.060, .044), (.012, .044)], 18)
         m.rod(iron, (lead.x, lead.y, zr - .045), (lead.x, lead.y, zr + .045), .014, 10, .002)
         for d in (-.034, .034):
-            m.prism(paint, [Vector((-.52, .018, zr + d)), Vector((-.41, .018, zr + d)), Vector((-.43, .235, zr + d)), Vector((-.51, .235, zr + d))], (0, 0, .012))
+            m.prism(paint, [Vector((-.495, .018, zr + d)), Vector((-.41, .018, zr + d)), Vector((-.43, .235, zr + d)), Vector((-.51, .235, zr + d))], (0, 0, .012))
         cleat = Vector((-.66, .02, zr))
         coil = Vector((-.92, .014, zr))
         m.lathe(iron, (cleat.x, -.002, cleat.z), (0, 1, 0), [(.075, 0), (.075, .010), (.028, .018), (.022, .075), (.030, .095), (0, .100)], 14)
         m.sweep(iron, curve([(cleat.x, .108, cleat.z - .135), (cleat.x, .090, cleat.z - .06), (cleat.x, .088, cleat.z + .06), (cleat.x, .108, cleat.z + .135)], 3), lambda i: round_bar(.013 if 1 < i < 8 else .009, 8), side=(1, 0, 0))
         r = ROPE
         path = [Vector((-.523, .20, zr)), Vector((-.510, .160, zr)), Vector((-.485, .148, zr)), Vector((-.56, .118, zr + .01)), cleat + Vector((.035, .068, -.02)), cleat + Vector((0, .082, -.095)), cleat + Vector((-.040, .066, -.02))]
-        path += [cleat + Vector((.030, .100, .055)), cleat + Vector((0, .084, .095)), cleat + Vector((-.036, .070, .04)), cleat + Vector((.028, .102, -.045)), cleat + Vector((0, .096, -.090)), cleat + Vector((-.045, .056, -.02)), coil + Vector((.18, .040, -.05))]
+        path += [cleat + Vector((.030, .100, .055)), cleat + Vector((0, .084, .095)), cleat + Vector((-.036, .070, .04)), cleat + Vector((.028, .102, -.045)), cleat + Vector((0, .096, -.090)), cleat + Vector((-.045, .056, -.02)), coil + Vector((.225, .020, -.03)), coil + Vector((.205, 0, .010))]
         m.sweep(rope, curve(path, 3), round_bar(r, 6), side=(0, 1, 0))
-        spiral = [coil + Vector((q * math.cos(a), h, q * math.sin(a))) for h, turns in ((0, range(0, 97)), (2 * r * .92, range(0, 81)))
-                  for a, q in ((TAU * i / 16 * (1 if h == 0 else -1), (.060 + .023 * i / 16) if h == 0 else (.196 - .023 * i / 16)) for i in turns)]
-        m.sweep(rope, spiral, round_bar(r, 5), side=(0, 1, 0))
+        turns = 26
+        spiral = [coil + Vector((q * math.cos(a), 0, q * math.sin(a))) for a, q in ((TAU * i / turns, .055 + 2 * r * .98 * i / turns) for i in range(6 * turns + 1))]
+        m.sweep(rope, spiral, round_bar(r, 6), side=(0, 1, 0))
     return m.build()
 
 
 ROPE = .0125                # Radius of the falls
 
 
-def block(m, at, way, sheaves, wood, iron, steel):
+def block(m, at, way, sheaves, wood, iron):
     """An elm block with iron straps. `way` points from it to the other block of the pair; its
     sheaves turn on a pin across the ship."""
     at, way, pin = Vector(at), Vector(way).normalized(), Vector((1, 0, 0))
@@ -760,12 +765,12 @@ def block(m, at, way, sheaves, wood, iron, steel):
     u = pin.cross(way)
     pitch, r = .040, .062
     wide = sheaves * pitch
-    shape = [(-.050, -.112), (.050, -.112), (.082, -.060), (.088, 0), (.080, .062), (.046, .104), (-.046, .104), (-.080, .062), (-.088, 0), (-.082, -.060)]
+    shape = [(.088 * math.copysign(abs(math.cos(a)) ** .85, math.cos(a)), .114 * math.sin(a)) for a in (TAU * (i + .5) / 20 for i in range(20))]
     for i in range(sheaves + 1):
         thick = .018 if i in (0, sheaves) else .009
         m.prism(wood, [at + pin * (i * pitch - wide / 2) + u * a + way * b for a, b in shape], pin * thick)
         if i < sheaves:
-            m.lathe(steel, at + pin * ((i + .5) * pitch - wide / 2 - .011), pin, [(.010, 0), (r, 0), (r - .009, .007), (r - .009, .015), (r, .022), (.010, .022)], 14)
+            m.lathe(iron, at + pin * ((i + .5) * pitch - wide / 2 - .011), pin, [(.010, 0), (r, 0), (r - .009, .007), (r - .009, .015), (r, .022), (.010, .022)], 14)
     for k in (-1, 1):
         m.bar(iron, at + pin * k * (wide / 2 + .012) + way * .070, at + pin * k * (wide / 2 + .012) - way * .125, .034, .007, u, 0)
     m.bar(iron, at - way * .125 - pin * (wide / 2 + .0155), at - way * .125 + pin * (wide / 2 + .0155), .034, .010, u, 0)
@@ -774,12 +779,12 @@ def block(m, at, way, sheaves, wood, iron, steel):
     return at - way * .185                      # Where its swivel eye is
 
 
-def fall(m, head, eye, sheaves, lead, wood, iron, steel, rope):
+def fall(m, head, eye, sheaves, lead, wood, iron, rope):
     """The tackle between an arm's head and a boat's lifting eye, and its hauling part. All in ship axes."""
     way = (eye - head).normalized()
     top, low = head + way * .235, eye - way * .215
-    a = block(m, top, way, sheaves, wood, iron, steel)
-    b = block(m, low, -way, sheaves, wood, iron, steel)
+    a = block(m, top, way, sheaves, wood, iron)
+    b = block(m, low, -way, sheaves, wood, iron)
     pin = Vector((1, 0, 0))
     pin = (pin - way * pin.dot(way)).normalized()
     u = pin.cross(way)
@@ -830,7 +835,7 @@ def cutter_gripes(m, side, wood, canvas, rope, iron):
 SPAR_Y = .66                # Height of the griping spar above the deck
 
 
-def falls(side, aft, wood, iron, steel, rope, canvas):
+def falls(side, aft, wood, iron, rope, canvas):
     """All the tackle of one side's forward or after boats, as one mesh in ship axes."""
     m = Gear(f"BoatFalls_{'Port' if side < 0 else 'Stbd'}_{'Aft' if aft else 'Fwd'}")
     for z, frame_z, x, small in arms():
@@ -845,7 +850,7 @@ def falls(side, aft, wood, iron, steel, rope, canvas):
         local = (z - frame_z) * side            # Along the frame, in its own axes
         way = 1 if not twin or local < 0 else -1
         lead = ship_point(frame_matrix(side, frame_z), (-.523, .20, local - way * .140))
-        fall(m, head, eye, 2 if small else 3, lead, wood, iron, steel, rope)
+        fall(m, head, eye, 2 if small else 3, lead, wood, iron, rope)
     if not aft:
         cutter_gripes(m, side, wood, canvas, rope, iron)
     return m.build()
