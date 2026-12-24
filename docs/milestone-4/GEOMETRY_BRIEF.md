@@ -1,6 +1,6 @@
 # Models and joins: one-page brief
 
-For parts G1 to G4. Read this page, `AGENTS.md`, `.agents/skills/blender-pipeline/SKILL.md` and the goal in your prompt. Skip the plan. Look up sizes in `docs/SHIP_GEOMETRY_REFERENCE.md` before measuring anything.
+For parts G1 to G5. Read this page, `AGENTS.md`, `.agents/skills/blender-pipeline/SKILL.md` and the goal in your prompt. Skip the plan. Look up sizes in `docs/SHIP_GEOMETRY_REFERENCE.md` before measuring anything.
 
 **The bar:** every object survives being looked at from 50 cm. Round things are round, edges catch the light, and things that touch are really joined: bolted, lashed or standing on something.
 
@@ -15,6 +15,7 @@ For parts G1 to G4. Read this page, `AGENTS.md`, `.agents/skills/blender-pipelin
 - **Walking routes stay clear.** Solid shapes come from `deck_collider_builder.gd`, not the model. If an object moves, report the collider that must follow.
 - `fittings.py` has the pivot rule in `AGENTS.md`, point 1. Read it.
 - After a rebuild also run what depends on it: `bake_deck_ao.py` (forward Boat Deck), `build_deck_view.py`, and `build_fourth_funnel.py` when Funnel 4 changes.
+- **Boats:** the covers sway by boat position, listed in both `build_ship_detail.py` and `cloth_wind.gdshader`. Keep the two the same.
 - No downloads.
 
 ## Checking
