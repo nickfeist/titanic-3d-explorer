@@ -10,8 +10,8 @@ const Keep := preload("res://tests/fixtures/keep_clear.gd")
 const LOCATION := "boat_deck"
 ## [name, feet position, yaw, pitch], used for captures and for the benchmark.
 const VIEWS := [
-	["port", Vector3(-7.2, 17.95, -44.5), 3, -4],
-	["starboard", Vector3(6.8, 17.9, -48.0), -3, -4],
+	["port", Vector3(-5.9, 17.9, -49.8), 16, -5],
+	["starboard", Vector3(7.0, 17.9, -51.0), -4, -5],
 ]
 const ROUTES := []
 
@@ -212,15 +212,20 @@ func _check_clips() -> void:
 
 func _check_models() -> void:
 	var person := Trial.add(ship, ["Someone", "fireman", "work", Vector3(-6, 18, -52), 0, "both"], 1) as Person
-	var gaps := []
-	for mesh in person._meshes:
-		if mesh.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF or mesh.visibility_range_end_margin <= 0.0:
-			gaps.append(mesh.name)
-	for i in 2:
-		# The next model is whole before this one begins to fade.
-		if person._meshes[i + 1].visibility_range_begin + person._meshes[i + 1].visibility_range_begin_margin > person._meshes[i].visibility_range_end - person._meshes[i].visibility_range_end_margin + 0.001:
-			gaps.append(i)
-	suite._assert(gaps.is_empty(), "Distance models change with a fade, and one is always whole %s" % [gaps])
+	person._pick_model(3.0, INF)
+	var shown := func() -> Array: return person._meshes.map(func(m: MeshInstance3D) -> float: return snappedf(1.0 - m.transparency, 0.01) if m.visible else 0.0)
+	suite._assert(shown.call() == [1.0, 0.0, 0.0], "Close by, only the detailed model shows %s" % [shown.call()])
+	person._pick_model(6.2, 0.1)
+	suite._assert(shown.call() == [1.0, 0.0, 0.0], "It stays a little past its limit, so that it does not flicker")
+	person._pick_model(6.5, 0.1)
+	suite._assert(shown.call() == [0.6, 1.0, 0.0], "Then it fades in front of the simpler one, which is whole at once %s" % [shown.call()])
+	person._pick_model(6.5, 0.2)
+	suite._assert(shown.call() == [0.0, 1.0, 0.0], "A quarter of a second later only that one is left")
+	person._pick_model(5.8, 0.1)
+	suite._assert(shown.call() == [0.0, 1.0, 0.0], "It too stays a little past its limit")
+	person._pick_model(2.0, INF)
+	suite._assert(shown.call() == [1.0, 0.0, 0.0], "And coming close brings the detail back")
+	suite._assert(person._meshes.all(func(m: MeshInstance3D) -> bool: return m.visibility_range_end == 110.0 and m.visibility_range_end_margin > 5.0), "Far off, people fade away instead of vanishing")
 	suite._assert(person._tools.size() == 1 and person._tools[0].visible, "The fireman holds his shovel at work")
 	person.free()
 
@@ -524,17 +529,25 @@ func capture(tool: SceneTree, main_scene: Node, _space: Node3D, time: String) ->
 	var look := func(from: Vector3, yaw: float, pitch: float) -> void:
 		visitor.global_position = from
 		visitor.set_look_angles(deg_to_rad(yaw), deg_to_rad(pitch))
-	for view: Array in [["port", Vector3(-7.0, 17.85, -43.0), 5, -5], ["starboard", Vector3(6.8, 17.9, -47.0), -5, -5], ["forward", Vector3(-7.2, 18.25, -69.0), 182, -5]]:
+	for view: Array in [["port", Vector3(-5.9, 17.9, -49.8), 16, -5], ["starboard", Vector3(7.0, 17.9, -51.0), -4, -5], ["forward", Vector3(-7.2, 18.25, -69.0), 182, -5]]:
 		look.call(view[1], view[2], view[3])
 		await tool.create_timer(1.2).timeout
-		await tool._capture("routines_%s_%s" % [view[0], time])
+		await tool._capture("people_%s_%s" % [view[0], time])
+	# Walkers turning at the end of their path, half a second apart.
+	if time == "day":
+		var lady := holder.get_node("LadyStarboard") as Person
+		lady.travelled = 9.3
+		look.call(Vector3(6.9, 18.05, -58.2), -30, -22)
+		for i in 6:
+			await tool.create_timer(0.5).timeout
+			await tool._capture("people_turn_%d" % i)
 	# A change of time, seen: 0.35 s and 1.05 s after it.
 	look.call(Vector3(-7.2, 17.95, -58.0), 22, -8)
 	await tool.create_timer(0.5).timeout
 	settings.set_night(time == "day", false)
 	for part in [0.35, 0.7]:
 		await tool.create_timer(part).timeout
-		await tool._capture("routines_change_%s_%d" % [time, part * 100])
+		await tool._capture("people_change_%s_%d" % [time, part * 100])
 	settings.set_night(time == "night", false)
 	holder.free()
 	visitor.set_physics_process(true)

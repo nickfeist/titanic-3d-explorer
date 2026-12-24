@@ -11,8 +11,11 @@ extends Node3D
 const FIGURES := "res://assets/models/people/people.json"
 ## Metres at which the next, simpler model takes over, and the last one goes.
 const DISTANCES := [6.0, 18.0, 110.0]
-## The new model fades in over twice this distance, and only then does the old one fade out.
-const BLEND := 0.3
+## A model is kept this much farther, or nearer, than its limit, so that it does not flicker.
+const KEEP := 0.3
+## Seconds for the old model to fade away in front of the new one. This goes by time and not
+## by distance: a visitor who stopped half way would see both, with a blotchy skirt.
+const SWAP := 0.25
 ## The last model fades away over this distance on each side of its limit.
 const LAST_BLEND := 12.0
 ## [distance from the camera, seconds between movements]. Closer people move every frame.
@@ -86,6 +89,9 @@ var _waiting := false
 var _presence := 1.0 # Below 0 while the people of the other time of day fade out
 var _shown := 1.0
 var _tries := 60
+var _level := -1 # Of the model shown, or -1 before the first
+var _old_level := -1
+var _swap := 0.0 # What is left of the old model
 
 
 static func info(name_of: String) -> Dictionary:
@@ -174,22 +180,49 @@ func _dress() -> void:
 		mesh.material_override = mat
 		# Bounds of the resting pose. Every clip stays inside them.
 		mesh.custom_aabb = AABB(Vector3(-0.8, -0.05, -1.4), Vector3(1.6, 2.0, 2.3))
+		mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		mesh.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		if "Tool" in mesh.name:
 			_tools.append(mesh)
 			mesh.visibility_range_end = DISTANCES[1]
-			mesh.visibility_range_end_margin = BLEND
+			mesh.visibility_range_end_margin = KEEP
 			continue
 		_meshes.append(mesh)
-		# One of the two models is always solid, so nobody turns glassy at the change.
-		var level := int(String(mesh.name).get_slice("LOD", 1).left(1))
-		if level > 0:
-			mesh.visibility_range_begin = DISTANCES[level - 1] - BLEND
-			mesh.visibility_range_begin_margin = BLEND
-		var last := level == DISTANCES.size() - 1
-		mesh.visibility_range_end = DISTANCES[level] + (0.0 if last else BLEND)
-		mesh.visibility_range_end_margin = LAST_BLEND if last else BLEND
-		mesh.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		mesh.visibility_range_end = DISTANCES[-1]
+		mesh.visibility_range_end_margin = LAST_BLEND
+	_meshes.sort_custom(func(a: Node, b: Node) -> bool: return _level_of(a) < _level_of(b))
+	_pick_model(0.0, INF)
+
+
+func _level_of(mesh: Node) -> int:
+	return int(String(mesh.name).get_slice("LOD", 1).left(1))
+
+
+## Shows the model for this distance. The old one fades out in front of the new one, which is
+## whole from the start, so nobody turns glassy.
+func _pick_model(far: float, delta: float) -> void:
+	var level := maxi(_level, 0)
+	while level < _meshes.size() - 1 and far > DISTANCES[level] + KEEP:
+		level += 1
+	while level > 0 and far < DISTANCES[level - 1] - KEEP:
+		level -= 1
+	if level != _level:
+		_old_level = _level
+		_swap = 1.0
+		_level = level
+	elif _swap <= 0.0:
+		return
+	_swap = maxf(_swap - delta / SWAP, 0.0)
+	for i in _meshes.size():
+		_meshes[i].visible = i == _level or i == _old_level and _swap > 0.0
+	_set_transparency()
+
+
+func _set_transparency() -> void:
+	for i in _meshes.size():
+		_meshes[i].transparency = 1.0 - _shown * (_swap if i == _old_level and i != _level else 1.0)
+	for tool in _tools:
+		tool.transparency = 1.0 - _shown
 
 
 ## A soft patch of shade under the body, and a tighter one under each boot. Baked rooms
@@ -276,8 +309,7 @@ func _fade_to(share: float) -> void:
 	if is_equal_approx(share, _shown):
 		return
 	_shown = share
-	for mesh in _meshes + _tools:
-		mesh.transparency = 1.0 - share
+	_set_transparency()
 	for patch: Decal in [_shadow] + _feet:
 		patch.modulate.a = float(patch.get_meta(&"strength")) * share
 
@@ -385,6 +417,7 @@ func _process(delta: float) -> void:
 	_owed += delta
 	if not _seen:
 		# Nobody is looking, so the body rests. A walker only changes place.
+		_level = -1
 		if _round and _owed >= UNSEEN_STEP:
 			_walk(_owed)
 			_place()
@@ -392,7 +425,8 @@ func _process(delta: float) -> void:
 		return
 	var camera := get_viewport().get_camera_3d()
 	if camera:
-		var far := camera.global_position.distance_to(global_position)
+		var far := camera.global_position.distance_to(global_position + Vector3.UP)
+		_pick_model(far, delta if _level >= 0 else INF)
 		for limit: Array in SLOWER:
 			if far > limit[0]:
 				if _owed < limit[1]:

@@ -44,7 +44,8 @@ func _figure(suite: SceneTree, main: Node, state: Node, figure: String) -> void:
 	for i: int in levels:
 		var mesh: MeshInstance3D = levels[i][1]
 		suite._assert(levels[i][0] > 0 and levels[i][0] <= LIMITS[i], "%s model %d has %d of %d triangles" % [figure, i, levels[i][0], LIMITS[i]])
-		suite._assert(i == 0 or mesh.visibility_range_begin < (levels[i - 1][1] as MeshInstance3D).visibility_range_end, "%s model %d takes over before the last one ends" % [figure, i])
+		person._pick_model([3.0, 10.0, 40.0][i], INF)
+		suite._assert(mesh.visible and person._meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible) == [mesh], "%s model %d is shown at its distance, and no other" % [figure, i])
 	suite._assert(person.find_children("*", "Light3D", true, false).is_empty(), "%s adds no lights" % figure)
 
 	var skeleton: Skeleton3D = person.find_child("Skeleton3D", true, false)

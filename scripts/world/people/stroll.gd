@@ -8,7 +8,7 @@ extends RefCounted
 
 const STEP := 0.1
 ## Half the distance between the way out and the way back.
-const LANE := 0.3
+const LANE := 0.35
 const SHORTEST := 1.2
 ## Steps on each side that a corner is rounded over. The line is rounded first, or the inside
 ## of a sharp corner would fold back on itself.
