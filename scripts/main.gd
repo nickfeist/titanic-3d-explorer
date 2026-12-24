@@ -199,6 +199,9 @@ func _connect_signals() -> void:
 	captains_log.open_fact_requested.connect(func(fid: String) -> void:
 		_remember(captains_log, _open_log_panel)
 		_open_dossier_for_fact(fid, null))
+	captains_log.guide_requested.connect(func(fid: String) -> void:
+		input_router.pop_panel(ship_menu)
+		hud.guide.to_story(fid))
 	captains_log.locate_zone_requested.connect(func(zid: String) -> void:
 		_remember(captains_log, _open_log_panel)
 		_open_map_panel(zid))
@@ -362,18 +365,15 @@ func _open_dossier_for_fact(fact_id: String, hotspot: Node) -> void:
 		var layer := 2 if bool(hotspot.get("interior_target")) else 1
 		camera_rig.enter_inspect_focus(hotspot.get_camera_pose_position(), hotspot.get_focus_target_position(), layer)
 	_dossier_hotspot = hotspot
-	dossier_panel.open_fact(fact_id)
+	dossier_panel.open_fact(fact_id, ship_menu in input_router._panel_stack)
 	input_router.push_panel(dossier_panel)
 
 
 func _open_log_panel() -> void:
 	_go_on_to(captains_log)
-	captains_log.open_log()
+	captains_log.open_log(ship_menu in input_router._panel_stack)
 	input_router.push_panel(captains_log)
-	_focus_panel(captains_log, func() -> Control:
-		var read := PanelFocus.buttons_named(captains_log, "Read Dossier")
-		return read[0] if not read.is_empty() else PanelFocus.first_in(captains_log)
-	)
+	_focus_panel(captains_log, captains_log.first_control)
 
 
 func _open_map_panel(highlight_zone: String = "") -> void:

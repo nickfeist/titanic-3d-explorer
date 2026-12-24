@@ -258,18 +258,18 @@ func _check_way_back() -> void:
 	await _press(KEY_ESCAPE)
 	await _choose(hub._items["log"])
 	await suite.process_frame
-	await _press_button(main.captains_log, "Read Dossier")
+	await _press_card(main.captains_log)
 	var steps := [main.dossier_panel.visible]
 	main.dossier_panel.close_dossier()
 	await suite.process_frame
 	suite._assert(steps[0] and hub.visible, "Closing a story with its button goes back to the ship's menu")
 	await _choose(hub._items["log"])
 	await suite.process_frame
-	await _press_button(main.captains_log, "Read Dossier")
+	await _press_card(main.captains_log)
 	await _press(KEY_ESCAPE)
 	suite._assert(main.captains_log.visible and not main.dossier_panel.visible, "Esc: from a story to the Log it was opened from")
 	await suite.process_frame
-	await _press_button(main.captains_log, "Locate on Map")
+	await _press_card(main.captains_log, true)
 	suite._assert(main.deck_map.visible, "From the Log to the map")
 	await _press(KEY_J)
 	await _press(KEY_M)
@@ -285,10 +285,11 @@ func _check_way_back() -> void:
 	suite._assert(_is_free() and not suite.paused, "Losing the window's focus opens and pauses nothing")
 
 
-func _press_button(panel: Control, text: String) -> void:
-	var buttons := PanelFocus.buttons_named(panel, text)
-	if not buttons.is_empty():
-		(buttons[0] as Button).pressed.emit()
+## The first story found in the Log: opens it, or asks where it is on the chart.
+func _press_card(log_panel: Control, on_chart := false) -> void:
+	var at: int = log_panel._cards.find_custom(func(c: FolioCard) -> bool: return c.found)
+	if at >= 0:
+		(log_panel._cards[at].chart if on_chart else log_panel._cards[at].mount).pressed.emit()
 	await suite.process_frame
 
 

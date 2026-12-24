@@ -219,3 +219,7 @@ From [Google Fonts](https://github.com/google/fonts/tree/main/ofl), downloaded o
 | `LibreCaslonDisplay-Regular.ttf` | 2012 The Libre Caslon Display Authors | `2340c497181e9446fcbb235e1c3780558dc62879ffe0ef47906d3f7f35cf5f35` |
 | `LibreCaslonText-Variable.ttf` | 2020 The Libre Caslon Text Project Authors | `c11809dbfd5445886293d89b32bfc2584075c80e77750cf1c284113e36b8b3f4` |
 | `LibreFranklin-Variable.ttf` | 2020 The Libre Franklin Project Authors | `2329f394b10ed1c71107df20fddc11e2bb1b68c1ecbb385f975b36fd64a971f8` |
+
+## Milestone 4 album prints
+
+`tools/ui/build_album.gd` makes the small pictures in `assets/ui/album/` for the Captain's Log. Each is a smaller copy, 760 px at most, of a photograph listed under *Milestone 3 photographs* or of a drawing made for this project. Nothing else is changed.

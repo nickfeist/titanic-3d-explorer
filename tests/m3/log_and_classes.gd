@@ -157,25 +157,29 @@ func _check_filters() -> void:
 	main._open_log_panel()
 	await suite.process_frame
 	await suite.process_frame
-	suite._assert(facts.size() == 28 and _cards().size() == 28 and _focus() != null and _focus().text == "Read Dossier", "The Log lists 28 stories and opens on one to read (%d)" % _cards().size())
+	suite._assert(facts.size() == 28 and _cards().size() == 28 and _focus() is FolioCard.Mount and _focus().card.found, "The Log lists 28 stories and opens on one to read (%d)" % _cards().size())
 	var wrong := []
 	for zone: String in log_panel._zone_buttons:
 		log_panel._zone_buttons[zone].pressed.emit()
 		var here: Array = facts.filter(func(f: Dictionary) -> bool: return zone in ["all", f["zone"]])
-		var progress := ": %d/%d" % [here.filter(func(f: Dictionary) -> bool: return state.is_fact_discovered(f["id"])).size(), here.size()]
-		if not log_panel._zone_buttons[zone].text.ends_with(progress) or not log_panel._zone_buttons[zone].text.begins_with("▶"):
-			wrong.append("%s shows %s, not %s" % [zone, log_panel._zone_buttons[zone].text, progress])
-		for category: String in log_panel._category_buttons:
-			log_panel._category_buttons[category].pressed.emit()
+		var progress := "%d of %d" % [here.filter(func(f: Dictionary) -> bool: return state.is_fact_discovered(f["id"])).size(), here.size()]
+		if log_panel._zone_buttons[zone].note != progress or not log_panel._zone_buttons[zone].chosen:
+			wrong.append("%s shows %s, not %s" % [zone, log_panel._zone_buttons[zone].note, progress])
+		for category: String in ["all"] + log_panel.CATEGORIES:
+			log_panel.choose_category(category)
 			var expected: Array = here.filter(func(f: Dictionary) -> bool: return category in ["all", f["category"]])
-			var titles: Array = expected.map(func(f: Dictionary) -> String: return f["title"] if state.is_fact_discovered(f["id"]) else "Undiscovered Record")
-			var listed: Array = _cards().map(func(c: Node) -> String: return c.find_children("*", "Label", true, false)[0].text)
-			if listed != titles or not log_panel._category_buttons[category].text.ends_with("(%d)" % expected.size()):
+			# The album is arranged by place, in the order of the ship.
+			var in_place := []
+			for loc: Dictionary in db.get_all_locations():
+				in_place.append_array(expected.filter(func(f: Dictionary) -> bool: return f["zone"] == loc["id"]))
+			var titles: Array = in_place.map(func(f: Dictionary) -> String: return FolioDates.written(f["title"]) if state.is_fact_discovered(f["id"]) else FolioDates.asked(f["prompt_question"]))
+			var listed: Array = _cards().map(func(c: FolioCard) -> String: return c.caption.text if c.found else c.question.text)
+			if listed != titles or log_panel._subject.options[log_panel._subject.selected][0] != category:
 				wrong.append("%s and %s" % [zone, category])
-			if expected.is_empty() == log_panel._list_vb.get_children().filter(func(n: Node) -> bool: return n is Label and not n.is_queued_for_deletion()).is_empty():
+			if expected.is_empty() == log_panel._list_vb.get_children().filter(func(n: Node) -> bool: return n is FolioText and not n.is_queued_for_deletion()).is_empty():
 				wrong.append("%s and %s: message for an empty list" % [zone, category])
-		log_panel._category_buttons["all"].pressed.emit()
-	suite._assert(wrong.is_empty() and log_panel._zone_buttons.size() == 13 and log_panel._category_buttons.size() == 7, "Zone and category filter together, with progress for each zone %s" % [wrong])
+		log_panel.choose_category("all")
+	suite._assert(wrong.is_empty() and log_panel._zone_buttons.size() == 13 and log_panel._subject.options.size() == 7, "Zone and category filter together, with progress for each zone %s" % [wrong])
 
 	# From the keyboard: a filter keeps the keyboard when it is used.
 	log_panel._zone_buttons["all"].grab_focus()
@@ -183,12 +187,11 @@ func _check_filters() -> void:
 	await _press(KEY_ENTER)
 	var zone_button: Button = log_panel._zone_buttons["bow"]
 	suite._assert(log_panel._zone_filter == "bow" and _focus() == zone_button and _cards().size() == 3, "Tab and Enter choose a zone, and the button keeps the keyboard")
-	log_panel._category_buttons["all"].grab_focus()
+	log_panel._subject.grab_focus()
 	var chosen: String = db.get_fact("bow_cargo_and_mail")["category"]
 	for i in log_panel.CATEGORIES.find(chosen) + 1:
-		await _press(KEY_TAB)
-	await _press(KEY_ENTER)
-	suite._assert(log_panel._category_filter == chosen and log_panel._zone_filter == "bow" and _cards().size() > 0, "Tab and Enter add a category to it")
+		await _press(KEY_RIGHT)
+	suite._assert(log_panel._category_filter == chosen and log_panel._zone_filter == "bow" and _focus() == log_panel._subject and _cards().size() > 0, "The arrows add a category to it")
 	log_panel._zone_filter = "all"
 	log_panel._category_filter = "all"
 	log_panel.close_log()
@@ -204,7 +207,7 @@ func _check_log_fits() -> void:
 			await suite.process_frame
 		var frame: Rect2 = log_panel.get_global_rect()
 		var list: Rect2 = log_panel._scroll.get_global_rect()
-		if not suite.root.get_visible_rect().encloses(frame) or list.size.y < frame.size.y * 0.5:
+		if not suite.root.get_visible_rect().encloses(frame) or list.size.y < log_panel._page.content.get_child(0).size.y * 0.5:
 			cut.append("%.2f: panel %s, list %s" % [size, frame, list])
 		for button: Control in PanelFocus.controls_in(log_panel):
 			var rect := button.get_global_rect()
@@ -213,11 +216,13 @@ func _check_log_fits() -> void:
 		# The list can be read to its end with Page Down, and by Tab.
 		for i in 20:
 			await _press(KEY_PAGEDOWN)
+		await _turned(log_panel._album)
 		var last: Control = _cards()[-1]
 		if last.get_global_rect().end.y > list.end.y + 1.0:
 			cut.append("%.2f: Page Down stops early" % size)
 		for i in 20:
 			await _press(KEY_PAGEUP)
+		await _turned(log_panel._album)
 		var buttons := PanelFocus.controls_in(last)
 		buttons[-1].grab_focus()
 		await suite.process_frame
@@ -254,15 +259,14 @@ func _check_ledger_keys() -> void:
 	await suite.process_frame
 	panel._classes_btn.grab_focus()
 	await _press(KEY_ENTER)
-	suite._assert(ledger.is_visible_in_tree() and ledger._topic["id"] == "cabins" and _focus() == ledger._topic_buttons["cabins"], "Enter on Compare the Classes opens it on cabins")
+	suite._assert(ledger.is_visible_in_tree() and ledger._topic["id"] == "cabins" and _focus() == ledger._tabs, "Enter on Compare the Classes opens it on cabins")
 	await _press(KEY_RIGHT)
-	await _press(KEY_ENTER)
-	suite._assert(ledger._topic["id"] == "meals" and _focus() == ledger._topic_buttons["meals"], "Right and Enter change the topic")
+	suite._assert(ledger._topic["id"] == "meals" and _focus() == ledger._tabs, "Right changes the topic")
 	var seen := {}
 	for i in 7:
 		await _press(KEY_TAB)
 		seen[_focus()] = true
-	suite._assert(seen.size() == 7 and seen.keys().all(func(c: Control) -> bool: return c != null and ledger.is_ancestor_of(c)), "Tab reaches all seven buttons and stays inside")
+	suite._assert(seen.size() == 2 and seen.keys().all(func(c: Control) -> bool: return c != null and ledger.is_ancestor_of(c)), "Tab reaches the topics and Back, and stays inside")
 	await _press(KEY_DOWN)
 	suite._assert(ledger._scroll.scroll_vertical > 0 and panel._text_scroll.scroll_vertical == 0, "Down scrolls the comparison, not the story behind it")
 	await _press(KEY_ESCAPE)
@@ -286,7 +290,7 @@ func _check_ledger_fits() -> void:
 		state.set_setting("text_scale", size, false)
 		state.settings_changed.emit()
 		for topic: Dictionary in ClassComparison.topics():
-			ledger._topic_buttons[topic["id"]].pressed.emit()
+			ledger._tabs.select(ledger._tabs.names.find(topic["title"]))
 			for i in 3:
 				await suite.process_frame
 			var where := "%s at %.2f" % [topic["id"], size]
@@ -301,22 +305,23 @@ func _check_ledger_fits() -> void:
 				if rect.position.x < frame.position.x or rect.end.x > frame.end.x or label.get_line_count() > label.get_visible_line_count():
 					cut.append("%s: %s" % [where, label.text.left(30)])
 			for row: Dictionary in topic["rows"]:
-				if row["title"] not in texts or row["basis"] not in texts:
+				if FolioDates.written(row["title"]) not in texts or FolioDates.written(row["basis"]) not in texts:
 					cut.append("%s: %s" % [where, row["title"]])
 				for entry: Dictionary in row["entries"].values():
 					missing += int(entry["status"] == "not_found")
-					if entry["detail"] not in texts:
+					if FolioDates.written(entry["detail"]) not in texts:
 						cut.append("%s: an entry of %s" % [where, row["title"]])
 			var gaps: int = topic["rows"].reduce(func(n: int, r: Dictionary) -> int: return n + r["entries"].values().filter(func(e: Dictionary) -> bool: return e["status"] == "not_found").size(), 0)
 			if texts.count("Not found") != gaps:
 				cut.append("%s: shows %d of %d gaps" % [where, texts.count("Not found"), gaps])
 			# Each class's name stands above its own column.
-			var cells: Array = ledger._rows.get_children().filter(func(n: Node) -> bool: return n is HBoxContainer)[0].get_children()
+			var cells: Array = ledger._rows.get_children().filter(func(n: Node) -> bool: return n is HBoxContainer)[0].get_children().slice(-3)
 			for i in 3:
 				if absf(cells[i].get_global_rect().get_center().x - ledger._heads[i].get_global_rect().get_center().x) > 3.0:
 					cut.append("%s: heading %d is out of line" % [where, i + 1])
 			for i in 12:
 				await _press(KEY_PAGEDOWN)
+			await _turned(ledger._table)
 			var end: Control = ledger._rows.get_child(-1)
 			if end.get_global_rect().end.y > view.end.y + 1.0:
 				cut.append("%s: Page Down stops early" % where)
@@ -325,7 +330,12 @@ func _check_ledger_fits() -> void:
 
 
 func _cards() -> Array:
-	return main.captains_log._list_vb.get_children().filter(func(n: Node) -> bool: return n is PanelContainer and not n.is_queued_for_deletion())
+	return main.captains_log._cards
+
+
+## A page turned by key is eased, so give it time to arrive.
+func _turned(what: FolioScroll) -> void:
+	await suite._until(func() -> bool: return what._goal < 0.0)
 
 
 func _focus() -> Control:
@@ -356,7 +366,7 @@ func capture(tool: SceneTree, main_: Node, _space: Node3D, time: String) -> void
 		await tool._settle(24)
 		await tool._capture("log_" + tag)
 		main.captains_log._zone_buttons["bow"].pressed.emit()
-		main.captains_log._category_buttons["safety"].pressed.emit()
+		main.captains_log.choose_category("safety")
 		await tool._settle(12)
 		await tool._capture("log_filtered_" + tag)
 		main.captains_log._zone_filter = "all"

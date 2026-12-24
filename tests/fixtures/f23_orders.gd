@@ -70,13 +70,13 @@ func _check_log(found: Array) -> void:
 	await _tap(KEY_J)
 	var log_panel: Control = main.captains_log
 	var wrong := []
-	if not log_panel.visible or not log_panel._summary_label.text.begins_with("Discovered %d of 28" % found.size()):
+	if not log_panel.visible or not log_panel._summary_label.text.begins_with("%d of 28 stories found" % found.size()):
 		wrong.append(log_panel._summary_label.text)
 	for zone: String in log_panel._zone_buttons:
 		var here: Array = db.get_all_facts().filter(func(f: Dictionary) -> bool: return zone in ["all", f["zone"]])
-		var progress := ": %d/%d" % [here.filter(func(f: Dictionary) -> bool: return f["id"] in found).size(), here.size()]
-		if not log_panel._zone_buttons[zone].text.ends_with(progress):
-			wrong.append(log_panel._zone_buttons[zone].text)
+		var progress := "%d of %d" % [here.filter(func(f: Dictionary) -> bool: return f["id"] in found).size(), here.size()]
+		if log_panel._zone_buttons[zone].note != progress:
+			wrong.append("%s: %s" % [zone, log_panel._zone_buttons[zone].note])
 	for topic: Dictionary in ClassComparison.topics():
 		for id: String in ClassComparison.story_links():
 			if not db.has_fact(id):
