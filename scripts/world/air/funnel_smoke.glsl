@@ -86,7 +86,7 @@ Smoke look(vec3 at) {
 		float w = max(e + 0.35, 0.0);
 		w = w * w * (RIM / r) + 1e-6;
 		o.inside = max(o.inside, e);
-		o.strength += max(e + 0.35, 0.0) * stoke * pow(RIM / r, 1.35) * (1.0 - smoothstep(0.35 * END, END, s));
+		o.strength += max(e + 0.35, 0.0) * stoke * pow(RIM / r, 1.35) * exp(-s / 170.0) * (1.0 - smoothstep(0.35 * END, END, s)); // it mixes with the air, or it would seem to gather to a point far astern
 		sum += max(e + 0.35, 0.0);
 		mean += w * vec4(s, r, across / r);
 		float scale = 1.0 / sqrt(r / RIM);
