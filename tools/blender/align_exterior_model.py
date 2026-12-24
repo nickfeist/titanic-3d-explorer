@@ -673,6 +673,10 @@ def put_seats(places, finishes):
 
 # Two cowl vents stood in the funnel guys: where, and the shortest move that clears the wire by 10 cm.
 OFF_GUYS = {(-8.5, 17.70, -16.53): (.20, 0, -.10), (9.0, 17.70, 38.47): (0, 0, -.25)}
+# Two more stood in the lanes beside the second-class entrance house. COWL_VENTS in
+# deck_collider_builder.gd holds the places of all of them.
+OFF_LANES = {(-4.0, 17.78, 69.47): (-6, 0, 0), (4.0, 17.78, 69.47): (6, 0, 0)}
+MOVED = OFF_GUYS | OFF_LANES
 
 
 def take_fittings(groups):
@@ -698,7 +702,7 @@ def take_fittings(groups):
         z = (min(p.z for p in collar) + max(p.z for p in collar)) / 2
         aft = high.z - z > z - low.z
         spot = Vector(((low.x + high.x) / 2, low.y + .05, z))
-        for at, move in OFF_GUYS.items():
+        for at, move in MOVED.items():
             if (spot - Vector(at)).length < .2:
                 spot += Vector(move)
                 cleared += 1
@@ -706,7 +710,7 @@ def take_fittings(groups):
         fittings.remove(obj)
         bpy.data.objects.remove(obj, do_unlink=True)
 
-    assert cleared == len(OFF_GUYS), "The vents that touched guy wires were not found; the source model has changed."
+    assert cleared == len(MOVED), "The vents that have to move were not found; the source model has changed."
 
     gear = bpy.data.objects["deck_b_machinery"]
     finishes["deck_iron"] = next(m for m in gear.data.materials if m.name.startswith("deck_iron"))
@@ -745,12 +749,15 @@ def take_fittings(groups):
         drop_pieces(obj, lambda low, high: any(abs((low.x + high.x) / 2 - p.x) < .13 and abs((low.z + high.z) / 2 - p.z) < .13 and low.y > p.y - .01 and high.y < p.y + 1.65
                                                and high.x - low.x < .52 and high.z - low.z < .52 for p in mine), 8 * len(mine))
     # The four of the open bridge hung in the air, half a metre in front of its bulwark. Stand
-    # them on the bridge, just inside it.
+    # them on the bridge, just inside it. The inner two go outboard of the binnacle, to leave the
+    # 0.76 m way in front of the wheelhouse free.
     bpy.context.view_layer.update()
     scene, graph = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
     for sort, spot, *_ in places:
         if sort == "telegraph" and spot.z < -77:
             spot.z = -76.05
+            if abs(spot.x) < 5:
+                spot.x = math.copysign(8.0, spot.x)
             hit, floor, *_ = scene.ray_cast(graph, Vector((spot.x, -spot.z, spot.y + .3)), Vector((0, 0, -1)), distance=.8)
             assert hit, "No deck under a telegraph; the source model has changed."
             spot.y = floor.z
@@ -793,7 +800,7 @@ def put_fittings(places, finishes):
     ink = plain_finish("CompassInk_Deck", (.015, .024, .035), .4, 0)
     # "WindowGlass" is clear and casts no shadow in MaterialEnhancer. No other ship model uses that name.
     glass = plain_finish("WindowGlass", (.8, .9, .92), .06, 0)
-    # Both sizes stay inside the "Vent" colliders, 1.28 m wide and 1.4 m long.
+    # COWL_SIZES in deck_collider_builder.gd repeats these sizes for the solid shapes.
     meshes = {
         "big": deck_fittings.cowl_vent("CowlVentLarge", white, red, .390, .612, 2.24, .66, .447),
         "std": deck_fittings.cowl_vent("CowlVentSmall", white, red, .355, .600, 1.60, .64, .445),

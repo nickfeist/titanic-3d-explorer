@@ -72,7 +72,9 @@ The stair direction and step counts come from later published accounts, not a pr
 - **Marconi Wireless Room house:** `X ∈ [-2.6, +2.6]`, `Z ∈ [-54.0, -50.0]`
 - **Grand Staircase entrance house & dome:** `X ∈ [-5.5, +5.5]`, `Z ∈ [-49.53, -41.53]`. Imported from `grandStaircase.glb` (entrance and dome only). The five window bays are 1.55 m apart, centred on `Z = -45.53`, where the starboard door stands. The source has them 0.45 m farther forward, with the first pane touching the corner. It also leaves a bare `1.6 × 2.2 m` opening in each end wall. `fit_entrance_house()` corrects both, and the aft end has a closed door.
 - **Starboard Engine Telegraph:** center `(4.35, 19.06, -74.9)`; **Binnacle Compass:** `(6.2, 19.0, -75.0)`
-- **Second-class entrance house:** `X ∈ [-2.9, +2.9]`, `Z ∈ [63, 71]`, at the 1911 plan position, about 5.8 m wide. Built in `build_ship_detail.py`. Two cowl vents stand beside it near `X = ±4.0`, `Z = 68.5..70.5`. They have no colliders, because blocking them would also close the walkway at `X = ±3.35`.
+- **Second-class entrance house:** `X ∈ [-2.9, +2.9]`, `Z ∈ [63, 71]`, at the 1911 plan position, about 5.8 m wide. Built in `build_ship_detail.py`. The two cowl vents that stood in its lanes are now outboard, at `X = ±10.0`, `Z = 69.47`.
+- **Cowl vents:** 13, listed in `COWL_VENTS` (`deck_collider_builder.gd`) as `align_exterior_model.py` places them. All are solid. The walks in `data/walkways.json` pass them at least 1.15 m from the middle.
+- **Bridge telegraphs:** four at the front bulwark, `X = ±8.0` and `±10.03`, `Z = -76.05`. All are solid.
 - **Gymnasium House (starboard):** `X ∈ [2.38, 10.62]`, `Z ∈ [-40.15, -30.41]`
 - **Funnel Casings & Fan Room:**
   - `casing2_walls`: `X ∈ [-4.22, 4.22]`, `Z ∈ [-28.32, -20.14]`; its roof overhangs forward to `-29.55`

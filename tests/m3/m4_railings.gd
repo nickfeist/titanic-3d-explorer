@@ -66,16 +66,13 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 		var sort := String(part.name).get_slice("_", 0)
 		if sort not in ["CowlVent", "DeckTelegraph"] or (sort == "DeckTelegraph" and part.global_position.z > -76.0):
 			continue
-		# The inner pair stands in the only way across the bridge: see deck_collider_builder.gd.
-		if sort == "DeckTelegraph" and absf(part.global_position.x) < 5.0:
-			continue
 		solid += 1
 		var query := PhysicsPointQueryParameters3D.new()
 		query.position = part.global_position + Vector3.UP * 0.9
 		query.collision_mask = 1
 		if space.intersect_point(query).is_empty():
 			hollow.append(String(part.name))
-	suite._assert(solid == 15 and hollow.is_empty(), "All 13 cowl vents and the telegraphs on the bridge wings are solid: %d %s" % [solid, hollow])
+	suite._assert(solid == 17 and hollow.is_empty(), "All 13 cowl vents and the four telegraphs at the front of the bridge are solid: %d %s" % [solid, hollow])
 
 	# At knee and chest height, no way out is as wide as a visitor's shoulders.
 	var open: Array[String] = []

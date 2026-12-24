@@ -14,7 +14,7 @@ const VIEWS := [
 ## [name, points]. The player capsule walks each one in both directions.
 const ROUTES := [
 	["round the gymnasium", [Vector3(6.4, 17.8, -45.5), Vector3(6.6, 17.8, -40.85), Vector3(1.0, 17.8, -40.85), Vector3(1.0, 17.75, -29.35), Vector3(12.4, 17.75, -29.35), Vector3(12.4, 17.78, -39.0)]],
-	["past the second funnel", [Vector3(12.4, 17.75, -29.35), Vector3(9.0, 17.75, -26.0), Vector3(9.0, 17.72, -12.0)]],
+	["past the second funnel", [Vector3(12.4, 17.75, -29.35), Vector3(9.0, 17.75, -26.0), Vector3(10.4, 17.72, -19.0), Vector3(10.4, 17.72, -12.0)]],
 	["forward to the davits", [Vector3(6.4, 17.8, -45.5), Vector3(6.4, 17.9, -50.8), Vector3(7.9, 18.0, -53.2), Vector3(8.1, 18.08, -62.5)]],
 ]
 const STORIES := ["boat_deck_whistle", "boat_deck_gymnasium"]
