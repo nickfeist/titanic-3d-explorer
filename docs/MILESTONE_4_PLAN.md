@@ -1,0 +1,97 @@
+# Milestone 4 plan: make it look like a big-studio game
+
+Goal: every view of the ship should hold up beside a modern big-budget game, and still run at 60 FPS or better on the Apple M6. Written 24 December 2026 from `main` at `e29d95f`.
+
+Work follows [`run-milestone`](../.agents/skills/run-milestone/SKILL.md). Agents read their brief, not this plan.
+
+## What holds the picture back today
+
+Seen in fresh captures from this commit, worst first.
+
+| Weakness | Where it shows | Answer |
+| --- | --- | --- |
+| The sea is three sine waves and a repeating texture. It streaks at a distance and has no whitecaps | Every outdoor view | Part 01 |
+| The ship floats on the sea without pushing it: a thin foam line, no bow wave or spray | Orbit, bow, stern | Part 05 |
+| Anything in shade is flat grey: promenade ceiling, deckhouse sides, under boats | Every deck | Part 08 |
+| Hull, deckhouses and funnels are plain colour, and funnels are too orange | Orbit, well decks | Part 06 |
+| Windows are flat teal by day and flat yellow by night | Every deckhouse | Part 07 |
+| Stars are blurred dots at random. Night is an even blue, and the horizon is a hard line | Every night view | Parts 02, 03 |
+| The sky is a still photograph | Every day view | Part 02 |
+| No light in the air: no shafts, haze, mist or dust | Rooms, lamps, boiler room | Parts 04, 11 |
+| Lamps cast no shadows | Night decks | Part 10 |
+| The camera is a fixed box on rails. The ship never moves | Everywhere | Part 13 |
+
+**Frame budget.** The slowest view now takes 12.5 ms at the 95th percentile, and the GPU about 10 ms. The limit is 16.7 ms. All new effects together may add 4 ms outdoors and 3 ms in rooms. Part 19 also aims to win time back.
+
+## Decisions
+
+| # | Decision | Answer |
+| --- | --- | --- |
+| 1 | Stop for approval after the first look? | **No. The user said on 24 December 2026 to keep going.** The orchestrator judges the look and shows it at the end |
+| 2 | Download the Yale Bright Star Catalogue (`bsc5.dat.gz`, 590 KB, tdc-www.harvard.edu) | **Approved 24 December 2026.** No other download is approved |
+| 3 | History faults to fix | **Stern flag only.** Evening clothes stay on the known issues list |
+| 4 | Branches | Local `milestone-4` and part branches. Pushing, pull requests and merging into `main` need the user's own yes |
+| 5 | Models | Haiku, Sonnet and Opus. Nothing dearer |
+| 6 | Night | Moonless, as the witnesses said. Starlight and ship's lamps only, but a visitor must still see the way |
+
+## Shared rules
+
+- `AGENTS.md`, [EFFECT_BRIEF](milestone-4/EFFECT_BRIEF.md) for parts seen on the ship, [SYSTEM_BRIEF](milestone-4/SYSTEM_BRIEF.md) for camera, sound, menus and tools.
+- Part 00 adds the slots that let later parts work without sharing files. If a part needs a shared file changed, it reports that instead.
+- Every effect has a cheaper form at lower quality levels, and stands still with reduced motion.
+- Locks: `/tmp/titanic-m3-test.lock` and `/tmp/titanic-m3-gpu.lock`, as before.
+
+## Parts
+
+In order of effect on the picture, so that stopping early still leaves a finished game. Levels: 2 is Sonnet, 3 is Opus. The four numbers score openness, cost of a mistake, who catches it, and how much must be held in mind.
+
+| Part | Result | Needs | Files it owns | Level and score | Steps | Check | Taken by |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **00 Groundwork** | Quality levels, a day/night signal, a hook for exterior finishes, hero views, one-command contact sheets, a quick timing tool | none | `scripts/autoload/graphics_quality.gd`, `exterior_finishes.gd`, slots in `atmosphere_controller.gd`, `material_enhancer.gd`, `main.gd`, `tests/contact_sheet.gd`, `tests/time_views.gd`, `tests/m3/m4_hero.gd` | 3 (1+2+0+2) | 45 | Suite; pictures unchanged | |
+| **01 Ocean** | A simulated sea (wave spectrum on the GPU) with whitecaps, sun glitter, light through crests, and no repeats or streaks to the horizon. Nearly flat at night | 00 | `ocean_*` shaders, `ocean_surface.gd`, `scripts/world/ocean/` | 3 (2+1+2+2) | 60 | `m4_ocean`: wave height by time, headless fallback, rooms' sea | |
+| **02 Day sky** | Drifting layered clouds with depth and lit edges, real air colour, a soft horizon, cloud shadows on the sea | 00 | `atlantic_sky.gdshader`, `scripts/world/sky/` | 3 (2+1+2+1) | 55 | `m4_sky`: sun direction agrees with the light | |
+| **03 Real night** | The true stars and Milky Way for 41°46′N 50°14′W at 10:20 pm ship's time, sharp and faintly twinkling, reflected in calm water | 02 | `night_sky.gdshaderinc`, `tools/sky/`, `assets/textures/stars*` | 3 (1+2+1+1) | 45 | `m4_stars`: Polaris at 41.8° altitude, due north of the ship's heading | |
+| **04 Light and lens** | Film-like grade for each place and time, eye adaptation, contact shadows, bounced occlusion, thin sea haze with shafts, better glow | 01, 02 | `scripts/world/look/`, `assets/looks/`, rendering section of `project.godot` | 3 (2+1+2+1) | 50 | `m4_look`: exposure limits, no fog leaks between layers | |
+| **05 Ship in the water** | Bow wave, spray, foam along the plates, spreading wake and boiling propeller wash | 01 | `scripts/world/ship_wash.gd`, `ship_wash*` shaders and textures | 3 (2+1+2+1) | 55 | `m4_wash`: off in rooms, still with reduced motion | |
+| **06 Painted steel** | Overlapping plates, rivet rows, faint buckling, rust and salt streaks, a wet waterline, correct buff | 00 | `ship_paint.gdshader`, `scripts/world/finishes/paint.gd` | 3 (2+1+2+0) | 50 | `m4_paint`: every painted surface covered, none twice | |
+| **07 Windows** | Rooms with depth behind the glass, curtains, some lamps out, varied warm light, sky in the panes | 00 | `ship_window.gdshader`, `finishes/windows.gd` | 3 (2+1+1+1) | 45 | `m4_windows`: lit share by day and night | |
+| **08 Bounced light** | Soft shade and warm deck bounce over the whole ship, from a baked 3D light map | 06 | `tools/blender/bake_ship_light.py`, `ship_light.gdshaderinc`, its texture, `deck.gdshader` | 3 (2+1+2+2) | 60 | `m4_shade`: probe points under cover darker than open deck | |
+| **09 Smoke, steam and breath** | Lit, rolling funnel smoke with a shadow side; steam wisps; breath in the freezing night | 02 | `funnel_smoke.gdshader`, `scripts/world/air/` | 3 (2+0+2+1) | 45 | `m4_air`: three working funnels only | |
+| **10 Deck lamps** | Shadows from the nearest lamps, shaped pools, glare around bulbs, side and masthead lights | 04 | `scripts/world/deck_lamps.gd` | 3 (1+1+1+2) | 45 | `m4_lamps`: at most 4 shadowed lamps, no pops | |
+| **11 Rooms** | Shafts and dust under the dome, boiler room embers, steam and heat shimmer, true reflections in polished floors | 04 | `scripts/world/room_air/`, room scenes' lighting nodes | 3 (1+1+2+2) | 60 | `m4_rooms`: each room's effects on layer 2 only | |
+| **12 People up close** | Living skin and eyes, cloth sheen, glances, blinking | 04 | `scripts/world/people/`, people shaders | 3 (2+1+2+0) | 50 | `m4_people`, existing people checks | |
+| **13 Camera and ship motion** | Weighted walk and look, eased orbit, a gentle roll, an opening flight over the ship | 00 | `scripts/player/`, `scripts/world/ship_motion.gd`, `title_flight.gd` | 3 (2+2+1+2) | 55 | `m4_camera`: reduced motion removes all of it; one active camera | |
+| **14 Settings and keys** | Quality choice, resolution scale, remappable keys, controller-friendly focus | 00, 13 | `pause_settings.gd`, `scripts/ui/key_bindings.gd` | 2 (1+2+0+1) | 45 | `m4_settings`: save, clash, reset | |
+| **15 Photo mode** | Free camera, focus, exposure, time of day, looks, hidden interface, saved pictures | 04, 14 | `scripts/ui/photo_mode.gd`, `input_router.gd` | 2 (1+1+1+1) | 45 | `m4_photo`: exits cleanly from every state | |
+| **16 Flag, birds and rigging** | Blue Ensign at 4.57 × 2.29 m by day and a bare staff at night, a few gulls astern, moving lines | 00 | `scripts/world/ensign.gd`, `sea_birds.gd`, flag art | 2 (1+1+1+1) | 40 | `m4_flag`, `cloth_wind` | |
+| **17 Sound** | Echo suited to each room, sea and wind placed in space, hull creaks, gusts, steps by surface | 13 | `audio_manager.gd`, `generate_sfx.py`, new sounds | 2 (1+1+2+0) | 45 | `m4_sound` | |
+| **18 Interface polish** | Title screen, transitions, panel motion, one date style | 13, 14 | `scenes/ui/`, `scripts/ui/` except parts 14 and 15 | 2 (1+1+1+1) | 45 | `m4_interface` | |
+| **19 Speed** | Detail levels, hidden-object culling, no first-view stutter, lower memory, tuned quality levels | 01 to 12 | import settings, `scripts/world/detail_levels.gd`, `graphics_quality.gd` | 3 (2+1+0+2) | 60 | Release timing of every view | |
+| **20 Release** | Release build timed and checked, documents, known issues, before-and-after page | all | `docs/`, `tests/benchmark_m4.gd` | 2 (0+1+1+1) | 40 | *Done when* below | |
+
+One part at a time. Parts 06 and 07 may run beside each other if time is short.
+
+## Done when
+
+1. The whole suite passes with no fewer checks than the starting count.
+2. In the release build, at 1920 × 1080 on the Apple M6, every view and one long walk hold 60 FPS, with the 95th percentile at 16.7 ms or less. Shader stutter on first sight stays below 50 ms.
+3. Matched day and night pictures of the 12 hero views show a clear gain over `docs/milestone-4/before/`, with no flicker, seams, leaks or tiling.
+4. Reduced motion stops ship motion, camera flights, spray, birds and flicker.
+5. Known issues are up to date. Things nobody saw or heard are named as unchecked.
+
+The implementation plan also asks for a new visitor to be watched taking the short tour. Only the user can arrange that.
+
+## Risks
+
+| Risk | Response |
+| --- | --- |
+| Too many effects for the budget | Each part reports its cost from `tests/time_views.gd`. Over 1.5 ms needs a cheaper form before merging |
+| GPU simulation is absent when tests run headless | Every GPU effect has a plain fallback, and tests use it |
+| Rooms share the sea and sky shaders | Parts 01 and 02 check the café and library windows |
+| Effects look good apart and garish together | Part 04 comes early. The orchestrator compares hero views after each merge |
+| The plan's limit runs out | Order is by effect. Stop between parts, never inside one |
+| Ship motion makes visitors unwell | Under 0.6° of roll, slow, optional, off with reduced motion |
+
+## Estimate
+
+Fifteen level 3 parts at 1 to 1.5 million weighted tokens and six level 2 parts at 0.4 to 0.6 million: **about 18 to 26 million**. Milestones 2C and 3 used about 104 million together. The weekly limit stood at 68% used when this was written, so the work may have to pause until it renews on 29 December.
