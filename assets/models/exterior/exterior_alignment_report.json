@@ -22,7 +22,7 @@
     52.923,
     134.543
   ],
-  "total_triangles": 748072,
+  "total_triangles": 762132,
   "node_count": 13,
   "nodes": [
     "Anchors",
@@ -80,7 +80,7 @@
       ]
     },
     "DeckFittings": {
-      "triangles": 139884,
+      "triangles": 143116,
       "materials": [
         "fitting_white",
         "cowl_red",
@@ -98,7 +98,7 @@
       ]
     },
     "Deckhouses": {
-      "triangles": 16344,
+      "triangles": 27172,
       "materials": [
         "house_white",
         "nightglow_house_window",
@@ -115,7 +115,11 @@
         "nightglow_dome_glass",
         "dome_iron",
         "house_white.001",
-        "nightglow_house_window.001"
+        "nightglow_house_window.001",
+        "buff",
+        "buff.001",
+        "buff.002",
+        "buff.003"
       ]
     },
     "Funnel4": {
@@ -266,5 +270,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 37799344
+  "output_glb_bytes": 38459884
 }

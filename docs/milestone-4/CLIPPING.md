@@ -2,12 +2,14 @@
 
 Found by `tools/blender/find_clipping.py` in about 40 seconds. Full list: [clipping.json](clipping.json). To compare after a repair, run it with `-- --json=/tmp/after.json`. `--near=x,y,z,radius` lists one area.
 
-| Kind | Before (a mirrored pair is one) |
-| --- | --- |
-| Cut into each other | 165 |
-| Hang in the air | 93 |
-| Stand twice | 5 |
-| Would flicker | 153 |
+| Kind | Before (a mirrored pair is one) | After G2 |
+| --- | --- | --- |
+| Cut into each other | 165 | 111 |
+| Hang in the air | 93 | 35 |
+| Stand twice | 5 | 0 |
+| Would flicker | 153 | 152 |
+
+**Repaired in G2:** every row below except 1, 3, 10 and 16, which later parts rebuild. `clipping.json` now lists what is left, and `tests/m3/m4_clipping.gd` holds the limits. The capstans went 7 to 9 m aft, not inboard: the bow is too narrow for them between the rail and the walk to the prow. The first two rows of "Smaller" are done too, except two benches in `boat_deck_details.glb` that hover 1.8 cm.
 
 *Trim* is `build_ship_detail.py`. *Source* is the original model, corrected in `align_exterior_model.py`, `build_kantlex()` unless named. Places are ship coordinates. All were seen in pictures from `tests/m3/m4_clipping.gd`, except where noted.
 
