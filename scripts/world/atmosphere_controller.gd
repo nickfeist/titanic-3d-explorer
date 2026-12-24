@@ -4,6 +4,9 @@ extends Node3D
 ## the Starry Moonless Night of April 14, 1912, driving sky, sun/starlight,
 ## ocean calmness, deck lamps, and nightglow exterior materials.
 
+## The change between day (0) and night (1), at every step and at both ends.
+signal blend_changed(t: float)
+
 @export var world_environment_path: NodePath
 @export var sun_light_path: NodePath
 @export var ocean_path: NodePath
@@ -30,6 +33,11 @@ var _indoors := false
 var _room: RoomLighting
 var _room_root: Node3D
 var _room_horizon: Node
+
+## 0 by day and 1 at night. Read only.
+var night_blend: float:
+	get:
+		return _night_blend
 
 var _night_blend: float = 0.0
 var _target_night_blend: float = 0.0
@@ -105,6 +113,7 @@ func _setup_environment() -> void:
 	_env.fog_enabled = true
 	_env.fog_density = 0.00048
 	_env.fog_aerial_perspective = 0.67
+	GraphicsQuality.use_environment(_env)
 	_world_env.environment = _env
 
 
@@ -369,3 +378,4 @@ func _apply_blend(t: float) -> void:
 		var base_e := float(l.get_meta("night_energy", 2.0))
 		l.light_energy = base_e * glow_strength
 		l.visible = glow_strength > 0.02
+	blend_changed.emit(t)

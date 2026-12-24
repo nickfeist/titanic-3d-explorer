@@ -15,6 +15,7 @@ config/features=PackedStringArray("4.8", "Forward Plus")
 GameState="*res://scripts/autoload/game_state.gd"
 FactDatabase="*res://scripts/autoload/fact_database.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
+GraphicsQuality="*res://scripts/autoload/graphics_quality.gd"
 
 [display]
 
