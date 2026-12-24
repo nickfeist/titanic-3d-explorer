@@ -24,6 +24,7 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deck_fittings
+import deck_machinery
 import deck_seats
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -546,33 +547,7 @@ def fit_funnels(groups):
 
 def fit_deck_gear(groups):
     """Move or join the source's deck fittings that stand in each other or in the air."""
-    fittings = groups["DeckFittings"]
     named = bpy.data.objects
-    # The forward capstans stood across the bow rail. They are 1.5 m wide, and the bow is too
-    # narrow for one between the rail and the walk to the prow, so they move aft.
-    gear = named["deck_b_machinery"]
-    for (x, z), (to_x, to_z, foot) in {(3.60, -121.53): (5.0, -112.0, 14.484), (2.605, -125.03): (3.66, -118.1, 14.859)}.items():
-        moved = 0
-        for ids, low, high, mats in loose_pieces(gear):
-            mid = (low + high) / 2
-            side = 1 if mid.x > 0 else -1
-            if abs(abs(mid.x) - x) > .6 or abs(mid.z - z) > .6 or high.x - low.x > 1.6 or low.z < z - .8 or high.z > z + .8:
-                continue
-            base = 15.07 if z > -123 else 15.31
-            shift(gear, (side * (to_x - x), foot - base, to_z - z), ids)
-            if low.y < base + .05:                  # Bed the foot in the sloping deck
-                for i in ids:
-                    if gear.data.vertices[i].co.z < foot + .012:
-                        gear.data.vertices[i].co.z -= .06
-            moved += 1
-        if moved != 24:
-            raise AssertionError(f"Capstans at {x}, {z}: found {moved} pieces, not 24; the source model has changed.")
-    # Its cable now goes below through a deck pipe.
-    pipes = Fitting()
-    for side in (-1, 1):
-        pipes.turned((side * 2.40, 15.35, -125.56), [(.31, -.05), (.31, .03), (.30, .04), (.21, .05), (.20, .24), (.215, .25), (.215, .28), (.20, .29), (.0, .31)], 40)
-    fittings.append(pipes.build("deck_pipes", next(m for m in gear.data.materials if m.name.startswith("deck_iron"))))
-
     # Chairs that shared their place with a cowl vent go to the aft end of the same row.
     for name, z in {"deck_chair_27": 2.88, "deck_chair_29": 4.32, "deck_chair_31": 5.75, "deck_chair_30": 4.32, "deck_chair_28": 4.32}.items():
         shift(named[name], (0, 0, z))
@@ -582,38 +557,99 @@ def fit_deck_gear(groups):
         if low.z > 119.4 and high.z < 124 and 6.8 < abs((low.x + high.x) / 2) < 7.5:
             shift(poop, (0, -.042, -1.12), ids)
 
-    # Cranes: carry the hook's sheave on a pin between the two beams, and turn one
-    # crane of each pair inboard, because the tips of facing jibs cut each other.
+
+def deck_heights(groups):
+    """A function that gives the height of the planks near a height y."""
+    verts, faces = [], []
+    for obj in groups["Superstructure"]:
+        planks = [i for i, m in enumerate(obj.data.materials) if m.name.startswith("deck_planks")]
+        faces += [tuple(i + len(verts) for i in f.vertices) for f in obj.data.polygons if f.material_index in planks]
+        verts += [ship(v.co) for v in obj.data.vertices]
+    deck = BVHTree.FromPolygons(verts, faces)
+    return lambda x, y, z: deck.ray_cast(Vector((x, y + .6, z)), Vector((0, -1, 0)), 1.6)[0].y
+
+
+# The forward capstans stood across the bow rail. They are 1.5 m wide, and the bow is too narrow
+# for one between the rail and the walk to the prow, so they stand further aft: from, to.
+CAPSTANS = {(3.60, -121.53): (5.0, -112.0), (2.605, -125.03): (3.66, -118.1)}
+# The hatches on the forecastle and the poop: middle, and size. The black wheel on each side of
+# one stood for a cargo winch.
+HATCHES = {(-113.025, 4.00, 3.01), (-102.285, 4.39, 2.49), (110.47, 5.00, 4.00)}
+# The anchor cables: (x, z) of the pipes they come up from and go down by, and the z of the stopper.
+# Forward, the source's side cables lay outside the bulwark, and the middle one lay in the deck and
+# ran through the anchor's head. Each now comes up and goes below through a pipe.
+CABLES = [((s * 1.50, -128.75), (s * 2.40, -125.56), -127.30) for s in (-1, 1)] + [((0, -129.45), (0, -119.05), -126.40)]
+
+
+def take_machinery(groups):
+    """Remove the source's cranes, capstans, winches, hatches and anchor cables. Returns what to
+    put in their places, as take_fittings() does, and the function for the cables' deck."""
+    fittings, places, finishes = groups["DeckFittings"], [], {}
+    deck_at = deck_heights(groups)
+
+    def bed(sort, x, y, z, facing=(1, 0, 0), reach=.6):
+        before, after = deck_at(x, y, z - reach), deck_at(x, y, z + reach)
+        places.append((sort, Vector((x, (before + after) / 2, z)), facing, (after - before) / (2 * reach)))
+
+    # One crane of each pair is turned inboard, because the tips of facing jibs cut each other.
     for number in range(8):
-        crane = named[f"crane_{number}"]
+        crane = bpy.data.objects[f"crane_{number}"]
+        for mat in crane.data.materials:
+            finishes[mat.name.split(".")[0]] = mat
         pieces = loose_pieces(crane)
         base = min(pieces, key=lambda p: p[1].y)
-        pivot = (base[1] + base[2]) / 2
-        beams = [p for p in pieces if p[3] == {"crane_buff"} and p[2].z - p[1].z > 5]
         sheave = max((p for p in pieces if p[3] == {"deck_iron"}), key=lambda p: p[2].y)
-        assert len(beams) == 2, "Crane jib not found; the source model has changed."
-        hub = (sheave[1] + sheave[2]) / 2
-        out = Vector((hub.x - pivot.x, 0, hub.z - pivot.z)).normalized()
-        across = Vector((-out.z, 0, out.x))
-        pin = Fitting()
-        ends = []
-        for ids, *_ in beams:
-            spots = [ship(crane.data.vertices[i].co) for i in ids]
-            tip = [p for p in spots if (p - pivot).dot(out) > (hub - pivot).dot(out) - 1.2]
-            ends.append(sum((p - hub).dot(across) for p in tip) / len(tip))
-            # A boss carries the pin on the end of the beam.
-            plate = hub + across * ends[-1]
-            pin.rod(plate - across * .06, plate + across * .06, .15, 24)
-        ends.sort()
-        pin.rod(hub + across * (ends[0] - .09), hub + across * (ends[1] + .09), .035, 16)
-        fittings.append(pin.build(f"crane_pin_{number}", next(m for m in crane.data.materials if m.name.startswith("deck_iron"))))
+        pivot, hub = (base[1] + base[2]) / 2, (sheave[1] + sheave[2]) / 2
+        out = Vector((hub.x - pivot.x, 0, hub.z - pivot.z))
+        if abs(out.length - 7) > .02 or abs(hub.y - base[1].y - 6.38) > .02:
+            raise AssertionError("Crane jib not found; the source model has changed.")
         if number in (0, 1, 6, 7):
-            # Blender's x and y are ship x and -z. Turn towards the centre line.
             lean = math.copysign(math.radians(16.5), pivot.x * -out.z)
-            about = Matrix.Translation((pivot.x, -pivot.z, 0))
-            turn = about @ Matrix.Rotation(lean, 4, "Z") @ about.inverted()
-            for o in (crane, fittings[-1]):
-                o.data.transform(turn)
+            # Blender's x and y are ship x and -z.
+            out = Vector((out.x * math.cos(lean) + out.z * math.sin(lean), 0, out.z * math.cos(lean) - out.x * math.sin(lean)))
+        places.append(("crane", Vector((pivot.x, base[1].y, pivot.z)), tuple(out), 0.0))
+        fittings.remove(crane)
+        bpy.data.objects.remove(crane, do_unlink=True)
+
+    gear = bpy.data.objects["deck_b_machinery"]
+    for name in ("deck_b_machinery", "deck_c_hatches", "deck_b_poop"):
+        for mat in bpy.data.objects[name].data.materials:
+            finishes[mat.name.split(".")[0]] = mat
+    near = lambda low, high, x, z, reach: abs(abs(low.x + high.x) / 2 - x) < reach and abs((low.z + high.z) / 2 - z) < reach and high.x - low.x < 1.6
+    for (x, z), (to_x, to_z) in CAPSTANS.items():
+        drop_pieces(gear, lambda low, high: near(low, high, x, z, .6) and high.z < z + .8 and low.z > z - .8, 24)
+        for side in (-1, 1):
+            bed("capstan", side * to_x, 14.7, to_z)
+    for z, w, l in sorted(HATCHES):
+        drop_pieces(gear, lambda low, high: abs((low.z + high.z) / 2 - z) < .06 and (high.x - low.x > 3.9 or near(low, high, w / 2 + .19, z, .06)), 4)
+        y = 13.2 if z > 0 else 14.6 if z < -110 else 14.0
+        bed(f"hatch{w:.0f}{l:.0f}", 0, y, z, reach=l / 2)
+        for side in (-1, 1):
+            bed("winch", side * (w / 2 + .075), y, z, (side, 0, 0))
+    chain = [p for p in loose_pieces(gear) if p[2].z < -125 and abs(p[1].x + p[2].x) / 2 > 1]
+    drop_pieces(gear, lambda low, high: high.z < -125 and abs(low.x + high.x) / 2 > 1, len(chain))
+    assert len(chain) > 20, "The anchor cables were not found; the source model has changed."
+    # Links are 0.45 m long, narrow, and in the middle. The rest of the anchor stays.
+    drop_pieces(bpy.data.objects["anchor_centre"], lambda low, high: abs(low.x + high.x) < .02 and high.x - low.x < .28 and .43 < high.z - low.z < .46, 50)
+    return places, finishes, deck_at
+
+
+def put_machinery(places, finishes, deck_at):
+    """The models of deck_machinery.py. Copies share one mesh for each sort."""
+    white, iron, wood = finishes["fitting_white"], finishes["deck_iron"], finishes["teak"]
+    glass = bpy.data.materials["WindowGlass"]        # From put_fittings()
+    hatch = lambda name, w, l: deck_machinery.cargo_hatch(name, white, finishes["hatch_tarpaulin"], wood, iron, w, l, 1.32)
+    meshes = {"crane": deck_machinery.cargo_crane(finishes["crane_buff"], iron, glass), "capstan": deck_machinery.capstan(iron, finishes["brass"]),
+              "winch": deck_machinery.cargo_winch(white, iron)}
+    for z, w, l in HATCHES:
+        meshes[f"hatch{w:.0f}{l:.0f}"] = hatch(f"CargoHatch{w:.0f}x{l:.0f}", w, l)
+    count = {}
+    for sort, spot, facing, slope in places:
+        name = {"crane": "CargoCrane", "capstan": "Capstan", "winch": "CargoWinch"}.get(sort, "CargoHatch")
+        count[name] = count.get(name, -1) + 1
+        deck_seats.place(f"{name}_{count[name]:02d}", meshes[sort], spot, facing, slope)
+    cables = deck_machinery.anchor_cables(iron, lambda x, z: deck_at(x, 15.5, z), CABLES)
+    deck_seats.place("AnchorCables", cables, (0, 0, 0))
 
 
 def take_seats(groups):
@@ -684,14 +720,7 @@ def take_fittings(groups):
     their places: (sort, place, the way it faces, rise of the deck for each metre aft)."""
     places, finishes, cleared = [], {}, 0
     fittings = groups["DeckFittings"]
-    verts, faces = [], []
-    for obj in groups["Superstructure"]:
-        planks = [i for i, m in enumerate(obj.data.materials) if m.name.startswith("deck_planks")]
-        faces += [tuple(i + len(verts) for i in f.vertices) for f in obj.data.polygons if f.material_index in planks]
-        verts += [ship(v.co) for v in obj.data.vertices]
-    deck = BVHTree.FromPolygons(verts, faces)
-    deck_at = lambda x, y, z: deck.ray_cast(Vector((x, y + .6, z)), Vector((0, -1, 0)), 1.6)[0].y
-
+    deck_at = deck_heights(groups)
     for obj in [o for o in fittings if o.name.startswith("cowl_")]:
         for mat in obj.data.materials:
             finishes[mat.name.split(".")[0]] = mat
@@ -798,7 +827,7 @@ def put_fittings(places, finishes):
     """The models of deck_fittings.py. Copies share one mesh for each sort."""
     white, red, iron = finishes["fitting_white"], deck_fittings.throat_red(), finishes["deck_iron"]
     ink = plain_finish("CompassInk_Deck", (.015, .024, .035), .4, 0)
-    # "WindowGlass" is clear and casts no shadow in MaterialEnhancer. No other ship model uses that name.
+    # "WindowGlass" is clear and casts no shadow in MaterialEnhancer. The cranes' cabs share it.
     glass = plain_finish("WindowGlass", (.8, .9, .92), .06, 0)
     # COWL_SIZES in deck_collider_builder.gd repeats these sizes for the solid shapes.
     meshes = {
@@ -939,6 +968,7 @@ def build_kantlex():
 
     fit_funnels(group_objs)
     fit_deck_gear(group_objs)
+    machinery = take_machinery(group_objs)
     seats = take_seats(group_objs)
     fittings = take_fittings(group_objs)
 
@@ -972,6 +1002,7 @@ def build_kantlex():
 
     put_seats(*seats)
     put_fittings(*fittings)
+    put_machinery(*machinery)
     clean_materials_for_godot()
     return "kantlex"
 

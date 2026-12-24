@@ -297,6 +297,11 @@ KINDS = [
     [".*", "Hawser_.*", ".*", "coiled hawser"],
     [".*", "Fairlead_.*", ".*", "fairlead"],
     [".*", "DeckTelegraph_.*", ".*", "telegraph"],
+    [".*", "CargoCrane_.*", ".*", "crane"],
+    [".*", "Capstan_.*", ".*", "capstan"],
+    [".*", "CargoWinch_.*", ".*", "cargo winch"],
+    [".*", "CargoHatch_.*", ".*", "hatch"],
+    [".*", "AnchorCables", ".*", "anchor cable"],
     [".*", "LampPost_.*|CeilingLamp_.*|LampGlasses", ".*", "lamp"],
     ["source", "BoatDeck|Superstructure", "deck_.*|teak_margin|joint_.*", "deck"],
     ["source", "Superstructure", "super_.*", "superstructure"],
@@ -389,7 +394,7 @@ class Thing:
         return f"{self.kind} [{self.source}:{node} {'+'.join(self.materials[:3])}]"
 
 
-SEAT = re.compile("DeckChair_|DeckBench_|LifeRing_|CowlVent_|MushroomVent_|Bollards_|Hawser_|Fairlead_|DeckTelegraph_|LampPost_|CeilingLamp_")
+SEAT = re.compile("DeckChair_|DeckBench_|LifeRing_|CowlVent_|MushroomVent_|Bollards_|Hawser_|Fairlead_|DeckTelegraph_|LampPost_|CeilingLamp_|CargoCrane_|Capstan_|CargoWinch_|CargoHatch_|AnchorCables")
 
 
 def make_things(pieces, contacts):
@@ -437,6 +442,7 @@ ALLOWED = [
     ["funnel pipe", "deckhouse", 999, "the pipes come up through the house roof"],
     ["funnel", "funnel pipe", .25, "pipes are clamped to the funnel"],
     ["funnel pipe", "joinery", .25, "the pipe's own clamps"],
+    ["anchor cable", "deck|hull", .25, "the cable goes below through its deck pipe"],
     ["stay", "mast|funnel|deck|deckhouse|anchor gear|superstructure|joinery|stay", 999, "a wire is shackled to this"],
     ["joinery", "deckhouse|bridge|mast|deck|joinery|superstructure|window", .15, "panels, trim and ladders are fixed on"],
     ["gutter|downpipe", "gutter|downpipe|joinery|deck|deckhouse|casing|superstructure", .30, "a pipe runs into its gutter and deck"],
@@ -454,7 +460,7 @@ ALLOWED = [
     ["davit", "superstructure", 1, "davit frames stand across the deck edge"],
     ["hatch", "deck fitting|white fitting", .25, "the tarpaulin is battened down on its coaming"],
     ["white fitting|deck fitting|cowl vent|hatch|crane|flag", "=|white fitting|deck fitting|cowl vent|hatch", .20, "parts of one fitting"],
-    ["white fitting|deck fitting|cowl vent|crane|bollards|coiled hawser|mushroom vent|fairlead|telegraph|teak fitting|source bench|bench|deck chair", "deck", .10, "stands on the deck"],
+    ["white fitting|deck fitting|cowl vent|crane|bollards|coiled hawser|mushroom vent|fairlead|telegraph|teak fitting|source bench|bench|deck chair|capstan|cargo winch|anchor cable|hatch", "deck", .12, "stands on the deck"],
 ]
 
 

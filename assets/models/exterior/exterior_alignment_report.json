@@ -22,9 +22,10 @@
     52.923,
     134.543
   ],
-  "total_triangles": 1033362,
-  "node_count": 187,
+  "total_triangles": 1282886,
+  "node_count": 209,
   "nodes": [
+    "AnchorCables",
     "Anchors",
     "BoatDeck",
     "Bollards_00",
@@ -38,6 +39,27 @@
     "Bollards_08",
     "Bollards_09",
     "Bridge",
+    "Capstan_00",
+    "Capstan_01",
+    "Capstan_02",
+    "Capstan_03",
+    "CargoCrane_00",
+    "CargoCrane_01",
+    "CargoCrane_02",
+    "CargoCrane_03",
+    "CargoCrane_04",
+    "CargoCrane_05",
+    "CargoCrane_06",
+    "CargoCrane_07",
+    "CargoHatch_00",
+    "CargoHatch_01",
+    "CargoHatch_02",
+    "CargoWinch_00",
+    "CargoWinch_01",
+    "CargoWinch_02",
+    "CargoWinch_03",
+    "CargoWinch_04",
+    "CargoWinch_05",
     "CowlVent_00",
     "CowlVent_01",
     "CowlVent_02",
@@ -214,8 +236,14 @@
     "Superstructure"
   ],
   "per_node": {
+    "AnchorCables": {
+      "triangles": 26552,
+      "materials": [
+        "deck_iron"
+      ]
+    },
     "Anchors": {
-      "triangles": 8652,
+      "triangles": 1452,
       "materials": [
         "anchor_iron"
       ]
@@ -302,6 +330,164 @@
         "chart_paper.001",
         "bridge_white",
         "nightglow_bridge_window"
+      ]
+    },
+    "Capstan_00": {
+      "triangles": 4476,
+      "materials": [
+        "deck_iron",
+        "brass"
+      ]
+    },
+    "Capstan_01": {
+      "triangles": 4476,
+      "materials": [
+        "deck_iron",
+        "brass"
+      ]
+    },
+    "Capstan_02": {
+      "triangles": 4476,
+      "materials": [
+        "deck_iron",
+        "brass"
+      ]
+    },
+    "Capstan_03": {
+      "triangles": 4476,
+      "materials": [
+        "deck_iron",
+        "brass"
+      ]
+    },
+    "CargoCrane_00": {
+      "triangles": 22336,
+      "materials": [
+        "crane_buff",
+        "deck_iron",
+        "WindowGlass"
+      ]
+    },
+    "CargoCrane_01": {
+      "triangles": 22336,
+      "materials": [
+        "crane_buff",
+        "deck_iron",
+        "WindowGlass"
+      ]
+    },
+    "CargoCrane_02": {
+      "triangles": 22336,
+      "materials": [
+        "crane_buff",
+        "deck_iron",
+        "WindowGlass"
+      ]
+    },
+    "CargoCrane_03": {
+      "triangles": 22336,
+      "materials": [
+        "crane_buff",
+        "deck_iron",
+        "WindowGlass"
+      ]
+    },
+    "CargoCrane_04": {
+      "triangles": 22336,
+      "materials": [
+        "crane_buff",
+        "deck_iron",
+        "WindowGlass"
+      ]
+    },
+    "CargoCrane_05": {
+      "triangles": 22336,
+      "materials": [
+        "crane_buff",
+        "deck_iron",
+        "WindowGlass"
+      ]
+    },
+    "CargoCrane_06": {
+      "triangles": 22336,
+      "materials": [
+        "crane_buff",
+        "deck_iron",
+        "WindowGlass"
+      ]
+    },
+    "CargoCrane_07": {
+      "triangles": 22336,
+      "materials": [
+        "crane_buff",
+        "deck_iron",
+        "WindowGlass"
+      ]
+    },
+    "CargoHatch_00": {
+      "triangles": 5572,
+      "materials": [
+        "fitting_white",
+        "hatch_tarpaulin",
+        "teak"
+      ]
+    },
+    "CargoHatch_01": {
+      "triangles": 5572,
+      "materials": [
+        "fitting_white",
+        "hatch_tarpaulin",
+        "teak"
+      ]
+    },
+    "CargoHatch_02": {
+      "triangles": 7216,
+      "materials": [
+        "fitting_white",
+        "hatch_tarpaulin",
+        "teak"
+      ]
+    },
+    "CargoWinch_00": {
+      "triangles": 6292,
+      "materials": [
+        "fitting_white",
+        "deck_iron"
+      ]
+    },
+    "CargoWinch_01": {
+      "triangles": 6292,
+      "materials": [
+        "fitting_white",
+        "deck_iron"
+      ]
+    },
+    "CargoWinch_02": {
+      "triangles": 6292,
+      "materials": [
+        "fitting_white",
+        "deck_iron"
+      ]
+    },
+    "CargoWinch_03": {
+      "triangles": 6292,
+      "materials": [
+        "fitting_white",
+        "deck_iron"
+      ]
+    },
+    "CargoWinch_04": {
+      "triangles": 6292,
+      "materials": [
+        "fitting_white",
+        "deck_iron"
+      ]
+    },
+    "CargoWinch_05": {
+      "triangles": 6292,
+      "materials": [
+        "fitting_white",
+        "deck_iron"
       ]
     },
     "CowlVent_00": {
@@ -1718,14 +1904,12 @@
       ]
     },
     "DeckFittings": {
-      "triangles": 24348,
+      "triangles": 1816,
       "materials": [
-        "crane_buff",
-        "deck_iron",
-        "cab_glass",
-        "brass",
-        "fitting_white",
         "teak",
+        "deck_iron",
+        "fitting_white",
+        "brass",
         "ensign_red",
         "hatch_tarpaulin"
       ]
@@ -1981,5 +2165,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 32189256
+  "output_glb_bytes": 33595508
 }
