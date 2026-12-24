@@ -18,7 +18,7 @@ OUT = os.path.join(ROOT, "assets", "models", "people")
 QUICK = "--quick" in sys.argv
 
 
-def hidden(parts, skip, whole=("shoes", "sash", "collar")):
+def hidden(parts, skip, whole=("shoes", "sash", "collar", "belt", "blouse")):
     """For each part, the vertices that nothing outside the figure can see.
     Views from straight below do not count, because nobody looks up a skirt or a trouser leg.
     Parts named in `whole` are kept, because walking and sitting uncover them."""

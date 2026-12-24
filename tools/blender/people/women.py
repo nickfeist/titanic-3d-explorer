@@ -41,7 +41,7 @@ WOMEN = dict(
     ),
 )
 for name, spec in WOMEN.items():
-    paint.STYLE[name] = dict(spec["style"], painter=CastPainter, lady=True)
+    paint.STYLE[name] = dict(spec["style"], painter=CastPainter, rosy=.65, lady=True)
 
 BUDGET = dict(skin=7200, eyes=200, blouse=4000, front=500, collar=520, tie=300, jacket=4600, lapel=1200, buttons=260, cuffs=420, skirt=3000, belt=360, hair=2700,
               felt=1300, hatband=400, shoes=900, stockings=900, bow=420, book=180)
@@ -142,9 +142,9 @@ def gores(waist, hem):
 
 def pleats(waist, hem, k):
     def f(b, z):
-        fall = smoothstep(waist + .01, waist - .10, z)
+        fall = smoothstep(waist - .022 * k, waist - .10, z)       # From under the belt
         s = np.sin(b * 20)
-        return .0055 * k * fall * np.sign(s) * np.abs(s) ** .6 + .0016 * (1 - fall) * np.sin(b * 34)
+        return .0055 * k * fall * np.sign(s) * np.abs(s) ** .6 + .0016 * (1 - fall) * np.sin(b * 34) * smoothstep(waist - .010 * k, waist - .040 * k, z)
     return f
 
 
@@ -162,12 +162,13 @@ def blouse(c, waist, k):
     pin = np.maximum(smoothstep(c.neck[2] - .05 * k, c.neck[2] - .01, z) * (np.abs(p.co[:, 0]) < .09 * k), smoothstep(waist + .02, waist - .005, z))
     pin = np.maximum(pin, smoothstep(-.055 * k, -.035 * k, c.wrist(p.co)))
     pin = np.maximum(pin, .02 * (1 - arms))
-    p = drape(p, [c.skin], pin, frames=26, slack=.050, stiffness=9, bend=.25, gravity=.5)
+    p = drape(p, [c.skin], pin, frames=26, slack=.050 if k == 1 else .022, stiffness=9, bend=.25, gravity=.5)
     p.smooth_rim(10)
     p = p.subdivide(1)
     p.keep_outside(c.tree, .003)
     ax = np.abs(p.co[:, 0])
-    p = p.cut(np.minimum(c.neck[2] + .012 * w - np.where(ax < .10 * k, p.co[:, 2], -9), .004 - c.wrist(p.co)))
+    rise = .012 + .018 * smoothstep(.040 * k, -.005, p.co[:, 1] - c.neck_y)       # Up under the collar at the sides and behind
+    p = p.cut(np.minimum(c.neck[2] + rise * w - np.where(ax < .10 * k, p.co[:, 2], -9), .004 - c.wrist(p.co)))
     return p.hem(.004)
 
 
@@ -175,6 +176,7 @@ def belt(c, cloth, waist, k):
     near = cloth.co[(np.abs(cloth.co[:, 0]) < .19 * k) & (c.arms(cloth) < .3)]
     zs = np.linspace(waist - .022 * k, waist + .020 * k, 6)
     p = g.band("belt", near, zs, .0055 + .002 * np.sin(np.linspace(0, np.pi, 6)))
+    p.hem(.008)
     borrow_weights(p, c.whole, smooth=6)
     rise = smoothstep(waist - .012 * k, waist + .018 * k, p.co[:, 2])       # Its lower edge moves with the skirt
     p.weights = {n: v * rise for n, v in p.weights.items()}

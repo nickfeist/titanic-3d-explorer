@@ -374,10 +374,10 @@ def collar(c, height=.046, low=.004, ease=.007, fold=0., name="collar", dip=.016
                  ring(r + thick * 2 + lean, level(height) - fold * w * tips), ring(r + thick + lean, level(height) - fold * w * tips + .001)]
     else:
         rows += [ring(r + thick, level(height)), ring(r + thick + .001, level(height * .5)), ring(r + thick + .002, level(0))]
-    p = loft(name, rows)
+    p = loft(name, rows[::-1])      # From the outer wall inwards, so that both face the right way
     p.uv = None
     # The inner wall clears the throat, and the outer wall clears the inner one.
-    layer = np.repeat([.003] * 3 + [.003 + thick * (1.6 if fold else 1)] * (len(rows) - 3), n)
+    layer = np.repeat([.003 + thick * (1.6 if fold else 1)] * (len(rows) - 3) + [.003] * 3, n)
     p.keep_outside(c.skin.tree(), layer)
     return borrow_weights(p, c.whole, smooth=10, bones=("neck_01", "spine_03", "head"))
 

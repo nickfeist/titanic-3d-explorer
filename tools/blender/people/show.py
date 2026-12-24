@@ -40,6 +40,13 @@ def main():
     bump = nodes.new("ShaderNodeNormalMap")
     links.new(both.outputs[0], bump.inputs["Color"])
     links.new(bump.outputs[0], bsdf.inputs["Normal"])
+    # The game does not draw the backs of faces. Here they are magenta, so that a part made inside out is plain to see.
+    back, pick, side = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeNewGeometry")
+    back.inputs[0].default_value = (1, 0, 1, 1)
+    links.new(side.outputs["Backfacing"], pick.inputs[0])
+    links.new(bsdf.outputs[0], pick.inputs[1])
+    links.new(back.outputs[0], pick.inputs[2])
+    links.new(pick.outputs[0], next(n for n in nodes if n.type == "OUTPUT_MATERIAL").inputs[0])
     rig = None
     for o in bpy.data.objects:
         if o.type == "MESH":

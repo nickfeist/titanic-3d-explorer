@@ -60,7 +60,7 @@ MEN = dict(
     ),
 )
 for name, spec in MEN.items():
-    paint.STYLE[name] = dict(spec["style"], painter=CastPainter, lady=False)
+    paint.STYLE[name] = dict(spec["style"], painter=CastPainter, rosy=.65, lady=False)
 
 BUDGET = dict(skin=6900, eyes=200, front=560, collar=560, tie=300, jacket=5000, lapel=1300, buttons=420, cuffs=420, trousers=2700, shoes=1000, hair=1700,
               moustache=220, felt=900, hatband=300, cap=900, peak=420, badge=100, scarf=900, book=180, tray=700, chain=200)

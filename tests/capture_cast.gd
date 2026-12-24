@@ -9,13 +9,14 @@ extends SceneTree
 const CAST := ["first_class_man", "woman", "second_class_man", "second_class_woman", "third_class_man", "third_class_woman", "girl", "steward", "officer", "fireman"]
 const ROW := 4
 const LIBRARY_SEAT := [Vector3(3.36, 0, 5.62), 0.0, Vector3(2.45, 0, 3.85)]
-## .40 m inside the middle of the starboard handrail of the forward Boat Deck.
-const RAIL_AT := Vector3(12.65, 18.0, -56.8)
-const RAIL_HEADING := -90.0
-const RAIL_FROM := Vector3(-0.9, 0, 2.0)
+## .40 m inside the middle of the starboard handrail of the Poop Deck.
+const RAIL_AT := Vector3(10.16, 13.2, 112.09)
+const RAIL_HEADING := -78.0
+const RAIL_FROM := Vector3(-1.3, 0, 2.0)
 ## An open deck wide enough for ten people, and where to look at them from.
-const OPEN_DECK := Vector3(0, 13.2, 113.0)
-const OPEN_FROM := Vector3(0, 0, -5.4)
+const OPEN_DECK := Vector3(0, 13.2, 114.0)
+const LAMPLIT := Vector3(8.6, 17.9, -55.5)
+const OPEN_FROM := Vector3(0, 0, 6.2)
 const DECK := Vector3(9.0, 17.9, -58.0)
 
 var main: Node
@@ -125,9 +126,12 @@ func _everyone(ship: Node3D, time: String) -> void:
 	var people: Array[Node3D] = []
 	for i in figures.size():
 		var side := (i - (figures.size() - 1) * 0.5) * 0.72
-		people.append(_add(figures[i], ship, OPEN_DECK + Vector3(side, 0, absf(side) * -0.1), 0.0 - side * 5.0, "stand", 1.0 + i * 1.7))
+		people.append(_add(figures[i], ship, OPEN_DECK + Vector3(side, 0, absf(side) * 0.1), 180.0 - side * 5.0, "stand", 1.0 + i * 1.7))
 	_look(ship, OPEN_DECK + OPEN_FROM, OPEN_DECK + Vector3(0, 0.95, 0))
+	var wide: float = main.player.camera.fov
+	main.player.camera.fov = 41.0
 	await _capture("everyone_%s" % time)
+	main.player.camera.fov = wide
 	for person in people:
 		person.queue_free()
 
@@ -136,19 +140,26 @@ func _lineup(ship: Node3D, row: PackedStringArray, number: int, time: String) ->
 	var people: Array[Node3D] = []
 	for i in row.size():
 		people.append(_add(row[i], ship, DECK + Vector3((i - (row.size() - 1) * 0.5) * 0.74, 0, 0), 180.0, "stand", 1.0 + i * 1.7))
-	for view: Array in [["near", 2.6], ["9m", 9.0], ["20m", 20.0]]:
-		_look(ship, DECK + Vector3(0, 0, view[1]), DECK + Vector3(0, 0.9, 0))
+	# A deckhouse stands 20 m away, so that view looks over its roof.
+	for view: Array in [["near", 2.6, 0.0], ["9m", 9.0, 0.0], ["20m", 19.6, 3.2]]:
+		_look(ship, DECK + Vector3(0, view[2], view[1]), DECK + Vector3(0, 0.9, 0))
 		await _capture("lineup%d_%s_%s" % [number, view[0], time])
 	for person in people:
 		person.queue_free()
 
 
+## Portraits, taken with a longer lens than a visitor's eye.
 func _face(ship: Node3D, figure: String, time: String) -> void:
-	var person := _add(figure, ship, DECK, 200.0, "stand")
-	_look(ship, DECK + Vector3(0.1, 0, 1.0), person.position + Vector3(0, float(person.info(figure)["height"]) - 0.24, 0))
-	await _capture("face_%s_%s" % [figure, time])
-	_look(ship, DECK + Vector3(0, 0, 2.0), person.position + Vector3(0, 0.88, 0))
-	await _capture("full_%s_%s" % [figure, time])
+	# By day on the open stern, and in the evening under the lamps of the Boat Deck.
+	var spot := LAMPLIT if time == "night" else OPEN_DECK
+	var person := _add(figure, ship, spot, 190.0, "stand")
+	var tall := float(person.info(figure)["height"])
+	var wide: float = main.player.camera.fov
+	for view: Array in [["face", 2.2, 14.0, tall - 0.17], ["full", 4.2, 28.0, tall * 0.5]]:
+		_look(ship, spot + Vector3(0, 0, view[1]), person.position + Vector3(0, view[3], 0))
+		main.player.camera.fov = view[2]
+		await _capture("%s_%s_%s" % [view[0], figure, time])
+		main.player.camera.fov = wide
 	person.queue_free()
 
 

@@ -83,7 +83,7 @@ class Painter:
         rose = np.exp(-(((ax - .040) / .017) ** 2 + ((z - eye + .040) / .017) ** 2)) * face
         rose += .75 * np.exp(-((p - nose) ** 2).sum(1) / .012 ** 2)
         rose += .8 * smoothstep(.010, .002, distance(p, m["ears"], .015)) * (ax > .06)
-        c = mix(c, rgb(*s["blush"]), rose * (.36 if self.lady else .40))
+        c = mix(c, rgb(*s["blush"]), rose * (.36 if self.lady else .40) * s.get("rosy", 1))
         eyes = np.array(m["eyes"])
         r = m.get("eye_radius", .0147)
         d_eye = np.min([np.linalg.norm(p - e, axis=1) for e in eyes], 0) - r
