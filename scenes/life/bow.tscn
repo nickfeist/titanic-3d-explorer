@@ -1,3 +1,29 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/people/third_class_man.tscn" id="third_class_man"]
+
 [node name="BowLife" type="Node3D"]
+
+[node name="RailSeaman" parent="." instance=ExtResource("third_class_man")]
+transform = Transform3D(0.2, 0, 0.9798, 0, 1, 0, -0.9798, 0, 0.2, -6.02, 14.42, -109.92)
+clip = &"lean_rail"
+render_layer = 1
+time_of_day = "day"
+phase = 0.4
+tint = Color(0.55, 0.6, 0.75, 1)
+
+[node name="ForwardSeaman" parent="." instance=ExtResource("third_class_man")]
+transform = Transform3D(0.8, 0, -0.6, 0, 1, 0, 0.6, 0, 0.8, -2.6, 14.22, -106.5)
+clip = &"stand"
+render_layer = 1
+time_of_day = "day"
+phase = 2.2
+tint = Color(0.52, 0.57, 0.72, 1)
+
+[node name="WellSeaman" parent="." instance=ExtResource("third_class_man")]
+transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, -7.2, 10.37, -87.5)
+clip = &"stand"
+render_layer = 1
+time_of_day = "both"
+phase = 3.9
+tint = Color(0.57, 0.62, 0.77, 1)

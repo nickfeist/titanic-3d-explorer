@@ -1,3 +1,37 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/people/officer.tscn" id="officer"]
+
 [node name="BridgeLife" type="Node3D"]
+
+[node name="StarboardOfficer" parent="." instance=ExtResource("officer")]
+transform = Transform3D(0.9889, 0, -0.1483, 0, 1, 0, 0.1483, 0, 0.9889, 10.5, 18.42, -75.5)
+clip = &"stand"
+render_layer = 1
+time_of_day = "day"
+phase = 0.6
+tint = Color(1, 1, 1, 1)
+
+[node name="PortOfficer" parent="." instance=ExtResource("officer")]
+transform = Transform3D(0.5145, 0, 0.8575, 0, 1, 0, -0.8575, 0, 0.5145, -8.8, 18.42, -72.9)
+clip = &"stand"
+render_layer = 1
+time_of_day = "day"
+phase = 2.8
+tint = Color(0.96, 0.96, 0.98, 1)
+
+[node name="StarboardWatch" parent="." instance=ExtResource("officer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.5, 18.42, -75.4)
+clip = &"stand"
+render_layer = 1
+time_of_day = "night"
+phase = 1.7
+tint = Color(0.92, 0.94, 0.98, 1)
+
+[node name="PortWatch" parent="." instance=ExtResource("officer")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 18.42, -72.9)
+clip = &"stand"
+render_layer = 1
+time_of_day = "night"
+phase = 4.3
+tint = Color(0.9, 0.92, 0.97, 1)
