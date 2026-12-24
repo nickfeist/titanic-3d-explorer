@@ -252,7 +252,7 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 
 	var lname := src.resource_name.to_lower()
 	# Skip nightglow / lamp materials so AtmosphereController controls them cleanly
-	if ("nightglow" in lname and "window" not in lname) or "lamp" in lname or "porthole_lit" in lname:
+	if "nightglow" in lname or "lamp" in lname or "porthole_lit" in lname:
 		return null
 
 	var m := src.duplicate() as StandardMaterial3D
@@ -310,7 +310,7 @@ static func _upgrade_material(src: StandardMaterial3D, is_exterior: bool) -> Mat
 		m.metallic = 0.23
 		return m
 
-	if "glass" in lname or "nightglow_house_window" in lname or "nightglow_bridge_window" in lname:
+	if "glass" in lname:
 		m.roughness_texture = preload("res://assets/textures/finish_roughness.png")
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
 		m.roughness = 1.0

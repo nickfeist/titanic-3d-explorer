@@ -9,6 +9,7 @@ extends RefCounted
 
 static var FINISHES: Array[GDScript] = [
 	preload("res://scripts/world/finishes/paint.gd"),
+	preload("res://scripts/world/finishes/windows.gd"),
 ]
 
 

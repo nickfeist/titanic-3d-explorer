@@ -37,6 +37,8 @@ var _env: Environment
 var look: ShipLook
 
 var _nightglow_materials: Array[StandardMaterial3D] = []
+const ShipWindows := preload("res://scripts/world/finishes/windows.gd")
+var _windows: Array[ShaderMaterial] = []
 var _wind_cloth: Array[ShaderMaterial] = []
 var _wind_phase := 0.0
 var _deck_lights: Array[Light3D] = []
@@ -159,8 +161,12 @@ func _setup_environment() -> void:
 
 func register_exterior_root(exterior_root: Node) -> void:
 	_nightglow_materials.clear()
+	_windows.clear()
 	_wind_cloth.clear()
 	_scan_nightglow_materials(exterior_root)
+	if not GraphicsQuality.level_changed.is_connected(_detail_windows):
+		GraphicsQuality.level_changed.connect(_detail_windows)
+	_detail_windows(GraphicsQuality.level)
 	_add_probe(exterior_root, Vector3(7.95, 19.5, -63), Vector3(3.55, 4.6, 18.0), 1)
 	_add_probe(exterior_root, Vector3(4.96, 19.74, -74.47), Vector3(5.0, 4.2, 4.7), 1)
 	_add_probe(exterior_root, Vector3(5.61, 19.4, -51.88), Vector3(6.8, 3.4, 5.0), 1)
@@ -254,24 +260,27 @@ func _scan_nightglow_materials(node: Node) -> void:
 					continue
 				if mat.has_meta(MaterialEnhancer.WIND_CLOTH) and not mat in _wind_cloth:
 					_wind_cloth.append(mat)
+				if mat is ShaderMaterial and mat.shader == ShipWindows.SHADER:
+					if mat not in _windows:
+						_windows.append(mat)
+					continue
 				var lname := mat.resource_name.to_lower()
 				if "nightglow" in lname or "lamp" in lname or "porthole_lit" in lname:
 					var dup := mat.duplicate() as StandardMaterial3D
 					if dup != null:
 						dup.emission_enabled = true
 						dup.emission = Color("ffb867")
-						var strength := 4.2
-						if "window" in lname or "porthole" in lname:
-							dup.albedo_color = Color("233844")
-							dup.metallic = 0.12
-							dup.roughness = 1.0 if dup.roughness_texture else 0.145
-							strength = 0.95 if "house" in lname or "bridge" in lname else 4.3
-						dup.set_meta("night_energy", strength)
+						dup.set_meta("night_energy", 4.2)
 						dup.emission_energy_multiplier = 0.0
 						mi.set_surface_override_material(surf_idx, dup)
 						_nightglow_materials.append(dup)
 	for child in node.get_children():
 		_scan_nightglow_materials(child)
+
+
+func _detail_windows(level: int) -> void:
+	for glass in _windows:
+		ShipWindows.set_simple(glass, level == GraphicsQuality.LOW)
 
 
 func _add_funnel_smoke() -> void:
@@ -427,6 +436,9 @@ func _apply_blend(t: float) -> void:
 	var glow_strength := smoothstep(0.25, 0.95, t)
 	for mat in _nightglow_materials:
 		mat.emission_energy_multiplier = glow_strength * float(mat.get_meta("night_energy"))
+
+	for glass in _windows:
+		ShipWindows.light(glass, glow_strength, t)
 
 	for l in _deck_lights:
 		var base_e := float(l.get_meta("night_energy", 2.0))
