@@ -1,0 +1,712 @@
+{
+  "schema_version": 1,
+  "story_links": {
+    "staircase_first_class_access": "fares",
+    "second_class_library_sunday": "cabins",
+    "third_class_piano": "cabins",
+    "second_class_survival": "survival",
+    "third_class_gates": "survival"
+  },
+  "topics": [
+    {
+      "id": "fares",
+      "title": "Fares",
+      "intro": "A fare means little without its route, date and currency, so each row gives them.",
+      "rows": [
+        {
+          "title": "Fare given to the Senate inquiry",
+          "basis": "Route: Southampton to New York, aboard Titanic. Date: stated on 22 April 1912. Currency: US dollars. Witness: Philip Franklin, for the owners, answering one question about all three classes.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "$125",
+              "detail": "The lowest rate. It paid for a berth in a room shared with one or two others, with meals and service.",
+              "source_ids": [
+                "us_inq_franklin_fares"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "About $66",
+              "detail": "The lowest rate, on the same basis. Franklin said “I think”.",
+              "source_ids": [
+                "us_inq_franklin_fares"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "About $40",
+              "detail": "Franklin said that it varied. He did not call it the lowest rate.",
+              "source_ids": [
+                "us_inq_franklin_fares"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Fare on a printed rate card",
+          "basis": "Route: Southampton or Queenstown to New York, by Olympic or Titanic, before 15 August. Date: January 1912, according to the archive. Currency: US dollars, for each adult. Only for tickets bought in America.",
+          "entries": {
+            "first": {
+              "status": "not_found",
+              "detail": "A first-class list for January 1912 survives at Greenwich, but it covers the Liverpool service, so it cannot be compared.",
+              "source_ids": [
+                "ws_first_class_rates_liverpool_1912"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "$65 or $67.50",
+              "detail": "The price depended on the room. The higher figure is for some rooms on D-Deck.",
+              "source_ids": [
+                "ws_second_class_rates_1912"
+              ]
+            },
+            "third": {
+              "status": "not_found",
+              "detail": "This card covers second class only. We found no third-class card that we could read.",
+              "source_ids": [
+                "ws_second_class_rates_1912"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Fare in British pounds",
+          "basis": "Route: Southampton to New York. We looked for a document of 1912 that gives a price for each class.",
+          "entries": {
+            "first": {
+              "status": "not_found",
+              "detail": "Modern accounts give prices in pounds, but we found no document of 1912 to support one.",
+              "source_ids": [
+                "us_inq_franklin_fares",
+                "lol_petition_1912"
+              ]
+            },
+            "second": {
+              "status": "not_found",
+              "detail": "The rate card is in dollars. We found no price in pounds from 1912.",
+              "source_ids": [
+                "ws_second_class_rates_1912",
+                "lol_petition_1912"
+              ]
+            },
+            "third": {
+              "status": "not_found",
+              "detail": "The owners' petition to an American court gives only one total, £17,510 for all passengers together.",
+              "source_ids": [
+                "lol_petition_1912"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cabins",
+      "title": "Cabins",
+      "intro": "These figures were published in 1911, for Olympic and Titanic together. Some rooms could be used by either of two classes, so other sources give other totals.",
+      "rows": [
+        {
+          "title": "Rooms and berths",
+          "basis": "Planned rooms for passengers, from one table in The Shipbuilder, 1911.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "333 rooms • 1 to 3 berths",
+              "detail": "96 rooms had a single berth. The total includes 4 sitting rooms.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "207 rooms • 2 to 4 berths",
+              "detail": "129 rooms had four berths, and 76 had two. There were no single rooms.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "222 rooms • 2 to 10 berths",
+              "detail": "112 rooms had four berths, and 66 had two. Another 164 berths were in an open space on G-Deck.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Decks",
+          "basis": "Where the rooms were, from the same table.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "A to E",
+              "detail": "Amidships, on five decks.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "D to G",
+              "detail": "Mainly towards the stern.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "D to G",
+              "detail": "The inquiry places the rooms at the two ends of the ship.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation",
+                "bot_inq_third_class_finding"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Private bathrooms",
+          "basis": "Rooms described with their own bath, from The Shipbuilder and the British inquiry.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "In some rooms",
+              "detail": "The four parlour suites, twelve other suites and sixteen more rooms of the same quality each had a private bath.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "second": {
+              "status": "not_found",
+              "detail": "Neither source describes a private bath. The inquiry mentions baths and lavatories beside the rooms on D-Deck.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation",
+                "bot_inq_accommodation"
+              ]
+            },
+            "third": {
+              "status": "not_found",
+              "detail": "Neither source describes a private bath. The inquiry mentions third-class lavatories.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation",
+                "bot_inq_accommodation"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "meals",
+      "title": "Meals",
+      "intro": "The dishes come from menu cards dated Sunday, 14 April 1912. The cards that we could read are not for the same meal in every class, so the first two rows have gaps.",
+      "rows": [
+        {
+          "title": "Midday, 14 April 1912",
+          "basis": "The cards give no times. We take third-class “dinner” as the midday meal, because tea and supper follow it on the card.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "Luncheon",
+              "detail": "Two soups, brill, chicken à la Maryland and corned beef. Mutton chops from the grill. A cold buffet with fish, meats and salad, and eight cheeses.",
+              "source_ids": [
+                "menu_first_luncheon_1912"
+              ]
+            },
+            "second": {
+              "status": "not_found",
+              "detail": "We found the second-class dinner card for this day, but no luncheon card.",
+              "source_ids": [
+                "menu_second_dinner_1912"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "Dinner",
+              "detail": "Rice soup, roast beef with brown gravy, sweet corn, boiled potatoes, plum pudding and fruit.",
+              "source_ids": [
+                "menu_third_1912"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Evening, 14 April 1912",
+          "basis": "The last evening before the collision.",
+          "entries": {
+            "first": {
+              "status": "not_found",
+              "detail": "A dinner menu survives at Greenwich. Its catalogue page does not list the dishes, and we have not seen the menu.",
+              "source_ids": [
+                "menu_first_dinner_1912"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "Dinner",
+              "detail": "Consommé, baked haddock, curried chicken, spring lamb and roast turkey. Then plum pudding, wine jelly, ice cream, nuts, fruit, cheese and coffee.",
+              "source_ids": [
+                "menu_second_dinner_1912",
+                "menu_second_dinner_rmg"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "Tea and supper",
+              "detail": "Tea was cold meat, cheese, pickles, bread and butter, and stewed figs with rice. Supper was gruel, cabin biscuits and cheese.",
+              "source_ids": [
+                "menu_third_1912"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Dining saloon",
+          "basis": "Seats, from The Shipbuilder, 1911. All three saloons ran the full width of the ship.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "532 seats • D-Deck",
+              "detail": "Small tables, some of them in recessed bays. There was also a separate restaurant on B-Deck.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation",
+                "bot_inq_accommodation"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "394 seats • D-Deck",
+              "detail": "Long tables with revolving chairs.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "473 seats • F-Deck",
+              "detail": "Two rooms, with chairs of a special design.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "public_rooms",
+      "title": "Public rooms",
+      "intro": "The Shipbuilder described these rooms in 1911, for Olympic and Titanic together. Dining saloons are under Meals.",
+      "rows": [
+        {
+          "title": "Rooms for sitting and smoking",
+          "basis": "Rooms named in The Shipbuilder and the British inquiry's report.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "Many rooms",
+              "detail": "A reception room, a lounge, a reading and writing room, a smoking room, and two verandahs with palm courts.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "Two rooms",
+              "detail": "A library and a smoking room.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "Two rooms",
+              "detail": "A General Room and a smoking room, both at the stern.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation",
+                "bot_inq_accommodation"
+              ]
+            }
+          }
+        },
+        {
+          "title": "The main sitting room",
+          "basis": "Length and width in feet, from The Shipbuilder.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "Lounge • 59 × 63 ft",
+              "detail": "On A-Deck, with carved panels, a large fireplace and a bookcase.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "Library • 40 × 58 ft",
+              "detail": "On C-Deck, with sycamore panels, mahogany furniture and a carpet.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "General Room • 36 × 38 ft",
+              "detail": "Pine panels painted white, with teak settees, chairs and tables.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Exercise and bathing",
+          "basis": "Rooms for sport or for bathing at leisure, from the same account.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "Four kinds",
+              "detail": "A gymnasium, a squash racquet court, a swimming bath and Turkish baths.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "second": {
+              "status": "not_found",
+              "detail": "The account describes no such room for second class.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "third": {
+              "status": "not_found",
+              "detail": "The account describes no such room for third class.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "deck_space",
+      "title": "Deck space",
+      "intro": "The sources give lengths, not areas, so the classes cannot be ranked by space for each person.",
+      "rows": [
+        {
+          "title": "Open deck",
+          "basis": "Lengths from The Shipbuilder, 1911, and the British inquiry's report, 1912.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "Boat Deck • 200 ft",
+              "detail": "Across the full width of the ship, on the highest deck.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation",
+                "bot_inq_accommodation"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "Boat Deck • 145 ft",
+              "detail": "At the after end of the same deck.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "Wells and poop",
+              "detail": "The two well decks were each about 50 ft long, and the poop deck about 105 ft. They shared this space with hatches and working gear.",
+              "source_ids": [
+                "bot_inq_accommodation",
+                "shipbuilder_1911_accommodation"
+              ]
+            }
+          }
+        },
+        {
+          "title": "Covered deck",
+          "basis": "Places to walk in bad weather. The Shipbuilder also describes a long B-Deck promenade, but the inquiry's account of Titanic's B-Deck mentions none, so we leave it out.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "A-Deck • over 500 ft",
+              "detail": "Along each side of the ship. The inquiry says a screen with large windows sheltered the forward part.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation",
+                "bot_inq_accommodation"
+              ]
+            },
+            "second": {
+              "status": "found",
+              "value": "C-Deck • 84 ft",
+              "detail": "Beside the library, with sliding windows.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation"
+              ]
+            },
+            "third": {
+              "status": "found",
+              "value": "D-Deck, forward",
+              "detail": "A large space with tables and seats. We found no length for it.",
+              "source_ids": [
+                "shipbuilder_1911_accommodation",
+                "bot_inq_accommodation"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "survival",
+      "title": "Survival",
+      "intro": "These are people, counted by the British inquiry in 1912. Percentages are rounded. The inquiry named several reasons for the differences, and no single one explains them.",
+      "rows": [
+        {
+          "title": "Everyone",
+          "basis": "All passengers of each class. The second-class list also included the ship's eight bandsmen. Other counts differ slightly: the United States Senate's report has 199 of 329 in first class.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "203 of 325 saved • 62%",
+              "detail": "122 people died.",
+              "source_ids": [
+                "bot_inq_numbers_saved",
+                "us_inq_numbers_saved"
+              ],
+              "saved": 203,
+              "aboard": 325
+            },
+            "second": {
+              "status": "found",
+              "value": "118 of 285 saved • 41%",
+              "detail": "167 people died.",
+              "source_ids": [
+                "bot_inq_numbers_saved",
+                "bot_inq_crew_passengers"
+              ],
+              "saved": 118,
+              "aboard": 285
+            },
+            "third": {
+              "status": "found",
+              "value": "178 of 706 saved • 25%",
+              "detail": "528 people died.",
+              "source_ids": [
+                "bot_inq_numbers_saved",
+                "bot_inq_third_class_finding"
+              ],
+              "saved": 178,
+              "aboard": 706
+            }
+          }
+        },
+        {
+          "title": "Women",
+          "basis": "“Adult females” in the inquiry's table.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "140 of 144 saved • 97%",
+              "detail": "4 women died.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 140,
+              "aboard": 144
+            },
+            "second": {
+              "status": "found",
+              "value": "80 of 93 saved • 86%",
+              "detail": "13 women died.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 80,
+              "aboard": 93
+            },
+            "third": {
+              "status": "found",
+              "value": "76 of 165 saved • 46%",
+              "detail": "89 women died.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 76,
+              "aboard": 165
+            }
+          }
+        },
+        {
+          "title": "Men",
+          "basis": "“Adult males” in the inquiry's table.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "57 of 175 saved • 33%",
+              "detail": "118 men died.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 57,
+              "aboard": 175
+            },
+            "second": {
+              "status": "found",
+              "value": "14 of 168 saved • 8%",
+              "detail": "154 men died.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 14,
+              "aboard": 168
+            },
+            "third": {
+              "status": "found",
+              "value": "75 of 462 saved • 16%",
+              "detail": "387 men died.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 75,
+              "aboard": 462
+            }
+          }
+        },
+        {
+          "title": "Children",
+          "basis": "The table counts boys and girls separately. We added them together.",
+          "entries": {
+            "first": {
+              "status": "found",
+              "value": "6 of 6 saved • 100%",
+              "detail": "5 boys and 1 girl. The table says all were saved.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 6,
+              "aboard": 6
+            },
+            "second": {
+              "status": "found",
+              "value": "24 of 24 saved • 100%",
+              "detail": "11 boys and 13 girls. The table says all were saved.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 24,
+              "aboard": 24
+            },
+            "third": {
+              "status": "found",
+              "value": "27 of 79 saved • 34%",
+              "detail": "13 of 48 boys and 14 of 31 girls. 52 children died.",
+              "source_ids": [
+                "bot_inq_numbers_saved"
+              ],
+              "saved": 27,
+              "aboard": 79
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "us_inq_franklin_fares",
+      "title": "United States Senate Inquiry, Day 3: Testimony of Philip Franklin",
+      "author": "Titanic Inquiry Project",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq03Franklin03.php",
+      "reference": "Lowest fares in each class, Southampton to New York, and how the classes were separated"
+    },
+    {
+      "id": "bot_inq_numbers_saved",
+      "title": "British Wreck Commissioner's Inquiry Report: Numbers Saved",
+      "author": "Lord Mersey (Titanic Inquiry Project)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepSaved.php",
+      "reference": "Table of passengers and crew saved, by class, sex and age"
+    },
+    {
+      "id": "bot_inq_third_class_finding",
+      "title": "British Wreck Commissioner's Inquiry Report: Third Class Passengers",
+      "author": "Lord Mersey (Titanic Inquiry Project)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRep3rdClass.php",
+      "reference": "Places the third-class quarters at the extreme ends of the ship, and names reasons for the lower share saved"
+    },
+    {
+      "id": "us_inq_numbers_saved",
+      "title": "United States Senate Report: Summary of Passengers and Survivors",
+      "author": "Senate Committee on Commerce (Titanic Inquiry Project)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/USReport/AmInqRep03.php",
+      "reference": "A different count: 1,324 passengers and 492 saved. It puts women and children together"
+    },
+    {
+      "id": "ws_first_class_rates_liverpool_1912",
+      "title": "White Star Line Pamphlet Listing First Class Passage Rates",
+      "author": "Royal Museums Greenwich, LMQ/1/12/13",
+      "year": 1912,
+      "url": "https://www.rmg.co.uk/collections/objects/rmgc-object-484168",
+      "reference": "Catalogue record only: rates for the Liverpool service, January 1912"
+    },
+    {
+      "id": "lol_petition_1912",
+      "title": "Petition of the Oceanic Steam Navigation Company",
+      "author": "Limitation of Liability Hearings (Titanic Inquiry Project)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/lol/wslpetition.php",
+      "reference": "Filed 3 October 1912. Gives £17,510 as the passage money for all passengers"
+    },
+    {
+      "id": "menu_first_luncheon_1912",
+      "title": "First Class Luncheon Menu, 14 April 1912",
+      "author": "White Star Line (via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:The_first_class_menus_of_R.M.S.TITANIC_(April_14._1912).jpg",
+      "reference": "Photograph of the card. The page does not say who holds the original"
+    },
+    {
+      "id": "menu_first_dinner_1912",
+      "title": "First Class Dinner Menu from Titanic, 14 April 1912",
+      "author": "Royal Museums Greenwich, LMQ/1/14/5",
+      "year": 1912,
+      "url": "https://www.rmg.co.uk/collections/objects/rmgc-object-484126",
+      "reference": "Catalogue record only. It does not list the dishes"
+    },
+    {
+      "id": "menu_second_dinner_1912",
+      "title": "Second Class Dinner Menu, 14 April 1912",
+      "author": "White Star Line (via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:The_second_class_menus_of_R.M.S.TITANIC_(April_14._1912%EF%BC%89.jpg",
+      "reference": "Photograph of the card. The page does not say who holds the original"
+    },
+    {
+      "id": "menu_second_dinner_rmg",
+      "title": "Titanic Second Class Dinner Menu",
+      "author": "Royal Museums Greenwich, LMQ/1/7",
+      "year": 1912,
+      "url": "https://www.rmg.co.uk/collections/archive/rmgc-object-483713",
+      "reference": "Catalogue record: a copy from the last dinner before the disaster, saved by Charlotte Collyer"
+    },
+    {
+      "id": "menu_third_1912",
+      "title": "Third Class Menu, 14 April 1912",
+      "author": "White Star Line (via Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:The_third_class_menus_of_R.M.S.TITANIC_(April_14._1912%EF%BC%89.jpg",
+      "reference": "Photograph of the card. The page does not say who holds the original"
+    }
+  ]
+}
