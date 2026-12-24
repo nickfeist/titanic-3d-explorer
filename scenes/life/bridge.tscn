@@ -29,7 +29,7 @@ phase = 1.7
 tint = Color(0.92, 0.94, 0.98, 1)
 
 [node name="PortWatch" parent="." instance=ExtResource("officer")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 18.42, -72.9)
+transform = Transform3D(0.5145, 0, 0.8575, 0, 1, 0, -0.8575, 0, 0.5145, -8.8, 18.42, -72.9)
 clip = &"stand"
 render_layer = 1
 time_of_day = "night"
