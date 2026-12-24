@@ -143,10 +143,11 @@ def close_strake_laps(hull):
     tree.balance()
     moved = 0
     for c in rims:
-        # Across the step: at the same frame and nearly the same height, 1 to 3 cm further in
-        inner = [q for q, _, d in tree.find_range(c, .03) if d > .008 and abs(q.y - c[1]) < .003 and abs(q.z - c[2]) < .012 and abs(q.x) < abs(c[0]) - .001]
+        # Across the step: at the same frame, 1 to 3 cm nearer the middle of the hull
+        middle = lambda q: math.hypot(q[0], q[2] - 5.0)
+        inner = [q for q, _, d in tree.find_range(c, .03) if d > .008 and abs(q.y - c[1]) < .003 and middle(q) < middle(c) - .001]
         if inner:
-            to = min(inner, key=lambda q: abs(q.x))
+            to = min(inner, key=middle)
             for i in ids[c]:
                 mesh.vertices[i].co = to
             moved += 1

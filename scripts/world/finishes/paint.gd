@@ -8,10 +8,10 @@ const MARKS := preload("res://assets/textures/ship_paint.png")
 enum { PLAIN, HULL, WALL, FUNNEL }
 
 const WHITE := Color(0.908, 0.903, 0.885)
-const BUFF := Color(0.635, 0.475, 0.265)
+const BUFF := Color(0.60, 0.462, 0.265)
 ## By material name, without its number. Colours are the paint itself, in sRGB.
 const PAINTS := {
-	"hull_black": {"kind": HULL, "paint": Color(0.085, 0.087, 0.092), "gloss_roughness": 0.36, "sheen": 0.42, "salt": 0.12},
+	"hull_black": {"kind": HULL, "paint": Color(0.068, 0.073, 0.082), "gloss_roughness": 0.34, "sheen": 0.36, "salt": 0.085},
 	"hull_red": {"kind": HULL, "paint": Color(0.43, 0.115, 0.085), "gloss_roughness": 0.78, "sheen": 0.35, "salt": 0.10},
 	"hull_white": {"kind": HULL, "paint": WHITE, "gloss_roughness": 0.42, "sheen": 0.5},
 	"super_white": {"kind": WALL, "paint": WHITE, "gloss_roughness": 0.42},

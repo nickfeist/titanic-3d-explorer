@@ -23,7 +23,7 @@ uniform sampler2D girth : filter_linear, repeat_disable; // metres along the pla
 const float KEEL = 10.54;
 const float SHELL_TOP = 22.58;
 const float BLACK_TOP = 20.28;  // the gilt line, and the top edge of a strake
-const float STRAKE = 1.75;      // plates 6 ft wide, less the lap
+const float STRAKE = 1.62;      // plates 6 ft wide, less the lap: no lap then crosses a porthole
 const float PLATE = 9.14;       // 30 ft
 const vec3 HAWSE = vec3(2.5, 9.3, -127.0);
 
