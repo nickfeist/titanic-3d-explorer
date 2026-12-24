@@ -12,12 +12,12 @@ from mathutils.kdtree import KDTree
 from part import bump, fbm, noise, smoothstep
 
 # Share of a distant model that each part keeps, against its share of the closest one.
-FAR_SHARE = dict(skin=1.15, eyes=.5, frill=.35, ribbon=.55, moustache=.8, scarf=.7, sash=.7, belt=.7)
+FAR_SHARE = dict(lapel=.7, collar=.7, tie=.7, buttons=.35, cuffs=.7, front=.7, hatband=.6, badge=.6, skin=1.15, eyes=.5, frill=.35, ribbon=.55, moustache=.8, scarf=.7, sash=.7, belt=.7)
 # Parts that Person.tint dyes. Skin, hair, linen, leather and trimmings keep their colour.
-DYED = ("bodice", "skirt", "overskirt", "trousers")
+DYED = ("bodice", "skirt", "overskirt", "trousers", "jacket", "lapel", "blouse")
 STYLE = dict(
     woman=dict(skin=(226, 184, 162), blush=(214, 128, 116), lips=(178, 98, 92), hair=(64, 40, 25), shine=(142, 98, 62), iris=(86, 104, 98), brow=.62, rough=.50),
-    fireman=dict(skin=(198, 146, 120), blush=(178, 92, 76), lips=(156, 92, 80), hair=(44, 33, 26), shine=(96, 74, 56), iris=(84, 70, 52), brow=.85, rough=.43),
+    fireman=dict(skin=(198, 146, 120), blush=(178, 92, 76), lips=(156, 92, 80), hair=(44, 33, 26), shine=(96, 74, 56), iris=(84, 70, 52), brow=.85, rough=.43, beard=.30, grime=1.0),
 )
 
 
@@ -66,7 +66,7 @@ class Painter:
     def __init__(self, marks, who):
         self.m, self.who = marks, who
         self.s = STYLE[who]
-        self.lady = "woman" in who
+        self.lady = self.s.get("lady", "woman" in who)
 
     def skin(self, p, n):
         m, s = self.m, self.s
@@ -75,6 +75,7 @@ class Painter:
         c = mix(c, c * rgb(1.04, .93, .90), smoothstep(.4, .75, fbm(p, .022, 3, 5)) * .7)
         x, y, z = p.T
         eye, ax = m["eye"], np.abs(x)
+        bare = .30 if s.get("young") else 1.0       # A child's face has little shade round the eyes and pale lips
         face = (y > m["ears"].co[:, 1].max()) & (z > eye - .13)
         nose = m["nose"]
         rough = np.full(len(p), s["rough"], np.float32)
@@ -87,13 +88,13 @@ class Painter:
         r = m.get("eye_radius", .0147)
         d_eye = np.min([np.linalg.norm(p - e, axis=1) for e in eyes], 0) - r
         near = np.min([np.hypot(x - e[0], (z - e[2]) * 1.35) for e in eyes], 0)
-        c = mix(c, c * rgb(.84, .76, .76), smoothstep(.024, .010, near) * face * (.55 if self.lady else .75))
+        c = mix(c, c * rgb(.84, .76, .76), smoothstep(.024, .010, near) * face * (.55 if self.lady else .75) * bare)
         # Lid margins and lashes, heavier above.
         above = smoothstep(-.001, .0015, z - eyes[0][2])
         lash = smoothstep(.0030, .0013, d_eye) * face
-        c = mix(c, rgb(46, 30, 24), lash * (.45 + .45 * above) * (1 if self.lady else .7))
+        c = mix(c, rgb(46, 30, 24), lash * (.45 + .45 * above) * (1 if self.lady else .7) * (.45 + .55 * bare))
         crease = np.exp(-((z - eyes[0][2] - .0105 + 9 * (np.minimum(np.abs(x - eyes[0][0]), np.abs(x - eyes[1][0]))) ** 2) / .0013) ** 2) * (near < .017) * face
-        c = mix(c, c * .62, crease * .65)
+        c = mix(c, c * .62, crease * .65 * bare)
         # Brows: short hairs that sweep outwards.
         for e in eyes:
             u = (ax - .0115) / .038
@@ -108,16 +109,16 @@ class Painter:
         mid = m["mouth"]
         d = distance(p, m["lips"], .008)
         on = smoothstep(.0011, .0001, d) * face
-        c = mix(c, rgb(*s["lips"]) * tone(p, .0025, .06, 9, 2)[:, None], on * (.80 if self.lady else .50))
+        c = mix(c, rgb(*s["lips"]) * tone(p, .0025, .06, 9, 2)[:, None], on * (.80 if self.lady else .50) * bare)
         seam = np.exp(-((z - mid - .0002 * np.cos(x * 180)) / .0011) ** 2) * (ax < lips[:, 0].max() * 1.02) * smoothstep(.005, .001, d) * face
-        c = mix(c, rgb(86, 40, 36), seam * .75)
+        c = mix(c, rgb(86, 40, 36), seam * .75 * (.5 + .5 * bare))
         rough = np.where(on > .5, .42, rough)
         c = mix(c, c * rgb(1.10, 1.02, 1.0), smoothstep(.003, .0008, distance(p, m["nails"], .01)) * .8)
-        if not self.lady:
-            # Two days of beard, then coal dust and wiped sweat.
+        if s.get("beard"):   # A shaved or unshaven jaw
             jaw = face * smoothstep(eye - .036, eye - .052, z + .25 * (ax - .02).clip(0)) * smoothstep(eye - .150, eye - .118, z) * (1 - on)
             jaw *= 1 - .8 * np.exp(-((z - mid - .014) / .012) ** 2 - (ax / .030) ** 2) * 0
-            c = mix(c, rgb(112, 92, 82), jaw * (.30 + .30 * noise(p, .0012, 31)))
+            c = mix(c, rgb(*s.get("stubble", (112, 92, 82))), jaw * (s["beard"] + s["beard"] * noise(p, .0012, 31)))
+        if s.get("grime"):   # Coal dust and wiped sweat
             arm = smoothstep(.20, .50, ax)
             grime = dirt(p, (.10, .10, .13), 41, .42, .80) * (.26 + .24 * arm) + .10 * dirt(p, .012, 42, .50, .80)
             grime += .55 * np.exp(-((z - eye - .052 - .1 * x) / .008) ** 2) * dirt(p, .03, 43, .40, .6) * face
@@ -175,7 +176,7 @@ class Painter:
             fine[on] = np.stack([turn * 3.2, k @ pole * 700, ang * .8], -1)[on]
         big, small = noise(lock, 1., 3), noise(fine, 1., 4)
         c = mix(rgb(*s["hair"]) * .72, rgb(*s["shine"]), np.clip(big * .50 + small * .62 - .30, 0, 1))
-        if not self.lady:
+        if s.get("grime"):
             c = mix(c, COAL, .25)
         return c, .50 + .14 * small, .0010 * big + .00055 * small, np.zeros(len(p), np.float32)
 
@@ -369,6 +370,21 @@ class Painter:
         c = mix(c, rgb(98, 66, 46), dirt(p, .025, 98, .58, .74) * .4)
         return c, .52 - .16 * worn, .0004 * fbm(p, .008, 3, 99), np.zeros(len(p), np.float32)
 
+    def book(self, p, n):
+        """An open book: x across, y towards the top of the page, z out of it."""
+        x, y, z = p.T
+        page = (np.abs(x) < .118) & (np.abs(y) < .087)
+        c = np.tile(rgb(96, 34, 32), (len(p), 1)) * tone(p, .01, .12, 161)[:, None]
+        paper = np.tile(rgb(226, 214, 188), (len(p), 1)) * tone(p, .03, .03, 162)[:, None]
+        u = np.abs(x)
+        row = np.abs((y + .003) % .0060 - .003)
+        words = noise(np.stack([x * 1., np.floor(y / .0060) * .02, y * 0], -1), .0035, 163) > .30
+        text = (row < .0011) * (u > .016) * (u < .100) * (np.abs(y) < .068) * words * (z > 0)
+        paper = mix(paper, rgb(92, 84, 76), text * .75)
+        paper = mix(paper, paper * .72, smoothstep(.012, .0, u))
+        c = mix(c, paper, page * (n[:, 2] > -.3) * 1.)
+        return c, np.full(len(p), .78, np.float32), np.zeros(len(p), np.float32), np.zeros(len(p), np.float32)
+
 
 def slopes(maps, h):
     """Relief drawn as heights, turned into slopes along the texture's two directions."""
@@ -384,7 +400,7 @@ def slopes(maps, h):
 
 
 def paint(maps, names, marks, who):
-    painter = Painter(marks, who)
+    painter = STYLE[who].get("painter", Painter)(marks, who)
     ids = maps["id"]
     shape = ids.shape
     colour = np.zeros(shape + (4,), np.float32)

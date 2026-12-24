@@ -57,7 +57,7 @@ def main():
         rig.animation_data.action = act
         for o in bpy.data.objects:
             if "Tool" in o.name:
-                o.hide_render = clip != "work"
+                o.hide_render = not o.name.endswith("Tool" if clip == "work" else "Tool_" + clip)
         bpy.context.scene.frame_set(int(float(t) * bpy.context.scene.render.fps) + 1)
         head = rig.matrix_world @ rig.pose.bones["head"].tail
         path = f"{out[:-4]}_{k}.png"
@@ -73,8 +73,10 @@ def main():
         im.pixels.foreach_get(px)
         images.append(px.reshape(760, 620, 4))
         os.remove(path)
-    sheet = np.concatenate(images, 1)
-    im = bpy.data.images.new("sheet", sheet.shape[1], 760)
+    row = 5
+    images += [np.zeros_like(images[0])] * (-len(images) % min(row, len(images)))
+    sheet = np.concatenate([np.concatenate(images[k:k + row], 1) for k in range(0, len(images), row)][::-1], 0)
+    im = bpy.data.images.new("sheet", sheet.shape[1], sheet.shape[0])
     im.pixels.foreach_set(sheet.ravel())
     im.filepath_raw = out
     im.file_format = "PNG"

@@ -59,6 +59,7 @@ def make(b=None):
     trousers = trousers.subdivide(1)
     trousers.keep_outside(tree, .004)
     trousers.keep_outside(singlet.tree(), .003)
+    singlet = singlet.subset("singlet", singlet.co[:, 2] > waist - .022)   # What is tucked in would only poke through
     boots, rise = [], 0
     for s in "lr":
         p, rise = g.boot("shoes", tights, j, s, .20, heel=.020, sole=.012, ease=.012, toe=.016)

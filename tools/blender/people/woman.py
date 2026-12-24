@@ -3,6 +3,8 @@ import numpy as np
 
 import garments as g
 import mpfb_body
+from men import open_book
+from tailor import updo
 from part import borrow_weights, drape, join, noise, smoothstep
 
 MACRO = dict(gender=0, age=.56, muscle=.42, weight=.47, height=.60, proportions=.62, cupsize=.46, firmness=.55,
@@ -102,33 +104,7 @@ def make(b=None):
     borrow_weights(frill, whole, smooth=2)
 
     # --- Hair: swept up and back over the ears into a low knot ---
-    front = lambda z: skin.co[(np.abs(skin.co[:, 0]) < .012) & (np.abs(skin.co[:, 2] - z) < .008)][:, 1].max()
-    back = lambda z: skin.co[(np.abs(skin.co[:, 0]) < .012) & (np.abs(skin.co[:, 2] - z) < .008)][:, 1].min()
-    ear_top, ear_y = ear[:, 2].max(), ear[:, 1].mean()
-    wide = np.abs(skin.co[skin.co[:, 2] > eye][:, 0]).max() - .012
-    brow = eye + .058
-    line = [(0, front(brow), brow)]
-    for s in (-1, 1):
-        line += [(s * .030, front(brow) - .008, brow - .002), (s * .052, ear_y + .058, eye + .040),
-                 (s * .064, ear_y + .032, eye + .008), (s * wide, ear_y + .012, ear_top - .012),
-                 (s * wide, ear_y - .012, ear_top - .018), (s * .060, ear_y - .030, ear[:, 2].min() + .012),
-                 (s * .030, back(eye - .080) + .008, eye - .088)]
-    line.append((0, back(eye - .085), eye - .092))
-    centre = np.array([0, ear_y + .012, eye + .018])
-    scalp = g.Scalp(skin, centre, (0, -.96, -.20), line)
-
-    def puff(s, b, d):
-        sides = np.abs(d[:, 0])
-        full = .016 + .016 * sides ** 1.5 + .010 * smoothstep(.3, .9, d[:, 1])
-        t = full * smoothstep(1.0, .80, s) ** .7 * smoothstep(-.1, .35, s)
-        strand = .0014 * np.sin(b * 38 + 5 * noise(d * 5, 1.0, 2)) + .0012 * np.sin(b * 71)
-        return t + strand * smoothstep(1, .85, s) - .003 * smoothstep(.9, 1, s)
-    hair = scalp.shell(puff, around=168, along=40, ragged=.03)
-    knot_at = centre + scalp.p * (scalp.skin(scalp.p) + .018)
-    turn = np.stack([scalp.u, scalp.v, scalp.p], 1)
-    knot = g.ellipsoid("hair", knot_at, np.array([.047, .043, .030]), turn, 72, 30,
-                       lambda q: 1 + .035 * np.sin(3 * np.arctan2(q[:, 1], q[:, 0]) + 9 * q[:, 2]) + .012 * np.sin(14 * np.arctan2(q[:, 1], q[:, 0]) + 22 * q[:, 2]))
-    hair = join("hair", [hair, g.rigid(knot, "head")])
+    hair, scalp, centre, knot_at = updo(skin, eye, ear)
 
     # --- Hat and shoes ---
     ring = (np.abs(hair.co[hair.co[:, 2] > eye + .055][:, 0]).max() - .006, .099)
@@ -146,4 +122,6 @@ def make(b=None):
     for k, ends in skirt.bones().items():
         joints[k] = ends
         parents[k] = "pelvis" if "_a" in k else k.replace("_b", "_a")
-    return dict(parts=parts, joints=joints, parents=parents, rise=rise, marks=marks, skirt=skirt)
+    parts["book"] = open_book()
+    joints["prop"], parents["prop"] = (np.zeros(3), np.array([0, .3, 0])), "Root"
+    return dict(parts=parts, joints=joints, parents=parents, rise=rise, marks=marks, skirt=skirt, tools={"sit_read": ["book"]})

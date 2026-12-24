@@ -34,6 +34,35 @@ class Part:
         return Part(name, self.co[used], [tuple(at[v] for v in self.faces[i]) for i in rows], uv,
                     {b: w[used] for b, w in self.weights.items()})
 
+    def cut(self, field):
+        """Keep the part of the surface where a field (one value for each vertex) is above zero,
+        with a clean edge along zero. Only for parts without a layout yet."""
+        assert self.uv is None
+        f = np.asarray(field, float)
+        made, first, second, share, faces = {}, [], [], [], []
+
+        def cross(a, b):
+            k = (min(a, b), max(a, b))
+            if k not in made:
+                made[k] = len(self.co) + len(share)
+                first.append(k[0])
+                second.append(k[1])
+                share.append(f[k[0]] / (f[k[0]] - f[k[1]]))
+            return made[k]
+        for face in self.faces:
+            out = []
+            for a, b in zip(face, face[1:] + face[:1]):
+                if f[a] > 0:
+                    out.append(a)
+                if (f[a] > 0) != (f[b] > 0):
+                    out.append(cross(a, b))
+            if len(out) > 2:
+                faces.append(tuple(out))
+        t = np.array(share)
+        blend = lambda v: np.concatenate([v, (v[first].T * (1 - t) + v[second].T * t).T]) if len(t) else v
+        whole = Part(self.name, blend(self.co), faces, None, {b: blend(w) for b, w in self.weights.items()})
+        return whole.of_faces(self.name, range(len(faces)))
+
     def copy(self, name=None):
         p = Part(name or self.name, self.co.copy(), self.faces, self.uv, {b: w.copy() for b, w in self.weights.items()})
         p.density, p.budget = self.density, self.budget

@@ -96,10 +96,13 @@ class Rig:
         self.arm = sum(np.linalg.norm(self.rest[b][0] - self.rest[a][0]) for a, b in (("upperarm_l", "lowerarm_l"), ("lowerarm_l", "hand_l")))
         self.short = 0.0   # The furthest any limb failed to reach its target
         self.fingers = "thumb_01_l" in self.rest
+        self.manner = figure.get("manner", "")     # How this person holds the hands while standing
         self.hand = {s: self._hand_frame(s) for s in "lr"}
         h = {s: self.rest["thigh_" + s][0] for s in "lr"}
         self.hip = (h["l"] + h["r"]) / 2
         self.leg = sum(np.linalg.norm(self.rest[b][0] - self.rest[a][0]) for a, b in (("thigh_l", "calf_l"), ("calf_l", "foot_l")))
+
+        self.k = figure.get("k", 1.0)     # Size against a grown person: shorter steps for a child
 
     def head(self, bone):
         return self.rest[bone][0]
@@ -262,7 +265,10 @@ class Rig:
             P[a] = P["pelvis"] + D["pelvis"] @ (self.head(a) - self.head("pelvis"))
             D[a] = between(D["pelvis"] @ (self.rest[a][1] - self.head(a)), rings[0][k] - P[a]) @ D["pelvis"]
             P[b] = rings[0][k]
-            D[b] = between(D[a] @ (self.rest[b][1] - self.head(b)), rings[1][k] - P[b]) @ D[a]
+            # A child's short skirt folds right back under the knees, where the shortest turn from the
+            # upper bone could go either way from one frame to the next. Turn from the hips instead.
+            base = D["pelvis"] if self.k < 1 else D[a]
+            D[b] = between(base @ (self.rest[b][1] - self.head(b)), rings[1][k] - P[b]) @ base
 
     def grip(self, s, point, along, palm, reach=.080, depth=.024):
         """The wrist position that brings the hollow of the hand to a point."""
@@ -271,6 +277,29 @@ class Rig:
 
 RELAXED = (22, 28, 18, 14)
 WALKING = (28, 42, 28, 34, .13)   # A loosely closed hand: open fingers look stiff on a swinging arm
+
+
+def hanging(rig, s, w, sway=0., out=.070, forward=.040):
+    """A hand that hangs beside the coat, a little in front of the hip."""
+    sg = -1 if s == "l" else 1
+    sh = rig.head("upperarm_" + s)
+    at = (sh[0] + sg * out + .010 * sway, sh[1] + forward + .006 * math.sin(w + .5), sh[2] - .955 * rig.arm)
+    return at, (-sg * .06, .20, -1), (-sg, .10, 0)
+
+
+def idle(rig, w, sway, breath):
+    """Hands of a man in a coat: behind the back, or one at the lapel."""
+    if rig.manner == "behind":
+        z, y = rig.head("spine_01")[2] - .035, rig.hip[1] - .185
+        hands = {"l": ((-.075 + .010 * sway, y, z + .004 * breath), (.90, -.10, -.42), (.10, -.97, .10)),
+                 "r": ((.070 + .010 * sway, y - .034, z + .020 + .004 * breath), (-.90, -.10, -.42), (-.10, -.97, .10))}
+        return hands, {"l": (-1, -.50, -.10), "r": (1, -.50, -.10)}, {"l": (26, 34, 22, 12), "r": (34, 44, 28, 20)}
+    side = {s: hanging(rig, s, w, sway) for s in "lr"}
+    curl = {"l": WALKING, "r": WALKING}
+    if rig.manner == "lapel":
+        side["l"] = ((-.105 + .010 * sway, rig.head("spine_03")[1] + .205, rig.head("spine_03")[2] + .010 + .004 * breath), (.52, -.05, .85), (.55, -.80, -.25))
+        curl["l"] = (40, 58, 36, 18)
+    return side, {"r": (.35, -1, -.1), "l": (-.9, -.6, -.6) if rig.manner == "lapel" else (-.35, -1, -.1)}, curl
 
 
 # --- Clips. Each returns (seconds, function of time, metres travelled per second) ---
@@ -282,7 +311,7 @@ def stand(rig, lady):
         w = TAU * t / length
         sway, breath = math.sin(w), math.sin(3 * w)
         look = 9 * math.sin(w + .6) + 4 * math.sin(2 * w + 2.1)
-        half = .072 if lady else .125
+        half = (.072 if lady else .125) * rig.k
         feet = {s: rig.foot(s, sg * half, .02 if s == "l" else -.015, yaw=14 if lady else 16) for s, sg in (("l", -1), ("r", 1))}
         hips = np.array([.013 * sway, rig.hip[1] + (0 if lady else -.005), base - (.004 if lady else .010) - .003 * sway ** 2])
         turn = rot(y=-1.6 * sway, z=1.2 * math.sin(w + 1))
@@ -290,11 +319,13 @@ def stand(rig, lady):
         if lady:
             # Hands folded lightly in front, the right over the left.
             z = rig.head("spine_02")[2] - .035 + .003 * breath
-            y = rig.head("spine_02")[1] + .200
-            hands = {"l": ((-.060, y - .010, z - .008), (.93, .30, -.20), (.15, -.95, .10)),
-                     "r": ((.055, y + .022, z + .010), (-.93, .22, -.28), (-.15, -.95, .05))}
+            y = rig.head("spine_02")[1] + .200 * rig.k
+            hands = {"l": ((-.060 * rig.k, y - .010, z - .008), (.93, .30, -.20), (.15, -.95, .10)),
+                     "r": ((.055 * rig.k, y + .022, z + .010), (-.93, .22, -.28), (-.15, -.95, .05))}
             elbows = {"l": (-1, -.55, -.35), "r": (1, -.55, -.35)}
             curl = {"l": (26, 30, 18, 12), "r": (24, 34, 22, 10)}
+        elif rig.manner:
+            hands, elbows, curl = idle(rig, w, sway, breath)
         else:
             # One thumb on the belt, the other arm hanging.
             sh = rig.head("upperarm_r")
@@ -310,9 +341,11 @@ def stand(rig, lady):
 
 def walk(rig, lady):
     speed, length = (.92, 1.10) if lady else (1.10, 1.08)
+    if rig.k < 1:       # Short legs take short, quick steps
+        speed, length = round(speed * rig.k ** .3, 2), round(length * rig.k ** .7 * 30) / 30
     stance = .62
-    track = .045 if lady else .080
-    strike = .5 * speed * length * stance - .030     # Ahead of the hips when the heel lands
+    track = (.045 if lady else .080) * rig.k
+    strike = .5 * speed * length * stance - .030 * rig.k     # Ahead of the hips when the heel lands
     toe_off, heel_on = (-38, 13) if lady else (-46, 20)
 
     def foot(s, sg, u):
@@ -390,6 +423,11 @@ def sit(rig, lady):
     calf = np.linalg.norm(rig.head("foot_l") - rig.head("calf_l"))
     thigh = np.linalg.norm(rig.head("calf_l") - rig.head("thigh_l"))
 
+    if not lady:
+        return sit_man(rig, length)
+    if thigh + calf < .75:
+        return sit_child(rig, length)
+
     def at(t):
         w = TAU * t / length
         breath = math.sin(3 * w)
@@ -408,8 +446,186 @@ def sit(rig, lady):
     return length, at, 0.0
 
 
+def seated(rig, w, apart=.115, tuck=.07):
+    """Hips and feet of a man on a chair."""
+    thigh = np.linalg.norm(rig.head("calf_l") - rig.head("thigh_l"))
+    hips = np.array([0, -.02, SEAT + .092])
+    knee = hips[1] + thigh * .985
+    feet = {"l": rig.foot("l", -apart, knee - .01, 12), "r": rig.foot("r", apart + .01, knee - tuck, 14)}
+    return hips, rot(10 + .5 * math.sin(3 * w), 0, 1.0 * math.sin(w)), feet, thigh
+
+
+def sit_man(rig, length):
+    def at(t):
+        w = TAU * t / length
+        breath = math.sin(3 * w)
+        hips, turn, feet, thigh = seated(rig, w)
+        z = hips[2] + .098
+        hands = {"l": ((-.125, hips[1] + thigh * .50, z), (.30, .93, -.20), (.10, -.18, -1)),
+                 "r": ((.120, hips[1] + thigh * .56, z + .002 * breath), (-.34, .92, -.20), (-.10, -.18, -1))}
+        look = 8 * math.sin(w + .4) + 3 * math.sin(2 * w + 1)
+        return rig.solve(hips, turn, (-7 + .9 * breath, .8 * math.sin(w), .8 * math.sin(w + 1)), (-2, 0, look * .3),
+                         (-3 + 2 * math.sin(w + 1.7), 1.5 * math.sin(w + .8), look * .7), feet, hands, {"l": (16, 24, 16, 10), "r": (20, 28, 18, 10)},
+                         None, None, {"l": (-1, -.7, -.2), "r": (1, -.7, -.2)})
+    return length, at, 0.0
+
+
+def perched(rig, w):
+    """Hips and feet of a child on a grown-up's chair, sitting forward, with feet that swing a little off the floor."""
+    hips = np.array([0, .02, SEAT + .088 * rig.k])
+    thigh = np.linalg.norm(rig.head("calf_l") - rig.head("thigh_l"))
+    calf = np.linalg.norm(rig.head("foot_l") - rig.head("calf_l"))
+    knee = hips[1] + thigh * .97
+    feet = {}
+    for s, sg, ph in (("l", -1, 0.), ("r", 1, 2.4)):
+        swing = .030 * math.sin(2 * w + ph)
+        ankle, turn, toe = rig.foot(s, sg * .055, knee + .015 + swing, 6, 0, 0)
+        ankle[2] = max(hips[2] - .02 - calf * .985, rig.head("foot_l")[2])
+        feet[s] = (ankle, turn @ rot(x=-12 + 120 * swing), toe)
+    return hips, feet
+
+
+def sit_child(rig, length):
+    def at(t):
+        w = TAU * t / length
+        breath = math.sin(3 * w)
+        hips, feet = perched(rig, w)
+        z = hips[2] + .078
+        hands = {"l": ((-.055, hips[1] + .165, z), (.80, .55, -.15), (.05, -.15, -1)), "r": ((.050, hips[1] + .185, z + .020), (-.84, .50, -.16), (-.05, -.10, -1))}
+        look = 13 * math.sin(w + .4) + 6 * math.sin(2 * w + 1)
+        return rig.solve(hips, rot(7 + .5 * breath, 0, 1.2 * math.sin(w)), (-6 + .9 * breath, .8 * math.sin(w), 1.2 * math.sin(w + 1)), (-3, 0, look * .3),
+                         (1 + 4 * math.sin(w + 1.7), 2.5 * math.sin(w + .8), look * .7), feet, hands, {"l": (18, 26, 16, 10), "r": (20, 30, 20, 8)},
+                         None, None, {"l": (-1, -.8, -.5), "r": (1, -.8, -.5)})
+    return length, at, 0.0
+
+
+def sit_read(rig, lady):
+    """Seated with an open book held over the lap, the eyes moving along the lines."""
+    length = 10.0
+
+    def at(t):
+        w = TAU * t / length
+        breath = math.sin(3 * w)
+        hips, turn, feet, _ = seated(rig, w, .070 if lady else .115, .10 if lady else .07)
+        if rig.k < 1:
+            hips, feet = perched(rig, w)
+        elif lady:
+            feet["r"] = rig.foot("r", .070, feet["r"][0][1], 8, -16)
+        tilt = rot(x=48)                 # The page leans back towards the face
+        book = np.array([.004 * math.sin(w), hips[1] + .335 * rig.k ** .7, SEAT + .325 * rig.k ** .6 + .003 * breath])
+        across, up, face = tilt[:, 0], tilt[:, 1], tilt[:, 2]
+        facing = np.stack([-across, up, np.cross(-across, up)], 1)
+        if facing[:, 2] @ np.array([0, -1, .5]) < 0:
+            facing = np.stack([-across, -tilt[:, 2], tilt[:, 1]], 1)
+        shaft, normal = facing[:, 1], facing[:, 2]
+        hands = {}
+        for s, sg in (("l", -1), ("r", 1)):
+            along = unit(np.array([-sg * .42, .30, .60]) * .6 + shaft * .75)
+            palm = unit(normal * .75 + np.array([-sg * .60, 0, 0]))
+            hold = book + np.array([sg * .112, 0, 0]) - shaft * .040 - normal * .010
+            hands[s] = (rig.grip(s, hold, along, palm, .092 * rig.k ** .5, .016), along, palm)
+        lines = 3.0 * (2 * ((t * .5) % 1) - 1) * (1 - ease(.86, 1, (t * .5) % 1) * 2)     # A slow sweep, then back
+        nod = -23 + 2.0 * math.sin(w)
+        curl = (16, 30, 22, 26)
+        return rig.solve(hips, turn, (-9 + .8 * breath, .5 * math.sin(w), .5 * math.sin(w + 1)), (nod * .35, 0, lines * .3), (nod * .75, 0, lines * .7), feet, hands, curl,
+                         None, (facing, book), {"l": (-.8, -.5, -.9), "r": (.8, -.5, -.9)})
+    return length, at, 0.0
+
+
+def talk(rig, lady):
+    """Standing in conversation: one hand speaks, the head nods, and the weight shifts."""
+    length = 10.0
+    base = rig.head("foot_l")[2] + rig.leg * .991
+    sh, k = rig.head("upperarm_r"), rig.arm / .50
+    # Time, right wrist from its shoulder (outwards, forwards, up), way of the fingers, way of the palm
+    rest = ((.055, .045, -.480), (-.06, .20, -1), (-1, .10, 0)) if not lady else ((-.125, .205, -.375), (-.93, .22, -.28), (-.15, -.95, .05))
+    keys = [(0.0, *rest), (1.0, *rest),
+            (1.9, (.020, .270, -.290), (-.25, .92, .22), (-.55, .05, .85)), (2.6, (.060, .290, -.270), (-.05, .95, .20), (-.40, .0, .92)),
+            (3.3, (.015, .265, -.305), (-.30, .90, .10), (-.60, .05, .80)), (4.1, (.050, .285, -.275), (-.10, .95, .20), (-.45, 0, .90)),
+            (5.2, *rest), (6.6, *rest),
+            (7.4, (-.030, .250, -.270), (-.45, .85, .30), (-.75, -.20, .60)), (8.2, (.030, .275, -.290), (-.20, .93, .15), (-.55, .0, .84)), (9.2, *rest)]
+    curves = [Loop(length, [(q[0], q[i]) for q in keys]) for i in (1, 2, 3)]
+
+    def at(t):
+        w = TAU * t / length
+        sway, breath = math.sin(w), math.sin(4 * w)
+        half = (.072 if lady else .120) * rig.k
+        feet = {s: rig.foot(s, sg * half, .03 if s == "l" else -.02, yaw=14 if lady else 17) for s, sg in (("l", -1), ("r", 1))}
+        hips = np.array([.016 * sway, rig.hip[1], base - (.005 if lady else .010) - .003 * sway ** 2])
+        at_r, along, palm = (c(t) for c in curves)
+        busy = ease(1.0, 1.9, t) * (1 - ease(4.3, 5.2, t)) + ease(6.6, 7.4, t) * (1 - ease(8.4, 9.2, t))
+        beat = busy * math.sin(TAU * t * 1.2) * .012
+        hands = {"r": (sh + at_r * k + np.array([.010 * sway, 0, beat]), along, palm)}
+        if lady:
+            y = rig.head("spine_02")[1] + .190 * rig.k
+            hands["l"] = ((-.060 * rig.k, y, rig.head("spine_02")[2] - .040 + .003 * breath), (.93, .30, -.20), (.15, -.95, .10))
+            left, bend = (26, 30, 18, 12), (-1, -.55, -.35)
+        else:
+            hands["l"] = hanging(rig, "l", w, sway)
+            left, bend = WALKING, (-.35, -1, -.1)
+        nod = busy * 2.2 * math.sin(TAU * t * .7) + 1.6 * math.sin(3 * w + 1) * (1 - busy)
+        look = 6 * math.sin(w + .8) + 3 * math.sin(3 * w)
+        rest_curl, open_curl = np.array([26, 36, 24, 14.]), np.array([14, 20, 14, 6.])
+        return rig.solve(hips, rot(y=-1.8 * sway, z=2 * math.sin(w + 1)), (.8 + .7 * breath + busy, 2.0 * sway, 2.5 * math.sin(w + 2) - 2 * busy), (-1 + nod * .4, 0, look * .3),
+                         (nod - 1, 1.8 * math.sin(2 * w), look * .7), feet, hands, {"r": tuple(rest_curl * (1 - busy) + open_curl * busy), "l": left}, None, None,
+                         {"r": (.55, -1, -.55), "l": bend})
+    return length, at, 0.0
+
+
+# The ship's teak handrails stand .93 to 1.00 m above the deck, and mostly .98.
+RAIL, RAIL_AHEAD = .98, .40
+
+
+def lean_rail(rig, lady):
+    """Looking out to sea with both hands on a rail whose top is RAIL high, RAIL_AHEAD in front of the feet's origin."""
+    length = 10.0
+    lean = 13.0
+
+    def at(t):
+        w = TAU * t / length
+        sway, breath = math.sin(w), math.sin(3 * w)
+        half = (.070 if lady else .115) * rig.k
+        feet = {"l": rig.foot("l", -half, -.02, 10), "r": rig.foot("r", half, -.15, 14, -9 if lady else -8)}
+        hips = np.array([.012 * sway, rig.hip[1] - .055, rig.head("foot_l")[2] + rig.leg * .985 - .014])
+        hands = {}
+        for s, sg, wide in (("l", -1, .200), ("r", 1, .215)):
+            along, palm = unit((-sg * .30, .90, -.22)), unit((0, -.22, -1))
+            hold = np.array([sg * wide * (.88 if lady else 1), RAIL_AHEAD, RAIL + .004])
+            hands[s] = (rig.grip(s, hold, along, palm, .078, .020), along, palm)
+        look = 16 * math.sin(w + .5) + 6 * math.sin(2 * w + 1.2)
+        return rig.solve(hips, rot(-lean * .4, -1.0 * sway, 0), (-lean * .6 + .6 * breath, 1.0 * sway, 1.5 * math.sin(w + .8)), (lean * .25, 0, look * .3),
+                         (lean * .45 + 2 * math.sin(w + 2), 1.5 * math.sin(w), look * .7), feet, hands, {"l": (34, 44, 26, 8), "r": (34, 44, 26, 8)},
+                         None, None, {"l": (-1, -.75, -.25), "r": (1, -.75, -.25)})
+    return length, at, 0.0
+
+
+def serve(rig, lady):
+    """A steward who stands ready with a tray on his left hand, the right steadying its edge."""
+    length = 8.0
+    base = rig.head("foot_l")[2] + rig.leg * .992
+
+    def at(t):
+        w = TAU * t / length
+        sway, breath = math.sin(w), math.sin(3 * w)
+        feet = {s: rig.foot(s, sg * .100, .02 if s == "l" else -.015, yaw=16) for s, sg in (("l", -1), ("r", 1))}
+        hips = np.array([.010 * sway, rig.hip[1], base - .009])
+        tray = np.array([-.075 + .008 * sway, rig.hip[1] + .345, rig.head("spine_03")[2] - .125 + .003 * breath])
+        level = rot(x=.6 * math.sin(w + 1), y=.6 * sway)
+        hands = {}
+        along, palm = unit((.30, .92, .02)), np.array([0, 0, 1.])
+        hands["l"] = (rig.grip("l", tray - (0, 0, .012), along, palm, .085, .022), along, palm)
+        along, palm = unit((-.62, .70, .10)), unit((-.70, -.45, .30))
+        hands["r"] = (rig.grip("r", tray + (.150, -.060, -.004), along, palm, .090, .014), along, palm)
+        look = 9 * math.sin(w + .6) + 4 * math.sin(2 * w + 2.1)
+        return rig.solve(hips, rot(y=-1.4 * sway), (1.5 + .7 * breath, 1.5 * sway, 0), (-2, 0, look * .3), (-2 + 1.5 * math.sin(w + 2), 0, look * .7), feet, hands,
+                         {"l": (6, 10, 8, 2), "r": (26, 34, 22, 26)}, None, (level, tray), {"l": (-.5, -1, -.8), "r": (.8, -.8, -.6)})
+    return length, at, 0.0
+
+
 def work(rig, lady):
     """A fireman's stroke: push the shovel under the coal, lift, and throw it into the furnace ahead."""
+    if rig.manner == "behind":
+        return serve(rig, lady)
     length = 4.4
     # Time, handle, direction of the blade, roll, hips (x, y, lowered), lean forward, turn of the chest
     keys = [
@@ -452,7 +668,7 @@ def work(rig, lady):
     return length, at, 0.0
 
 
-CLIPS = dict(stand=stand, walk=walk, sit=sit, work=work)
+CLIPS = dict(stand=stand, talk=talk, walk=walk, sit=sit, sit_read=sit_read, lean_rail=lean_rail, work=work)
 
 
 def sample(rig, name, lady, fps=30):
