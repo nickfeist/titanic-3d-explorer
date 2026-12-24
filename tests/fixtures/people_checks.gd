@@ -10,8 +10,8 @@ extends RefCounted
 ## Walkers are checked at every place on their round, which covers every moment.
 ##
 ## ROUTES in every file of tests/m2c/ and tests/m3/ for the same place are used without being
-## named, and so are the lists in keep_clear.gd. Doors, arrival points, story markers and
-## cameras are found in the game. Options, all of them lists to add to those:
+## named, and so are the walks of data/walkways.json and the lists in
+## keep_clear.gd. Doors, arrival points, story markers and cameras are found in the game. Options, all of them lists to add to those:
 ##   "routes": in the form of ROUTES
 ##   "keep_clear": [name, lowest corner, highest corner, who asked]
 ##   "arrivals": [name, position]
@@ -297,9 +297,12 @@ func _all_routes() -> Array:
 				for route: Array in consts.get("ROUTES", []):
 					if not _is_listed(route[1], out): # One file may borrow another's list
 						out.append([route[0], route[1], folder.trim_prefix("res://") + file])
-	if space == null:
-		for route: Array in Keep.DECK_WALKS:
-			out.append([route[0], route[1], "tests/fixtures/keep_clear.gd"])
+	# The ways that the directions send visitors along.
+	var ways: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/walkways.json"))
+	for walk: Array in ways["walks"]:
+		var ends := [ways["nodes"][walk[0]], ways["nodes"][walk[1]]]
+		if ends[0]["place"] in (["ship"] if space == null else [location, location + "/" + space.name]):
+			out.append(["%s to %s" % [walk[0], walk[1]], [_vector(ends[0]["at"]), _vector(ends[1]["at"])], "data/walkways.json"])
 	for route: Array in options.get("routes", []):
 		out.append([route[0], route[1], "options"])
 	return out

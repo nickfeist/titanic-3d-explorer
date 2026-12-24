@@ -39,8 +39,10 @@ const WAIT_UNTIL := 1.6
 const PACE_CHANGE := 2.5
 ## Below this pace they come to a stand instead of taking ever slower steps.
 const SHUFFLE := 0.35
-## A visitor can walk through a walker, who fades between these distances.
-const THROUGH := Vector2(0.35, 0.75)
+## A visitor can walk through a walker, who is away while nearer than the first distance and
+## back beyond the second. Nobody stays half faded in a visitor's face.
+const THROUGH := Vector2(0.65, 0.85)
+const THROUGH_FADE := 0.15
 ## Seconds for one set of people to fade out, and then for the next to fade in.
 const FADE := 0.7
 ## Nobody appears this close to a visitor, or they could be shut in a corner.
@@ -86,6 +88,7 @@ var _still := false
 var _seen := true
 var _owed := 0.0
 var _waiting := false
+var _passed := false # The visitor is walking through
 var _presence := 1.0 # Below 0 while the people of the other time of day fade out
 var _shown := 1.0
 var _tries := 60
@@ -413,7 +416,8 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	if _round and _presence >= 1.0:
-		_fade_to(smoothstep(THROUGH.x, THROUGH.y, _visitor_distance()))
+		_passed = _visitor_distance() < (THROUGH.y if _passed else THROUGH.x)
+		_fade_to(move_toward(_shown, 0.0 if _passed else 1.0, delta / THROUGH_FADE))
 	_owed += delta
 	if not _seen:
 		# Nobody is looking, so the body rests. A walker only changes place.

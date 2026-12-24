@@ -3,7 +3,8 @@ extends RefCounted
 ## Places that people must leave free, from the handoff notes of the features that made them.
 ## check_people() reads this file. Each place is [what is there, lowest corner, highest corner,
 ## the feature that asked]. On deck these are ship coordinates. In a room they are the space's
-## own. Doors, arrival points, story markers, cameras and ROUTES are found without a list.
+## own. Doors, arrival points, story markers, cameras, ROUTES and the walks
+## of data/walkways.json, with every stair, are found without a list.
 
 ## Every place on deck, whichever life scene the person is in.
 const DECK := [
@@ -53,23 +54,6 @@ const ROOMS := {
 		["the place to watch the watertight door", Vector3(1.6, 0, 3.9), Vector3(3.8, 2, 5.7), "F08"],
 	],
 }
-
-## The six stairs on deck, both sides. tests/m3/routines.gd walks them.
-const DECK_WALKS := [
-	["forecastle stair, starboard", [Vector3(7.4, 13.7, -97.6), Vector3(7.4, 13.64, -96.7), Vector3(7.4, 10.55, -91.6), Vector3(7.4, 10.45, -90.6)]],
-	["forecastle stair, port", [Vector3(-7.4, 13.7, -97.6), Vector3(-7.4, 13.64, -96.7), Vector3(-7.4, 10.55, -91.6), Vector3(-7.4, 10.45, -90.6)]],
-	["forward switchback stair, starboard", [Vector3(9.42, 10.2, -81.9), Vector3(9.42, 12.25, -85.7), Vector3(9.42, 12.25, -86.15), Vector3(7.75, 12.25, -86.15), Vector3(7.75, 15.72, -80.5), Vector3(7.75, 15.7, -79.6)]],
-	["forward switchback stair, port", [Vector3(-9.42, 10.2, -81.9), Vector3(-9.42, 12.25, -85.7), Vector3(-9.42, 12.25, -86.15), Vector3(-7.75, 12.25, -86.15), Vector3(-7.75, 15.72, -80.5), Vector3(-7.75, 15.7, -79.6)]],
-	["aft Boat Deck stair, starboard", [Vector3(6.8, 17.87, 74.6), Vector3(6.8, 17.86, 75.6), Vector3(6.8, 15.04, 80.4), Vector3(6.8, 15.04, 81.3)]],
-	["aft Boat Deck stair, port", [Vector3(-6.8, 17.87, 74.6), Vector3(-6.8, 17.86, 75.6), Vector3(-6.8, 15.04, 80.4), Vector3(-6.8, 15.04, 81.3)]],
-	["aft switchback stair, starboard", [Vector3(9, 15.15, 85.9), Vector3(9, 15.15, 86.7), Vector3(9, 11.7, 91.7), Vector3(9, 11.7, 92.25), Vector3(11.3, 11.7, 92.25), Vector3(11.3, 9.66, 88.5), Vector3(11.3, 9.7, 87.8)]],
-	["aft switchback stair, port", [Vector3(-9, 15.15, 85.9), Vector3(-9, 15.15, 86.7), Vector3(-9, 11.7, 91.7), Vector3(-9, 11.7, 92.25), Vector3(-11.3, 11.7, 92.25), Vector3(-11.3, 9.66, 88.5), Vector3(-11.3, 9.7, 87.8)]],
-	["poop stair, starboard", [Vector3(9.6, 9.8, 96.9), Vector3(9.6, 9.85, 97.8), Vector3(9.6, 12.81, 102.7), Vector3(9.6, 12.85, 103.6)]],
-	["poop stair, port", [Vector3(-9.6, 9.8, 96.9), Vector3(-9.6, 9.85, 97.8), Vector3(-9.6, 12.81, 102.7), Vector3(-9.6, 12.85, 103.6)]],
-	["docking bridge stair, starboard", [Vector3(5.2, 13.3, 118), Vector3(5.2, 13.34, 118.8), Vector3(5.2, 16.52, 123.1), Vector3(5.2, 16.5, 123.7)]],
-	["docking bridge stair, port", [Vector3(-5.2, 13.3, 118), Vector3(-5.2, 13.34, 118.8), Vector3(-5.2, 16.52, 123.1), Vector3(-5.2, 16.5, 123.7)]],
-]
-
 
 ## The places for a space, or for the whole deck if it is null.
 static func places(space: Node3D, location: String) -> Array:

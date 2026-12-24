@@ -6,7 +6,6 @@ extends RefCounted
 
 const People := preload("res://tests/fixtures/people_checks.gd")
 const Trial := preload("res://tests/fixtures/f18_people.gd")
-const Keep := preload("res://tests/fixtures/keep_clear.gd")
 const LOCATION := "boat_deck"
 ## [name, feet position, yaw, pitch], used for captures and for the benchmark.
 const VIEWS := [
@@ -29,7 +28,6 @@ func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 	player = main.player
 	ship = main.ship_root
 	state.set_setting("reduced_motion", false, false)
-	await _check_stairs()
 	await _check_rounds()
 	await _check_waiting()
 	await _check_following()
@@ -73,18 +71,6 @@ func _alone(person: Person) -> void:
 
 func _away() -> void:
 	player.global_position = Vector3(8.1, 18.08, -62.5)
-
-
-## The list of stair walks must itself be right.
-func _check_stairs() -> void:
-	for walk: Array in Keep.DECK_WALKS:
-		player.global_position = walk[1][0] + Vector3.UP * 0.05
-		await suite._physics(6)
-		var arrived := true
-		for point: Vector3 in walk[1].slice(1):
-			arrived = arrived and await suite._walk_to(player, point, 0.25)
-		suite._assert(arrived and absf(player.global_position.y - walk[1][-1].y) < 0.35, "Keep-clear walk '%s' can be walked %s" % [walk[0], player.global_position])
-	_away()
 
 
 func _check_rounds() -> void:
@@ -153,8 +139,11 @@ func _check_waiting() -> void:
 	suite._assert(await suite._walk_to(player, beyond, 0.3), "A visitor walks straight past her")
 	suite.process_frame.disconnect(watch)
 	suite._assert(clearest[0] < 0.3, "She fades while the visitor passes through her (%.2f)" % clearest[0])
+	player.global_position = person.global_position + Vector3(0.3, 0, 0)
+	await suite._physics(20)
+	suite._assert(person._shown == 0.0, "She does not stay half faded in the visitor's face")
 	_away()
-	await suite._physics(4)
+	await suite._physics(20)
 	suite._assert(person._shown == 1.0, "She is whole again afterwards")
 	# Seen from a room, the visitor's place on deck means nothing.
 	player.global_position = person.global_position
@@ -418,7 +407,7 @@ func _check_good_places() -> void:
 const BAD_ON_DECK := [
 	["stands on a route", "routes", "round the gymnasium", ["Bad", "woman", "stand", Vector3(6.5, 17.8, -43), 0, "both", []]],
 	["sits on a route", "routes", "round the gymnasium", ["Bad", "woman", "sit", Vector3(6.5, 17.8, -43), 0, "both", []]],
-	["works on a stair", "routes", "aft Boat Deck stair", ["Bad", "fireman", "work", Vector3(6.8, 16.5, 78), 0, "both", []]],
+	["works on a stair", "routes", "boat_stairs_s to terrace_s", ["Bad", "fireman", "work", Vector3(6.8, 16.5, 78), 0, "both", []]],
 	["stands in a doorway by night", "doors", "MarconiEntranceDoor", ["Bad", "fireman", "stand", Vector3(3.6, 17.9, -52), 0, "night", []]],
 	["walks across a doorway", "doors", "MarconiEntranceDoor", ["Bad", "woman", "walk", Vector3.ZERO, 0, "both", [Vector3(3.4, 17.9, -56), Vector3(3.4, 17.9, -49)]]],
 	["stands at an arrival point", "arrivals", "arrival at boat_deck", ["Bad", "woman", "stand", Vector3(8.1, 18.08, -62.0), 0, "both", []]],
@@ -436,6 +425,12 @@ const BAD_ON_DECK := [
 	["has no such clip", "figure", "no clip", ["Bad", "woman", "dance", Vector3(-6, 18, -52), 0, "both", []]],
 ]
 const BAD_IN_ROOMS := {
+	"grand_staircase": [
+		["stands where the directions lead", "routes", "foyer_p to foyer' (data/walkways.json)", ["Bad", "woman", "stand", Vector3(0, 0, 4.2), 0, "night", []]],
+	],
+	"marconi_room": [
+		["stands at the Morse key", "keep_clear", "Morse key", ["Bad", "fireman", "stand", Vector3(0.2, 0, -0.4), 0, "both", []]],
+	],
 	"third_class": [
 		["plays the piano", "keep_clear", "piano", ["Bad", "woman", "sit", Vector3(0.48, 0, -4.4), 0, "both", []]],
 		["stands at the piano", "activities", "piano", ["Bad", "woman", "stand", Vector3(0.5, 0, -4.35), 0, "both", []]],
