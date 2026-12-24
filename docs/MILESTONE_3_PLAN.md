@@ -84,8 +84,8 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | Not started |
 | [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | Not started |
 | [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | In progress |
-| [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | Not started |
-| [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | In progress |
+| [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | In progress |
+| [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | Merged |
 | [F11](#f11-bow-stories) | Bow: 3 stories | F02 | M | Light | Not started |
 | [F12](#f12-bridge-and-promenade-stories) | Bridge and Promenade: 3 stories | F02 | M | Light | Not started |
 | [F13](#f13-boat-deck-and-stern-stories) | Boat Deck and Stern: 4 stories | F02 | L | Light | In progress |
