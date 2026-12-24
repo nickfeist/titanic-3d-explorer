@@ -163,3 +163,8 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 ## Milestone 3 Boat Deck and stern stories
 
 `third_class_open_deck_section`, `third_class_open_deck_plan`, `propellers_titanic_1912`, `centre_propeller_blades`, `whistle_set`, `whistle_funnels`, `gymnasium_machines` and `exercise_spaces` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). `welin_davit_schematic` was redrawn with corrected figures, and `welin_davits_plate` was relabelled. `whistle_set` is a simplified sketch after Fig. 71 in *The Shipbuilder* (1911). The propeller sizes and blade counts are Harland & Wolff's figures as published by Mark Chirnside. Other figures come from the 1912 British inquiry and *The Shipbuilder*.
+
+## Milestone 3 Boiler Room
+
+- `assets/media/archival/watertight_door_plate.svg`: original modern drawing after the British inquiry's report, 1912, and figure 21 of *The Shipbuilder*, 1911. It copies no historical picture.
+- `assets/media/blueprints/watertight_bulkheads.svg`: original diagram of the table "Watertight compartments" in the British inquiry's report, 1912. Heights are not to scale.

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#E8DCC2"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#5A3F28" stroke-width="2.5"/><rect x="20" y="20" width="600" height="320" fill="none" stroke="#5A3F28" stroke-width="1"/>
+  <text x="320.0" y="46.0" text-anchor="middle" fill="#3A2817" font-family="Georgia, serif" font-size="15" font-weight="bold">THREE WAYS TO DROP ONE DOOR</text>
+  <rect x="400" y="66" width="14" height="226" rx="0" fill="#8C7350" stroke="#3A2817" stroke-width="1.5"/>
+  <rect x="546" y="66" width="14" height="226" rx="0" fill="#8C7350" stroke="#3A2817" stroke-width="1.5"/>
+  <rect x="386" y="292" width="188" height="14" rx="0" fill="#8C7350" stroke="#3A2817" stroke-width="1.5"/>
+  <rect x="414" y="116" width="132" height="112" rx="0" fill="#6F675C" stroke="#3A2817" stroke-width="2"/>
+  <path d="M418 132 H542" stroke="#3A2817" stroke-width="3"/>
+  <path d="M418 164 H542" stroke="#3A2817" stroke-width="3"/>
+  <path d="M418 196 H542" stroke="#3A2817" stroke-width="3"/>
+  <path d="M418 216 H542" stroke="#3A2817" stroke-width="3"/>
+  <rect x="473" y="82" width="14" height="146" rx="0" fill="#B79C74" stroke="#3A2817" stroke-width="1.2"/>
+  <path d="M473 86 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 94 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 102 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 110 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 118 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 126 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 134 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 142 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 150 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 158 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 166 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 174 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 182 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 190 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 198 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 206 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 214 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M473 222 H487" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M480 240 V280" stroke="#8A3B1E" stroke-width="3"/><path d="M480 288 l-7 -12 h14 Z" fill="#8A3B1E"/>
+  <text x="480.0" y="316.0" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Iron door, falling by its own weight</text>
+  <path d="M330 100 H560" stroke="#3A2817" stroke-width="7"/><path d="M330 100 H560" stroke="#B79C74" stroke-width="4"/>
+  <circle cx="480" cy="100" r="13" fill="#B79C74" stroke="#3A2817" stroke-width="2"/>
+  <rect x="330" y="82" width="14" height="36" rx="0" fill="#6F675C" stroke="#3A2817" stroke-width="1.5"/>
+  <rect x="350" y="82" width="14" height="36" rx="0" fill="#B79C74" stroke="#3A2817" stroke-width="1.5"/>
+  <text x="348.0" y="136.0" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Clutch</text>
+  <rect x="54" y="66" width="206" height="66" rx="3" fill="#DCCBA8" stroke="#3A2817" stroke-width="1.5"/>
+  <circle cx="74" cy="86" r="11" fill="#3A2817"/>
+  <text x="74.0" y="90.0" text-anchor="middle" fill="#E8DCC2" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">1</text>
+  <text x="92.0" y="90.0" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Switch on the bridge</text>
+  <text x="64.0" y="110.0" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">A current works an electro-magnet</text>
+  <text x="64.0" y="124.0" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">and drops all twelve doors</text>
+  <rect x="54" y="148" width="206" height="66" rx="3" fill="#DCCBA8" stroke="#3A2817" stroke-width="1.5"/>
+  <circle cx="74" cy="168" r="11" fill="#3A2817"/>
+  <text x="74.0" y="172.0" text-anchor="middle" fill="#E8DCC2" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">2</text>
+  <text x="92.0" y="172.0" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Hand lever beside the door</text>
+  <text x="64.0" y="192.0" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">For the men below</text>
+  <rect x="54" y="230" width="206" height="66" rx="3" fill="#DCCBA8" stroke="#3A2817" stroke-width="1.5"/>
+  <circle cx="74" cy="250" r="11" fill="#3A2817"/>
+  <text x="74.0" y="254.0" text-anchor="middle" fill="#E8DCC2" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">3</text>
+  <text x="92.0" y="254.0" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Float under the floor</text>
+  <text x="64.0" y="274.0" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Rises if water comes in</text>
+  <path d="M260 99 H314" fill="none" stroke="#8A3B1E" stroke-width="2"/>
+  <path d="M326 99 l-10 -5 v10 Z" fill="#8A3B1E"/>
+  <path d="M260 181 H290 V108 H314" fill="none" stroke="#8A3B1E" stroke-width="2"/>
+  <path d="M260 263 H302 V114 H314" fill="none" stroke="#8A3B1E" stroke-width="2"/>
+  <text x="320.0" y="334.0" text-anchor="middle" fill="#3A2817" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern drawing from the British inquiry’s report, 1912. Simplified, not to scale.</text>
+</svg>

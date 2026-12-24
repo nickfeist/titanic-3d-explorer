@@ -1,3 +1,36 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/watertight_door.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/watertight_door_overlay.gd" id="door_overlay"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
 [node name="BoilerRoomStories" type="Node3D"]
+
+[node name="WatertightDoor" type="Node3D" parent="."]
+script = ExtResource("door")
+interaction_id = "watertight_door"
+fact_id = "boiler_room_watertight_doors"
+overlay_script = ExtResource("door_overlay")
+
+[node name="CameraPose" type="Marker3D" parent="WatertightDoor"]
+position = Vector3(2.3, 1.7, 5.95)
+
+[node name="FocusTarget" type="Marker3D" parent="WatertightDoor"]
+position = Vector3(2.75, 0.98, 8.1)
+
+[node name="boiler_room_watertight_doors_marker" type="Node3D" parent="."]
+position = Vector3(3.31, 1.4, 6.95)
+script = ExtResource("hotspot")
+fact_id = "boiler_room_watertight_doors"
+anchor_id = "boiler_room_watertight_doors_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="boiler_room_watertight_doors_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="boiler_room_watertight_doors_marker"]
+position = Vector3(-0.4, 0.4, 1.0)
+
+[node name="CameraPose" type="Marker3D" parent="boiler_room_watertight_doors_marker"]
+position = Vector3(-1.0, 0.25, -1.1)

@@ -29,6 +29,39 @@
       "blueprint_diagram": "res://assets/media/blueprints/boiler_room_6_plan.png",
       "blueprint_alt": "Modern plan of Boiler Room 6. Four boilers lie side by side between two stokeholds, with coal bunkers beyond. The watertight door is aft, on the starboard side. Not to scale.",
       "interaction_id": ""
+    },
+    {
+      "id": "boiler_room_watertight_doors",
+      "title": "Twelve Doors, Fifteen Bulkheads",
+      "zone": "boiler_room",
+      "category": "safety",
+      "anchor_id": "boiler_room_watertight_doors_marker",
+      "prompt_question": "What did this door hold back?",
+      "prompt_action": "Work the door",
+      "headline_stat": "12 doors closed from the bridge • 25 to 30 seconds • 15 bulkheads",
+      "summary": "This iron door closed the way from Boiler Room 6 to Boiler Room 5. One switch on the bridge could drop it, and eleven others like it.",
+      "body": "A clutch held each door up, and the door fell by its own weight. The bridge freed all twelve clutches at once. A lever beside each door freed that one, and floats under the floor did so if water came in. Edward Wilding of Harland & Wolff said that cylinders of fluid slowed the fall, so that nobody passing through should be injured. The last two feet or so fell quickly.\n\nFrederick Barrett, a leading stoker, told the British inquiry that he and an engineer jumped from this room into the next, and that the door shut behind them. Each boiler room also had an escape ladder.\n\nA closed door was only as good as the wall around it. The bulkhead behind this door reached E-Deck, not D-Deck. The inquiry found that with this room and the four compartments ahead of it flooded, water would rise above that bulkhead, flow into Boiler Room 5, and then fill the others in turn.",
+      "did_you_know": "A notice on the bridge said to sound a warning bell for 10 seconds before moving the switch. Frederick Scott, a greaser in the turbine engine room, said he heard no bell for the doors that night.",
+      "source_ids": [
+        "bot_inq_watertight_doors",
+        "bot_inq_bulkhead_table",
+        "bot_inq_bulkhead_heights",
+        "bot_inq_flooding_order",
+        "bot_inq_wilding_doors",
+        "bot_inq_bridge_notice",
+        "bot_inq_scott_doors",
+        "bot_inq_barrett",
+        "us_inq_barrett_doors",
+        "shipbuilder_1911_hulls"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The clutch, lever, floats, bell, closing time and deck heights come from the inquiry of 1912. The door's size and gearing, and how its lever moves, are our reconstruction. A photograph of 1911 shows one toothed rack down the middle of such a door, where ours has two. The inquiry's table takes Bulkhead A to C-Deck, but its text says that it was watertight only to D-Deck.",
+      "archival_image": "res://assets/media/archival/watertight_door_plate.png",
+      "archival_caption": "Modern drawing, not a historical picture. The gearing is simplified.",
+      "archival_alt": "Drawing of an iron door half lowered in its frame. A bridge switch, a hand lever and a float under the floor each lead to the clutch that holds it up.",
+      "blueprint_diagram": "res://assets/media/blueprints/watertight_bulkheads.png",
+      "blueprint_alt": "Modern diagram of 15 bulkheads. C to J, around the boiler rooms, reach E-Deck. A, B and K to P reach D-Deck or above. This room's door is in Bulkhead E.",
+      "interaction_id": "watertight_door"
     }
   ]
 }

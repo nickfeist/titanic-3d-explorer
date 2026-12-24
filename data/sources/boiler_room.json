@@ -24,7 +24,7 @@
       "author": "British Wreck Commissioner's Inquiry",
       "year": 1912,
       "url": "https://www.titanicinquiry.org/BOTInq/BOTInq03Barrett01.php",
-      "reference": "Day 3, questions 1844 to 1867: the men on a watch, the red light and the dampers"
+      "reference": "Day 3, questions 1844 to 1867: the men on a watch, the red light and the dampers. Questions 1905 to 1916: through the watertight door"
     },
     {
       "id": "us_inq_ismay_coal",
@@ -41,6 +41,78 @@
       "year": 1912,
       "url": "https://www.titanicinquiry.org/BOTInq/BOTInq16Ismay02.php",
       "reference": "Day 16: the coal strike and saving coal"
+    },
+    {
+      "id": "bot_inq_watertight_doors",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Watertight Doors",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepStructure.php",
+      "reference": "Twelve doors, the clutch, electro-magnet, lever, floats, cataracts, warning bell and escapes, and 25 to 30 seconds to close"
+    },
+    {
+      "id": "bot_inq_bulkhead_table",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Watertight Compartments",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepWC.php",
+      "reference": "Table of the deck that each bulkhead reached and the doors in it"
+    },
+    {
+      "id": "bot_inq_bulkhead_heights",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Description of the Ship",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepTitanic.php",
+      "reference": "Bulkhead A watertight only to D-Deck. The doors could not be opened until the bridge cut off the current"
+    },
+    {
+      "id": "bot_inq_flooding_order",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Final Effect of the Damage, Observations",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepObserv.php",
+      "reference": "Water rising above the bulkhead behind Boiler Room 6 and into the next rooms in turn"
+    },
+    {
+      "id": "bot_inq_wilding_doors",
+      "title": "Testimony of Edward Wilding (Naval Architect, Harland & Wolff)",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq19Wilding03.php",
+      "reference": "Day 19, questions 20426 to 20443: how the doors fell and why they were slowed"
+    },
+    {
+      "id": "bot_inq_bridge_notice",
+      "title": "Notice on the Bridge, read during the Testimony of Thomas Dillon",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq05Dillon02.php",
+      "reference": "Day 5, after question 3976: press the bell for 10 seconds, then move the switch"
+    },
+    {
+      "id": "bot_inq_scott_doors",
+      "title": "Testimony of Frederick Scott (Greaser)",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq06Scott01.php",
+      "reference": "Day 6, questions 5513 to 5548: in the turbine engine room, no bell heard for the doors"
+    },
+    {
+      "id": "us_inq_barrett_doors",
+      "title": "Testimony of Frederick Barrett (Leading Fireman)",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq18Barrett01.php",
+      "reference": "Day 18, aboard Olympic: he got through before the doors dropped from the bridge"
+    },
+    {
+      "id": "shipbuilder_1911_hulls",
+      "title": "The White Star Liners Olympic and Titanic: Building the Hulls",
+      "author": "The Shipbuilder, special number (GG Archives)",
+      "year": 1911,
+      "url": "https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-03-BuildingTheHulls.html",
+      "reference": "Figure 21: photograph of a double-cylinder watertight door, and how the clutch, lever and floats dropped it"
     }
   ]
 }
