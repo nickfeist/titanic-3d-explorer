@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect x="0" y="0" width="640" height="360" fill="#10213A" stroke="none" stroke-width="1"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">WHERE THIRD CLASS COULD WALK AT THE STERN</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5">Simplified, not to scale, after the British inquiry report and this ship model</text>
+  <path d="M60 92 H190 V268 H60 Z" fill="#1D3658" stroke="#9BB3D1" stroke-width="1.4"/>
+  <text x="125" y="176" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">First- and</text>
+  <text x="125" y="190" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">second-class decks</text>
+  <path d="M190 92 L330 98 V262 L190 268 Z" fill="#2B4468" stroke="#F2B87C" stroke-width="1.8"/>
+  <path d="M330 98 C430 104 520 128 578 172 Q584 180 578 188 C520 232 430 256 330 262 Z" fill="#35577F" stroke="#F2B87C" stroke-width="1.8"/>
+  <rect x="206" y="158" width="44" height="44" fill="#6B4E2E" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="228" y="184" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">Hatch 5</text>
+  <rect x="262" y="158" width="44" height="44" fill="#6B4E2E" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="284" y="184" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">Hatch 6</text>
+  <rect x="306" y="110" width="40" height="16" fill="#10213A" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M311 110 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M316 110 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M321 110 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M326 110 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M331 110 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M336 110 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M341 110 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <rect x="306" y="234" width="40" height="16" fill="#10213A" stroke="#F4ECD8" stroke-width="1"/>
+  <path d="M311 234 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M316 234 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M321 234 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M326 234 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M331 234 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M336 234 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <path d="M341 234 v16" fill="none" stroke="#F4ECD8" stroke-width="0.8"/>
+  <rect x="484" y="142" width="14" height="76" fill="none" stroke="#F4ECD8" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="256" y="136" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Well deck</text>
+  <text x="256" y="224" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">about 50 ft</text>
+  <text x="412" y="176" text-anchor="middle" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Poop</text>
+  <text x="412" y="191" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">about 105 ft, higher</text>
+  <text x="326" y="86" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Stairs</text>
+  <path d="M326 90 V108" fill="none" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="520" y="112" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Docking bridge above</text>
+  <path d="M491 118 V140" fill="none" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="60" y="302" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">← Bow</text>
+  <text x="580" y="302" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Stern →</text>
+  <text x="320" y="302" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">They shared this space with hatches and mooring gear</text>
+</svg>

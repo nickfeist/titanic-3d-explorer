@@ -1,5 +1,57 @@
 {
   "schema_version": 1,
   "set": "stern",
-  "facts": []
+  "facts": [
+    {
+      "id": "stern_third_class_deck",
+      "title": "The Third-Class Open Deck",
+      "zone": "stern",
+      "category": "daily life",
+      "anchor_id": "stern_third_class_deck_marker",
+      "prompt_question": "Where could third class go for fresh air?",
+      "prompt_action": "Look over the well deck",
+      "headline_stat": "Well deck about 50 ft long • Poop about 105 ft long • Two cargo hatches",
+      "summary": "The after well deck and the raised poop behind it were open-air space for third class. Passengers shared them with hatches, cranes and mooring gear.",
+      "body": "The British inquiry's report describes both decks. The well, in front of you, was about 50 feet long and held two cargo hatches, No. 5 and No. 6. The poop, where you stand, was about 105 feet long. It also held the gear for mooring the stern, with a light docking bridge above. Third class had another open well near the bow.\n\nLawrence Beesley, a second-class passenger, often looked down here from the decks above. He saw third-class passengers enjoying a noisy skipping game, while a Scotsman went in and out among them playing the bagpipes. Beesley called the well their playing field. He did not recognise many of them afterwards on the rescue ship Carpathia.",
+      "did_you_know": "After the collision, Olaus Abelseth saw many steerage passengers crawl along a cargo crane to reach the Boat Deck. The gate on the usual way up was shut, he said, but he did not know whether it was locked. Later the women were called up, and then everybody.",
+      "source_ids": [
+        "bot_inq_accommodation",
+        "beesley_1912",
+        "us_inq_abelseth"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The sizes and uses of the decks come from the British inquiry's report. The game and the pipes are one passenger's memory, published in 1912. Abelseth spoke of the deck at the back of the ship, by the sitting room. That it was this one is our reading. The benches and small fittings here are reconstructed.",
+      "archival_image": "res://assets/media/blueprints/third_class_open_deck_section.png",
+      "archival_caption": "Modern diagram of the after decks, not to scale. The lengths are from the British inquiry report of 1912.",
+      "archival_alt": "Side view of the stern. The well deck, 50 feet long with two hatches, lies between the higher first- and second-class decks and the raised poop, 105 feet long.",
+      "blueprint_diagram": "res://assets/media/blueprints/third_class_open_deck_plan.png",
+      "blueprint_alt": "Simplified plan of the after well deck and poop from above, with two hatches in the well, stairs on each side up to the poop, and the docking bridge near the stern.",
+      "interaction_id": ""
+    },
+    {
+      "id": "stern_propellers",
+      "title": "Three Propellers, and a Blade Too Many",
+      "zone": "stern",
+      "category": "engineering",
+      "anchor_id": "stern_propellers_marker",
+      "prompt_question": "How many blades did the centre propeller have?",
+      "prompt_action": "Look down at the wake",
+      "headline_stat": "Outer propellers 23 ft 6 in • Centre propeller 17 ft • Three blades each",
+      "summary": "Three propellers drove the ship from under this deck. The builder's records give Titanic's centre propeller three blades. The one on this model has four.",
+      "body": "Two piston engines turned the outer propellers. A steam turbine turned the centre one, and could drive the ship only ahead.\n\nFor decades people assumed that Titanic's propellers matched those of her sister Olympic, whose centre propeller had four blades in 1911. In 2007 the historian Mark Chirnside, with Jennifer Irwin, found an engineering notebook among the records of the builder, Harland & Wolff. It gives Titanic a centre propeller of 17 feet, with three blades. Olympic's was 16 feet 6 inches, with four.\n\nThe ship you are exploring was modelled with four, so it is probably wrong. The propellers are under water here, below the poop.",
+      "did_you_know": "No photograph of Titanic's propellers in place is known. Pictures said to show them are usually of Olympic. The wreck cannot settle the question yet, because its centre propeller is buried in the seabed.",
+      "source_ids": [
+        "chirnside_propellers",
+        "bot_inq_machinery"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The engines come from the British inquiry's report. The propeller sizes and blades come from the builder's notebook. We read them as Chirnside publishes them, not in the notebook itself. He reports that it is the only primary source for the number of blades, and that nobody has produced one for four.",
+      "archival_image": "res://assets/media/blueprints/propellers_titanic_1912.png",
+      "archival_caption": "Modern diagram after the builder's figures, as published by Mark Chirnside. The blades are simplified, and it is not a photograph or a plan.",
+      "archival_alt": "Three propellers seen from behind the ship. The two outer ones are 23 feet 6 inches across and the centre one is 17 feet. Each has three blades.",
+      "blueprint_diagram": "res://assets/media/blueprints/centre_propeller_blades.png",
+      "blueprint_alt": "Comparison of centre propellers, to scale: Olympic's in 1911, 16 feet 6 inches with four blades, and Titanic's in 1912, 17 feet with three. This ship model has four.",
+      "interaction_id": ""
+    }
+  ]
 }

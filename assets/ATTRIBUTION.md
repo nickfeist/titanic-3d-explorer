@@ -148,3 +148,7 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 ## Milestone 3 staircase and second-class stories
 
 `dome_ironwork`, `dome_over_seven_decks`, `lowest_fares`, `first_class_stair_access`, `survival_chart` and `survival_table` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). The left side of `dome_ironwork` is a simplified sketch after William H. Rau's 1911 photograph of *Olympic* (Library of Congress 2002721350, no known restrictions). Their figures come from the 1912 inquiries and from *The Shipbuilder* and White Star's brochure of 1911.
+
+## Milestone 3 Boat Deck and stern stories
+
+`third_class_open_deck_section`, `third_class_open_deck_plan`, `propellers_titanic_1912`, `centre_propeller_blades`, `whistle_set`, `whistle_funnels`, `gymnasium_machines` and `exercise_spaces` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). `welin_davit_schematic` was redrawn with corrected figures, and `welin_davits_plate` was relabelled. `whistle_set` is a simplified sketch after Fig. 71 in *The Shipbuilder* (1911). The propeller sizes and blade counts are Harland & Wolff's figures as published by Mark Chirnside. Other figures come from the 1912 British inquiry and *The Shipbuilder*.
