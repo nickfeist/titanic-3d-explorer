@@ -106,6 +106,13 @@ These are original drawings and charts made for this project, each as an SVG wit
 - `assets/media/blueprints/third_class_berths.svg`: chart of figures from Table VI of *The Shipbuilder*, 1911, on [GG Archives](https://www.ggarchives.com/OT/Titanic/25-ImageLibrary/TheShipbuilder-06-PassengerAccommodation.html).
 - `assets/media/blueprints/boiler_room_6_plan.svg`: schematic of the room as built in this project. Not to scale.
 
+## People
+
+- `assets/models/people/woman.glb`, `fireman.glb` and their textures: made by `tools/blender/people/build_people.py`. Clothes, hair, tools, textures and movements are original to this project.
+- **Body**: base mesh, shape targets, UV map and skeleton weights from [MPFB](https://extensions.blender.org/add-ons/mpfb/) 2.0.18, released as **CC0** by Data Collection AB, Joel Palmius and Jonas Hauquier. The add-on itself is GPL-3.0-or-later and is a build tool only; none of its code is included.
+- **Input checksum (SHA-256)**: `add-on-mpfb-v2.0.18.zip`: `c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad`
+- The figures are unnamed and representative. No face is modelled on a real person.
+
 ## Milestone 3 sound
 
 `generate_sfx.py` synthesises the 28 sounds listed under *Sounds* in section 5 of `docs/MILESTONE_3_PLAN.md`: the Morse key, bells, telephone, watertight door, menu page, piano notes, whistle, voices, crockery, shovel and flag. No recording is used.
@@ -163,6 +170,21 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 ## Milestone 3 Boat Deck and stern stories
 
 `third_class_open_deck_section`, `third_class_open_deck_plan`, `propellers_titanic_1912`, `centre_propeller_blades`, `whistle_set`, `whistle_funnels`, `gymnasium_machines` and `exercise_spaces` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). `welin_davit_schematic` was redrawn with corrected figures, and `welin_davits_plate` was relabelled. `whistle_set` is a simplified sketch after Fig. 71 in *The Shipbuilder* (1911). The propeller sizes and blade counts are Harland & Wolff's figures as published by Mark Chirnside. Other figures come from the 1912 British inquiry and *The Shipbuilder*.
+
+## Milestone 3 Boiler Room
+
+- `assets/media/archival/watertight_door_plate.svg`: original modern drawing after the British inquiry's report, 1912, and figure 21 of *The Shipbuilder*, 1911. It copies no historical picture.
+- `assets/media/blueprints/watertight_bulkheads.svg`: original diagram of the table "Watertight compartments" in the British inquiry's report, 1912. Heights are not to scale.
+
+## Milestone 3 café menus
+
+- `assets/media/archival/three_menus_plate.svg` and `assets/media/blueprints/dining_saloons_by_class.svg` (with their PNG copies): original modern drawings for this project. They copy the dishes' names, not the look of any card.
+- The menu pages in `scripts/interactions/mini_interactions/period_menu.gd` are typed from photographs of three cards dated 14 April 1912, listed as sources in `data/sources/cafe_parisien.json`. No scan, emblem or picture from a card is included, because no clear rights record was found for the scans of the second- and third-class cards.
+
+## Milestone 3 fourth funnel
+
+- `assets/models/props/fourth_funnel_cutaway.glb` is built with Blender 5.3.1 in `build_fourth_funnel.py`. Its outer plating is cut from this project's `Funnel4` mesh, which comes from the KantLex exterior model (MIT, listed above). Everything inside is an original reconstruction.
+- `assets/media/blueprints/fourth_funnel_section.svg` and `assets/media/archival/fourth_funnel_plate.svg`: original modern drawings, after the text of *The Shipbuilder*, June 1911. Not to scale. No plan or photograph is copied.
 
 ## Milestone 3 bow stories
 

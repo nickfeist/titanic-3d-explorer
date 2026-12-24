@@ -35,8 +35,8 @@ Milestone 3 brings people and everyday life aboard, completes the 28 stories and
 | # | Decision | Recommendation | Needed by |
 | --- | --- | --- | --- |
 | 1 | Approve a `milestone-3` branch, feature branches, worktrees and local commits | **Approved 24 December 2026**, local only. Pushing, pull requests and merging into `main` stay separate approvals | Settled |
-| 2 | How to make the people | **Decided 24 December 2026: try MPFB.** The user approved downloading the [MPFB add-on](https://extensions.blender.org/add-ons/mpfb/) for Blender (GPL tool, 43.8 MB) when F03 starts. Its page lists its asset packs as CC0 or CC-BY, so record the licence of each asset used. Compare it with figures built from our own scripts | Settled |
-| 3 | Accept or reject the look of the people | Judge F03's sample figures in the game before any more are made. If neither method is good enough, choose between fewer distant figures and none | After F03 |
+| 2 | How to make the people | **Decided 24 December 2026: try MPFB.** The user approved downloading the [MPFB add-on](https://extensions.blender.org/add-ons/mpfb/) for Blender (GPL tool, 43.8 MB) when F03 starts. Its page lists its asset packs as CC0 or CC-BY, so record the licence of each asset used. F03 compared it with figures built from our own scripts, which the user rejected | Settled |
+| 3 | Accept or reject the look of the people | **Decided 24 December 2026: the MPFB people are accepted. Figures from our own scripts are not.** Every person aboard uses an MPFB body. Our scripts still make their clothes, textures and movements | Settled |
 | 4 | Real people | Show only unnamed, representative figures. Tell named people's stories in the dossiers | F03 |
 | 5 | April 14 night scenes | Show ordinary evening life at about 10:20 pm, matching the staircase clock. Do not stage the collision or evacuation | F18 |
 | 6 | Photographs | **Decided 24 December 2026:** the dossiers include as many real photographs of *Titanic* as can be found, from any room. F24 may download those with clear public-domain or open-licence records. Ask about any other | Settled |
@@ -78,21 +78,21 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | --- | --- | --- | --- | --- | --- |
 | [F01](#f01-activity-core-and-keyboard-control) | Activity core and keyboard control | Entry check | L | Light | Merged |
 | [F02](#f02-content-slots-and-test-tools) | Content slots and test tools | Entry check | L | Light | Merged |
-| [F03](#f03-people-proof) | People proof, ending in a user decision | Entry check | L | Heavy | In review |
+| [F03](#f03-people-proof) | People proof, ending in a user decision | Entry check | L | Heavy | Merged |
 | [F04](#f04-sound-set) | Sound set | Entry check | M | Light | Merged |
 | [F05](#f05-crows-nest-bell-and-telephone) | Crow's Nest: bell and telephone, 2 stories | F01, F02 | L | Heavy | Merged |
 | [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | In progress |
-| [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | In progress |
-| [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | In progress |
-| [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | In progress |
+| [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | Merged |
+| [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | Merged |
+| [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | Merged |
 | [F10](#f10-third-class-piano) | Third class: piano, 1 story | F01, F02, F04 | M | Light | Merged |
 | [F11](#f11-bow-stories) | Bow: 3 stories | F02 | M | Light | In progress |
 | [F12](#f12-bridge-and-promenade-stories) | Bridge and Promenade: 3 stories | F02 | M | Light | In progress |
 | [F13](#f13-boat-deck-and-stern-stories) | Boat Deck and Stern: 4 stories | F02 | L | Light | Merged |
 | [F14](#f14-staircase-and-second-class-stories) | Staircase and second class: 3 stories | F02 | M | Light | Merged |
 | [F15](#f15-log-filters-and-class-comparison) | Log filters and class comparison | F01, F02, F24 | M | Light | Merged |
-| [F16](#f16-guidance-and-second-route) | Guidance and second route | F01, F14 | M | Light | Not started |
-| [F17](#f17-cast) | Cast: models and movements | F03 accepted | L | Heavy | Not started |
+| [F16](#f16-guidance-and-second-route) | Guidance and second route | F01, F14 | M | Light | In progress |
+| [F17](#f17-cast) | Cast: models and movements | F03 accepted | L | Heavy | In progress |
 | [F18](#f18-routines) | Routines: how people behave | F02, F03 accepted | L | Light | Not started |
 | [F19](#f19-everyday-props) | Everyday props | F02 | L | Heavy | Merged |
 | [F20](#f20-life-on-deck) | Life on deck | F05, F07, F11, F12, F13, F17, F18, F19 | L | Heavy | Not started |
@@ -337,21 +337,22 @@ F04 adds `play_loop(key, volume_db := -12.0) -> int` and `stop_loop(id: int)`.
 
 ### People
 
-Settled by F03 and then fixed. Provisional names:
+Settled by F03. Every figure uses an MPFB body (decision 3).
 
 | Name | Meaning |
 | --- | --- |
-| `scenes/people/<figure>.tscn` | One figure, facing −Z, feet at the origin |
-| Clips `stand`, `talk`, `sit`, `sit_read`, `walk`, `lean_rail`, `work` | Shared by all figures where they make sense |
-| `class_name Person`, exported `clip`, `render_layer`, `time_of_day` (`day`, `night` or `both`), `path` | One person placed in a life scene |
-| Group `own_materials` | `MaterialEnhancer` leaves everything under this node alone |
+| `scenes/people/<figure>.tscn` | One figure, facing −Z, feet at the origin. So far `woman` (first class) and `fireman` |
+| Clips `stand`, `talk`, `sit`, `sit_read`, `walk`, `lean_rail`, `work` | Shared by all figures where they make sense. Seated hips are over the origin, on a seat 0.455 m high. F17 makes `talk`, `sit_read` and `lean_rail` |
+| `class_name Person`, exported `figure`, `clip`, `render_layer`, `time_of_day` (`day`, `night` or `both`), `path`, `phase`, `tint` | One person placed in a life scene |
+| `class_name PeopleLight` | Gives people a baked room's light, from `assets/models/people/light/`. Run `build_light_grids.py` again after rebuilding a room |
+| Group `own_materials` | `MaterialEnhancer` leaves everything under this node alone. Figure scenes set it |
 
 ### Performance budget
 
 - **Limit:** 95th-percentile frame time of 16.7 ms or less in every view on the Apple M6 at 1920 × 1080, with the shipping settings.
 - **Aim:** 15 ms or less, because Milestone 4 adds more effects.
 - **Known low headroom:** the Marconi desk measured 13.77 ms by day in Milestone 1.5. In F15's tests the library reached 10.85 ms and the staircase 10.79 ms. The Boiler Room and cabins stay under 8.7 ms.
-- **Starting limits for people:** 25,000 triangles close up and 6,000 at a distance, with eight people visible in a room and twelve on deck. F03 measures and corrects these.
+- **Limits for people, measured by F03:** 25,000 triangles close up, 6,300 from 6 m and 1,600 from 18 m, and at most 4 MB per figure. Eight people visible in a room and twelve on deck.
 - People add no shadow-casting lights.
 
 ### Sources already checked

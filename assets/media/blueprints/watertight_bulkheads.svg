@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/><rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320.0" y="46.0" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">HOW HIGH THE FIFTEEN BULKHEADS REACHED</text>
+  <text x="66.0" y="66.0" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">← BOW</text>
+  <text x="600.0" y="66.0" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">STERN →</text>
+  <path d="M66 104 L78 268 L584 268 L600 104" fill="#1B3150" stroke="#9BB3D1" stroke-width="1.2"/>
+  <path d="M66 104 H600" stroke="#9BB3D1" stroke-width=".7" stroke-dasharray="2 3"/>
+  <text x="60.0" y="108.0" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">C-Deck</text>
+  <path d="M66 132 H600" stroke="#9BB3D1" stroke-width=".7" stroke-dasharray="none"/>
+  <text x="60.0" y="136.0" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">D-Deck</text>
+  <path d="M66 160 H600" stroke="#9BB3D1" stroke-width=".7" stroke-dasharray="none"/>
+  <text x="60.0" y="164.0" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">E-Deck</text>
+  <path d="M66 188 H600" stroke="#9BB3D1" stroke-width=".7" stroke-dasharray="2 3"/>
+  <text x="60.0" y="192.0" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">F-Deck</text>
+  <path d="M66 216 H600" stroke="#9BB3D1" stroke-width=".7" stroke-dasharray="2 3"/>
+  <text x="60.0" y="220.0" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">G-Deck</text>
+  <path d="M94.9 132 V104" stroke="#C8A252" stroke-width="3" stroke-dasharray="4 3"/>
+  <path id="bulkhead_A_C" d="M94.9 268 V132" stroke="#C8A252" stroke-width="3.4"/>
+  <text id="letter_A" x="94.9" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">A</text>
+  <path id="bulkhead_B_D" d="M123.2 268 V132" stroke="#C8A252" stroke-width="3.4"/>
+  <text id="letter_B" x="123.2" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">B</text>
+  <path id="bulkhead_C_E" d="M155.2 268 V160" stroke="#F2B87C" stroke-width="2.4"/>
+  <text id="letter_C" x="155.2" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">C</text>
+  <path id="bulkhead_D_E" d="M187.2 268 V160" stroke="#F2B87C" stroke-width="2.4"/>
+  <text id="letter_D" x="187.2" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">D</text>
+  <rect class="door" x="183.7" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <rect class="door" x="192.7" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_E_E" d="M221.2 268 V160" stroke="#F2B87C" stroke-width="2.4"/>
+  <text id="letter_E" x="221.2" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">E</text>
+  <rect class="door" x="217.7" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_F_E" d="M257.0 268 V160" stroke="#F2B87C" stroke-width="2.4"/>
+  <text id="letter_F" x="257.0" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">F</text>
+  <rect class="door" x="253.5" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_G_E" d="M292.8 268 V160" stroke="#F2B87C" stroke-width="2.4"/>
+  <text id="letter_G" x="292.8" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">G</text>
+  <rect class="door" x="289.3" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_H_E" d="M328.6 268 V160" stroke="#F2B87C" stroke-width="2.4"/>
+  <text id="letter_H" x="328.6" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">H</text>
+  <rect class="door" x="325.1" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_J_E" d="M366.3 268 V160" stroke="#F2B87C" stroke-width="2.4"/>
+  <text id="letter_J" x="366.3" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">J</text>
+  <rect class="door" x="362.8" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_K_D" d="M388.9 268 V132" stroke="#C8A252" stroke-width="3.4"/>
+  <text id="letter_K" x="388.9" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">K</text>
+  <rect class="door" x="385.4" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_L_D" d="M432.3 268 V132" stroke="#C8A252" stroke-width="3.4"/>
+  <text id="letter_L" x="432.3" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">L</text>
+  <rect class="door" x="428.8" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_M_D" d="M468.1 268 V132" stroke="#C8A252" stroke-width="3.4"/>
+  <text id="letter_M" x="468.1" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">M</text>
+  <rect class="door" x="464.6" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_N_D" d="M507.6 268 V132" stroke="#C8A252" stroke-width="3.4"/>
+  <text id="letter_N" x="507.6" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">N</text>
+  <rect class="door" x="504.1" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_O_D" d="M541.6 268 V132" stroke="#C8A252" stroke-width="3.4"/>
+  <text id="letter_O" x="541.6" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">O</text>
+  <rect class="door" x="538.1" y="256" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <path id="bulkhead_P_D" d="M577.4 268 V132" stroke="#C8A252" stroke-width="3.4"/>
+  <text id="letter_P" x="577.4" y="96.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">P</text>
+  <text x="204.2" y="244.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">6</text>
+  <text x="239.1" y="244.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">5</text>
+  <text x="274.9" y="244.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">4</text>
+  <text x="310.7" y="244.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">3</text>
+  <text x="347.4" y="244.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">2</text>
+  <text x="377.6" y="244.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">1</text>
+  <text x="340.9" y="281.0" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">6 to 1: boiler rooms</text>
+  <text x="470.0" y="281.0" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="10" font-weight="normal">Engine rooms</text>
+  <path d="M221.2 286 V272" stroke="#F4ECD8" stroke-width="1.6"/><path d="M221.2 270 l-4 7 h8 Z" fill="#F4ECD8"/>
+  <text x="221.2" y="296.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">The door in this room</text>
+  <path d="M330 292 h22" stroke="#F2B87C" stroke-width="2.4"/>  <text x="358.0" y="296.0" text-anchor="start" fill="#F2B87C" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">To E-Deck: C to J, 7 bulkheads</text>
+  <path d="M330 308 h22" stroke="#C8A252" stroke-width="3.4"/>  <text x="358.0" y="312.0" text-anchor="start" fill="#C8A252" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">To D-Deck or above: A, B, K to P, 8 bulkheads</text>
+  <rect x="66" y="302" width="7" height="12" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>  <text x="80.0" y="312.0" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">One of the 12 doors closed from the bridge</text>
+  <text x="320.0" y="331.0" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.2" font-weight="normal">Modern diagram from the British inquiry’s table, 1912. Heights are not to scale. A was watertight only to D-Deck.</text>
+</svg>

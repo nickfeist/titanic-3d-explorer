@@ -243,7 +243,7 @@ func _check_links() -> void:
 		panel.close_dossier()
 		if panel._ledger.visible:
 			wrong.append("%s leaves the comparison open" % fact["id"])
-	suite._assert(wrong.is_empty() and ClassComparison.story_links().size() == 5, "The five class stories, and no others, link to the comparison %s" % [wrong])
+	suite._assert(wrong.is_empty() and ClassComparison.story_links().size() == 6, "The six class stories, and no others, link to the comparison %s" % [wrong])
 	suite._assert(ClassComparison.topic_for_story("no_such_story") == "", "A story that does not exist has no link")
 
 
