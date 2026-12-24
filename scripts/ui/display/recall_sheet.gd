@@ -12,13 +12,13 @@ const WALKING := [
 	[["toggle_log"], "Captain’s Log"],
 	[["toggle_orbit"], "The whole ship"],
 	[["toggle_night"], "Day or night"],
-	[[KEY_G], "Pointer on or off"],
-	[[KEY_H], "Where you are"],
+	[["pointer"], "Pointer on or off"],
+	[["where_am_i"], "Where you are"],
 	[["pause_cancel"], "Ship’s menu"],
 ]
 const ORBITING := [
 	[["look_left", "look_right", "look_up", "look_down"], "Turn the ship, or drag it"],
-	[[KEY_EQUAL, KEY_MINUS], "Nearer and farther"],
+	[["chart_in", "chart_out"], "Nearer and farther"],
 	[["toggle_orbit"], "Go back on board"],
 	[["toggle_map"], "Chart and guided walks"],
 	[["toggle_log"], "Captain’s Log"],

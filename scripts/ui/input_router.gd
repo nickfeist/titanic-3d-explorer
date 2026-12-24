@@ -134,7 +134,7 @@ func _is_transferring() -> bool:
 
 func _input(event: InputEvent) -> void:
 	if _is_transferring():
-		if event is InputEventKey or event is InputEventMouseButton:
+		if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
 			get_viewport().set_input_as_handled()
 		return
 
@@ -144,7 +144,8 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# Priority 1: Escape cascade
-	if event.is_action_pressed("pause_cancel"):
+	# A controller's B steps back from an activity and the ship view. Pages hear it themselves.
+	if event.is_action_pressed("pause_cancel") or event is InputEventJoypadButton and event.is_action_pressed("ui_cancel") and not has_open_panel() and (_active_interaction != null or _is_orbit()):
 		get_viewport().set_input_as_handled()
 		if has_open_panel():
 			close_top_panel_requested.emit()

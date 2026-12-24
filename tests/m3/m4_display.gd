@@ -375,7 +375,7 @@ func _measure(tool: SceneTree, part: Control, name_: String) -> void:
 			rect.position.x += (label.size.x - rect.size.x) * 0.5
 		for i in 600:
 			var at := (rect.position + rect.size * Vector2(0.02 + (i % 60) / 62.0, 0.3 + (i / 60) * 0.045)) * zoom
-			least = minf(least, Kit.contrast(Kit.ON_PICTURE[label.role], picture.get_pixelv(Vector2i(at))))
+			least = minf(least, Kit.contrast(Kit.color(label, label.role), picture.get_pixelv(Vector2i(at))))
 	for label: DisplayText in labels:
 		label.label_settings.font_color.a = 1.0
 	part.modulate.a = before

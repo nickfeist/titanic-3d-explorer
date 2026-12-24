@@ -20,7 +20,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2(Kit.MARGIN, 108)
 	add_theme_constant_override("separation", 11)
-	add_child(SoftShade.new(SoftShade.CORNER, Vector2(520, 420), 0.90))
+	set_meta(&"paper", true)
+	add_child(PaperSlip.new(Vector2(30, 24)))
 	for part: Control in [_head, _words, _more, _keys]:
 		add_child(part)
 	visible = false

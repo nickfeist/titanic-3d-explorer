@@ -32,6 +32,11 @@ static var _art: Dictionary = {}
 
 ## The colour `role` ("text", "quiet", "brass" or "hair") on the page that holds `node`.
 static func color(node: Node, role: String) -> Color:
+	var at := node
+	while at != null:
+		if at.has_meta(&"paper"): # A slip of paper on the display.
+			return ON_PAPER[role]
+		at = at.get_parent()
 	var page := KitPage.of(node)
 	return (ON_PAPER if page != null and page.kind == KitPage.Kind.PAPER else ON_PICTURE)[role]
 

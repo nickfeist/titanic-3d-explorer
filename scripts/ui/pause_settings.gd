@@ -32,16 +32,22 @@ var _master_slider: KitSlider
 var _ambient_slider: KitSlider
 var _sfx_slider: KitSlider
 var _ui_slider: KitSlider
+var _res_slider: KitSlider
+var _full_cb: KitSwitch
+var _quality_row: KitRow
+var _controls := ControlsPage.new()
+var _controls_item: KitItem
 
 
 func _ready() -> void:
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
+	KeyBindings.apply()
 	add_child(_page)
 	_page.back_requested.connect(close_menu)
 	_page.chosen.connect(_explain)
-	_page.set_window(Vector2(0.80, 0.92), Vector2(0.44, 0.44))
+	_page.set_window(Vector2(0.90, 1.04), Vector2(0.26, 0.20))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 0)
 	_page.content.add_child(columns)
@@ -53,6 +59,9 @@ func _ready() -> void:
 	_tabs.changed.connect(_show_group)
 	_show_group(0)
 	GameState.settings_changed.connect(_sync_from_state)
+	add_child(_controls)
+	_controls.closed.connect(func() -> void:
+		_page.open(_controls_item, true))
 
 
 func _build_menu() -> Control:
@@ -64,6 +73,7 @@ func _build_menu() -> Control:
 	var menu := KitMenu.new()
 	column.add_child(menu)
 	_back = menu.add("Back", "Your settings are saved as you change them.", close_menu)
+	_controls_item = menu.add("Controls", "Every key and controller button, and how to change them.", open_controls)
 	_reset_btn = menu.add("Reset discovery progress", "Empty the Captain’s Log and begin again. Your settings are kept.", _on_reset_pressed)
 	return column
 
@@ -78,7 +88,7 @@ func _build_settings() -> Control:
 	_tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_tabs)
 	for key: Key in [KEY_Q, KEY_E]:
-		var picture := KitKey.for_key(key)
+		var picture := KitKey.for_key(key, "ui_page_up" if key == KEY_Q else "ui_page_down")
 		line.add_child(picture)
 		if key == KEY_Q:
 			line.move_child(picture, 0)
@@ -117,8 +127,13 @@ func _build_settings() -> Control:
 	_quality_opt = KitChoice.new([[GraphicsQuality.LOW, "Low"], [GraphicsQuality.MEDIUM, "Medium"], [GraphicsQuality.HIGH, "High"], [GraphicsQuality.ULTRA, "Ultra"]])
 	_bob_cb = KitSwitch.new()
 	_reduced_cb = KitSwitch.new()
+	_res_slider = KitSlider.new(0.5, 1.0, 0.05, 1.0)
+	_full_cb = KitSwitch.new()
+	_quality_row = KitRow.new("Picture quality", "", _quality_opt)
 	_add_group(column, [
-		KitRow.new("Picture quality", "Shadows and reflections. Choose a lower one if the ship moves in jerks.", _quality_opt),
+		_quality_row,
+		KitRow.new("Drawing resolution", "Lower is softer and runs more smoothly. A new quality sets it afresh.", _res_slider, percent),
+		KitRow.new("Full screen", "Fill the whole screen, or stay in a window.", _full_cb),
 		KitRow.new("Walking motion", "The view rises and falls a little with each step.", _bob_cb),
 		KitRow.new("Reduced motion", "Stills camera flights, the walking motion and moving menus.", _reduced_cb),
 	])
@@ -132,13 +147,15 @@ func _build_settings() -> Control:
 	_keys_cb.toggled.connect(_save.bind("hints_always"))
 	_marker_opt.changed.connect(_save.bind("marker_mode"))
 	_text_opt.changed.connect(_save.bind("text_scale"))
-	_quality_opt.changed.connect(_save.bind(GraphicsQuality.SETTING))
+	_quality_opt.changed.connect(_on_quality)
+	_res_slider.value_changed.connect(_save.bind(GraphicsQuality.RESOLUTION))
+	_full_cb.toggled.connect(_save.bind(GraphicsQuality.FULL_SCREEN))
 	_master_slider.value_changed.connect(_save.bind("master_volume"))
 	_ambient_slider.value_changed.connect(_save.bind("ambient_volume"))
 	_sfx_slider.value_changed.connect(_save.bind("sfx_volume"))
 	_ui_slider.value_changed.connect(_save.bind("ui_volume"))
 
-	column.add_child(_space(34))
+	column.add_child(_space(22))
 	column.add_child(_explained)
 	return column
 
@@ -207,12 +224,32 @@ func open_menu(over_page: bool = false) -> void:
 func close_menu() -> void:
 	if not visible:
 		return
+	_controls.close_page()
 	if _over_page:
 		_page.leave()
 	else:
 		_page.close()
 	visible = false
 	closed.emit()
+
+
+const QUALITY_SAYS := [
+	"Low: no reflections and coarser shadows, for an older computer.",
+	"Medium: lighter shadows and reflections, a little softer.",
+	"High: the ship as she was designed to be seen.",
+	"Ultra: the finest shadows and edges, for a powerful computer.",
+]
+
+
+func _on_quality(level: int) -> void:
+	GameState.settings[GraphicsQuality.RESOLUTION] = 0.0 # The level's own.
+	GameState.set_setting(GraphicsQuality.SETTING, level)
+	_explain(_quality_opt)
+
+
+func open_controls() -> void:
+	_page.leave()
+	_controls.open_page()
 
 
 func _save(value: Variant, key: String) -> void:
@@ -233,6 +270,9 @@ func _sync_from_state() -> void:
 	_ui_slider.set_value_no_signal(float(GameState.get_setting("ui_volume", 0.70)))
 	_marker_opt.set_value(str(GameState.get_setting("marker_mode", "subtle")))
 	_quality_opt.set_value(int(GameState.get_setting(GraphicsQuality.SETTING, GraphicsQuality.HIGH)))
+	_quality_row.hint = QUALITY_SAYS[_quality_opt.options[_quality_opt.selected][0]]
+	_res_slider.set_value_no_signal(GraphicsQuality.resolution())
+	_full_cb.set_pressed_no_signal(GraphicsQuality.is_full_screen())
 	var size_now := float(GameState.get_setting("text_scale", 1.0))
 	var sizes := _text_opt.options.map(func(o: Array) -> float: return o[0])
 	sizes.sort_custom(func(a: float, b: float) -> bool: return absf(a - size_now) < absf(b - size_now))
