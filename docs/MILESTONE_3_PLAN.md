@@ -143,9 +143,9 @@ Any agent or person may take a part marked *Open* below. *Level* is the model le
 
 | Part | Work | Level | Taken by |
 | --- | --- | --- | --- |
-| F20a | Life on the Boat Deck and promenade | 2 | Orchestrator |
-| F20b | Life on the stern | 2 | Orchestrator |
-| F20c | Life on the bridge, bow and Crow's Nest. No solid person fits in the nest: use a figure with no solid body, or leave it empty | 2 | Orchestrator |
+| F20a | Life on the Boat Deck and promenade | 2 | Merged |
+| F20b | Life on the stern | 2 | Merged |
+| F20c | Life on the bridge, bow and Crow's Nest. No solid person fits in the nest: use a figure with no solid body, or leave it empty | 2 | Merged |
 | F20d | Flags and canvas in the wind (`material_enhancer.gd`) | 3: a shader, and a shared file | Orchestrator |
 | F21a | Life on the Grand Staircase | 2 | Merged |
 | F21b | Life in the Café Parisien | 2 | Merged |
