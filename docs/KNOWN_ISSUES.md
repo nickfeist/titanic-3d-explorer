@@ -61,7 +61,6 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 | --- | --- |
 | Deck chairs | They are not solid, so a visitor can walk through them |
 | Lifeboats | The standard boats are shorter than the real ones, so their falls slant about 25 degrees |
-| On-screen display and activities | Still look like a web game. To be redesigned in part U5 |
 | Grand Staircase | Worst frame on entering rose from 21 to 41 ms with part 11 (one run). To be looked at in part 19 |
 | Second-Class Stateroom | The mirror looks blank. To be looked at in part 19 |
 | Hull | Two spots at the ship's ends where black and red plates overlap by up to 3 mm may flicker. `find_clipping.py` counts 70 against a limit of 68; the saved `clipping.json` still says 68 |
