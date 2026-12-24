@@ -16,7 +16,7 @@ const VIEWS := [
 ]
 ## [name, points]. The player capsule walks each one in both directions.
 const ROUTES := [
-	["deck beside Funnel 4", [Vector3(9.2, 17.88, 37.0), STAND, Vector3(9.2, 17.88, 54.0)]],
+	["deck beside Funnel 4", [Vector3(7.4, 17.88, 37.0), STAND, Vector3(9.2, 17.88, 54.0)]],
 ]
 
 var suite: SceneTree

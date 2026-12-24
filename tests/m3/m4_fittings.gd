@@ -15,7 +15,7 @@ const VIEWS := [
 	{"name": "06_hawser", "from": Vector3(5.2, 14.9, -99.6), "to": Vector3(5.9, 13.9, -100.5)},
 	{"name": "07_fairlead", "from": Vector3(6.6, 14.9, -101.9), "to": Vector3(7.25, 14.1, -102.8)},
 	{"name": "08_telegraph", "from": Vector3(5.9, 17.95, 123.1), "to": Vector3(6.44, 17.6, 123.95)},
-	{"name": "09_telegraph_bridge", "from": Vector3(5.3, 20.1, -75.2), "to": Vector3(4.2, 19.4, -76.05), "fov": 65.0},
+	{"name": "09_telegraph_bridge", "from": Vector3(9.1, 20.1, -75.2), "to": Vector3(8.0, 19.4, -76.05), "fov": 65.0},
 	{"name": "10_lamp", "from": Vector3(13.0, 20.2, 3.4), "to": Vector3(13.74, 20.0, 4.0)},
 	{"name": "11_ceiling_lamp", "from": Vector3(11.2, 16.85, 1.4), "to": Vector3(11.8, 17.36, 2.0)},
 ]
@@ -57,20 +57,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 		suite._assert([found[sort].size(), meshes.size()] == COUNTS[sort],
 			"The ship keeps its %d of %s, sharing %d models %s" % [COUNTS[sort][0], sort, COUNTS[sort][1], [found[sort].size(), meshes.size()]])
 
-	var boxes: Array[AABB] = []
-	for shape: CollisionShape3D in main.ship_root.find_children("*", "CollisionShape3D", true, false):
-		if shape.shape is BoxShape3D and String(shape.get_parent().name).trim_prefix("Vent") in ["1", "-1"]:
-			var size: Vector3 = (shape.shape as BoxShape3D).size
-			boxes.append(AABB(shape.global_position - size / 2.0, size))
-	var inside := 0
-	for box in boxes:
-		for part: MeshInstance3D in found["CowlVent"]:
-			var bounds := part.global_transform * part.mesh.get_aabb()
-			if box.grow(0.3).has_point(part.global_position + Vector3.UP):
-				# The top of the cowl is above the head of a visitor.
-				var fits := bounds.position.x >= box.position.x and bounds.end.x <= box.end.x and bounds.position.z >= box.position.z and bounds.end.z <= box.end.z
-				inside += int(fits)
-	suite._assert(boxes.size() == 2 and inside == 2, "The two forward vents stay inside their colliders %s" % [[boxes.size(), inside]])
+	await _check_vent_solids(suite, main, found["CowlVent"])
 
 	var touching: Array[String] = []
 	for part: MeshInstance3D in found["CowlVent"]:
@@ -86,6 +73,60 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 					touching.append(String(part.name))
 					break
 	suite._assert(not wires.is_empty() and touching.is_empty(), "No cowl vent touches a guy wire %s" % [touching])
+
+
+## Every vent and its solid must have the same place, size and shape, and no walk that the
+## directions use may brush against one.
+func _check_vent_solids(suite: SceneTree, main: Node, vents: Array) -> void:
+	await suite.physics_frame
+	var space: PhysicsDirectSpaceState3D = main.ship_root.get_world_3d().direct_space_state
+	var ball := SphereShape3D.new()
+	ball.radius = 0.05
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = ball
+	query.collision_mask = 1
+	var wrong: Array[String] = []
+	for part: MeshInstance3D in vents:
+		var body: StaticBody3D = null
+		for other: StaticBody3D in main.ship_root.find_children("CowlVent_*", "StaticBody3D", true, false):
+			if other.global_position.distance_to(part.global_position) < 0.05:
+				body = other
+		if body == null:
+			wrong.append("%s has no solid" % part.name)
+			continue
+		var bounds := part.global_transform * part.mesh.get_aabb()
+		var solid := AABB(body.global_position, Vector3.ZERO)
+		for shape: CollisionShape3D in body.find_children("*", "CollisionShape3D", true, false):
+			for point in (shape.shape as ConvexPolygonShape3D).points:
+				solid = solid.expand(shape.global_transform * point)
+		if not bounds.grow(0.05).encloses(solid):
+			wrong.append("%s: its solid is larger than it is, %s and %s" % [part.name, solid, bounds])
+		var outside := 0
+		var faces := part.mesh.get_faces()
+		for i in range(0, faces.size(), 30):
+			query.transform.origin = part.global_transform * faces[i]
+			if query.transform.origin.y < part.global_position.y + 0.1:
+				continue
+			if not space.intersect_shape(query, 8).any(func(hit: Dictionary) -> bool: return hit["collider"] == body):
+				outside += 1
+		if outside > 0:
+			wrong.append("%s: %d points stand out of its solid" % [part.name, outside])
+	suite._assert(vents.size() == 13 and wrong.is_empty(), "The solid of every cowl vent has its shape %s" % [wrong])
+
+	var ways: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/walkways.json"))
+	var close: Array[String] = []
+	for walk: Array in ways["walks"]:
+		var ends: Array[Vector3] = []
+		for id: String in [walk[0], walk[1]]:
+			if ways["nodes"][id]["place"] == "ship":
+				ends.append(Vector3(ways["nodes"][id]["at"][0], ways["nodes"][id]["at"][1], ways["nodes"][id]["at"][2]))
+		if ends.size() < 2:
+			continue
+		for part: MeshInstance3D in vents:
+			var gap := part.global_position.distance_to(Geometry3D.get_closest_point_to_segment(part.global_position, ends[0], ends[1]))
+			if gap < 1.15:
+				close.append("%s to %s: %.2f m from %s" % [walk[0], walk[1], gap, part.name])
+	suite._assert(close.is_empty(), "Every walk passes 1.15 m or more from the middle of a cowl vent %s" % [close])
 
 
 func _cuts(faces: PackedVector3Array, a: Vector3, b: Vector3) -> bool:

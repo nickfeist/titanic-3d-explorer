@@ -108,6 +108,20 @@ const STERN_HALF_BEAM: Array[Vector2] = [
 	Vector2(134.38, 0.55),
 ]
 
+## The cowl vents: X, Z, 1 for a mouth that looks aft or -1 for one that looks forward, and 1 for
+## the large size or 0 for the small one, as align_exterior_model.py places them.
+const COWL_VENTS: Array[Vector4] = [
+	Vector4(8.0, -48.53, -1, 0), Vector4(-8.0, -48.53, 1, 1), Vector4(-9.0, -35.53, 1, 0),
+	Vector4(-8.3, -16.63, -1, 1), Vector4(8.5, -16.53, 1, 0), Vector4(8.0, 2.47, 1, 1), Vector4(-8.0, 2.47, -1, 0),
+	Vector4(8.0, 25.47, 1, 0), Vector4(-8.0, 25.47, -1, 0), Vector4(9.0, 38.22, 1, 0), Vector4(-9.0, 38.47, -1, 1),
+	Vector4(10.0, 69.47, 1, 1), Vector4(-10.0, 69.47, -1, 0),
+]
+## Radius of the trunk's collar, height where the trunk ends, and height and radius of the mouth
+## with its rolled edge, from cowl_vent() in deck_fittings.py: small, then large.
+const COWL_SIZES: Array[Vector4] = [Vector4(0.445, 0.96, 1.60, 0.623), Vector4(0.447, 1.58, 2.24, 0.635)]
+## How far the mouth's edge stands ahead of the middle of the trunk.
+const COWL_REACH: Array[float] = [0.89, 0.91]
+
 const CROWS_NEST_Y := 28.47
 const DOCKING_BRIDGE_Y := 16.52
 
@@ -198,7 +212,12 @@ func _build_boat_deck() -> void:
 	for side in [-1, 1]:
 		_add_blocker("Collapsible%d" % side, Vector3(9.2 * side, 18.95, -68.9), Vector3(1.72, 1.55, 5.4), "teak")
 		_add_blocker("WingScreen%d" % side, Vector3(10.03 * side, 19.63, -74.03), Vector3(2.4, 2.5, 0.16), "steel")
-		_add_blocker("Vent%d" % side, Vector3(8.0 * side, 19.0, -48.75 if side > 0 else -48.28), Vector3(1.28, 2.55, 1.4), "steel")
+		# One on each wing, and one between the wing and the binnacle, against the front bulwark.
+		# The way across the bridge, 0.76 m wide in front of the wheelhouse, stays free.
+		_add_blocker("BridgeTelegraph%d" % side, Vector3(10.03 * side, 19.25, -76.05), Vector3(0.46, 1.66, 0.50), "steel")
+		_add_blocker("BridgeTelegraphInner%d" % side, Vector3(8.0 * side, 19.25, -76.05), Vector3(0.46, 1.66, 0.50), "steel")
+	for i in COWL_VENTS.size():
+		_add_cowl_vent("CowlVent_%d" % i, COWL_VENTS[i])
 	_add_blocker("TelegraphStand", Vector3(4.35, 19.06, -74.9), Vector3(0.36, 1.3, 0.46), "steel")
 	_add_blocker("BinnacleStand", Vector3(6.2, 19.0, -75.0), Vector3(0.52, 1.22, 0.44), "steel")
 	_add_blocker("ForwardBench", Vector3(6.98, 18.63, -65.0), Vector3(0.55, 0.95, 1.82), "teak")
@@ -410,6 +429,8 @@ func _build_all_exterior_stairs() -> void:
 		_add_blocker("Landing_AftWell_Back_%s" % tag, Vector3(al_cx, 12.65, 92.97), Vector3(4.0, 1.9, 0.2), "steel")
 		_add_blocker("Landing_AftWell_Out_%s" % tag, Vector3(float(s) * 12.14, 12.65, 92.25), Vector3(0.2, 1.9, 1.5), "steel")
 		_add_blocker("Landing_AftWell_In_%s" % tag, Vector3(float(s) * 8.22, 12.65, 92.25), Vector3(0.2, 1.9, 1.5), "steel")
+		# The rail between the heads of the two flights
+		_add_blocker("Landing_AftWell_Mid_%s" % tag, Vector3(float(s) * 10.15, 12.65, 91.45), Vector3(0.9, 1.9, 0.16), "steel")
 
 		# Run 5: Aft Well Deck <-> Poop Deck
 		_add_stair_ramp_z("Stair_Poop_%s" % tag, float(s) * 9.60, 1.50, 97.88, 9.85, 102.65, 12.81, "teak")
@@ -590,6 +611,44 @@ func _add_transverse_rail_with_gaps(prefix: String, z_val: float, y_center: floa
 		cur = maxf(cur, g.y)
 	if x1 > cur + 0.1:
 		_add_blocker("%s_%d" % [prefix, idx], Vector3(0.5 * (cur + x1), y_center, z_val), Vector3(x1 - cur, height, 0.30), "teak")
+
+
+## A cowl vent in two solids: the round trunk, and the cowl that bends out of it to its mouth.
+func _add_cowl_vent(node_name: String, vent: Vector4) -> void:
+	var size := COWL_SIZES[int(vent.w)]
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = Vector3(vent.x, sample_boat_deck_y(vent.y), vent.y)
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.set_meta("surface", "steel")
+	var ring := func(center: Vector3, up: Vector3, radius: float) -> PackedVector3Array:
+		var out := PackedVector3Array()
+		for k in 24:
+			var a := TAU * k / 24.0
+			out.append(center + (Vector3.RIGHT * cos(a) + up * sin(a)) * radius)
+		return out
+	var ahead := Vector3(0, 0, vent.z)
+	var top := Vector3(0, size.y, 0)
+	var trunk: PackedVector3Array = ring.call(Vector3(0, -0.05, 0), ahead, size.x) + ring.call(top, ahead, size.x)
+	# Three rings round the bend, which widens as it goes. The last two are the mouth's rolled edge.
+	var bend := size.z - size.y
+	var reach: float = COWL_REACH[int(vent.w)]
+	var cowl: PackedVector3Array = ring.call(top, ahead, size.x - 0.04)
+	for k: int in [1, 2, 3]:
+		var a := PI / 8.0 * k
+		var along := bend * a / (bend * PI / 2.0 + reach - bend)
+		cowl += ring.call(top + (ahead * (1.0 - cos(a)) + Vector3.UP * sin(a)) * bend,
+			Vector3.UP * sin(a) - ahead * cos(a), lerpf(size.x - 0.04, size.w, pow(along, 2.1)))
+	var mouth := ahead * reach + Vector3(0, size.z, 0)
+	cowl += ring.call(mouth, Vector3.UP, size.w) + ring.call(mouth - ahead * 0.04, Vector3.UP, size.w)
+	for points: PackedVector3Array in [trunk, cowl]:
+		var shape := ConvexPolygonShape3D.new()
+		shape.points = points
+		var col := CollisionShape3D.new()
+		col.shape = shape
+		body.add_child(col)
+	add_child(body)
 
 
 func _add_blocker(node_name: String, center: Vector3, size: Vector3, surface: String) -> void:

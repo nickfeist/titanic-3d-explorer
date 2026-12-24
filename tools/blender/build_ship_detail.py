@@ -14,6 +14,7 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import deck_fittings
 import deck_seats
+import railings
 
 ROOT = Path(__file__).resolve().parents[2]
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -111,36 +112,115 @@ def deck(z):
     return np.interp(z, *np.array(boat).T[[0, 2]])
 
 
-def rail(points):
-    prev = None
-    for x, y, z in points:
-        tube(ivory, (x,y-.02,z), (x,y+1,z), .025)
-        tube(ivory, (x,y,z), (x,y+.095,z), .048)
-        if prev:
-            for dy in (.25, .50, .75, 1.0):
-                off = Vector((0,dy,0))
-                tube(wood if dy == 1 else ivory, prev + off, Vector((x,y,z)) + off,
-                     .042 if dy == 1 else .015, 6)
-        prev = Vector((x,y,z))
+def rail_place(x, y, z):
+    """The stretch of deck that a rail belongs to. Each is one object, about 25 m long."""
+    side = 'Port' if x < 0 else 'Stbd'
+    if z < -90:
+        return 'Bow_0' if z < -115 else 'Bow_1'
+    if z < -77:
+        return 'Brow'
+    if z > 75.6:
+        return 'Terrace' if z < 97.9 else 'Poop_0' if z < 116.5 else 'Poop_1'
+    if y > 20.3:
+        return 'Officers'
+    if y > 17:
+        return f'BoatDeck{side}_{int((z + 76.6) // 25.4)}'
+    return f'Promenade{side}_{int((z + 19.5) // 23.8)}'
 
 
-def guardrails(s):
-    for stations in (boat, bow, stern):
-        zs, xs, ys = np.array(stations).T
-        samples = np.linspace(zs[0], zs[-1], ceil((zs[-1]-zs[0])/1.65) + 1)
-        rail([(s*max(0,x-.115), y, z) for x,y,z in zip(np.interp(samples,zs,xs),
-                                                       np.interp(samples,zs,ys), samples)])
-    # Open A-Deck Promenade guardrail spanning the entire open section (Z = -19.5 .. 74.27)
-    bzs, bxs, bys = np.array(boat).T
-    a_samples = np.linspace(-19.5, 74.27, ceil((74.27 - (-19.5)) / 1.65) + 1)
-    rail([(s*(np.interp(z, bzs, bxs) - 0.115), a_deck_y(z), z) for z in a_samples])
-    rail([(s*6.54, deck(z)+2.75, z) for z in np.linspace(-72.1,-54.1,13)])
-    # Forward A-Deck Brow side rails (Z=-80.70..-77.53)
-    rail([(s*x, y, z) for z, x, y in [(-80.70, 10.88, 15.72), (-79.10, 11.12, 15.66), (-77.55, 11.34, 15.60)]])
-    # Aft A-Deck Terrace side rails (Z=74.27..86.82)
-    aft_zs = np.linspace(74.27, 86.82, 9)
-    rail([(s*(np.interp(z, [74.27, 86.87], [13.92, 13.43]) - 0.115),
-           np.interp(z, [74.27, 86.87], [14.94, 15.15]), z) for z in aft_zs])
+rails = railings.Rails(ivory, seat_teak, rail_place)
+
+# Where the davit frames stand across the edge of the Boat Deck, measured on the source model.
+# The second is an emergency cutter and its after davit: the cutter hangs over the rail's line.
+DAVITS = [(-74.40, -73.56), (-71.33, -65.81), (-58.25, -57.31), (-49.75, -48.81), (-41.25, -40.41),
+          (28.85, 29.69), (37.25, 38.19), (45.75, 46.69), (54.25, 55.19), (62.75, 63.59)]
+CLEAR = .13                             # From a davit to the middle of the post beside it
+COLUMNS = [-17.51 + 3.05 * i for i in range(30)] + [20.99]      # On the A-Deck Promenade
+
+
+def a_edge(z):
+    """The edge of the open A-Deck Promenade. The outer face of its columns is 14 cm inside it."""
+    return float(np.interp(z, [53, 60, 66, 71, 74.27], [14.075, 14.071, 14.04, 13.978, 13.92]))
+
+
+def side_posts(stations):
+    zs, xs, ys = np.array(stations).T
+    samples = np.linspace(zs[0], zs[-1], ceil((zs[-1]-zs[0])/1.65) + 1)
+    return [(max(0, x-.115), y, z) for x, y, z in zip(np.interp(samples, zs, xs), np.interp(samples, zs, ys), samples)]
+
+
+def guardrails():
+    """Every rail and handrail of the open decks. A line runs on through corners and down stairs."""
+    level, stair, newel, mirrored = railings.level, railings.stair, railings.newel, railings.mirrored
+    back = lambda points: points[::-1]
+
+    def both(points, **how):
+        for s in (-1, 1):
+            rails.run(mirrored(points, s), **how)
+
+    def through(down, x, y, z):
+        """From the foot of a stair to port, up, across the ship, and down again to starboard."""
+        rails.run(back(mirrored(down, -1)) + level(-x, x, y, z) + down)
+
+    # Forecastle. The rail goes round the point of the bow, and at the break down the stairs.
+    side = [(p, 'post') for p in side_posts(bow)]
+    down = newel(stair(8.15, -96.43, 13.64, -91.80, 10.55))
+    # The last post stands at the corner of the break.
+    end = back(down) + level(8.15, 8.705, 13.64, -96.43)[:1]
+    whole = end + back(side)
+    rails.run(whole + back(mirrored(whole, -1)))
+    through(newel(stair(6.65, -96.43, 13.64, -91.80, 10.55)), 6.65, 13.64, -96.43)
+
+    # Forward brow and its double stairs to the well deck
+    outer = stair(7.10, -80.70, 15.72, -85.50, 12.25) + [((7.10, 12.25, -86.74), 'post'), ((8.55, 12.25, -86.74), 'post'),
+        ((10.05, 12.25, -86.74), 'post'), ((10.05, 12.25, -85.50), 'post')] + newel(stair(10.05, -85.50, 12.25, -82.75, 10.20))
+    through(outer, 7.10, 15.72, -80.70)
+    both([((11.34, 15.60, -77.535), None), ((11.12, 15.66, -79.10), 'post')] + level(10.88, 8.40, 15.72, -80.70)
+         + stair(8.40, -80.70, 15.72, -85.50, 12.25) + [((8.77, 12.25, -85.50), 'post')]
+         + newel(stair(8.77, -85.50, 12.25, -82.75, 10.20)), ends=('wall', 'post'))
+
+    # Boat Deck, parted at the davits. The last stretch goes round the corner and down to A-Deck.
+    stretches = railings.along(side_posts(boat), [(a - CLEAR, b + CLEAR) for a, b in DAVITS])
+    for points in stretches[:-1]:
+        both(points)
+    both(stretches[-1][:-1] + level(13.75, 7.65, 17.86, 75.69) + newel(stair(7.65, 75.69, 17.86, 80.20, 15.04)))
+    through(newel(stair(5.95, 75.69, 17.86, 80.20, 15.04)), 5.95, 17.86, 75.69)
+    both([((6.54, deck(z)+2.75, z), 'post') for z in np.linspace(-72.1,-54.1,13)])
+
+    # Open A-Deck Promenade, just outside its columns, and on round the terrace to the well deck
+    zs = np.linspace(-19.5, 74.27, ceil((74.27 + 19.5) / 1.65) + 1)
+    zs[0] = -18.90                      # Clear of the end of the glazed screen
+    side = [((a_edge(z) - .085, a_deck_y(z), z), 'post') for z in zs[:-1] if min(abs(z - c) for c in COLUMNS) > .24]
+    side += [((np.interp(z, [74.27, 86.87], [13.92, 13.43]) - .1, np.interp(z, [74.27, 86.87], [14.94, 15.15]), z), 'post')
+             for z in np.linspace(74.27, 86.82, 9)[:-1]]
+    down = stair(9.70, 86.82, 15.15, 91.55, 11.70) + [((10.60, 11.70, 91.55), 'post')] + newel(stair(10.60, 91.55, 11.70, 88.77, 9.66))
+    holds = [((a_edge(c) - (.165 if c == 20.99 else .145), a_deck_y(c) + h, c), (a_edge(c) - .085, a_deck_y(c) + h, c))
+             for c in COLUMNS for h in (.5, .974)]
+    for s in (-1, 1):
+        rails.run(mirrored(side + level(13.33, 9.70, 15.15, 86.82) + down, s),
+                  fast=[((s*a[0], *a[1:]), (s*b[0], *b[1:])) for a, b in holds])
+    outer = stair(8.31, 86.82, 15.15, 91.55, 11.70) + [((8.31, 11.70, 92.89), 'post'), ((10.17, 11.70, 92.89), 'post'),
+        ((12.02, 11.70, 92.89), 'post'), ((12.02, 11.70, 91.55), 'post')] + newel(stair(12.02, 91.55, 11.70, 88.77, 9.66))
+    through(outer, 8.31, 15.15, 86.82)
+
+    # Poop, all round the stern. The long bays at the point are halved.
+    side = side_posts(stern)
+    side[0] = (11.96, 12.81, 102.53)
+    side.insert(-1, tuple((Vector(side[-2]) + Vector(side[-1])) / 2 + Vector((.10, 0, .16))))
+    whole = back(newel(stair(10.35, 102.53, 12.81, 98.00, 9.85))) + [((10.35, 12.81, 102.53), 'post')] + [(p, 'post') for p in side]
+    rails.run(whole[:-1] + back(mirrored(whole, -1)))
+    through(newel(stair(8.85, 102.53, 12.81, 98.00, 9.85)), 8.85, 12.81, 102.53)
+
+    # Docking Bridge
+    down = newel(stair(5.75, 123.02, 16.52, 119.00, 13.34))
+    ends = [((5.75, 16.52, 123.02), 'post'), ((7.36, 16.52, 123.02), 'post')]
+    rails.run(back(mirrored(down, -1)) + mirrored(ends, -1) + level(-7.36, 7.36, 16.52, 124.90) + back(ends) + down)
+    through(newel(stair(4.65, 123.02, 16.52, 119.00, 13.34)), 4.65, 16.52, 123.02)
+
+    # The steps and platform at the foot of the foremast
+    y = fwd_well_y(-90.50)
+    for z in (-90.96, -90.04):
+        rails.run([((3.86, y, z), 'end'), ((2.72, y + .943, z), 'post'), ((.67, y + .943, z), 'end')])
 
 
 def rigging(s):
@@ -150,7 +230,7 @@ def rigging(s):
     for top, base, x, y in [(-89,-91,8.5,10.48),(97,94,12,9.8)]:
         for j in range(4):
             stay((s*.15, 44-j*1.4, top-.31), (s*x,y-.14,base+j*1.38), .12, .025)
-        stay((s*.12,49,top), (s*6.5,20.92,-71) if top < 0 else (s*8,17.85,75), .38)
+        stay((s*.12,49,top), (s*6.36,20.92,-71) if top < 0 else (s*8,17.85,74.55), .38)
     stay((0,50,97), (s*2,13.94,133), .48)
     for x in (s*2.9,s*.96):
         stay((x,50.1,-89.18), (x,47.42,96.75), 1.94, .025, steps=30)
@@ -160,7 +240,7 @@ def rigging(s):
         for dz in (-1,1):
             for j in range(3):
                 end = z + dz*(5.0 + j*3.1)
-                x = 6.53 if end < -54 else 9.61
+                x = 6.40 if end < -54 else 9.61
                 y = deck(end) + (2.73 if end < -54 else 0)
                 stay((s*(2.75-.38*j),36.3,z+dz*(1+j*.77)), (s*x,y,end), .08, .026, steps=4)
                 tube(dark,(s*x,y,end),(s*x,y+.17,end),.075)
@@ -390,22 +470,6 @@ def poop_y(z):
                            [12.79, 13.008, 13.278, 13.508, 13.758, 13.938]))
 
 
-def rail_with_gaps(z, y, x0, x1, gaps):
-    """Build a transverse guardrail along X at constant Z, leaving clean openings for stairs."""
-    cuts = sorted(gaps)
-    segs = []
-    cur = x0
-    for g0, g1 in cuts:
-        if g0 > cur + 0.15:
-            segs.append((cur, g0))
-        cur = max(cur, g1)
-    if x1 > cur + 0.15:
-        segs.append((cur, x1))
-    for a, b in segs:
-        n = max(2, ceil((b - a) / 1.55) + 1)
-        rail([(x, y, z) for x in np.linspace(a, b, n)])
-
-
 def deck_cap_plate(z0, y0, hb0, z1, y1, hb1, steps=8):
     """Add a sheer-matched teak deck_planks plate (with ivory edge apron) over open B-Deck superstructure roofs."""
     zs = np.linspace(z0, z1, steps + 1)
@@ -436,42 +500,33 @@ def deck_cap_plate(z0, y0, hb0, z1, y1, hb1, steps=8):
 
 
 def stair_flight(x_center, width, z_start, y_start, z_end, y_end, steps=14):
-    """Build an Edwardian ship companionway stair flight (ivory stringers, teak treads, brass nosings, handrails)."""
+    """Build an Edwardian ship companionway stair flight (ivory strings, teak treads, brass nosings)."""
     hw = width * 0.5
     dz = z_end - z_start
     dy = y_end - y_start
     run = abs(dz)
     step_d = max(0.24, run / steps)
-    # Inclined steel stringer beams on both sides
+    # A channel on each side carries the treads. The handrail's posts stand on it (guardrails()).
+    # It stops short of both ends, where a post stands on the deck.
+    way = 1 if dz > 0 else -1
     for side in (-1, 1):
         xs = x_center + side * hw
-        tube(ivory, (xs, y_start - 0.06, z_start), (xs, y_end - 0.06, z_end), 0.058, 6)
-        tube(ivory, (xs, y_start - 0.14, z_start), (xs, y_end - 0.14, z_end), 0.042, 6)
-        # Handrail stanchions & teak top rail + intermediate bars
-        posts = 5
-        pts = []
-        for k in range(posts + 1):
-            t = k / posts
-            pz = z_start + dz * t
-            py = y_start + dy * t
-            pts.append((xs, py, pz))
-            tube(ivory, (xs, py - 0.04, pz), (xs, py + 0.96, pz), 0.022, 8)
-            tube(brass, (xs, py + 0.95, pz), (xs, py + 1.00, pz), 0.032, 8)
-        for a, b in zip(pts, pts[1:]):
-            for h, r, m in ((0.30, 0.013, ivory), (0.62, 0.013, ivory), (0.97, 0.036, wood)):
-                tube(m, (a[0], a[1] + h, a[2]), (b[0], b[1] + h, b[2]), r, 6)
+        ends = [(z, y_start + dy * (z - z_start) / dz) for z in (z_start + way * .10, z_end - way * .09)]
+        for low, high, wide in ((-.15, .13, .026), (.125, railings.STRING_TOP, .11), (-.162, -.15, .08)):
+            ring = [(xs + i * wide / 2, y + h, z) for z, y in ends for i, h in ((-1, low), (1, low), (1, high), (-1, high))]
+            emit(ivory, ring, [(3, 2, 1, 0), (4, 5, 6, 7)] + [(k, (k + 1) % 4, (k + 1) % 4 + 4, k + 4) for k in range(4)])
     # Stepped teak treads with brass anti-slip nosing
     for i in range(steps):
         t = (i + 0.5) / steps
         tz = z_start + dz * t
         ty = y_start + dy * t
-        box(wood, (x_center, ty - 0.018, tz), (width - 0.04, 0.038, step_d * 0.92))
+        box(wood, (x_center, ty - 0.018, tz), (width - 0.02, 0.038, step_d * 0.92))
         nose_z = tz + (0.44 * step_d if dz > 0 else -0.44 * step_d)
         box(brass, (x_center, ty + 0.002, nose_z), (width - 0.06, 0.012, 0.028))
 
 
-def stair_landing(x0, x1, z0, z1, y, support_y, open_edges=()):
-    """Elevated steel-and-teak mid-landing with ivory support stanchions and guardrails."""
+def stair_landing(x0, x1, z0, z1, y, support_y):
+    """Elevated steel-and-teak mid-landing with ivory support stanchions."""
     cx = 0.5 * (x0 + x1)
     cz = 0.5 * (z0 + z1)
     w = abs(x1 - x0)
@@ -481,18 +536,8 @@ def stair_landing(x0, x1, z0, z1, y, support_y, open_edges=()):
     # Support stanchions down to lower deck
     for sx in (x0 + 0.12, x1 - 0.12):
         for sz in (z0 + 0.12, z1 - 0.12):
-            tube(ivory, (sx, support_y - 0.05, sz), (sx, y - 0.10, sz), 0.048, 8)
-            tube(dark, (sx, support_y - 0.02, sz), (sx, support_y + 0.08, sz), 0.085, 8)
-    # Perimeter guardrails on non-open edges
-    edges = {
-        'north': [(x0 + 0.06, y, z0 + 0.06), (cx, y, z0 + 0.06), (x1 - 0.06, y, z0 + 0.06)],
-        'south': [(x0 + 0.06, y, z1 - 0.06), (cx, y, z1 - 0.06), (x1 - 0.06, y, z1 - 0.06)],
-        'west':  [(x0 + 0.06, y, z0 + 0.06), (x0 + 0.06, y, z1 - 0.06)],
-        'east':  [(x1 - 0.06, y, z0 + 0.06), (x1 - 0.06, y, z1 - 0.06)],
-    }
-    for key, pts in edges.items():
-        if key not in open_edges:
-            rail(pts)
+            tube(ivory, (sx, support_y - 0.05, sz), (sx, y - 0.10, sz), 0.048, 24)
+            tube(ivory, (sx, support_y - 0.02, sz), (sx, support_y + 0.022, sz), 0.095, 24)
 
 
 def exterior_stairs_and_decks():
@@ -510,7 +555,7 @@ def exterior_stairs_and_decks():
         stair_flight(s * 9.42, 1.30, -82.75, 10.20, -85.50, 12.25, steps=10)
         stair_flight(s * 7.75, 1.30, -85.50, 12.25, -80.77, 15.72, steps=16)
         lx0, lx1 = (7.00, 10.10) if s > 0 else (-10.10, -7.00)
-        stair_landing(lx0, lx1, -86.80, -85.50, 12.25, 10.33, open_edges=('south',))
+        stair_landing(lx0, lx1, -86.80, -85.50, 12.25, 10.33)
 
         # Run 3: Boat Deck Aft <-> Aft A-Deck Terrace
         stair_flight(s * 6.80, 1.70, 75.77, 17.86, 80.20, 15.04, steps=13)
@@ -519,7 +564,7 @@ def exterior_stairs_and_decks():
         stair_flight(s * 9.00, 1.40, 86.87, 15.15, 91.55, 11.70, steps=16)
         stair_flight(s * 11.30, 1.40, 91.55, 11.70, 88.77, 9.66, steps=10)
         ax0, ax1 = (8.25, 12.10) if s > 0 else (-12.10, -8.25)
-        stair_landing(ax0, ax1, 91.55, 92.95, 11.70, 9.73, open_edges=('north',))
+        stair_landing(ax0, ax1, 91.55, 92.95, 11.70, 9.73)
 
         # Run 5: Aft Well Deck <-> Poop Deck
         stair_flight(s * 9.60, 1.50, 98.00, 9.85, 102.53, 12.81, steps=14)
@@ -535,17 +580,17 @@ def exterior_stairs_and_decks():
     ]:
         segs = 8
         for s in (-1, 1):
+            rails.coping([(s * (hb_a - .03), top_a, z_a), (s * (hb_b - .03), top_b, z_b)])
             for i in range(segs):
                 t0, t1 = i / segs, (i + 1) / segs
                 za, zb = z_a + (z_b - z_a) * t0, z_a + (z_b - z_a) * t1
                 xa, xb = s * (hb_a + (hb_b - hb_a) * t0), s * (hb_a + (hb_b - hb_a) * t1)
                 ya_lo, yb_lo = y_fn(za) - 0.05, y_fn(zb) - 0.05
                 ya_hi, yb_hi = top_a + (top_b - top_a) * t0, top_a + (top_b - top_a) * t1
-                # Inward-facing quad + teak top cap rail
+                # Inward-facing quad + ribs
                 verts = [(xa, ya_lo, za), (xb, yb_lo, zb), (xb, yb_hi, zb), (xa, ya_hi, za)]
                 face = (0, 1, 2, 3) if s > 0 else (3, 2, 1, 0)
                 emit(ivory, verts, [face])
-                tube(wood, (xa - s * 0.03, ya_hi + 0.02, za), (xb - s * 0.03, yb_hi + 0.02, zb), 0.055, 6)
                 # Structural bulwark ribs
                 if i % 2 == 0:
                     tube(ivory, (xa - s * 0.06, ya_lo, za), (xa - s * 0.06, ya_hi, za), 0.045, 6)
@@ -554,18 +599,6 @@ def exterior_stairs_and_decks():
     box(ivory, (0.0, 11.55, -80.74), (21.95, 2.86, 0.16))
     box(ivory, (0.0, 11.02, 86.84), (26.70, 2.82, 0.16))
     box(ivory, (0.0, 11.38, 102.56), (24.15, 2.86, 0.16))
-
-    # 4. Transverse deck-break guardrails with crisp stair openings
-    rail_with_gaps(75.69, 17.86, -13.75, 13.75, [(-7.68, -5.92), (5.92, 7.68)])
-    rail_with_gaps(-96.43, 13.64, -8.70, 8.70, [(-8.18, -6.62), (6.62, 8.18)])
-    rail_with_gaps(-80.70, 15.72, -10.88, 10.88, [(-8.44, -7.06), (7.06, 8.44)])
-    rail_with_gaps(86.82, 15.15, -13.30, 13.30, [(-9.74, -8.26), (8.26, 9.74)])
-    rail_with_gaps(102.53, 12.81, -11.95, 11.95, [(-10.38, -8.82), (8.82, 10.38)])
-    # Docking Bridge perimeter rails (openings at X=±5.20 on forward edge)
-    rail_with_gaps(123.02, 16.52, -7.36, 7.36, [(-5.78, -4.62), (4.62, 5.78)])
-    rail_with_gaps(124.90, 16.52, -7.36, 7.36, [])
-    for s in (-1, 1):
-        rail([(s * 7.36, 16.52, 123.02), (s * 7.36, 16.52, 124.90)])
 
 
 def foremast_and_crows_nest():
@@ -593,13 +626,6 @@ def foremast_and_crows_nest():
         ends = [a - up + slope * 0.09, a + up + slope * 0.02, b + up, b - up]
         emit(ivory, [p + k * side for k in (-1, 1) for p in ends],
              [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
-    # Side handrails on gangway
-    for sz in (-90.98, -90.02):
-        tube(ivory, (3.62, y_well, sz), (3.62, y_well + 0.98, sz), 0.022, 8)
-        tube(ivory, (2.72, y_well + 0.90, sz), (2.72, y_well + 1.84, sz), 0.022, 8)
-        tube(ivory, (0.66, y_well + 0.90, sz), (0.66, y_well + 1.84, sz), 0.022, 8)
-        tube(brass, (3.62, y_well + 0.98, sz), (2.72, y_well + 1.84, sz), 0.026, 8)
-        tube(brass, (2.72, y_well + 1.84, sz), (0.66, y_well + 1.84, sz), 0.026, 8)
 
     # Riveted steel mast access doorway collar & exterior iron ladder rungs ascending foremast
     box(dark, (0.52, y_well + 1.72, -90.50), (0.14, 1.62, 0.72))
@@ -775,11 +801,12 @@ flush('BoatGear')
 for face in bpy.data.objects['BoatGear_BoatCanvas'].data.polygons:
     face.use_smooth = True
 
+guardrails()
 for side in (-1,1):
-    guardrails(side)
     rigging(side)
 exterior_stairs_and_decks()
 flush('RailingsAndStays')
+rails.finish()
 for side in (-1,1):
     officers(side)
     wheelhouse(side)
