@@ -42,15 +42,15 @@ WOMEN = dict(
         macro=dict(gender=0, age=.47, muscle=.46, weight=.40, height=.61, proportions=.62, cupsize=.42, firmness=.60, race=WHITE),
         details={**SMILE, "head-invertedtriangular": .30, "chin-width-decr": .25, "nose-point-up": .25, "nose-scale-vert-decr": .25, "l-cheek-bones-incr": .30, "r-cheek-bones-incr": .30,
                  "mouth-scale-horiz-decr": .10, "mouth-upperlip-volume-incr": .15, "mouth-angles-up": .20},
-        style=dict(skin=(234, 192, 170), blush=(220, 134, 116), lips=(186, 104, 94), hair=(138, 62, 28), shine=(216, 128, 70), iris=(84, 116, 140), brow=.50, rough=.50,
-                   cloth=(46, 68, 104), dress=(46, 68, 104), collar=(232, 227, 212), yoke=True, bow=(28, 30, 40), skirt=(46, 68, 104), belt=(32, 28, 32)),
+        style=dict(skin=(234, 192, 170), blush=(220, 134, 116), lips=(186, 104, 94), hair=(108, 58, 36), shine=(178, 114, 74), iris=(84, 116, 140), brow=.50, rough=.50,
+                   cloth=(58, 69, 88), dress=(58, 69, 88), collar=(232, 227, 212), yoke=True, bow=(28, 30, 40), skirt=(58, 69, 88), belt=(32, 28, 32)),
         cut=dict(hem=.115, flare=(.162, .148, .146), ease=.008, throat="bow", full=.95, knot=.95, pole=(0, -.62, .78), parting=.55),
     ),
     third_class_woman_2=dict(
         macro=dict(gender=0, age=.68, muscle=.52, weight=.66, height=.36, proportions=.38, cupsize=.56, firmness=.40, race=dict(asian=.04, caucasian=.92, african=.04)),
         details={**SMILE, "head-round": .35, "head-fat-incr": .20, "nose-width2-incr": .30, "nose-point-width-incr": .30, "chin-width-incr": .20, "l-cheek-volume-incr": .30, "r-cheek-volume-incr": .30, "mouth-angles-up": .20},
         style=dict(skin=(220, 170, 144), blush=(206, 108, 92), lips=(170, 100, 88), hair=(146, 116, 74), shine=(204, 172, 118), iris=(96, 112, 116), brow=.45, rough=.52,
-                   cloth=(132, 60, 44), dress=(132, 60, 44), pattern="check", collar=(120, 54, 40), skirt=(52, 60, 74), skirt_weave="serge", apron=(202, 195, 178), belt=(202, 195, 178), buckle=False),
+                   cloth=(108, 62, 52), dress=(108, 62, 52), pattern="check", collar=(98, 56, 47), skirt=(52, 60, 74), skirt_weave="serge", apron=(202, 195, 178), belt=(202, 195, 178), buckle=False),
         cut=dict(hem=.130, flare=(.172, .150, .150), full=.55, knot=.80, parting=.75),
     ),
     girl=dict(

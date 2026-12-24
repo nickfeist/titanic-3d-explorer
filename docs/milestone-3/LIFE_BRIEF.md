@@ -25,7 +25,8 @@ Instance `scenes/people/<figure>.tscn` and set: `clip`, `render_layer` (**1 on d
 | Figure | Clips besides `stand`, `talk`, `walk` |
 | --- | --- |
 | `first_class_man`, `second_class_man`, `third_class_man` (each also `_bare`: no hat, for indoors) | `sit`, `sit_read`, `lean_rail` |
-| `woman` (First Class, hat), `second_class_woman` (hat), `third_class_woman`, `officer` | `sit`, `sit_read`, `lean_rail` |
+| `woman` (First Class, hat), `second_class_woman` (hat), each also `_bare` (no hat, for indoors); `third_class_woman`, `officer` | `sit`, `sit_read`, `lean_rail` |
+| `first_class_woman_2` (grey hair, plum), `second_class_woman_2` (auburn hair, blue), `third_class_woman_2` (fair hair, apron): no hats. Use them so that no two women in one view are alike | `sit`, `sit_read`, `lean_rail` |
 | `girl` | `sit`, `sit_read` |
 | `steward` | `work` (tray) |
 | `fireman` | `work` (shovel), `lean_rail` |

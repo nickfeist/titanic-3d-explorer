@@ -23,13 +23,15 @@ Add `--quick` for a preview; never commit one. Each figure takes about 40 second
 | `mpfb_body.py` | Body shape and skeleton, from MPFB. Every figure uses it: the user chose MPFB bodies and ruled out bodies made only by our scripts |
 | `garments.py`, `part.py` | Clothes, hats, hair and tools, with cloth simulation |
 | `woman.py`, `fireman.py` | One figure each: body shape, clothes and landmarks |
-| `men.py`, `women.py` | The rest of the cast, one entry for each figure: `first_class_man`, `second_class_man`, `third_class_man`, `steward`, `officer`; `second_class_woman`, `third_class_woman`, `girl` |
+| `men.py`, `women.py` | The rest of the cast, one entry for each figure: `first_class_man`, `second_class_man`, `third_class_man`, `steward`, `officer`; `second_class_woman`, `third_class_woman`, `girl`, and a second woman for each class, `<class>_class_woman_2` |
 | `tailor.py`, `paint_cast.py` | Coats, collars, ties, hats and hair cut to the body, and their cloth |
 | `clips.py` | Movements. Feet and hands are placed exactly, so feet do not slide |
 | `paint.py`, `finish.py` | Colour, detail baked from the fine model, distance models, export |
 | `build_light_grids.py` | Light for people in finished rooms (below) |
 
 Each figure is one mesh for each of three distances, as `Person` expects, plus things in the hands: `Tool` shows at `work`, and `Tool_sit_read` while reading. The three class men have a second model, `<figure>_bare.glb`, and a scene of the same name, without the hat. It shares the figure's textures, so use it indoors.
+
+`woman_bare` and `second_class_woman_bare` are the same for the women's hats, but are built by their own names (`-- woman_bare`), which leaves the finished `woman` and `second_class_woman` untouched. Their textures have no hair under the hat, so `tailor.hair_without_hat()` covers the crown with a mirrored copy of the hair below it. The build stops if its layout differs from the finished model's. After rebuilding either woman, rebuild her `_bare` too.
 
 `finish.slim()` drops keys that a smooth line can replace and stores turns in 16 bits, and prints the largest error in degrees. The walk keeps all 30 keys a second.
 
@@ -62,6 +64,10 @@ Unnamed, representative people; no face is modelled on a real person. Every cut 
 | `steward` | White single-breasted jacket: rescued stewards, *The Sailor's Magazine*, May 1912 [1] | Tie, number of buttons, tray and china |
 | `officer` | Navy double-breasted jacket with eight brass buttons, black sleeve lace, turned-down collar, black tie, cap with badge [2] | One stripe for a junior officer; the badge is only a small wreath and pennant |
 | `second_class_woman` | None opened for this suit | Tailored jacket and skirt, high collar and brimmed hat |
+| `woman_bare`, `second_class_woman_bare` | General fashion of the time, no single source | Hair swept back to a low knot |
+| `first_class_woman_2` | General fashion of the time, no single source | Everything: plum dress with a tunic over the skirt, lace yoke, high collar, brooch, grey hair. About 57 |
+| `second_class_woman_2` | General fashion of the time, no single source | Everything: blue dress with a pale yoke, bow, belt, hair in a high knot. About 24 |
+| `third_class_woman_2` | General fashion of the time, no single source | Everything: checked blouse, dark skirt, apron, parted hair. About 48 |
 | `third_class_woman` | Pale high-necked blouse, narrow dark tie, dark skirt: *The Literary Digest*, 4 May 1912 [3] | Stripe and belt buckle |
 | `girl` | Long-sleeved yoked dress with a belt, hair ribbon, boots: the same picture [3] | Check, plait, black stockings. About 7 years old |
 | `fireman` | Open shirts, caps and mufflers: surviving firemen, *Power*, 30 April 1912 [1] | Singlet and dungarees |
