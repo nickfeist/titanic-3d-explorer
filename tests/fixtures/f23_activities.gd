@@ -55,12 +55,15 @@ func _check_activity(id: String, name: String, night: bool) -> void:
 	print("  %s: %d people about" % [name, people.size()])
 	var wrong: Array[String] = []
 
-	# Try, by its own key.
+	# Try, by its own key. A neighbour's marker that was chosen before must give way.
+	for other: Node in suite.get_nodes_in_group("fact_hotspot"):
+		if other != _marker and other.is_visible_in_tree() and other.global_position.distance_to(_marker.global_position) < 3.0:
+			player._set_selected_target(other)
 	await _look(_marker.get_approach_position())
 	var target: Node = player.get_selected_target()
 	await _tap(KEY_E)
 	if target != _marker or not _activity.is_active:
-		wrong.append("E does not start it")
+		wrong.append("E does not start it, but uses %s from %s" % [target, player.global_position])
 		await _start()
 	captions.clear()
 	var before: String = _activity.status
