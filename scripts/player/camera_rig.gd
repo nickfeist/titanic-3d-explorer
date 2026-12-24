@@ -127,8 +127,8 @@ func enter_inspect_focus(camera_pose_pos: Vector3, look_target: Vector3, render_
 	if _player != null and _player.has_method("set_controls_locked"):
 		_player.set_controls_locked(true)
 
-	# Fall back to current player view if reduced motion is on or focus pose clips geometry
-	var use_custom_pose := not GameState.is_reduced_motion() and _is_pose_unobstructed(camera_pose_pos, look_target, render_layer)
+	# Fall back to the current player view if the focus pose clips geometry
+	var use_custom_pose := _is_pose_unobstructed(camera_pose_pos, look_target, render_layer)
 	if use_custom_pose and _player_cam != null:
 		_inspect_cam.cull_mask = render_layer
 		if _inspect_tween != null:
@@ -139,14 +139,21 @@ func enter_inspect_focus(camera_pose_pos: Vector3, look_target: Vector3, render_
 			_inspect_cam.global_rotation = _player_cam.global_rotation
 		_set_single_camera(_inspect_cam)
 		var target_xf := Transform3D(Basis.IDENTITY, camera_pose_pos).looking_at(look_target, Vector3.UP)
-		_inspect_tween = create_tween().set_parallel(true)
-		_inspect_tween.tween_property(_inspect_cam, "global_position", target_xf.origin, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_inspect_tween.tween_property(_inspect_cam, "quaternion", target_xf.basis.get_rotation_quaternion(), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		if GameState.is_reduced_motion():
+			_inspect_cam.global_transform = target_xf # A cut, not a flight.
+		else:
+			_fly_inspect_camera(target_xf)
 	else:
 		_set_single_camera(_player_cam)
 
 	current_mode = Mode.INSPECT_FOCUS
 	mode_changed.emit("inspect")
+
+
+func _fly_inspect_camera(to: Transform3D) -> void:
+	_inspect_tween = create_tween().set_parallel(true)
+	_inspect_tween.tween_property(_inspect_cam, "global_position", to.origin, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_inspect_tween.tween_property(_inspect_cam, "quaternion", to.basis.get_rotation_quaternion(), 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func exit_inspect_focus() -> void:
@@ -166,6 +173,7 @@ func _is_pose_unobstructed(cam_pos: Vector3, target_pos: Vector3, physics_mask: 
 	if space == null:
 		return true
 	var q := PhysicsRayQueryParameters3D.create(cam_pos, target_pos, physics_mask)
+	q.exclude = [_player.get_rid()] # The visitor often stands in between.
 	var hit := space.intersect_ray(q)
 	if hit.is_empty():
 		return true

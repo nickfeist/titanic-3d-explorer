@@ -47,6 +47,7 @@ static func check_marker(suite: SceneTree, main: Node, space: Node3D, marker: St
 	room_for_camera.collision_mask = layer
 	var ray := PhysicsRayQueryParameters3D.create(hotspot.get_camera_pose_position(), hotspot.get_focus_target_position(), layer)
 	ray.hit_from_inside = true
+	ray.exclude = [main.player.get_rid()]
 	var hit := world.intersect_ray(ray)
 	suite._assert(world.intersect_shape(room_for_camera).is_empty() and (hit.is_empty() or hit["position"].distance_to(ray.to) < 0.15), "%s focus camera is clear" % marker)
 	# The beacon hangs in open air, off every walking route.
