@@ -725,6 +725,47 @@ def gen_flag_flap():
     write_loop("flag_flap.wav", [2.4 * x for x in out])
 
 
+def gen_ui_paper():
+    """A sheet slid over another: the menus open, or turn to another tab."""
+    rng = random.Random(1201)
+    n = int(0.26 * SR)
+    hiss = noise(rng, n)
+    sheet, body = bandpass(hiss, 3100.0, 0.6), bandpass(hiss, 900.0, 0.8)
+    out = []
+    for i in range(n):
+        t = i / SR
+        slide = math.exp(-(((t - 0.075) / 0.045) ** 2))
+        lay = math.exp(-(t - 0.15) / 0.02) * min(1.0, (t - 0.15) / 0.002) if t > 0.15 else 0.0
+        out.append(sheet[i] * (0.7 * slide + 0.12 * lay) + body[i] * (0.25 * slide + 0.7 * lay))
+    finish("ui_paper.wav", out, 0.20)
+
+
+def gen_ui_brass():
+    """A small brass blade going home in its jaws: two contacts, a very short ring."""
+    rng = random.Random(1202)
+    n = int(0.16 * SR)
+    snap = bandpass(noise(rng, n), 2400.0, 1.2)
+    out = [0.0] * n
+    for start, level in ((0.0, 0.5), (0.021, 1.0)):
+        for i in range(int(start * SR), n):
+            t = i / SR - start
+            ring = sum(a * math.sin(2.0 * math.pi * f * t) * math.exp(-t / d) for f, a, d in ((1830.0, 0.5, 0.020), (3170.0, 0.3, 0.012), (610.0, 0.5, 0.010)))
+            out[i] += level * min(1.0, t / 0.0006) * (0.6 * ring + 1.3 * snap[i] * math.exp(-t / 0.005))
+    finish("ui_brass.wav", out, 0.26)
+
+
+def gen_ui_tick():
+    """The focus rule reaching the next item: one tooth of a small ratchet, well damped."""
+    rng = random.Random(1203)
+    n = int(0.05 * SR)
+    grit = bandpass(noise(rng, n), 1900.0, 1.0)
+    out = []
+    for i in range(n):
+        t = i / SR
+        out.append(min(1.0, t / 0.0008) * (math.sin(2.0 * math.pi * 740.0 * t) * math.exp(-t / 0.006) + 0.7 * grit[i] * math.exp(-t / 0.004)))
+    finish("ui_tick.wav", out, 0.13, fade_s=0.01)
+
+
 def main():
     gen_ocean_wind()
     gen_room_tone("bridge_room_tone.wav", seed=101, hum_hz=48.0, brightness_hz=320.0, amp=0.22)
@@ -766,6 +807,9 @@ def main():
     gen_crockery()
     gen_shovel_coal()
     gen_flag_flap()
+    gen_ui_paper()
+    gen_ui_brass()
+    gen_ui_tick()
 
 
 if __name__ == "__main__":
