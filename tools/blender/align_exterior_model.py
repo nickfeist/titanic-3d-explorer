@@ -23,6 +23,7 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deck_fittings
 import deck_seats
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -651,18 +652,9 @@ def take_seats(groups):
 
 def put_seats(places, finishes):
     """The chairs and benches of deck_seats.py. Copies share one mesh for each sort."""
-    def finish(name, color, rough, metal):
-        mat = bpy.data.materials.new(name)
-        mat.use_nodes = True
-        shader = mat.node_tree.nodes.get("Principled BSDF")
-        shader.inputs["Base Color"].default_value = (*color, 1)
-        shader.inputs["Roughness"].default_value = rough
-        shader.inputs["Metallic"].default_value = metal
-        return mat
-
     # "Detail_Teak" and "Brass" are names that MaterialEnhancer knows.
-    wood = finish("Detail_Teak_Deck", (.45, .30, .16), .52, 0)
-    brass = finish("Detail_Brass_Deck", (.85, .66, .25), .22, .94)
+    wood = plain_finish("Detail_Teak_Deck", (.45, .30, .16), .52, 0)
+    brass = plain_finish("Detail_Brass_Deck", (.85, .66, .25), .22, .94)
     rug, paper, straw, cushion = (finishes[k] for k in ("deck_rug", "newspaper", "straw_boater", "chair_cushion"))
     chair = lambda name, **extra: deck_seats.steamer_chair(name, wood, brass, straw, cushion, **extra)
     meshes = {
@@ -677,6 +669,142 @@ def put_seats(places, finishes):
         name = "DeckBench" if sort == "bench" else "DeckChair"
         deck_seats.place(f"{name}_{count[name]:03d}", meshes[sort], spot, (side, 0, 0))
         count[name] += 1
+
+
+# Two cowl vents stood in the funnel guys: where, and the shortest move that clears the wire by 10 cm.
+OFF_GUYS = {(-8.5, 17.70, -16.53): (.20, 0, -.10), (9.0, 17.70, 38.47): (0, 0, -.25)}
+
+
+def take_fittings(groups):
+    """Remove the source's coarse cowl vents, bollards and telegraphs. Returns what to put in
+    their places: (sort, place, the way it faces, rise of the deck for each metre aft)."""
+    places, finishes, cleared = [], {}, 0
+    fittings = groups["DeckFittings"]
+    verts, faces = [], []
+    for obj in groups["Superstructure"]:
+        planks = [i for i, m in enumerate(obj.data.materials) if m.name.startswith("deck_planks")]
+        faces += [tuple(i + len(verts) for i in f.vertices) for f in obj.data.polygons if f.material_index in planks]
+        verts += [ship(v.co) for v in obj.data.vertices]
+    deck = BVHTree.FromPolygons(verts, faces)
+    deck_at = lambda x, y, z: deck.ray_cast(Vector((x, y + .6, z)), Vector((0, -1, 0)), 1.6)[0].y
+
+    for obj in [o for o in fittings if o.name.startswith("cowl_")]:
+        for mat in obj.data.materials:
+            finishes[mat.name.split(".")[0]] = mat
+        spots = [ship(v.co) for v in obj.data.vertices]
+        low, high = (Vector([pick(p[a] for p in spots) for a in range(3)]) for pick in (min, max))
+        # The collar is the lowest part. It is round, and the mouth reaches out to one side.
+        collar = [p for p in spots if p.y < low.y + .12]
+        z = (min(p.z for p in collar) + max(p.z for p in collar)) / 2
+        aft = high.z - z > z - low.z
+        spot = Vector(((low.x + high.x) / 2, low.y + .05, z))
+        for at, move in OFF_GUYS.items():
+            if (spot - Vector(at)).length < .2:
+                spot += Vector(move)
+                cleared += 1
+        places.append(("big" if high.y - low.y > 2.6 else "std", spot, (0, 0, 1 if aft else -1), 0.0))
+        fittings.remove(obj)
+        bpy.data.objects.remove(obj, do_unlink=True)
+
+    assert cleared == len(OFF_GUYS), "The vents that touched guy wires were not found; the source model has changed."
+
+    gear = bpy.data.objects["deck_b_machinery"]
+    finishes["deck_iron"] = next(m for m in gear.data.materials if m.name.startswith("deck_iron"))
+    gone = []
+    for ids, low, high, mats in loose_pieces(gear):
+        size = high - low
+        if mats != {"deck_iron"} or not .45 < size.x < .55 or not 1.0 < size.z < 1.2 or size.y > .12:
+            continue
+        x, y, z = (low + high) / 2
+        before, after = deck_at(x, y, z - .45), deck_at(x, y, z + .45)
+        places.append(("bollards", Vector((x, (before + after) / 2, z)), (1, 0, 0), (after - before) / .9))
+        gone.append((x, y, z))
+    drop_pieces(gear, lambda low, high: any(abs((low.x + high.x) / 2 - x) < .3 and abs((low.z + high.z) / 2 - z) < .6 and high.x - low.x < .55 and high.z - low.z < 1.2
+                                            and low.y > y - .1 and high.y < y + .8 for x, y, z in gone), 3 * len(gone))
+
+    stands = []
+    for obj in groups["Deckhouses"] + groups["Bridge"]:
+        names = [m.name.split(".")[0] for m in obj.data.materials]
+        if "gauge_face" not in names:
+            continue
+        for ids, low, high, mats in loose_pieces(obj):
+            size = high - low
+            # The foot and stem of a telegraph; the binnacle and wheel have other sizes.
+            if mats == {"brass"} and abs(size.y - .937) < .006 and abs(size.x - .39) < .02:
+                stands.append((obj, Vector(((low.x + high.x) / 2, low.y, (low.z + high.z) / 2))))
+        for mat in obj.data.materials:
+            finishes[mat.name.split(".")[0]] = mat if mat.name.split(".")[0] in ("brass", "gauge_face") else finishes.get(mat.name.split(".")[0])
+    for obj in {o for o, _ in stands}:
+        mine = [p for o, p in stands if o == obj]
+        dials = [(low + high) / 2 for _, low, high, mats in loose_pieces(obj) if mats == {"gauge_face"}]
+        for p in mine:
+            near = [d for d in dials if (d - p - Vector((0, 1.156, 0))).length < .2]
+            assert len(near) == 2, "Telegraph dials not found; the source model has changed."
+            out = near[1] - near[0]
+            places.append(("telegraph", p, (out.x, 0, out.z), 0.0))
+        drop_pieces(obj, lambda low, high: any(abs((low.x + high.x) / 2 - p.x) < .13 and abs((low.z + high.z) / 2 - p.z) < .13 and low.y > p.y - .01 and high.y < p.y + 1.65
+                                               and high.x - low.x < .52 and high.z - low.z < .52 for p in mine), 8 * len(mine))
+    # The four of the open bridge hung in the air, half a metre in front of its bulwark. Stand
+    # them on the bridge, just inside it.
+    bpy.context.view_layer.update()
+    scene, graph = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
+    for sort, spot, *_ in places:
+        if sort == "telegraph" and spot.z < -77:
+            spot.z = -76.05
+            hit, floor, *_ = scene.ray_cast(graph, Vector((spot.x, -spot.z, spot.y + .3)), Vector((0, 0, -1)), distance=.8)
+            assert hit, "No deck under a telegraph; the source model has changed."
+            spot.y = floor.z
+    sorts = [p[0] for p in places]
+    found = [sorts.count(s) for s in ("big", "std", "bollards", "telegraph")]
+    if found != [5, 8, 10, 9]:
+        raise AssertionError(f"Expected 5 large and 8 small vents, 10 pairs of bollards and 9 telegraphs, found {found}; the source model has changed.")
+    return sorted(places, key=lambda p: (p[1].z, p[1].x)), finishes
+
+
+def drop_pieces(obj, wanted, count):
+    """Delete the loose pieces of a mesh whose low and high corners the test accepts."""
+    ids = set()
+    pieces = [p for p in loose_pieces(obj) if wanted(p[1], p[2])]
+    if len(pieces) != count:
+        raise AssertionError(f"{obj.name}: found {len(pieces)} pieces to replace, not {count}; the source model has changed.")
+    for p in pieces:
+        ids |= p[0]
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.verts.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in ids], context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def plain_finish(name, color, rough, metal):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    shader = mat.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = (*color, 1)
+    shader.inputs["Roughness"].default_value = rough
+    shader.inputs["Metallic"].default_value = metal
+    return mat
+
+
+def put_fittings(places, finishes):
+    """The models of deck_fittings.py. Copies share one mesh for each sort."""
+    white, red, iron = finishes["fitting_white"], deck_fittings.throat_red(), finishes["deck_iron"]
+    ink = plain_finish("CompassInk_Deck", (.015, .024, .035), .4, 0)
+    # "WindowGlass" is clear and casts no shadow in MaterialEnhancer. No other ship model uses that name.
+    glass = plain_finish("WindowGlass", (.8, .9, .92), .06, 0)
+    # Both sizes stay inside the "Vent" colliders, 1.28 m wide and 1.4 m long.
+    meshes = {
+        "big": deck_fittings.cowl_vent("CowlVentLarge", white, red, .390, .612, 2.24, .66, .447),
+        "std": deck_fittings.cowl_vent("CowlVentSmall", white, red, .355, .600, 1.60, .64, .445),
+        "bollards": deck_fittings.bollards("BollardsSmall", iron, .50, 1.10, .30, .150, .72),
+        "telegraph": deck_fittings.telegraph(finishes["brass"], finishes["gauge_face"], ink, glass),
+    }
+    count = {}
+    for sort, spot, facing, slope in places:
+        name = {"bollards": "Bollards", "telegraph": "DeckTelegraph"}.get(sort, "CowlVent")
+        count[name] = count.get(name, -1) + 1
+        deck_seats.place(f"{name}_{count[name]:02d}", meshes[sort], spot, facing, slope)
 
 
 def build_kantlex():
@@ -805,6 +933,7 @@ def build_kantlex():
     fit_funnels(group_objs)
     fit_deck_gear(group_objs)
     seats = take_seats(group_objs)
+    fittings = take_fittings(group_objs)
 
     # Join each semantic group into one clean Godot MeshInstance3D
     final_nodes = {}
@@ -835,6 +964,7 @@ def build_kantlex():
             smooth_curved_object(final_nodes[k], 38.0)
 
     put_seats(*seats)
+    put_fittings(*fittings)
     clean_materials_for_godot()
     return "kantlex"
 
