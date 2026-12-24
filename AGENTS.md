@@ -108,6 +108,10 @@ godot --script res://tests/capture_m15.gd -- --motion
 6. **Check [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md) before probing GLBs:** Avoid writing ad-hoc Blender inspection scripts unless measuring a part not already documented there or in `assets/models/exterior/exterior_alignment_report.json`.
 7. **Keep visual inspection focused:** When reviewing captures, open only the views affected by your changes plus 1–2 regression frames instead of loading every screenshot into context at once.
 
+## Large Work
+
+Plan any milestone or many-part feature with [`plan-milestone`](.agents/skills/plan-milestone/SKILL.md), which sizes the parts and chooses a model level for each. Carry it out with [`run-milestone`](.agents/skills/run-milestone/SKILL.md).
+
 ## Antigravity-Specific Notes
 
 - **Skills discovery:** Antigravity automatically discovers progressive-disclosure runbooks in `.agents/skills/*/SKILL.md` ([`blender-pipeline`](.agents/skills/blender-pipeline/SKILL.md) and [`verify-and-capture`](.agents/skills/verify-and-capture/SKILL.md)). Other agents can ignore `.agents/` or read those Markdown files directly if useful.
