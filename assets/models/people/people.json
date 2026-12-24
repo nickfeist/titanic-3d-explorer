@@ -2,8 +2,16 @@
 	"fireman": {
 		"bones": 54,
 		"clips": {
+			"lean_rail": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
 			"stand": {
 				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
 				"speed": 0.0
 			},
 			"walk": {
@@ -19,20 +27,32 @@
 		"texture": 2048,
 		"triangles": {
 			"LOD0": 20271,
-			"LOD1": 6245,
-			"LOD2": 1592,
+			"LOD1": 6246,
+			"LOD2": 1593,
 			"Tool": 580
 		}
 	},
 	"woman": {
-		"bones": 77,
+		"bones": 78,
 		"clips": {
+			"lean_rail": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
 			"sit": {
 				"seconds": 8.0,
 				"speed": 0.0
 			},
+			"sit_read": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
 			"stand": {
 				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
 				"speed": 0.0
 			},
 			"walk": {
@@ -45,7 +65,8 @@
 		"triangles": {
 			"LOD0": 23081,
 			"LOD1": 6040,
-			"LOD2": 1545
+			"LOD2": 1545,
+			"Tool": 180
 		}
 	}
 }
