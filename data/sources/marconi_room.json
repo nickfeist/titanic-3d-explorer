@@ -4,11 +4,11 @@
   "sources": [
     {
       "id": "bot_inq_ice_messages",
-      "title": "Report on the Loss of the 'Titanic' (S.S.) — Ice Messages Received",
+      "title": "Report on the Loss of the 'Titanic' (S.S.): Messages Received",
       "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
       "year": 1912,
-      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepIce.php",
-      "reference": "British Inquiry Report, Wireless Ice Warnings (Caronia, Noordam, Baltic, Amerika, Californian, Mesaba)"
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepMessages.php",
+      "reference": "Account of the ship's journey, Messages Received: Caronia, Baltic, Amerika, Californian and Mesaba"
     },
     {
       "id": "us_inq_bride",
@@ -16,7 +16,87 @@
       "author": "United States Senate Inquiry into the Sinking of the Titanic",
       "year": 1912,
       "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride01.php",
-      "reference": "Day 2 Testimony — Marconi Room Operation, 5 kW Spark-Gap Set & Ice Warnings"
+      "reference": "Day 2: the Marconi Company, a 5 kilowatt set, commercial traffic, about 250 telegrams"
+    },
+    {
+      "id": "us_inq_bride_cqd",
+      "title": "Testimony of Harold S. Bride, continued, with Guglielmo Marconi",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq02Bride02.php",
+      "reference": "Day 2: CQD and MGY as sent by Phillips; Marconi on CQD, the Berlin convention and SOS"
+    },
+    {
+      "id": "us_inq_bride_report",
+      "title": "Testimony of Harold S. Bride, Recalled: His Report to the Marconi Company",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq14Bride01.php",
+      "reference": "Day 14: report to W. R. Cross, April 27, 1912: the breakdown, the ice report, CQD, SOS and leaving the cabin"
+    },
+    {
+      "id": "bot_inq_bride_calls",
+      "title": "Testimony of Harold S. Bride",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq14Bride03.php",
+      "reference": "Day 14, questions 16500 to 16566: the Captain's order, the first call, and the last ones"
+    },
+    {
+      "id": "bot_inq_durrant",
+      "title": "Testimony of John Durrant, Operator of the Mount Temple",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Durrant01.php",
+      "reference": "Day 8, questions 9451 to 9477: CQD at 12.11 a.m. ship's time, SOS about half an hour later"
+    },
+    {
+      "id": "bot_inq_evans_keep_out",
+      "title": "Testimony of Cyril F. Evans, Operator of the Californian",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq08Evans01.php",
+      "reference": "Day 8, questions 8943 and 8986 to 9007: the message to Antillian, and \"Keep out\""
+    },
+    {
+      "id": "bot_inq_cottam_record",
+      "title": "Testimony of Harold T. Cottam, Operator of the Carpathia, continued",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq15Cottam02.php",
+      "reference": "Day 15, questions 17177 to 17181: the combined record of several ships"
+    },
+    {
+      "id": "nyt_bride_account",
+      "title": "Aboard the Titanic: Harold Bride's Account in The New York Times",
+      "author": "Harold Bride, reprinted by Lapham's Quarterly",
+      "year": 1912,
+      "url": "https://www.laphamsquarterly.org/disaster/aboard-titanic",
+      "reference": "Shortened reprint of the newspaper account: CQD, then \"the new call\""
+    },
+    {
+      "id": "berlin_convention_1906",
+      "title": "International Wireless Telegraph Convention, Berlin, 1906",
+      "author": "Signatory governments; text at United States Early Radio History",
+      "year": 1906,
+      "url": "https://earlyradiohistory.us/1906conv.htm",
+      "reference": "Service Regulations, XV and XVI: International Morse, and the signal for ships in distress"
+    },
+    {
+      "id": "nc_arapahoe_sos",
+      "title": "Distress Signal SOS First Heard at Hatteras, 1909",
+      "author": "North Carolina Department of Natural and Cultural Resources",
+      "year": 2015,
+      "url": "https://www.dncr.nc.gov/blog/2015/08/11/distress-signal-sos-first-heard-at-hatteras-1909",
+      "reference": "Whole page: the Arapahoe, August 11, 1909"
+    },
+    {
+      "id": "itu_morse_code",
+      "title": "Recommendation ITU-R M.1677-1: International Morse Code",
+      "author": "International Telecommunication Union",
+      "year": 2009,
+      "url": "https://www.itu.int/rec/R-REC-M.1677-1-200910-I/",
+      "reference": "Annex 1, part I: letters, figures, and the length of signals and gaps"
     }
   ]
 }

@@ -1,3 +1,38 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/morse_key.gd" id="morse_key"]
+[ext_resource type="Script" path="res://scripts/interactions/mini_interactions/morse_key_overlay.gd" id="morse_key_overlay"]
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
 [node name="MarconiRoomStories" type="Node3D"]
+
+[node name="MorseKey" type="Node3D" parent="."]
+position = Vector3(0.52, 0.885, -1.43)
+script = ExtResource("morse_key")
+interaction_id = "morse_key"
+fact_id = "marconi_distress_calls"
+overlay_script = ExtResource("morse_key_overlay")
+
+[node name="CameraPose" type="Marker3D" parent="MorseKey"]
+position = Vector3(0.2, 0.36, 0.52)
+
+[node name="FocusTarget" type="Marker3D" parent="MorseKey"]
+position = Vector3(0, -0.17, 0.14)
+
+[node name="marconi_distress_calls_marker" type="Node3D" parent="."]
+position = Vector3(0.52, 0.94, -1.31)
+script = ExtResource("hotspot")
+fact_id = "marconi_distress_calls"
+anchor_id = "marconi_distress_calls_marker"
+interaction_radius = 2.4
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="marconi_distress_calls_marker"]
+position = Vector3(0, 0.03, 0)
+
+[node name="FocusTarget" type="Marker3D" parent="marconi_distress_calls_marker"]
+position = Vector3(0, -0.02, 0)
+
+[node name="CameraPose" type="Marker3D" parent="marconi_distress_calls_marker"]
+position = Vector3(-0.3, 0.5, 1.0)

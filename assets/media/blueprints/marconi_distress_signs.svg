@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#10213A"/>
+  <rect x="16" y="16" width="928" height="508" fill="none" stroke="#C8A252" stroke-width="3"/>
+  <text x="480" y="62" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="24" font-weight="bold">THREE CALLS IN INTERNATIONAL MORSE</text>
+  <text x="112" y="158" text-anchor="middle" fill="#E0BC6A" font-family="Georgia, serif" font-size="30" font-weight="bold">CQD</text>
+  <rect x="210" y="136" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="270" y="136" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="300" y="136" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="360" y="136" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <text x="292.5" y="184" text-anchor="middle" fill="#9BB3D1" font-family="Georgia, serif" font-size="18">C</text>
+  <rect x="420" y="136" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="480" y="136" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="540" y="136" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="570" y="136" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <text x="517.5" y="184" text-anchor="middle" fill="#9BB3D1" font-family="Georgia, serif" font-size="18">Q</text>
+  <rect x="660" y="136" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="720" y="136" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="750" y="136" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <text x="712.5" y="184" text-anchor="middle" fill="#9BB3D1" font-family="Georgia, serif" font-size="18">D</text>
+  <text x="210" y="120" text-anchor="start" fill="#E0BC6A" font-family="Georgia, serif" font-size="18">The Marconi Company's distress call</text>
+  <text x="112" y="278" text-anchor="middle" fill="#E0BC6A" font-family="Georgia, serif" font-size="30" font-weight="bold">SOS</text>
+  <rect x="210" y="256" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="240" y="256" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="270" y="256" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="300" y="256" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="360" y="256" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="420" y="256" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="480" y="256" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="510" y="256" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="540" y="256" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <text x="382.5" y="304" text-anchor="middle" fill="#9BB3D1" font-family="Georgia, serif" font-size="18">One sign, with no gaps for letters</text>
+  <text x="210" y="240" text-anchor="start" fill="#E0BC6A" font-family="Georgia, serif" font-size="18">The international distress signal, agreed in Berlin in 1906</text>
+  <text x="112" y="398" text-anchor="middle" fill="#E0BC6A" font-family="Georgia, serif" font-size="30" font-weight="bold">MGY</text>
+  <rect x="210" y="376" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="270" y="376" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <text x="262.5" y="424" text-anchor="middle" fill="#9BB3D1" font-family="Georgia, serif" font-size="18">M</text>
+  <rect x="360" y="376" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="420" y="376" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="480" y="376" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <text x="427.5" y="424" text-anchor="middle" fill="#9BB3D1" font-family="Georgia, serif" font-size="18">G</text>
+  <rect x="540" y="376" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="600" y="376" width="15" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="630" y="376" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <rect x="690" y="376" width="45" height="22" rx="3" fill="#F4ECD8"/>
+  <text x="637.5" y="424" text-anchor="middle" fill="#9BB3D1" font-family="Georgia, serif" font-size="18">Y</text>
+  <text x="210" y="360" text-anchor="start" fill="#E0BC6A" font-family="Georgia, serif" font-size="18">Titanic's own call sign</text>
+  <text x="480" y="466" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="18">A dash lasts as long as three dots. So does the gap between letters.</text>
+
+  <text x="480" y="500" text-anchor="middle" fill="#9BB3D1" font-family="Georgia, serif" font-size="16">Lengths are to scale.</text>
+</svg>

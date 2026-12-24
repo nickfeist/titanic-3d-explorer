@@ -185,3 +185,7 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 
 - `assets/models/props/fourth_funnel_cutaway.glb` is built with Blender 5.3.1 in `build_fourth_funnel.py`. Its outer plating is cut from this project's `Funnel4` mesh, which comes from the KantLex exterior model (MIT, listed above). Everything inside is an original reconstruction.
 - `assets/media/blueprints/fourth_funnel_section.svg` and `assets/media/archival/fourth_funnel_plate.svg`: original modern drawings, after the text of *The Shipbuilder*, June 1911. Not to scale. No plan or photograph is copied.
+
+## Milestone 3 Marconi Room
+
+- `morse_key_plate` and `marconi_cabin_plate` in `assets/media/archival/`, and `marconi_distress_signs` and `marconi_wireless_schematic` in `assets/media/blueprints/`: original modern drawings for this project (SVG and PNG). `marconi_cabin_plate` and `marconi_wireless_schematic` replace earlier drawings of the same names. The two plates show this project's own model and copy no historical picture. The figures come from the 1912 British inquiry, and the code from ITU-R M.1677-1.
