@@ -68,7 +68,7 @@ const ROOM_FINISHES := {
 	"Floral": {"diffuse": "res://assets/textures/floral.png", "repeat": Vector2(2.3, 1.16) / 0.62, "roughness": 0.86, "two_sided": true},
 	"CabinMahogany": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.118, 0.041, 0.022), "roughness": 0.72, "finish": Vector4(0, 0, 0, 1)},
 	"SetteeCloth": {"diffuse": "res://assets/textures/tapestry.png", "tint": Vector3(1.15, 1.1, 1.25), "repeat": Vector2(2.3, 1.16) / 0.8, "roughness": 0.94, "sheen": 0.2, "relief": LINEN, "relief_depth": 0.45},
-	"MirrorGlass": {"tint": Vector3(0.62, 0.61, 0.58), "roughness": 0.16, "metallic": 0.55},
+	"MirrorGlass": {"tint": Vector3(0.20, 0.195, 0.18), "roughness": 0.05, "metallic": 0.92},
 	"Tumbler": {"tint": Vector3(0.44, 0.48, 0.45), "roughness": 0.06},
 	"Counterpane": {"tint": Vector3(0.80, 0.775, 0.70), "roughness": 0.95, "sheen": 0.15, "relief": LINEN, "relief_depth": 1.0, "repeat": Vector2(2.3, 1.16) * 1.3},
 

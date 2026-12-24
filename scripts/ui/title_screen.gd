@@ -26,7 +26,7 @@ const FRAMINGS := [
 ]
 const HOLD := 17.0       ## Seconds of each framing, with the cross-fade that ends it.
 const CROSS := 2.4
-const LEAVING_SCALE := 0.67 ## Resolution of the picture that fades out.
+const LEAVING_SCALE := 0.5 ## Resolution of the picture that fades out.
 const STEP_IN := 1.1     ## From the title to the visitor's own eyes.
 const DARKEN := 0.35
 ## The opening, in seconds: [starts, ends].

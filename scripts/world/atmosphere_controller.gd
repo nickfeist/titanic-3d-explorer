@@ -260,7 +260,8 @@ func _scan_nightglow_materials(node: Node) -> void:
 					if dup != null:
 						dup.emission_enabled = true
 						dup.emission = Color("ffb867")
-						dup.set_meta("night_energy", 4.2)
+						# Large panes close to the visitor burn out to white at the strength of a lamp.
+						dup.set_meta("night_energy", 0.8 if "house_window" in lname else 4.2)
 						dup.emission_energy_multiplier = 0.0
 						mi.set_surface_override_material(surf_idx, dup)
 						_nightglow_materials.append(dup)
