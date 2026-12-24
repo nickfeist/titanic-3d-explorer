@@ -16,8 +16,8 @@ const GLASS := ["window_glass", "porthole_glass", "nightglow_porthole", "nightgl
 ## The same numbers are in the shader.
 const CELL := 0.15
 const COLUMNS := 1800
-const ROWS := 127
-const BOTTOM := 2.5
+const ROWS := 134
+const BOTTOM := 1.4
 const LAYERS := 7               # port and starboard: outer, middle, inner; then fore and aft faces
 
 enum { CABIN, PUBLIC, CORRIDOR, WHEELHOUSE, PROMENADE }
@@ -58,28 +58,28 @@ func _initialize() -> void:
 	quit(1 if clashes > 0 else 0)
 
 
-static func layer_of(at: Vector3, faces_side: bool) -> int:
+static func layer_of(at: Vector3, faces_side: bool, port: bool) -> int:
 	if not faces_side:
 		return 6
-	var ring := 0 if absf(at.x) > 11.0 else (1 if absf(at.x) > 4.5 else 2)
+	var ring := 0 if port or absf(at.x) > 11.0 else (1 if absf(at.x) > 4.5 else 2)
 	return ring * 2 + int(at.x > 0.0)
 
 
 ## Column and row of a point on a pane.
-static func cell_of(at: Vector3, faces_side: bool) -> Vector2i:
+static func cell_of(at: Vector3, faces_side: bool, port: bool) -> Vector2i:
 	var along := at.z + 135.0 if faces_side else at.x + (15.0 if at.z < 0.0 else (105.0 if at.z > 120.0 and at.z < 124.0 else 60.0))
-	return Vector2i(floori(along / CELL), floori((at.y - BOTTOM) / CELL) + ROWS * layer_of(at, faces_side))
+	return Vector2i(floori(along / CELL), floori((at.y - BOTTOM) / CELL) + ROWS * layer_of(at, faces_side, port))
 
 
 func _mark(map: Image, pane: Dictionary, id: int) -> int:
 	var clashes := 0
 	var box: AABB = pane["box"].grow(0.02)
-	var low := cell_of(box.position, pane["side"])
-	var high := cell_of(box.end, pane["side"])
+	var low := cell_of(box.position, pane["side"], pane["port"])
+	var high := cell_of(box.end, pane["side"], pane["port"])
 	# The ring round the ship is the pane's own, whichever corner is asked.
-	var base := ROWS * layer_of(box.get_center(), pane["side"])
+	var base := ROWS * layer_of(box.get_center(), pane["side"], pane["port"])
 	for x in range(low.x, high.x + 1):
-		for y in range(posmod(low.y, ROWS), posmod(high.y, ROWS) + 1):
+		for y in range(floori((box.position.y - BOTTOM) / CELL), floori((box.end.y - BOTTOM) / CELL) + 1):
 			if map.get_pixel(x, base + y).r8 + map.get_pixel(x, base + y).g8 > 0:
 				clashes += 1
 			map.set_pixel(x, base + y, Color8(id & 255, id >> 8, 0))
@@ -97,7 +97,7 @@ static func find_panes(scene: PackedScene) -> Array[Dictionary]:
 			if kind not in GLASS:
 				continue
 			for box: AABB in _pieces(mi.mesh.surface_get_arrays(i)):
-				var side := box.size.x < box.size.z
+				var side := "porthole" in kind or box.size.x < box.size.z
 				panes.append({"box": box, "side": side, "lit": "nightglow" in kind, "glass": kind, "port": "porthole" in kind,
 					"along": box.get_center().z if side else box.get_center().x, "y": box.get_center().y,
 					"half": Vector2(box.size.z if side else box.size.x, box.size.y) * 0.5, "out": _outward(box, side)})
@@ -162,7 +162,8 @@ func _group(panes: Array[Dictionary]) -> Array[Dictionary]:
 	for pane in panes:
 		var at: Vector3 = pane["box"].get_center()
 		# Glass of one size on one face of the ship. Decks are more than 2 m apart.
-		var key := "%s %d %s %.1f" % [pane["port"], layer_of(at, pane["side"]), pane["side"], pane["half"].x]
+		var ring := 0 if pane["port"] or absf(at.x) > 10.7 else (1 if absf(at.x) > 4.5 else 2)
+		var key := "%s %d %s %s %.1f" % [pane["port"], ring if pane["side"] else 0, at.x > 0.0 and pane["side"], pane["side"], pane["half"].x]
 		if not pane["side"]:
 			key += " %d" % roundi(at.z)
 		if not rows.has(key):
