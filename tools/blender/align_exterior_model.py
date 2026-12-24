@@ -21,6 +21,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deck_fittings
@@ -116,6 +117,42 @@ def smooth_curved_object(obj, split_angle_deg: float = 38.0):
     bpy.context.view_layer.objects.active = obj
     bpy.ops.object.modifier_apply(modifier=mod.name)
     mesh.update()
+
+
+def close_strake_laps(hull):
+    """The source sets some bands of the hull 2 cm out and leaves the step open, so that sky
+    and sea show through as thin white lines. The bands cross the real strakes, which
+    ship_paint.gdshader draws, so bring the outer rim of each step in to the inner one."""
+    mesh = hull.data
+    painted = {i for i, m in enumerate(mesh.materials) if m and m.name.split(".")[0] in ("hull_black", "hull_red", "hull_white")}
+    normals = [n.vector.copy() for n in mesh.corner_normals]
+    spot = lambda i: tuple(round(x, 3) for x in mesh.vertices[i].co)
+    uses, ids = {}, {}
+    for f in mesh.polygons:
+        if f.material_index in painted:
+            corners = list(f.vertices)
+            for i in corners:
+                ids.setdefault(spot(i), set()).add(i)
+            for i, j in zip(corners, corners[1:] + corners[:1]):
+                key = frozenset((spot(i), spot(j)))
+                uses[key] = uses.get(key, 0) + 1
+    rims = sorted({c for key, n in uses.items() if n == 1 for c in key})
+    tree = KDTree(len(rims))
+    for i, c in enumerate(rims):
+        tree.insert(c, i)
+    tree.balance()
+    moved = 0
+    for c in rims:
+        # Across the step: at the same frame and nearly the same height, 1 to 3 cm further in
+        inner = [q for q, _, d in tree.find_range(c, .03) if d > .008 and abs(q.y - c[1]) < .003 and abs(q.z - c[2]) < .012 and abs(q.x) < abs(c[0]) - .001]
+        if inner:
+            to = min(inner, key=lambda q: abs(q.x))
+            for i in ids[c]:
+                mesh.vertices[i].co = to
+            moved += 1
+    mesh.normals_split_custom_set(normals)
+    mesh.update()
+    print(f"[align_exterior_model] closed the open strake laps at {moved} points")
 
 
 def clean_materials_for_godot():
@@ -967,6 +1004,8 @@ def build_kantlex():
     for gname, objs in group_objs.items():
         if objs:
             final_nodes[gname] = join_objects(objs, gname)
+
+    close_strake_laps(final_nodes["Hull"])
 
     if porthole_lit_objs:
         final_nodes["PortholesLit"] = join_objects(porthole_lit_objs, "PortholesLit")
