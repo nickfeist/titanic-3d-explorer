@@ -339,7 +339,7 @@ def lifeboat(s, x, y, z, hook_x):
 
 def deck_lamps(s):
     for z in range(-36,75,10):
-        x = s*13.74
+        x = s*(13.49 if z == 74 else 13.74)     # The last stands clear of the corner of the rail
         y = deck(z)
         tube(ivory,(x,y,z),(x,y+2.19,z),.034)
         tube(brass,(x,y+2.14,z),(x,y+2.23,z),.119)
@@ -357,8 +357,8 @@ def deck_lamps(s):
         tube(lamp, (x_prom, y_ceil - 0.12, z), (x_prom, y_ceil + 0.01, z), 0.095, 10)
     # Forecastle, Aft Terrace & Poop Deck lamp posts
     for z, x_abs, y_base in [
-        (-122.0, 3.3, 15.16), (-106.0, 6.8, 14.19),
-        (82.0, 13.1, 15.07), (108.0, 10.9, 12.96), (120.0, 8.7, 13.38),
+        (-122.0, 3.3, 15.11), (-106.0, 6.8, 14.13),
+        (82.0, 13.1, 15.07), (108.0, 10.9, 12.94), (120.0, 8.7, 13.35),
     ]:
         x = s * x_abs
         tube(ivory, (x, y_base, z), (x, y_base + 2.15, z), 0.032)
@@ -389,7 +389,7 @@ def aft_well_y(z):
 
 def poop_y(z):
     return float(np.interp(z, [102.53, 110.0, 118.0, 124.0, 130.0, 134.3],
-                           [12.81, 13.03, 13.30, 13.53, 13.78, 13.96]))
+                           [12.79, 13.008, 13.278, 13.508, 13.758, 13.938]))
 
 
 def rail_with_gaps(z, y, x0, x1, gaps):
@@ -434,7 +434,7 @@ def deck_cap_plate(z0, y0, hb0, z1, y1, hb1, steps=8):
             tube(ivory, (s * hba, ya - 0.05, za), (s * hbb, yb - 0.05, zb), 0.065, 6)
             tube(wood, (s * (hba - 0.08), ya + 0.005, za), (s * (hbb - 0.08), yb + 0.005, zb), 0.04, 6)
     for z_end, y_end, hb_end in ((z0, y0, hb0), (z1, y1, hb1)):
-        box(ivory, (0.0, y_end - 0.07, z_end), (hb_end * 2.0 - 0.10, 0.14, 0.14))
+        box(ivory, (0.0, y_end - 0.08, z_end), (hb_end * 2.0 - 0.10, 0.14, 0.14))
 
 
 def stair_flight(x_center, width, z_start, y_start, z_end, y_end, steps=14):
@@ -585,6 +585,16 @@ def foremast_and_crows_nest():
         sy = y_well + 0.16 + k * 0.22
         box(wood, (sx, sy, -90.50), (0.24, 0.035, 0.96))
         box(brass, (sx + 0.10, sy + 0.015, -90.50), (0.025, 0.012, 0.92))
+    # A stringer each side carries the treads, from the deck to the platform
+    for sz in (-90.98, -90.02):
+        slope = Vector((-0.24, 0.22, 0)).normalized()
+        up = Vector((slope.y, -slope.x, 0)) * 0.075
+        a, b = Vector((3.76, y_well - 0.03, sz)), Vector((2.76, y_well + 0.887, sz))
+        side = Vector((0, 0, 0.02))
+        # Square to the slope, but cut level at the deck
+        ends = [a - up + slope * 0.09, a + up + slope * 0.02, b + up, b - up]
+        emit(ivory, [p + k * side for k in (-1, 1) for p in ends],
+             [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
     # Side handrails on gangway
     for sz in (-90.98, -90.02):
         tube(ivory, (3.62, y_well, sz), (3.62, y_well + 0.98, sz), 0.022, 8)
@@ -608,13 +618,34 @@ def foremast_and_crows_nest():
         t = (step_y - (y_well + 1.1)) / (27.60 - (y_well + 1.1))
         rz = -89.98 + t * (-89.45 - (-89.98))
         tube(dark, (-0.19, step_y, rz), (0.19, step_y, rz), 0.014, 6)
+    # Brackets hold it to the mast
+    for step_y in np.linspace(y_well + 2.0, 27.0, 8):
+        rz = -89.98 + (step_y - (y_well + 1.1)) / (27.60 - (y_well + 1.1)) * 0.53
+        for sx in (-0.19, 0.19):
+            mast = -90.032 + (step_y - 12.0) * 0.0264        # Its aft side, measured
+            box(dark, (sx, step_y, (rz + mast) / 2), (0.05, 0.03, rz - mast + 0.03))
 
     # Crow's Nest elevated lookout duckboard (Y=28.45 so eyes at 30.05m look 45cm over the 29.60m parapet!)
     y_cn = 28.45
+    # Boards are cut to the round wall, which is nest_r inside, and round the mast.
+    nest_z, nest_r, mast_r = -89.91, 0.955, 0.385
+
+    def reach(r, d):
+        return max(0.0, r*r - d*d) ** 0.5
+
     for i in range(9):
-        gz = -90.80 + i * 0.22
-        half_w = max(0.42, 0.90 - abs(gz - (-89.90)) * 0.44)
-        box(wood, (0.0, y_cn, gz), (half_w * 1.9, 0.038, 0.15))
+        gz = nest_z + (i - 4) * 0.205
+        cuts = [gz + d * 0.0875 for d in np.linspace(-1, 1, 7)]
+        outer = [reach(nest_r, z - nest_z) for z in cuts]
+        inner = [reach(mast_r, z - nest_z + 0.02) for z in cuts]
+        if max(outer) == 0:
+            continue
+        for side in ((-1, 1) if max(inner) > 0 else (0,)):
+            ends = [(side * a if side else -b, side * b if side else b) for a, b in zip(inner, outer)]
+            ring = [(min(e), z) for e, z in zip(ends, cuts)] + [(max(e), z) for e, z in reversed(list(zip(ends, cuts)))]
+            n = len(ring)
+            emit(wood, [(x, y_cn + h, z) for h in (-0.019, 0.019) for x, z in ring],
+                 [tuple(range(n)), tuple(range(2*n - 1, n - 1, -1))] + [(k, k + n, (k + 1) % n + n, (k + 1) % n) for k in range(n)])
     # Brass-rimmed floor access hatch aft of the foremast (descent to Forward Well Deck)
     box(dark, (0.0, y_cn + 0.025, -89.30), (0.58, 0.04, 0.52))
     box(brass, (0.0, y_cn + 0.045, -89.30), (0.62, 0.025, 0.56))
@@ -628,7 +659,7 @@ def hull_fitted_equipment():
     def bench(x, y, z, facing_sign):
         # Edwardian slatted teak & iron bench aligned along Z
         for dz in (-0.72, 0.0, 0.72):
-            box(dark, (x, y + 0.21, z + dz), (0.46, 0.42, 0.045))
+            box(dark, (x, y + 0.20, z + dz), (0.46, 0.44, 0.045))
             box(dark, (x - facing_sign * 0.22, y + 0.62, z + dz), (0.045, 0.48, 0.045))
         for i in range(3):
             box(wood, (x + facing_sign * (-0.13 + i * 0.13), y + 0.43, z), (0.10, 0.03, 1.76))
@@ -655,81 +686,112 @@ def hull_fitted_equipment():
         tube(ivory, (x, y + h - 0.02, z), (x, y + h + 0.12, z), r, 12)
         tube(brass, (x, y + 0.02, z), (x, y + 0.08, z), r * 0.68, 10)
 
-    def lifebuoy_wall(x, y, z, axis_x=True):
-        pts = []
-        for a in np.linspace(0, tau, 33):
-            if axis_x:
-                pts.append((x, y + 0.34 * cos(a), z + 0.34 * sin(a)))
-            else:
-                pts.append((x + 0.34 * sin(a), y + 0.34 * cos(a), z))
+    def lifebuoy(x, y, z, facing, rail_drop=None):
+        """A life preserver 7 cm in front of what holds it. (x, y, z) is on the wall, or on the
+        inboard side of a rail. facing is the level direction it looks. On a rail, rail_drop is
+        the height of the top bar above the middle of the ring; it hangs there on two straps."""
+        out = Vector(facing).normalized()
+        along = Vector((-out.z, 0, out.x))
+        up = Vector((0, 1, 0))
+        back = Vector((x, y, z))
+        mid = back + out * .080
+        pts = [mid + up * (.34*cos(a)) + along * (.34*sin(a)) for a in np.linspace(0, tau, 33)]
         for idx, (p, q) in enumerate(zip(pts, pts[1:])):
-            mat = buoy_red if (idx % 8) < 2 else ivory
-            tube(mat, p, q, 0.068, 8)
-            tube(rope, (p[0], p[1] + 0.06, p[2]), (q[0], q[1] + 0.06, q[2]), 0.012, 6)
+            tube(buoy_red if (idx % 8) < 2 else ivory, p, q, 0.068, 8)
+            tube(rope, p + up * .06, q + up * .06, 0.012, 6)
+
+        def strap(low, high, depth, width=.036):
+            """An iron flat between two points given as (along, up, out) from the back."""
+            spots = [back + along * a + up * h + out * o for a, h, o in (low, high)]
+            run = (spots[1] - spots[0]).normalized()
+            thick = run.cross(along).normalized() * depth / 2
+            wide = along * width / 2
+            emit(dark, [p + i * wide + j * thick for p in spots for j in (-1, 1) for i in (-1, 1)],
+                 [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)])
+
+        for a in (-.20, .20):
+            low = -(.34**2 - a*a)**.5 - .083         # Just under the ring at this place
+            top = -.16 if rail_drop is None else rail_drop
+            strap((a, low - .002, .0045), (a, top, .0045), .008, .033)
+            strap((a, low, .0), (a, low, .160), .008)
+            strap((a, low - .002, .1545), (a, low + .075, .1545), .008, .033)
+            if rail_drop is not None:                # Hooked over the teak rail
+                strap((a, top - .003, .010), (a, top - .003, -.092), .008)
+                strap((a, top - .001, -.0865), (a, top - .07, -.0865), .008, .033)
 
     # 1. Mooring gear & vents on Forecastle (bow) and Poop Deck (stern)
     for s in (-1, 1):
         # Forecastle bollards, Panama fairlead chocks, coiled hawsers & mushroom vents
-        for z, x_abs in [(-123.5, 2.7), (-115.0, 4.7), (-104.5, 6.9)]:
+        for z, x_abs in [(-123.5, 2.5), (-115.0, 4.4), (-102.9, 6.7)]:
             yb = deck_height(z)
             bollard_pair(s * x_abs, yb, z)
             # Fairlead chock near rail
-            hx = np.interp(z, *np.array(bow).T[[0, 1]]) - 0.32
-            box(dark, (s * hx, yb + 0.22, z), (0.34, 0.34, 0.88))
-        coiled_hawser(s * 3.8, deck_height(-119.0), -119.0, 0.42)
+            hx = np.interp(z, *np.array(bow).T[[0, 1]]) - 0.46
+            box(dark, (s * hx, yb + 0.16, z), (0.34, 0.34, 0.88))
+        coiled_hawser(s * 3.25, deck_height(-120.4), -120.4, 0.42)
         coiled_hawser(s * 6.0, deck_height(-100.5), -100.5, 0.48)
         mushroom_vent(s * 5.2, deck_height(-108.5), -108.5, 0.96, 0.24)
-        lifebuoy_wall(s * 8.45, deck_height(-96.43) + 0.56, -96.45, axis_x=False)
+        # On the side rail just forward of the stairs, inboard, halfway between two posts
+        zs, xs, ys = np.array(bow).T
+        posts = np.linspace(zs[0], zs[-1], ceil((zs[-1]-zs[0])/1.65) + 1)
+        z = (posts[-3] + posts[-2]) / 2
+        lean = (xs[-1] - xs[-2]) / (zs[-1] - zs[-2])
+        lifebuoy(s * (np.interp(z, zs, xs) - 0.115 - 0.046), deck_height(z) + 0.575, z, (-s, 0, lean), 0.471)
 
         # Poop Deck bollards, fairleads, hawsers, vents & benches
-        for z, x_abs in [(108.5, 10.2), (116.5, 8.8), (127.0, 5.8)]:
+        for z, x_abs in [(109.4, 10.2), (115.9, 8.6), (126.0, 5.9)]:
             yp = poop_y(z)
             bollard_pair(s * x_abs, yp, z)
         coiled_hawser(s * 7.8, poop_y(113.0), 113.0, 0.46)
         coiled_hawser(s * 4.2, poop_y(129.5), 129.5, 0.42)
         mushroom_vent(s * 7.2, poop_y(106.0), 106.0, 0.92, 0.23)
         mushroom_vent(s * 6.4, poop_y(117.5), 117.5, 0.88, 0.22)
-        bench(s * 9.3, poop_y(112.0), 112.0, -s)
-        lifebuoy_wall(s * 6.9, poop_y(123.0) + 3.7, 124.88, axis_x=False)
+        lifebuoy(s * 6.62, 16.52 + 0.575, 124.90 - 0.046, (0, 0, -1), 0.471)
 
         # 2. A-Deck Promenade furniture, drainage channels, downpipes & lifebuoys
         for z in (-64.0, -48.0, -32.0, -14.0, 4.0, 22.0, 38.0):
             xa = 9.88 if z < -41.0 else 9.48
             bench(s * xa, a_deck_y(z), z, s)
-        for z in (-58.0, -24.0, 12.0, 46.0):
-            xa = 9.56 if z < -41.0 else 9.16
-            lifebuoy_wall(s * xa, a_deck_y(z) + 1.55, z, axis_x=True)
+        # On bare wall, clear of the windows and downpipes
+        for z, wall in ((-57.1, 9.53), (-23.77, 8.93), (11.65, 8.93), (44.87, 8.93)):
+            lifebuoy(s * wall, a_deck_y(z) + 1.55, z, (s, 0, 0))
         # Inner waterway gutter & downpipes along A-Deck Promenade
-        for z0, z1, xw in [(-76.8, -41.2, 9.55), (-41.0, 50.2, 9.14), (50.4, 65.2, 11.66)]:
+        # The gutter stops each side of the companionway door at z -53.25
+        for z0, z1, xw, pipes in [(-76.8, -54.0, 9.55, (-72.8, -58.8)), (-52.5, -41.2, 9.55, (-44.1,)),
+                                  (-41.0, 50.2, 9.14, (-37, -23, -9, 4.3, 19, 33, 47)), (50.4, 65.2, 11.66, (54.4,))]:
             tube(dark, (s * xw, a_deck_y(z0) + 0.05, z0), (s * xw, a_deck_y(z1) + 0.05, z1), 0.06, 6)
-            for zp in np.arange(z0 + 4.0, z1 - 2.0, 14.0):
+            for zp in pipes:
                 ya = a_deck_y(zp)
                 tube(ivory, (s * (xw + 0.04), ya, zp), (s * (xw + 0.04), ya + 2.86, zp), 0.042, 8)
 
-        # 3. Boat Deck midship & aft drainage channels, downpipes, vents & benches
-        for z0, z1, xw in [(-28.2, -20.8, 4.24), (-20.0, 6.0, 5.54), (7.4, 14.9, 4.24), (15.6, 23.3, 5.04), (42.6, 50.1, 4.24)]:
+        # 3. Boat Deck midship & aft drainage channels, downpipes & vents (the source model has this deck's benches)
+        for z0, z1, xw in [(-28.2, -20.2, 4.24), (-20.0, 6.0, 5.54), (6.2, 15.5, 4.24), (15.6, 23.3, 5.04), (41.4, 51.35, 4.24)]:
             tube(dark, (s * xw, deck(z0) + 0.055, z0), (s * xw, deck(z1) + 0.055, z1), 0.062, 6)
             for zp in (z0 + 1.2, z1 - 1.2):
                 yb = deck(zp)
                 tube(ivory, (s * (xw + 0.04), yb, zp), (s * (xw + 0.04), yb + 2.55, zp), 0.042, 8)
-        for z in (-12.0, 0.0, 19.5, 46.5):
-            xw = 5.95 if z < 7.0 else (5.45 if z < 24.0 else 4.65)
-            bench(s * xw, deck(z), z, s)
-        for z in (-34.0, -16.0, 11.0, 32.0, 56.0, 68.0):
+        for z in (-34.0, 11.0, 32.0, 56.0, 68.0):
             xv = 11.4 if z < -28.0 else (8.4 if z < 26.0 else 8.8)
             mushroom_vent(s * xv, deck(z), z, 0.96, 0.24)
         # Aft Boat Deck lifebuoys on Funnel 4 casing & aft skylight
-        lifebuoy_wall(s * 4.26, deck(46.2) + 1.45, 46.2, axis_x=True)
-        lifebuoy_wall(s * 5.06, deck(19.5) + 1.45, 19.5, axis_x=True)
+        lifebuoy(s * 4.22, deck(46.2) + 1.45, 46.2, (s, 0, 0))
+        lifebuoy(s * 5.02, deck(19.5) + 1.45, 19.5, (s, 0, 0))
 
     # 4. Steam/condenser exhaust pipes rising up aft faces of working Funnels 1-3
-    for fz in (-58.6, -23.86, 11.8):
+    for fz, roof in ((-58.6, 20.66), (-23.86, 20.36), (11.8, 20.36)):
         for s in (-1, 1):
-            tube(brass, (s * 0.42, 20.4, fz + 3.85), (s * 0.42, 40.8, fz + 4.85), 0.105, 10)
+            # A bolted flange where each pipe comes through the roof
+            tube(dark, (s * 0.42, roof - 0.02, fz + 4.08), (s * 0.42, roof + 0.022, fz + 4.08), 0.20, 32)
+            tube(dark, (s * 0.42, roof, fz + 4.08), (s * 0.42, roof + 0.075, fz + 4.083), 0.132, 32)
+            for i in range(6):
+                a = (i + .5) * tau / 6
+                tube(brass, (s * 0.42 + 0.166 * sin(a), roof + 0.01, fz + 4.08 + 0.166 * cos(a)),
+                     (s * 0.42 + 0.166 * sin(a), roof + 0.038, fz + 4.08 + 0.166 * cos(a)), 0.014, 6)
+            tube(brass, (s * 0.42, roof - 0.02, fz + 4.074), (s * 0.42, 40.8, fz + 4.85), 0.105, 10)
             for h in (25.0, 31.0, 37.0):
                 t = (h - 20.4) / 20.4
-                pz = fz + 3.85 + t * 1.0
-                tube(dark, (s * 0.42, h, pz - 0.35), (s * 0.42, h, pz + 0.08), 0.045, 6)
+                pz = fz + 4.08 + t * 0.77
+                tube(dark, (s * 0.42, h, pz - 0.40), (s * 0.42, h, pz + 0.08), 0.045, 6)
 
 
 for side in (-1,1):

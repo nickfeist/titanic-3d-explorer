@@ -577,9 +577,10 @@ def find_flicker(pieces, things, owner, contacts):
 
 
 def funnel_overhang(things):
-    """A funnel should rise from inside the rim of its casing."""
+    """A funnel should rise from inside the rim of its casing, which is its roof if it has one."""
     found = []
-    for casing in (t for t in things if t.kind == "casing" and t.structure and 8 < t.size[0] < 9 and t.size[2] < 9):
+    rims = [t for t in things if t.kind == "casing" and t.structure and 8 < t.size[0] < 9 and t.size[2] < 11]
+    for casing in (t for t in rims if not any(abs(o.middle[2] - t.middle[2]) < 3 and o.size[2] > t.size[2] for o in rims)):
         for funnel in (t for t in things if t.kind == "funnel" and t.structure):
             near = funnel.pieces[0].verts
             near = near[(near[:, 1] < casing.high[1] + .6) & (np.abs(near[:, 2] - casing.middle[2]) < 8)]

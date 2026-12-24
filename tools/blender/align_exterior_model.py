@@ -20,6 +20,7 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_GLB = os.path.join(REPO_ROOT, "assets", "models", "exterior", "titanic_exterior.glb")
@@ -315,6 +316,318 @@ def drop_nest_bell(obj):
     bm.free()
 
 
+def ship(v):
+    return Vector((v[0], v[2], -v[1]))
+
+
+def loose_pieces(obj):
+    """The separate pieces of a mesh: (vertex numbers, low corner, high corner, materials) in
+    ship axes. The source splits vertices at hard edges, so pieces are joined by position."""
+    root = {}
+
+    def find(k):
+        while root.setdefault(k, k) != k:
+            k = root[k]
+        return k
+
+    mesh = obj.data
+    key = [tuple(round(c, 4) for c in v.co) for v in mesh.vertices]
+    for f in mesh.polygons:
+        for i in f.vertices[1:]:
+            root[find(key[i])] = find(key[f.vertices[0]])
+    found = {}
+    for f in mesh.polygons:
+        entry = found.setdefault(find(key[f.vertices[0]]), (set(), set()))
+        entry[0].update(f.vertices)
+        entry[1].add(mesh.materials[f.material_index].name.split(".")[0])
+    out = []
+    for ids, mats in found.values():
+        spots = [ship(mesh.vertices[i].co) for i in ids]
+        out.append((ids, Vector([min(p[a] for p in spots) for a in range(3)]), Vector([max(p[a] for p in spots) for a in range(3)]), mats))
+    return out
+
+
+def shift(obj, by, ids=None):
+    step = Vector((by[0], -by[2], by[1]))
+    for i in (range(len(obj.data.vertices)) if ids is None else ids):
+        obj.data.vertices[i].co += step
+
+
+class Fitting:
+    """New geometry in ship axes, one mesh with one material."""
+
+    def __init__(self):
+        self.verts, self.faces, self.smooth = [], [], []
+
+    def add(self, verts, faces, smooth=False):
+        n = len(self.verts)
+        self.verts += [(x, -z, y) for x, y, z in verts]
+        self.faces += [tuple(i + n for i in f) for f in faces]
+        self.smooth += [smooth] * len(faces)
+
+    def box(self, middle, size):
+        x, y, z = middle
+        w, h, d = (c / 2 for c in size)
+        self.add([(x + i * w, y + j * h, z + k * d) for k in (-1, 1) for j in (-1, 1) for i in (-1, 1)],
+                 [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)])
+
+    def turned(self, middle, profile, n=32, rz=0.0):
+        """Rings of (radius, height) joined upwards. rz lengthens them fore and aft: an oval."""
+        x, y, z = middle
+        for (r0, h0), (r1, h1) in zip(profile, profile[1:]):
+            ring = [(x + r * math.sin(math.tau * i / n), y + h, z + (r + rz) * math.cos(math.tau * i / n)) for r, h in ((r0, h0), (r1, h1)) for i in range(n)]
+            self.add(ring, [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)], abs(h1 - h0) > abs(r1 - r0))
+
+    def rod(self, a, b, r, n=16):
+        a, b = Vector(a), Vector(b)
+        axis = (b - a).normalized()
+        u = axis.orthogonal().normalized()
+        v = axis.cross(u)
+        ring = [u * r * math.cos(math.tau * i / n) + v * r * math.sin(math.tau * i / n) for i in range(n)]
+        self.add([c + p for c in (a, b) for p in ring], [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)], True)
+        self.add([c + p for c in (a, b) for p in ring], [tuple(reversed(range(n))), tuple(range(n, 2 * n))])
+
+    def flange(self, x, y, z, r, bolts=8):
+        """A bolted ring round a pipe of radius r where it goes through a roof."""
+        self.turned((x, y, z), [(r + .13, -.01), (r + .13, .026), (r + .124, .032), (r + .045, .032), (r + .04, .10), (r + .032, .108), (r - .02, .108)], 40)
+        for i in range(bolts):
+            a = math.tau * (i + .5) / bolts
+            self.turned((x + (r + .09) * math.sin(a), y + .03, z + (r + .09) * math.cos(a)), [(.017, 0), (.017, .016), (0, .016)], 6)
+
+    def build(self, name, mat, uv=0.0):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(self.verts, [], self.faces)
+        mesh.polygons.foreach_set("use_smooth", self.smooth)
+        mesh.materials.append(mat)
+        if uv:
+            layer = mesh.uv_layers.new(name="UVMap")
+            for f in mesh.polygons:
+                skip = max(range(3), key=lambda a: abs(f.normal[a]))
+                a, b = (i for i in range(3) if i != skip)
+                for l in f.loop_indices:
+                    co = mesh.vertices[mesh.loops[l].vertex_index].co
+                    layer.data[l].uv = (co[a] * uv, co[b] * uv)
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        return obj
+
+
+# Funnel 4 leans: the middle of its oval at height y, and its half width and half length.
+def funnel4_middle(y):
+    return 46.36 + .0345 * (y - 20)
+
+
+FUNNEL_RX, FUNNEL_RZ = 2.92, 3.74
+ROOF = 20.30            # Top of the new casing roofs, just over the source's 20.28 walls
+# How far each stands forward of Funnel 4: funnels 2 and 3. Funnel 1 is on the officers' house.
+FUNNEL_STEP = {1: -105.60, 2: -70.86, 3: -35.20, 4: 0.0}
+# Casing walls (forward, aft) and roof edges. The source's walls are 7.64 m long for a funnel 8 m
+# long with a ladder and pipes outside it, and have no roof. Funnel 4 gets 1.1 m all round. The
+# aft end of 2 and both ends of 3 close the narrow slots beside the fan room and the skylight
+# house. The front of 2 must stay for the walk behind the gymnasium, so its roof overhangs.
+CASINGS = {2: ((-28.32, -20.14), (-29.55, -20.035)), 3: ((6.08, 15.56), (5.975, 15.665)), 4: ((41.27, 51.46), (41.17, 51.56))}
+
+
+def stretch_casing(obj, fore, aft):
+    """Move the end walls, and carry on the paint's texture instead of stretching it."""
+    mesh = obj.data
+    layer = mesh.uv_layers.active.data
+    at = [ship(v.co) for v in mesh.vertices]
+    low, high = min(p.z for p in at), max(p.z for p in at)
+    middle = (low + high) / 2
+    new = [Vector((p.x, p.y, p.z + (fore - low if p.z < middle else aft - high))) for p in at]
+    for f in mesh.polygons:
+        if max(at[i].z for i in f.vertices) - min(at[i].z for i in f.vertices) < 3:
+            continue
+        side = 1 if abs(f.normal.z) < .5 else 0     # The axis that, with z, spans the face
+        flat = lambda p: Vector((p.z, p[side], 1))
+        a, b, c = f.loop_indices[:3]
+        corner = [at[mesh.loops[i].vertex_index] for i in (a, b, c)]
+        grid = Matrix([flat(p) for p in corner])
+        if abs(grid.determinant()) < 1e-6:
+            continue
+        grid = grid.inverted()
+        uvs = [layer[i].uv.copy() for i in (a, b, c)]
+        for l in f.loop_indices:
+            w = flat(new[mesh.loops[l].vertex_index]) @ grid
+            layer[l].uv = uvs[0] * w.x + uvs[1] * w.y + uvs[2] * w.z
+    for v, p in zip(mesh.vertices, new):
+        v.co = (p.x, -p.z, p.y)
+
+
+def casing_roof(number, mat):
+    """A steel roof with an oval opening for the funnel, and a collar where the two meet."""
+    fore, aft = CASINGS[number][1]
+    z = funnel4_middle(ROOF) + FUNNEL_STEP[number]
+    wide = 4.32
+    corners = [math.atan2(x, e - z) for x in (-wide, wide) for e in (fore, aft)]
+    turns = sorted({round(math.tau * i / 72 - math.pi, 6) for i in range(72)} | {round(c, 6) for c in corners})
+    rx, rz = FUNNEL_RX - .12, FUNNEL_RZ - .12       # Hidden in the thickness of the funnel's skin
+    inner, outer = [], []
+    for t in turns:
+        s, c = math.sin(t), math.cos(t)
+        inner.append((rx * s, z + rz * c))
+        reach = min((wide / abs(s)) if abs(s) > 1e-6 else 1e9, ((aft - z) / c if c > 0 else (fore - z) / c) if abs(c) > 1e-6 else 1e9)
+        outer.append((reach * s, z + reach * c))
+    n = len(turns)
+    roof = Fitting()
+    top, under = ROOF, ROOF - .08
+    rings = [[(x, y, w) for x, w in edge] for edge, y in ((inner, top), (outer, top), (outer, under), (inner, under), (inner, top))]
+    for a, b in zip(rings, rings[1:]):
+        roof.add(a + b, [(i, i + n, (i + 1) % n + n, (i + 1) % n) for i in range(n)])
+    if number == 2:
+        # A box on the wall hides the funnel's foot, and knee brackets carry the overhang.
+        wall = CASINGS[2][0][0]
+        roof.box((0, under - .26, wall - .14), (2.40, .54, .30))
+        for x in (-3.7, -1.25, 1.25, 3.7):
+            shape = [(under + .01, wall + .01), (under + .01, fore + .14), (under - .07, fore + .14), (under - .72, wall - .07), (under - .72, wall + .01)]
+            k = len(shape)
+            roof.add([(x + d, y, w) for d in (-.02, .02) for y, w in shape],
+                     [tuple(range(k)), tuple(reversed(range(k, 2 * k)))] + [(i, i + k, (i + 1) % k + k, (i + 1) % k) for i in range(k)])
+            roof.box((x, under - .36, wall - .005), (.16, .78, .02))
+            roof.box((x, under - .008, (wall + fore + .14) / 2), (.16, .02, wall - fore - .14))
+    return roof.build(f"casing{number}_roof", mat, .25)
+
+
+def fit_funnels(groups):
+    """Give funnels 2 to 4 casings that clear them, and join pipes, ladders and wires to roofs."""
+    houses = groups["Deckhouses"]
+    for number, (walls, _) in CASINGS.items():
+        obj = bpy.data.objects[f"casing{number}_walls"]
+        stretch_casing(obj, *walls)
+        houses.append(casing_roof(number, obj.data.materials[0]))
+    # Heights of whatever roof is under a point
+    verts, faces = [], []
+    for o in houses:
+        faces += [tuple(i + len(verts) for i in f.vertices) for f in o.data.polygons]
+        verts += [v.co.copy() for v in o.data.vertices]
+    tree = BVHTree.FromPolygons(verts, faces)
+    roof_at = lambda x, z: tree.ray_cast(Vector((x, -z, 23)), Vector((0, 0, -1)))[0].z
+    for number, step in FUNNEL_STEP.items():
+        fittings = bpy.data.objects[f"funnel{number}_fittings"]
+        buff = next(m for m in fittings.data.materials if m.name.startswith("buff"))
+        iron = Fitting()
+        if number > 1:
+            iron.turned((0, ROOF, funnel4_middle(ROOF) + step),
+                        [(FUNNEL_RX + .25, -.01), (FUNNEL_RX + .25, .03), (FUNNEL_RX + .24, .04), (FUNNEL_RX + .13, .045), (FUNNEL_RX + .115, .12), (FUNNEL_RX - .06, .125)], 96, FUNNEL_RZ - FUNNEL_RX)
+        for x in (-.70, .70):
+            z = 42.422 + step
+            iron.flange(x, roof_at(x, z), z, .22)
+        for x in (-.28, .28):
+            z = 50.355 + step
+            y = roof_at(x, z)
+            iron.box((x, y + .01, z), (.13, .03, .20))
+            iron.box((x, y + .07, z), (.085, .12, .075))
+        # The pipes end in the thickness of the roof, not below it.
+        for ids, low, high, mats in loose_pieces(fittings) if number > 1 else ():
+            if high.x - low.x > .4 and high.y - low.y > 20:
+                for i in ids:
+                    v = fittings.data.vertices[i]
+                    if v.co.z < low.y + .05:
+                        v.co.z += ROOF - .06 - low.y
+        # The whistle wire ends in mid-air: make it fast to an eye in the roof.
+        for ids, low, high, mats in loose_pieces(fittings):
+            if mats != {"steel"} or high.y - low.y < 5:
+                continue
+            z = {1: low.z, 2: -29.30, 3: 6.30}[number]
+            y = roof_at(0, z)
+            for i in ids:
+                v = fittings.data.vertices[i]
+                if v.co.z < low.y + 1:
+                    v.co.y -= z - low.z
+                    v.co.z = y + .05
+            iron.turned((0, y - .005, z), [(.07, 0), (.07, .015), (.028, .02), (.022, .075), (0, .08)], 16)
+        houses.append(iron.build(f"funnel{number}_feet", buff))
+
+
+def fit_deck_gear(groups):
+    """Move or join the source's deck fittings that stand in each other or in the air."""
+    fittings = groups["DeckFittings"]
+    named = bpy.data.objects
+    # The forward capstans stood across the bow rail. They are 1.5 m wide, and the bow is too
+    # narrow for one between the rail and the walk to the prow, so they move aft.
+    gear = named["deck_b_machinery"]
+    for (x, z), (to_x, to_z, foot) in {(3.60, -121.53): (5.0, -112.0, 14.484), (2.605, -125.03): (3.66, -118.1, 14.859)}.items():
+        moved = 0
+        for ids, low, high, mats in loose_pieces(gear):
+            mid = (low + high) / 2
+            side = 1 if mid.x > 0 else -1
+            if abs(abs(mid.x) - x) > .6 or abs(mid.z - z) > .6 or high.x - low.x > 1.6 or low.z < z - .8 or high.z > z + .8:
+                continue
+            base = 15.07 if z > -123 else 15.31
+            shift(gear, (side * (to_x - x), foot - base, to_z - z), ids)
+            if low.y < base + .05:                  # Bed the foot in the sloping deck
+                for i in ids:
+                    if gear.data.vertices[i].co.z < foot + .012:
+                        gear.data.vertices[i].co.z -= .06
+            moved += 1
+        if moved != 24:
+            raise AssertionError(f"Capstans at {x}, {z}: found {moved} pieces, not 24; the source model has changed.")
+    # Its cable now goes below through a deck pipe.
+    pipes = Fitting()
+    for side in (-1, 1):
+        pipes.turned((side * 2.40, 15.35, -125.56), [(.31, -.05), (.31, .03), (.30, .04), (.21, .05), (.20, .24), (.215, .25), (.215, .28), (.20, .29), (.0, .31)], 40)
+    fittings.append(pipes.build("deck_pipes", next(m for m in gear.data.materials if m.name.startswith("deck_iron"))))
+
+    # Chairs that shared their place with a cowl vent go to the aft end of the same row.
+    for name, z in {"deck_chair_27": 2.88, "deck_chair_29": 4.32, "deck_chair_31": 5.75, "deck_chair_30": 4.32, "deck_chair_28": 4.32}.items():
+        shift(named[name], (0, 0, z))
+    for obj in fittings:
+        if obj.name.startswith("deck_chair_"):
+            pieces = loose_pieces(obj)
+            if not any("deck_rug" in p[3] for p in pieces):
+                for ids, _, _, mats in pieces:
+                    if mats == {"newspaper"}:
+                        shift(obj, (0, -.036, 0), ids)
+    # The front slat of each bench lay beyond its iron legs.
+    benches = named["superBoat_benches"]
+    for ids, low, high, mats in loose_pieces(benches):
+        if mats == {"deck_iron"} and high.x - low.x > .4 and high.y - low.y < .5:
+            front = max(abs(low.x), abs(high.x))
+            for i in ids:
+                co = benches.data.vertices[i].co
+                if abs(co.x) > front - .01:
+                    co.x += math.copysign(.12, co.x)
+    # A bench ran through a leg of the docking bridge.
+    poop = named["deck_b_poop"]
+    for ids, low, high, mats in loose_pieces(poop):
+        if low.z > 119.4 and high.z < 124 and 6.8 < abs((low.x + high.x) / 2) < 7.5:
+            shift(poop, (0, -.042, -1.12), ids)
+
+    # Cranes: carry the hook's sheave on a pin between the two beams, and turn one
+    # crane of each pair inboard, because the tips of facing jibs cut each other.
+    for number in range(8):
+        crane = named[f"crane_{number}"]
+        pieces = loose_pieces(crane)
+        base = min(pieces, key=lambda p: p[1].y)
+        pivot = (base[1] + base[2]) / 2
+        beams = [p for p in pieces if p[3] == {"crane_buff"} and p[2].z - p[1].z > 5]
+        sheave = max((p for p in pieces if p[3] == {"deck_iron"}), key=lambda p: p[2].y)
+        assert len(beams) == 2, "Crane jib not found; the source model has changed."
+        hub = (sheave[1] + sheave[2]) / 2
+        out = Vector((hub.x - pivot.x, 0, hub.z - pivot.z)).normalized()
+        across = Vector((-out.z, 0, out.x))
+        pin = Fitting()
+        ends = []
+        for ids, *_ in beams:
+            spots = [ship(crane.data.vertices[i].co) for i in ids]
+            tip = [p for p in spots if (p - pivot).dot(out) > (hub - pivot).dot(out) - 1.2]
+            ends.append(sum((p - hub).dot(across) for p in tip) / len(tip))
+            # A boss carries the pin on the end of the beam.
+            plate = hub + across * ends[-1]
+            pin.rod(plate - across * .06, plate + across * .06, .15, 24)
+        ends.sort()
+        pin.rod(hub + across * (ends[0] - .09), hub + across * (ends[1] + .09), .035, 16)
+        fittings.append(pin.build(f"crane_pin_{number}", next(m for m in crane.data.materials if m.name.startswith("deck_iron"))))
+        if number in (0, 1, 6, 7):
+            # Blender's x and y are ship x and -z. Turn towards the centre line.
+            lean = math.copysign(math.radians(16.5), pivot.x * -out.z)
+            about = Matrix.Translation((pivot.x, -pivot.z, 0))
+            turn = about @ Matrix.Rotation(lean, 4, "Z") @ about.inverted()
+            for o in (crane, fittings[-1]):
+                o.data.transform(turn)
+
+
 def build_kantlex():
     if not os.path.isdir(KANTLEX_DIR):
         raise FileNotFoundError(f"KantLex models directory not found: {KANTLEX_DIR}")
@@ -437,6 +750,9 @@ def build_kantlex():
 
     # Fix raw KantLex lifeboat/collapsible overlaps and assert zero clipping before joining
     fix_lifeboat_placements(lifeboat_objs, group_objs["Deckhouses"] + group_objs["Bridge"])
+
+    fit_funnels(group_objs)
+    fit_deck_gear(group_objs)
 
     # Join each semantic group into one clean Godot MeshInstance3D
     final_nodes = {}
