@@ -3,6 +3,14 @@
   "set": "bridge",
   "sources": [
     {
+      "id": "bot_inq_structure",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Section 1: Description of the Ship",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepStructure.php",
+      "reference": "British Inquiry Report, Structure & Equipment"
+    },
+    {
       "id": "bot_inq_boxhall_orders",
       "title": "Testimony of Joseph Boxhall, Fourth Officer",
       "author": "British Wreck Commissioner's Inquiry",

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#E8DCC2"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#5A3F28" stroke-width="2.5"/><rect x="20" y="20" width="600" height="320" fill="none" stroke="#5A3F28" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#3A2817" font-family="Georgia, serif" font-size="15" font-weight="bold">THE FOURTH FUNNEL, CUT OPEN</text>
+  <rect x="60" y="58" width="520" height="252" fill="#CBD3D2" stroke="#3A2817" stroke-width="1.5"/>
+  <path d="M60 252 H580" stroke="#9DAFB0" stroke-width="1"/><rect x="60" y="252" width="520" height="34" fill="#A9BCBD"/>
+  <rect x="60" y="286" width="520" height="24" fill="#A9794A" stroke="#3A2817" stroke-width="1.5"/><path d="M60 292 H580" stroke="#3A2817" stroke-width=".6"/><path d="M60 298 H580" stroke="#3A2817" stroke-width=".6"/><path d="M60 304 H580" stroke="#3A2817" stroke-width=".6"/>
+  <rect x="232" y="262" width="176" height="24" fill="#F1EADB" stroke="#3A2817" stroke-width="1.5"/>
+  <path d="M262 110 L96 286" stroke="#3A2817" stroke-width="1.1"/>
+  <path d="M262 110 L136 286" stroke="#3A2817" stroke-width="1.1"/>
+  <path d="M262 110 L176 286" stroke="#3A2817" stroke-width="1.1"/>
+  <path d="M368 110 L464 286" stroke="#3A2817" stroke-width="1.1"/>
+  <path d="M368 110 L504 286" stroke="#3A2817" stroke-width="1.1"/>
+  <path d="M368 110 L544 286" stroke="#3A2817" stroke-width="1.1"/>
+  <path d="M256 262 L246 76 A64 9 0 0 1 374 76 L384 262 Z" fill="#DDA24E" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M248.7 126 L246 76 A64 9 0 0 1 374 76 L376.7 126 Z" fill="#33302D"/>
+  <path d="M268 262 L259 84 A52 8 0 0 1 361 84 L372 262 Z" fill="#CFC6B2" stroke="#3A2817" stroke-width="1.2"/>
+  <path d="M272.0 262 L264.0 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M280.4 262 L272.4 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M288.8 262 L280.8 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M297.2 262 L289.2 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M305.6 262 L297.6 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M314.0 262 L306.0 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M322.4 262 L314.4 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M330.8 262 L322.8 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M339.2 262 L331.2 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M347.6 262 L339.6 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M356.0 262 L348.0 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M364.4 262 L356.4 84" stroke="#B5AA92" stroke-width=".7"/>
+  <path d="M261 262 L251 76 H255 L264 262 Z M376 262 L365 84 L369 76 L379 262 Z" fill="#5E6468"/>
+  <path d="M256 262 L246 76 h5 L261 262 Z" fill="#A8322A" stroke="#3A2817" stroke-width=".7"/>
+  <path d="M264 262 L255 84 h4 L268 262 Z" fill="#A8322A" stroke="#3A2817" stroke-width=".7"/>
+  <path d="M379 262 L369 76 h5 L384 262 Z" fill="#A8322A" stroke="#3A2817" stroke-width=".7"/>
+  <path d="M372 262 L361 84 h4 L376 262 Z" fill="#A8322A" stroke="#3A2817" stroke-width=".7"/>
+  <path d="M306 262 L298 88 H324 L332 262 Z" fill="#4A4540" stroke="#3A2817" stroke-width="1.4"/>
+  <path d="M306 262 L298 88 h3 L309 262 Z" fill="#A8322A" stroke="#3A2817" stroke-width=".7"/>
+  <path d="M329 262 L321 88 h3 L332 262 Z" fill="#A8322A" stroke="#3A2817" stroke-width=".7"/>
+  <path d="M262.6 120 H299.6 M325.6 120 H364.6" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M264.6 165 H301.6 M327.6 165 H366.6" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M266.7 210 H303.7 M329.7 210 H368.7" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M268.4 248 H305.4 M331.4 248 H370.4" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M249 110 A62 11 0 0 0 372 110" fill="none" stroke="#DDA24E" stroke-width="6"/><path d="M249 107 A62 11 0 0 0 372 107 M249 113 A62 11 0 0 0 372 113" fill="none" stroke="#3A2817" stroke-width=".9"/>
+  <path d="M216 86 L282 140" stroke="#3A2817" stroke-width="1.1"/>
+  <text x="166" y="82" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Space for air from</text>
+  <text x="166" y="94" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">the turbine room</text>
+  <path d="M438 88 L314 142" stroke="#3A2817" stroke-width="1.1"/>
+  <text x="478" y="82" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Chimney from</text>
+  <text x="478" y="94" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">the galleys</text>
+  <path d="M480 196 L377 196" stroke="#3A2817" stroke-width="1.1"/>
+  <text x="524" y="196" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Two skins, with</text>
+  <text x="524" y="208" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">a gap between</text>
+  <text x="320" y="330" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Modern reconstruction. Red edges show the cut. Size and place of the chimney not recorded.</text>
+</svg>
