@@ -46,7 +46,7 @@ await preload("res://tests/fixtures/people_checks.gd").check_people(suite, main,
 
 ```sh
 lockf -k /tmp/titanic-m3-test.lock godot --headless --fixed-fps 60 --script res://tests/run.gd -- --part=m3 --only=life_<place>
-lockf -k /tmp/titanic-m3-gpu.lock godot --script res://tests/capture_m3.gd -- --only=life_<place>
+lockf -k /tmp/titanic-m3-gpu.lock godot --script res://tests/capture_m3.gd -- --only=life_<place> --moving
 ```
 
 Without `lockf`, run one Godot at a time. Move people until the check passes. Never weaken the check.
