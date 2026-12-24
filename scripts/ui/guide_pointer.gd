@@ -26,6 +26,8 @@ class Arrow extends Control:
 				queue_redraw()
 
 	func _draw() -> void:
+		if minf(size.x, size.y) < 1.0:
+			return # Not laid out yet. It is drawn again when it is.
 		var points := PackedVector2Array()
 		for p in SHAPE:
 			points.append(size * 0.5 + p.rotated(angle) * minf(size.x, size.y) * 0.5)

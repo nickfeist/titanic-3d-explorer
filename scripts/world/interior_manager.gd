@@ -193,6 +193,8 @@ func _arrive_in_room(zone_id: String, loc: Dictionary, room: Node3D) -> bool:
 	if previous != null:
 		if _fade_rect != null:
 			_fade_rect.color.a = 1.0
+		if _atmosphere != null:
+			_atmosphere.drop_room_probes()
 		_interior_root.remove_child(previous)
 	_interior_root.add_child(room)
 	# The first signal can arrive before the colliders' first step; the second cannot.
@@ -207,6 +209,8 @@ func _arrive_in_room(zone_id: String, loc: Dictionary, room: Node3D) -> bool:
 		room.free()
 		if previous != null:
 			_interior_root.add_child(previous)
+			if _atmosphere != null:
+				_atmosphere.add_room_probes()
 			_show_space(active_space)
 		return false
 

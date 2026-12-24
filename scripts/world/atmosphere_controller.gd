@@ -131,8 +131,7 @@ func register_room(room: Node3D) -> void:
 			continue
 		collected.append(lighting)
 		lighting.collect()
-		for i in lighting.probe_centers.size():
-			_add_probe(lighting.get_parent(), lighting.probe_centers[i], lighting.probe_sizes[i], 2)
+	add_room_probes()
 	_room_horizon = room.find_child("LocalOceanHorizon", true, false)
 	if _room_horizon != null and _room_horizon.has_method("set_night_mix"):
 		_room_horizon.set_night_mix(_night_blend)
@@ -146,11 +145,33 @@ func unregister_room(room: Node3D) -> void:
 	_room_horizon = null
 	_room = null
 	_room_shell = []
+	_free_probes(room)
+	_apply_room_light(_night_blend)
+
+
+## The renderer takes several frames over a probe, and fails if the probe leaves the tree
+## meanwhile. So a registered room that leaves the tree for a time gives its probes up first.
+func drop_room_probes() -> void:
+	if _room_root != null:
+		_free_probes(_room_root)
+
+
+func add_room_probes() -> void:
+	var done: Array[RoomLighting] = []
+	for space in RoomLighting.spaces_in(_room_root):
+		var lighting := _lighting_for(space)
+		if lighting == null or lighting in done:
+			continue
+		done.append(lighting)
+		for i in lighting.probe_centers.size():
+			_add_probe(lighting.get_parent(), lighting.probe_centers[i], lighting.probe_sizes[i], 2)
+
+
+func _free_probes(room: Node3D) -> void:
 	for probe in _probes.duplicate():
 		if room.is_ancestor_of(probe):
 			_probes.erase(probe)
-			probe.queue_free()
-	_apply_room_light(_night_blend)
+			probe.free()
 
 
 func set_active_space(space: Node3D) -> void:
@@ -311,6 +332,8 @@ func _apply_room_light(t: float) -> void:
 	if _room:
 		_room.apply(t)
 	if _env:
+		# Until its own reflections are ready, a room without daylight would mirror the blue sky.
+		_env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if _indoors and _room and _room.fixed_blend >= 0.0 else Environment.REFLECTION_SOURCE_BG
 		_env.ambient_light_energy = _room.ambient(t) if _indoors and _room else lerpf(0.79, 1.36, t)
 		# A room without daylight keeps one picture setting, whatever the time.
 		var look := _room.fixed_blend if _indoors and _room and _room.fixed_blend >= 0.0 else t
