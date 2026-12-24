@@ -145,9 +145,9 @@ def close_strake_laps(hull):
     for c in rims:
         # Across the step: at the same frame, 1 to 3 cm nearer the middle of the hull
         middle = lambda q: math.hypot(q[0], q[2] - 5.0)
-        inner = [q for q, _, d in tree.find_range(c, .03) if d > .008 and abs(q.y - c[1]) < .003 and middle(q) < middle(c) - .001]
+        inner = [(d, q) for q, _, d in tree.find_range(c, .03) if d > .008 and abs(q.y - c[1]) < .003 and middle(q) < middle(c) - .001]
         if inner:
-            to = min(inner, key=middle)
+            to = min(inner, key=lambda pair: pair[0])[1]
             for i in ids[c]:
                 mesh.vertices[i].co = to
             moved += 1
