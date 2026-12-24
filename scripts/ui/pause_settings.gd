@@ -24,6 +24,7 @@ var _invert_cb: KitSwitch
 var _bob_cb: KitSwitch
 var _reduced_cb: KitSwitch
 var _captions_cb: KitSwitch
+var _keys_cb: KitSwitch
 var _marker_opt: KitChoice
 var _text_opt: KitChoice
 var _quality_opt: KitChoice
@@ -106,10 +107,12 @@ func _build_settings() -> Control:
 	_text_opt = KitChoice.new([[0.9, "Small"], [1.0, "Standard"], [1.15, "Large"], [1.3, "Extra large"]])
 	_captions_cb = KitSwitch.new()
 	_marker_opt = KitChoice.new([["subtle", "Subtle brass"], ["high_contrast", "High contrast"], ["hidden", "Hidden"]])
+	_keys_cb = KitSwitch.new()
 	_add_group(column, [
 		KitRow.new("Text size", "The size of the words on every page and on deck.", _text_opt),
 		KitRow.new("Captions", "Write out sounds and messages at the foot of the screen.", _captions_cb),
-		KitRow.new("Story markers", "How stories are marked. Hidden shows words only when you look.", _marker_opt),
+		KitRow.new("Story markers", "How stories are marked, or found only by looking.", _marker_opt),
+		KitRow.new("Keys on screen", "Keep the keys in view as you walk, not just once.", _keys_cb),
 	])
 	_quality_opt = KitChoice.new([[GraphicsQuality.LOW, "Low"], [GraphicsQuality.MEDIUM, "Medium"], [GraphicsQuality.HIGH, "High"], [GraphicsQuality.ULTRA, "Ultra"]])
 	_bob_cb = KitSwitch.new()
@@ -126,6 +129,7 @@ func _build_settings() -> Control:
 	_bob_cb.toggled.connect(_save.bind("head_bob"))
 	_reduced_cb.toggled.connect(_save.bind("reduced_motion"))
 	_captions_cb.toggled.connect(_save.bind("captions"))
+	_keys_cb.toggled.connect(_save.bind("hints_always"))
 	_marker_opt.changed.connect(_save.bind("marker_mode"))
 	_text_opt.changed.connect(_save.bind("text_scale"))
 	_quality_opt.changed.connect(_save.bind(GraphicsQuality.SETTING))
@@ -222,6 +226,7 @@ func _sync_from_state() -> void:
 	_bob_cb.set_pressed_no_signal(bool(GameState.get_setting("head_bob", true)))
 	_reduced_cb.set_pressed_no_signal(bool(GameState.get_setting("reduced_motion", false)))
 	_captions_cb.set_pressed_no_signal(bool(GameState.get_setting("captions", true)))
+	_keys_cb.set_pressed_no_signal(bool(GameState.get_setting("hints_always", false)))
 	_master_slider.set_value_no_signal(float(GameState.get_setting("master_volume", 0.85)))
 	_ambient_slider.set_value_no_signal(float(GameState.get_setting("ambient_volume", 0.75)))
 	_sfx_slider.set_value_no_signal(float(GameState.get_setting("sfx_volume", 0.85)))

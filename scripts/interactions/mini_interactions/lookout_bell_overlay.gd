@@ -13,7 +13,7 @@ var _note: Label
 
 
 func get_title() -> String:
-	return "Crow's Nest bell and telephone"
+	return "Bell and telephone"
 
 
 func first_focus() -> Control:
@@ -22,15 +22,12 @@ func first_focus() -> Control:
 
 func _build_controls(area: VBoxContainer) -> void:
 	interaction.panel = self
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	area.add_child(row)
+	var row := add_row(area)
 	_bell_button = add_button(row, "Ring the bell [%s]" % Bell.key_label(Bell.BELL_KEY), interaction.ring, true)
 	_telephone_button = add_button(row, "", interaction.use_telephone)
 	add_button(row, "Report: \"Iceberg right ahead\" [%s]" % Bell.key_label(Bell.REPORT_KEY), interaction.report)
-	_words = add_label(area, "", 14, EdwardianTheme.COL_PARCHMENT)
-	_note = add_label(area, "", 13, EdwardianTheme.COL_BRASS)
+	_words = add_label(area, "", 21, Kit.ON_PICTURE["text"])
+	_note = add_label(area, "", 18, Kit.ON_PICTURE["quiet"])
 	interaction.signals_changed.connect(_refresh)
 	_refresh()
 

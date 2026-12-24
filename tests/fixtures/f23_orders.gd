@@ -39,7 +39,7 @@ func _run(tests: SceneTree, main_scene: Node, seed_: int, route: String, starts_
 		wrong.append_array(_differences(order.slice(0, i + 1), route if i >= starts_after else "", order[i]))
 	suite._assert(order.size() == 28 and wrong.is_empty(), "Order %d: 28 stories found, and the count, the routes and the visitor are right after each %s" % [seed_, wrong])
 	await _check_log(order)
-	suite._assert(state.get_current_route_stop().is_empty() and main.hud._route_label.text.contains("complete"), "Order %d: the route is complete" % seed_)
+	suite._assert(state.get_current_route_stop().is_empty() and main.hud.directions().contains("complete"), "Order %d: the route is complete" % seed_)
 	state.reset_progress()
 	state.set_night(false, false)
 	await _finish()
@@ -60,8 +60,8 @@ func _differences(found: Array, route: String, when: String) -> Array[String]:
 		var on_it: int = db.get_route(id)["stops"].filter(func(s: Dictionary) -> bool: return s["fact_id"] in found).size()
 		if Guide.found_on(id) != on_it:
 			wrong.append("%s: %s has %d found" % [when, id, Guide.found_on(id)])
-	if not main.hud._progress_label.text.ends_with("%d / 28" % found.size()):
-		wrong.append("%s: the HUD shows %s" % [when, main.hud._progress_label.text])
+	if not main.hud.count().begins_with("%d of 28" % found.size()):
+		wrong.append("%s: the HUD shows %s" % [when, main.hud.count()])
 	return wrong
 
 

@@ -17,7 +17,7 @@ var _lid_button: Button
 
 
 func get_title() -> String:
-	return "The General Room piano"
+	return "The piano"
 
 
 func first_focus() -> Control:
@@ -28,7 +28,6 @@ func _build_controls(area: VBoxContainer) -> void:
 	interaction.panel = self
 	var board := Control.new()
 	board.custom_minimum_size = Vector2(WHITE_KEY.x * 8.0, WHITE_KEY.y + DROP)
-	board.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	area.add_child(board)
 	for note in Piano.SOUNDS.size():
 		_keys.append(_make_key(board, note))
@@ -36,10 +35,7 @@ func _build_controls(area: VBoxContainer) -> void:
 	for note: int in Piano.BLACK:
 		board.move_child(_keys[note], -1)
 
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	area.add_child(row)
+	var row := add_row(area)
 	_tune_button = add_button(row, "", interaction.toggle_tune)
 	_lid_button = add_button(row, "", interaction.toggle_lid)
 
@@ -70,7 +66,10 @@ func _make_key(board: Control, note: int) -> Button:
 	key.clip_text = true
 	key.button_down.connect(func() -> void: interaction.press(note, "button %d" % note))
 	key.button_up.connect(func() -> void: interaction.release("button %d" % note))
-	_follow_text_size(key, 15)
+	key.add_theme_font_override("font", KitType.font(KitType.KEY))
+	_follow_text_size(key, 16)
+	key.focus_entered.connect(_refresh)
+	key.focus_exited.connect(_refresh)
 	board.add_child(key)
 	return key
 
@@ -90,8 +89,17 @@ func _refresh() -> void:
 func _paint(key: Button, black: bool, down: bool) -> void:
 	var face := LIT if down else (INK if black else IVORY)
 	var ink := IVORY if black and not down else INK
-	var style := EdwardianTheme.make_panel_style(face, EdwardianTheme.COL_BRASS, 5, 1, 3)
-	style.shadow_size = 0
+	var style := StyleBoxFlat.new()
+	style.bg_color = face
+	style.border_color = Color(0.05, 0.05, 0.07)
+	style.set_border_width_all(1)
+	style.border_width_bottom = 5 if not down else 1 # The front of the key.
+	style.corner_radius_bottom_left = 4
+	style.corner_radius_bottom_right = 4
+	style.set_content_margin_all(3)
+	if key.has_focus():
+		style.border_color = Kit.ON_PICTURE["brass"]
+		style.border_width_bottom = 7
 	# White keys are named at the front, clear of the black keys.
 	style.content_margin_top = 3.0 if black else BLACK_KEY.y
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
