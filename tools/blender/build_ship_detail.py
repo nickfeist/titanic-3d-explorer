@@ -14,6 +14,7 @@ from mathutils import Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import deck_fittings
 import deck_seats
+import lifeboats
 import railings
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -97,10 +98,7 @@ def stay(a, b, sag, radius=0.029, mat=dark, steps=12):
 
 
 # Deck-edge stations (Z, half beam, height) sampled on the aligned deck plates.
-boat = [(-76.5,11.46,18.46), (-71.65,11.96,18.31), (-65.67,12.51,18.14),
-        (-59.7,12.97,18), (-53.72,13.36,17.88), (-47.74,13.66,17.79),
-        (-41.77,13.89,17.73), (-35.79,14.03,17.69), (-30,14.07,17.68),
-        (53,14.07,17.68), (65.8,14.04,17.75), (75.77,13.86,17.86)]
+boat = lifeboats.DECK_EDGE
 bow = [(-133.55,.44,15.93), (-129.65,1.75,15.64), (-123.78,3.36,15.23),
        (-115.97,5.19,14.72), (-109.13,6.59,14.31), (-103.27,7.68,13.99), (-96.43,8.82,13.64)]
 stern = [(102.53,12.09,12.78), (111.51,10.79,13.06), (117.5,9.6,13.26),
@@ -130,10 +128,8 @@ def rail_place(x, y, z):
 
 rails = railings.Rails(ivory, seat_teak, rail_place)
 
-# Where the davit frames stand across the edge of the Boat Deck, measured on the source model.
-# The second is an emergency cutter and its after davit: the cutter hangs over the rail's line.
-DAVITS = [(-74.40, -73.56), (-71.33, -65.81), (-58.25, -57.31), (-49.75, -48.81), (-41.25, -40.41),
-          (28.85, 29.69), (37.25, 38.19), (45.75, 46.69), (54.25, 55.19), (62.75, 63.59)]
+# Where the davit frames stand across the edge of the Boat Deck. The cutters hang clear outside the rail.
+DAVITS = lifeboats.davit_gaps()
 CLEAR = .13                             # From a davit to the middle of the post beside it
 COLUMNS = [-17.51 + 3.05 * i for i in range(30)] + [20.99]      # On the A-Deck Promenade
 
@@ -333,92 +329,13 @@ def marconi():
     box(ivory,(2.714,20.185,-52),(.29,.053,1.43))
 
 
-def lifeboat(s, x, y, z, hook_x):
-    # Fit the gunwale and chocks of the aligned forward standard lifeboats.
-    def cover(d, u):
-        # Loft along the measured gunwale. Roll over the edge and scallop
-        # the hem between lashings. u = -1 inboard, +1 outboard.
-        w = np.interp(d, [-3.85,-3.7,-3.5,-3.3,-2.9,-2.3,-1.7,-1.1,-.2,
-                          .7,1.3,1.9,2.5,2.9,3.1,3.3,3.45],
-                         [.06,.38,.56,.78,.94,1.12,1.25,1.30,1.32,
-                          1.30,1.25,1.12,.94,.78,.56,.38,.06])
-        a = abs(u)
-        ripple = cos(tau*(d+.2)/.72)
-        edge = y + .086 + .016*(d+.2)**2
-        crown = (1-a**1.4)*(.30+.023*ripple)*min(1,w/.78)
-        fold = .007*sin(23*d+4*u)*a + .004*cos(43*d-7*u)
-        if a > 1:
-            crown = -(a-1)*(.091-.019*ripple)
-        return Vector((s*(x+np.sign(u)*min(1,a)*(w+.018)), edge+crown+fold, z+d))
-
-    verts, faces = [], []
-    across = [-2,-1.3] + list(np.linspace(-1,1,17)) + [1.3,2]
-    stations = np.linspace(-3.85,3.45,101)
-    for row,d in enumerate(stations):
-        for col,u in enumerate(across):
-            i = len(verts)
-            verts.append(cover(d,u))
-            n = len(across)
-            if row and col:
-                face = (i-n-1,i-1,i,i-n)
-                faces.append(face if s > 0 else face[::-1])
-    emit(canvas,verts,faces)
-    for u in (-2,0,2):
-        line = [cover(d,u) for d in stations]
-        for a,b in zip(line,line[1:]):
-            tube(seam,a,b,.008)
-    for d in np.arange(-3.44,3.24,.72):
-        line = [cover(d,u) for u in across]
-        for a,b in zip(line,line[1:]):
-            tube(seam,a,b,.005)
-        for k in (-1,1):
-            eye = cover(d,2*k)
-            tube(brass,eye-Vector((.01,0,0)),eye+Vector((.01,0,0)),.023,12)
-            tube(rope,eye,eye+Vector((-s*k*.046,-.134,.08)),.01)
-    def rim(d, extra=0):
-        return cover(d,-2) - Vector((s*extra,.034,0))
-
-    # Looped grab lines and their beckets.
-    previous_d = None
-    for d in np.linspace(-3.36,3.15,10):
-        hook = rim(d, .031)
-        tube(dark,hook-Vector((s*.025,0,0)),hook+Vector((s*.085,0,0)),.022)
-        if previous_d is not None:
-            for step in range(1,10):
-                t = step/9
-                end = rim(previous_d + t*(d-previous_d), .031)
-                end.y -= .186*4*t*(1-t)
-                tube(rope,prev,end,.016)
-                prev = end
-        prev = hook
-        previous_d = d
-    # Paired gripes securing the boat to its cradle.
-    for k in (-1,1):
-        d = k*1.81
-        a = rim(d,.045)
-        b = Vector((s*(x-1.26),deck(z+d),z+d))
-        box(dark,b + Vector((0,.046,0)),(.136,.09,.19))
-        for j in (-.03,.03):
-            offset = Vector((0,0,j))
-            tube(rope,b+offset,a+offset,.019)
-            line = [cover(d+j,u)+Vector((0,.018,0)) for u in across]
-            tube(rope,a+offset,line[0],.019)
-            for start,end in zip(line,line[1:]):
-                tube(rope,start,end,.019)
-            tube(rope,line[-1],(s*(x+1.25),deck(z+d),z+d+j),.019)
-        tube(brass,b.lerp(a,.11),b.lerp(a,.27),.046,10)
-        # Lower block cheeks, pin and paired slings on the original falls.
-        hook = Vector((s*hook_x,y+.235-k*.096,z+4.20*k-.21))
-        for j in (-1,1):
-            cheek = hook+Vector((.131*j,.025,0))
-            box(wood,cheek,(.032,.218,.168))
-            tube(brass,cheek-Vector((.021,0,0)),cheek+Vector((.021,0,0)),.031,12)
-            eye = cover(-.2+k*3.19,j)
-            tube(dark,eye,eye+Vector((0,.065,0)),.032)
-            tube(rope,hook,eye+Vector((0,.056,0)),.021)
-        tube(dark,hook,hook+Vector((0,-.088,0)),.04)
-        for dy in (.06,.18):
-            tube(ivory,b+Vector((0,dy,0)),b+Vector((s*1.23,dy,0)),.046)
+def boat_covers():
+    """The covers of the standard boats. Each repeats one mesh, which cloth_wind.gdshader moves."""
+    mesh = lifeboats.boat_cover(canvas, seam, rope, brass, dark)
+    for i, (x, z) in enumerate(lifeboats.BOATS):
+        for side in (1, -1):
+            number = 2 * i + (3 if side > 0 else 4)
+            lifeboats.put("BoatGear_BoatCanvas" + ("" if number == 3 else f"_{number:02d}"), mesh, lifeboats.boat_matrix(side, x, z))
 
 
 def deck_lamps():
@@ -799,16 +716,8 @@ def hull_fitted_equipment():
                 tube(dark, (s * 0.42, h, pz - 0.40), (s * 0.42, h, pz + 0.08), 0.045, 6)
 
 
-for side in (-1,1):
-    for spec in [
-        (10.99,19.65,-61.8,10.87),(11.56,19.48,-53.3,11.45),(12.26,19.36,-44.8,11.85),
-        (12.15,19.28,33.63,12.15),(12.15,19.28,42.13,12.15),(12.15,19.28,50.63,12.15),(12.15,19.30,59.13,12.15),
-    ]:
-        lifeboat(side,*spec)
+boat_covers()
 deck_lamps()
-flush('BoatGear')
-for face in bpy.data.objects['BoatGear_BoatCanvas'].data.polygons:
-    face.use_smooth = True
 
 guardrails()
 for side in (-1,1):
