@@ -61,8 +61,7 @@ Being fixed in [Milestone 4](MILESTONE_4_PLAN.md), parts G1 to G7.
 | --- | --- |
 | Deck chairs | They are not solid, so a visitor can walk through them |
 | Lifeboats | The standard boats are shorter than the real ones, so their falls slant about 25 degrees |
-| Log, stories, on-screen display | Still look like a web game. To be redesigned in parts U4 and U5 |
-| Credits | Shows the technical notes of `ATTRIBUTION.md`. Needs a readable version, in part U4 |
+| On-screen display and activities | Still look like a web game. To be redesigned in part U5 |
 | Hull | Two spots at the ship's ends where black and red plates overlap by up to 3 mm may flicker. `find_clipping.py` counts 70 against a limit of 68; the saved `clipping.json` still says 68 |
 | Hull, starboard bow | A thin white bar hangs over the gilt line near z -95 |
 | Title screen | A cross-fade draws the ship twice: about 54 frames a second for 2.4 s. For part 19 |
