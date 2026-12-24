@@ -21,6 +21,7 @@ const SUN_ELEVATION := 24.0
 
 var _smoke_mat: ShaderMaterial
 var _sky_mat: ShaderMaterial
+var day_sky: DaySky
 var _env: Environment
 
 var _nightglow_materials: Array[StandardMaterial3D] = []
@@ -82,9 +83,10 @@ func _setup_environment() -> void:
 	_env = Environment.new()
 	_sky_mat = ShaderMaterial.new()
 	_sky_mat.shader = preload("res://assets/materials/atlantic_sky.gdshader")
-	_sky_mat.set_shader_parameter("panorama", preload("res://assets/textures/kloofendal_38d_partly_cloudy_puresky_4k.hdr"))
-	_sky_mat.set_shader_parameter("sun_azimuth", deg_to_rad(SUN_AZIMUTH))
-	_sky_mat.set_shader_parameter("sun_elevation", deg_to_rad(SUN_ELEVATION))
+	day_sky = DaySky.new()
+	add_child(day_sky)
+	day_sky.setup(_sky_mat, Basis.from_euler(Vector3(deg_to_rad(-SUN_ELEVATION), deg_to_rad(SUN_AZIMUTH), 0.0)).z)
+	day_sky.shade_sea(_ocean)
 	var sky := Sky.new()
 	sky.sky_material = _sky_mat
 	_env.background_mode = Environment.BG_SKY
@@ -145,6 +147,8 @@ func register_room(room: Node3D) -> void:
 	_room_horizon = room.find_child("LocalOceanHorizon", true, false)
 	if _room_horizon != null and _room_horizon.has_method("set_night_mix"):
 		_room_horizon.set_night_mix(_night_blend)
+		if day_sky:
+			day_sky.shade_sea(_room_horizon)
 	set_active_space(RoomLighting.spaces_in(room)[0])
 
 
@@ -325,6 +329,9 @@ func _move_cloth(delta: float) -> void:
 
 
 func _apply_room_light(t: float) -> void:
+	if day_sky:
+		day_sky.indoors = _indoors
+		day_sky.watched = t < 1.0 and not (_indoors and _room and _room.fixed_blend >= 0.0)
 	if _room:
 		_room.apply(t)
 	if _env:
@@ -359,6 +366,7 @@ func _apply_blend(t: float) -> void:
 		_smoke_mat.set_shader_parameter("night_mix", t)
 	if _sky_mat != null:
 		_sky_mat.set_shader_parameter("night_mix", t)
+		day_sky.set_day(1.0 - t)
 
 	if _sun_light != null:
 		_sun_light.rotation_degrees = Vector3(-lerpf(SUN_ELEVATION, 52.0, t), SUN_AZIMUTH, 0.0)

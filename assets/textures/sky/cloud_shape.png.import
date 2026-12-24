@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c4qvli7llkll5"
+path="res://.godot/imported/cloud_shape.png-35ccf4a2b0c2efc61a1a9de899f961d5.image"
+
+[deps]
+
+source_file="res://assets/textures/sky/cloud_shape.png"
+dest_files=["res://.godot/imported/cloud_shape.png-35ccf4a2b0c2efc61a1a9de899f961d5.image"]
+
+[params]
+

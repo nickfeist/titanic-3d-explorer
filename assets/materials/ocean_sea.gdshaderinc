@@ -10,6 +10,7 @@ uniform sampler2D sea : filter_linear_mipmap, repeat_enable;
 uniform float night_mix = 0.0;
 uniform bool wake_enabled = true;
 uniform float ring_step = 0.02; // spacing of the mesh as a share of the distance
+uniform sampler2D cloud_shade : filter_linear, repeat_disable, hint_default_white; // 18 km of sea, from day_sky.gd
 uniform float reach = 2250.0; // inside every camera's far plane
 
 const float EARTH = 6371000.0;
@@ -158,6 +159,9 @@ void light() {
 	float nh = clamp(dot(NORMAL, h), 0.001, 1.0);
 	float fresnel = 0.02 + 0.98 * pow(1.0 - clamp(dot(VIEW, h), 0.0, 1.0), 5.0);
 	vec3 arriving = LIGHT_COLOR * ATTENUATION;
+	if (LIGHT_IS_DIRECTIONAL && night_mix < 1.0) {
+		arriving *= mix(textureLod(cloud_shade, rest / 18000.0 + 0.5, 0.0).r, 1.0, night_mix);
+	}
 	// Sea slopes are close to Gaussian, so the glitter path has an end.
 	float a = ROUGHNESS * ROUGHNESS;
 	float a2 = max(a * a, 1e-4);
