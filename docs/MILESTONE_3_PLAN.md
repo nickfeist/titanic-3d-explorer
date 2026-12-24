@@ -81,7 +81,7 @@ F03's first experiments and F24's photograph search use only new files, so they 
 | [F03](#f03-people-proof) | People proof, ending in a user decision | Entry check | L | Heavy | Merged |
 | [F04](#f04-sound-set) | Sound set | Entry check | M | Light | Merged |
 | [F05](#f05-crows-nest-bell-and-telephone) | Crow's Nest: bell and telephone, 2 stories | F01, F02 | L | Heavy | Merged |
-| [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | In review |
+| [F06](#f06-marconi-room-morse-key) | Marconi Room: Morse key, 1 story | F01, F02 | M | Light | Merged |
 | [F07](#f07-fourth-funnel-cutaway) | Fourth funnel: cutaway, 1 story | F01, F02 | M | Heavy | Merged |
 | [F08](#f08-boiler-room-watertight-door) | Boiler Room: watertight door, 1 story | F01, F02 | M | Light | Merged |
 | [F09](#f09-café-menus) | Café Parisien: menus, 1 story | F01, F02 | M | Light | Merged |
