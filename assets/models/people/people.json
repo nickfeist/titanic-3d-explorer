@@ -180,6 +180,43 @@
 			"Tool": 180
 		}
 	},
+	"third_class_woman": {
+		"bones": 78,
+		"clips": {
+			"lean_rail": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"sit": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"sit_read": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"stand": {
+				"seconds": 8.0,
+				"speed": 0.0
+			},
+			"talk": {
+				"seconds": 10.0,
+				"speed": 0.0
+			},
+			"walk": {
+				"seconds": 1.1,
+				"speed": 0.92
+			}
+		},
+		"height": 1.608,
+		"texture": 2048,
+		"triangles": {
+			"LOD0": 19120,
+			"LOD1": 6200,
+			"LOD2": 1575,
+			"Tool": 180
+		}
+	},
 	"woman": {
 		"bones": 78,
 		"clips": {
