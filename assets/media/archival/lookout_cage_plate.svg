@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#E8DCC2"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#5A3F28" stroke-width="2.5"/><rect x="20" y="20" width="600" height="320" fill="none" stroke="#5A3F28" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#3A2817" font-family="Georgia, serif" font-size="15" font-weight="bold">THE LOOKOUT CAGE ON THE FOREMAST</text>
+  <rect x="60" y="66" width="520" height="242" fill="#D9C8A4" stroke="#3A2817" stroke-width="1.5"/>
+  <path d="M60 286 H580 V308 H60 Z" fill="#8C9A96" stroke="#3A2817" stroke-width="1"/>
+  <path d="M150 236 H470 L462 286 H160 Z" fill="#6F675C" stroke="#3A2817" stroke-width="2"/>
+  <path d="M306 236 L311 70 H329 L334 236 Z" fill="#B79C74" stroke="#3A2817" stroke-width="1.5"/>
+  <path d="M316 234 V100 M324 234 V100" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 104 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 111 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 118 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 125 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 132 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 139 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 146 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 153 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 160 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 167 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 174 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 181 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 188 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 195 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 202 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 209 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 216 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 223 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M316 230 H324" stroke="#5A3F28" stroke-width="1"/>
+  <path d="M284 92 H356 V124 Q320 134 284 124 Z" fill="#F2EAD8" stroke="#3A2817" stroke-width="2"/><path d="M281 92 H359" stroke="#3A2817" stroke-width="4"/>
+  <rect x="309" y="214" width="22" height="20" fill="#3A2817"/>
+  <path d="M400 108 V286 M394 108 H406 M394 286 H406" stroke="#8A3B1C" stroke-width="1.6" fill="none"/>
+  <text x="410" y="196" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">About 95 feet</text>
+  <text x="410" y="211" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">above the waterline</text>
+  <text x="270" y="104" text-anchor="end" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">Lookout cage,</text>
+  <text x="270" y="119" text-anchor="end" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">made of steel</text>
+  <text x="296" y="170" text-anchor="end" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">Iron ladder</text>
+  <text x="296" y="185" text-anchor="end" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">inside the mast</text>
+  <text x="296" y="228" text-anchor="end" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="12" font-weight="normal">Opening at C-Deck</text>
+  <text x="80" y="302" text-anchor="start" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Waterline</text>
+  <text x="320" y="328" text-anchor="middle" fill="#5A3F28" font-family="Georgia, serif" font-size="11" font-weight="normal">Modern drawing after the British inquiry's report, 1912. Not to scale.</text>
+</svg>

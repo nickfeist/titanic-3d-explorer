@@ -1,5 +1,118 @@
 {
   "schema_version": 1,
   "set": "crows_nest",
-  "sources": []
+  "sources": [
+    {
+      "id": "bot_inq_jewell_watch",
+      "title": "Testimony of Archie Jewell, Lookout",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq02Jewell01.php",
+      "reference": "Day 2, questions 3 to 47: six lookouts, the watches, the order by telephone, three strokes and the call"
+    },
+    {
+      "id": "bot_inq_jewell_glasses",
+      "title": "Testimony of Archie Jewell, Lookout, continued",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq02Jewell02.php",
+      "reference": "Day 2, questions 225 to 228: the empty box"
+    },
+    {
+      "id": "bot_inq_symons_glasses",
+      "title": "Testimony of George Symons, Lookout",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq10Symons01.php",
+      "reference": "Day 10, questions 11324 to 11326: asking for glasses, and the box in the port after corner"
+    },
+    {
+      "id": "us_inq_fleet_bells",
+      "title": "Testimony of Frederick Fleet, Lookout",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq04Fleet01.php",
+      "reference": "Day 4: three bells, the call to the bridge and the two-hour watch"
+    },
+    {
+      "id": "us_inq_fleet_glasses",
+      "title": "Testimony of Frederick Fleet, Lookout, continued",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq04Fleet02.php",
+      "reference": "Day 4: two hours on and four off, and the missing glasses"
+    },
+    {
+      "id": "us_inq_fleet_recalled",
+      "title": "Testimony of Frederick Fleet, Lookout, recalled",
+      "author": "United States Senate Inquiry into the Sinking of the Titanic",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/AmInq05Fleet01.php",
+      "reference": "Day 5: what three bells meant, seven bells, and how glasses were used"
+    },
+    {
+      "id": "bot_inq_fleet_call",
+      "title": "Testimony of Frederick Fleet, Lookout",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq15Fleet01.php",
+      "reference": "Day 15, questions 17278 to 17295: the bell, the telephone and the words used"
+    },
+    {
+      "id": "bot_inq_fleet_glasses",
+      "title": "Testimony of Frederick Fleet, Lookout, continued",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq15Fleet02.php",
+      "reference": "Day 15, questions 17374 to 17445: the glasses marked Second Officer, and their use"
+    },
+    {
+      "id": "bot_inq_lee_call",
+      "title": "Testimony of Reginald Lee, Lookout",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq04Lee01.php",
+      "reference": "Day 4, questions 2419 to 2435: three bells, the call and where the telephone was"
+    },
+    {
+      "id": "bot_inq_hichens_call",
+      "title": "Testimony of Robert Hichens, Quartermaster",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq03Hichens01.php",
+      "reference": "Day 3, questions 969 to 993: three gongs, then the telephone, answered by Moody"
+    },
+    {
+      "id": "bot_inq_electrical",
+      "title": "Report on the Loss of the 'Titanic' (S.S.) — Electrical Installation",
+      "author": "British Wreck Commissioner's Inquiry (Lord Mersey)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRepElec.php",
+      "reference": "Loud speaking telephone between the wheelhouse and the crow's nest"
+    },
+    {
+      "id": "bot_inq_lightoller_glasses",
+      "title": "Testimony of Charles Lightoller, Second Officer",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq12Lightoller05.php",
+      "reference": "Day 12, questions 14313 to 14328: \"certainly I uphold glasses\""
+    },
+    {
+      "id": "bot_inq_mersey_glasses",
+      "title": "Lord Mersey's judgment on binoculars, after the testimony of John Pritchard",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq27Pritchard01.php",
+      "reference": "Day 27, after question 25219"
+    },
+    {
+      "id": "bot_inq_sanderson_glasses",
+      "title": "Testimony of Harold Sanderson",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq17Sanderson04.php",
+      "reference": "Day 17, questions 19356 and 19357: glasses ordered for all lookouts"
+    }
+  ]
 }

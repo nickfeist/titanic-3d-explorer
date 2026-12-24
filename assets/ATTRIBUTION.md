@@ -154,3 +154,8 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 - `assets/media/archival/third_class_gate_plate.svg`: original modern reconstruction after Edward Wilding's testimony to the British inquiry, 1912. It copies no historical picture.
 - `assets/media/blueprints/third_class_ways_up.svg`: original diagram of the routes described in the British inquiry's report, 1912. Not to scale.
 - The piano plays the first eight bars of "Home, Sweet Home" by Henry Bishop (1786 to 1855), used in his opera *Clari* in 1823. The notes follow song 11 of *I Hear America Singing* (C. C. Birchard & Company, Boston, 1917), listed as public domain on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:11_Home_Sweet_Home.png), moved from E flat to C. No recording or scan is included.
+
+## Milestone 3 Crow's Nest
+
+- `assets/models/props/lookout_bell.glb`: original model for this project, built by `tools/blender/build_lookout_bell.py`. The shapes and sizes are estimates, and no maker's name is shown.
+- `lookout_cage_plate` and `lookout_bell_plate` in `assets/media/archival/`, and `lookout_watches` and `lookout_signal` in `assets/media/blueprints/`: original modern drawings (SVG and PNG), after testimony and the report of the British inquiry, 1912. They copy no historical picture.
