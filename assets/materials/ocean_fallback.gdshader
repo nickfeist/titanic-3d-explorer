@@ -1,6 +1,9 @@
 shader_type spatial;
-render_mode specular_schlick_ggx;
+render_mode cull_disabled;
 // The sea without a RenderingDevice: the strongest waves of the same spectrum.
+
+#include "ocean_common.gdshaderinc"
+#include "ocean_wash.gdshaderinc"
 
 uniform vec4 waves[24]; // wave number x and z, height, phase now
 uniform sampler2D sea : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -8,9 +11,6 @@ uniform float night_mix = 0.0;
 uniform bool wake_enabled = true;
 varying vec2 rest;
 varying vec2 swell;
-
-#include "ocean_common.gdshaderinc"
-#include "ocean_wash.gdshaderinc"
 
 void vertex() {
 	float r = 7.0 * (exp(5.8 * UV.x) - 1.0);

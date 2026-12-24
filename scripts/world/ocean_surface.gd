@@ -10,16 +10,15 @@ extends MeshInstance3D
 @export var subdivisions: int = 96
 @export var wake_enabled: bool = true
 
-## For each GraphicsQuality level: rings and spokes, cascades, and frames for each step.
+## For each GraphicsQuality level: rings and spokes, and frames for each step of the waves.
 const DETAIL: Array[Dictionary] = [
-	{"rings": 130, "spokes": 160, "cascades": 3, "every": 2},
-	{"rings": 220, "spokes": 256, "cascades": 4, "every": 2},
-	{"rings": 340, "spokes": 400, "cascades": 4, "every": 1},
-	{"rings": 520, "spokes": 640, "cascades": 4, "every": 1},
+	{"rings": 130, "spokes": 160, "every": 2},
+	{"rings": 220, "spokes": 256, "every": 2},
+	{"rings": 340, "spokes": 400, "every": 1},
+	{"rings": 520, "spokes": 640, "every": 1},
 ]
 const FALLBACK_WAVES := 24
 
-static var _discs := {}
 static var _bound: Array[WeakRef] = []
 static var _bound_frame := -1
 
@@ -66,25 +65,28 @@ func _ready() -> void:
 
 
 func _use_shader() -> void:
-	_shader_mat.shader = preload("res://assets/materials/ocean_shader.gdshader") if simulation.ready else preload("res://assets/materials/ocean_fallback.gdshader")
-	if simulation.ready:
+	if not simulation.ready:
+		_shader_mat.shader = preload("res://assets/materials/ocean_fallback.gdshader")
+	else:
+		_shader_mat.shader = preload("res://assets/materials/ocean_shader.gdshader") if wake_enabled else preload("res://assets/materials/ocean_room.gdshader")
 		_shader_mat.set_shader_parameter("ocean_slopes", simulation.slopes)
+		_shader_mat.set_shader_parameter("ocean_slopes_fine", simulation.slopes)
 		_shader_mat.set_shader_parameter("ocean_lengths", Vector4(OceanWaves.LENGTHS[0], OceanWaves.LENGTHS[1], OceanWaves.LENGTHS[2], OceanWaves.LENGTHS[3]))
 	_refresh()
 
 
 func _use_level(level: int) -> void:
 	var detail := DETAIL[level]
-	# A window shows little of the sea, so rooms work it out in every other frame.
+	# A window shows little of the sea, so rooms have a plain mesh and a step every other frame.
 	_every = detail["every"] if wake_enabled else maxi(detail["every"], 2)
-	mesh = _disc(detail["rings"], detail["spokes"])
-	_shader_mat.set_shader_parameter("cascades", detail["cascades"])
-	_shader_mat.set_shader_parameter("ring_step", maxf(9.0 / detail["rings"], TAU / detail["spokes"]))
+	var fine := detail if wake_enabled else DETAIL[mini(level, GraphicsQuality.MEDIUM) if level > GraphicsQuality.HIGH else GraphicsQuality.LOW]
+	mesh = _disc(fine["rings"], fine["spokes"])
+	_shader_mat.set_shader_parameter("ring_step", maxf(6.3 / fine["rings"], TAU / fine["spokes"]))
 
 
-static func _disc(rings: int, spokes: int) -> ArrayMesh:
-	if _discs.has(rings):
-		return _discs[rings]
+func _disc(rings: int, spokes: int) -> ArrayMesh:
+	if simulation.discs.has(rings):
+		return simulation.discs[rings]
 	var points: PackedVector3Array = []
 	var shares: PackedVector2Array = []
 	var order: PackedInt32Array = []
@@ -108,7 +110,7 @@ static func _disc(rings: int, spokes: int) -> ArrayMesh:
 	arrays[Mesh.ARRAY_INDEX] = order
 	var disc := ArrayMesh.new()
 	disc.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_discs[rings] = disc
+	simulation.discs[rings] = disc
 	return disc
 
 

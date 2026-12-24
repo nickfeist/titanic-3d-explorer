@@ -29,6 +29,9 @@ var steps := 0
 var displacement := Texture2DArrayRD.new()
 var slopes := Texture2DArrayRD.new()
 
+## Meshes that surfaces share, by their number of rings.
+var discs := {}
+
 var _device: RenderingDevice
 var _frame := -1
 var _waiting := 0.0
