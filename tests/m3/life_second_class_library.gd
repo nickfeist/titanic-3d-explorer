@@ -8,10 +8,10 @@ const LOCATION := "second_class"
 const SPACE := "Library"
 ## [name, feet position, yaw, pitch]
 const VIEWS := [
-	["from_door", Vector3(5.5, 0.05, -4.9), 150, -14],
-	["starboard_desks", Vector3(5.8, 0.05, 1.2), -42, -20],
-	["port_readers", Vector3(-5.9, 0.05, 0), 80, -18],
-	["forward_port", Vector3(-1.8, 0.05, -4.4), 115, -18],
+	["quiet_pair", Vector3(-0.2, 0.05, -0.35), -90, -24],
+	["girl_and_mother", Vector3(-2.9, 0.05, -4.3), 40, -24],
+	["port_side", Vector3(-5.9, 0.05, -0.6), -35, -24],
+	["port_desks", Vector3(-6.0, 0.05, -1.7), 95, -24],
 ]
 
 
