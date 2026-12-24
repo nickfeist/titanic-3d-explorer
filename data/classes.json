@@ -163,7 +163,7 @@
               "detail": "The inquiry places the rooms at the two ends of the ship.",
               "source_ids": [
                 "shipbuilder_1911_accommodation",
-                "bot_inq_third_class_quarters"
+                "bot_inq_third_class_finding"
               ]
             }
           }
@@ -203,7 +203,7 @@
     {
       "id": "meals",
       "title": "Meals",
-      "intro": "The dishes come from menu cards dated Sunday, 14 April 1912. The cards that we could read are not for the same meal in every class, so each row leaves gaps.",
+      "intro": "The dishes come from menu cards dated Sunday, 14 April 1912. The cards that we could read are not for the same meal in every class, so the first two rows have gaps.",
       "rows": [
         {
           "title": "Midday, 14 April 1912",
@@ -471,14 +471,15 @@
       "rows": [
         {
           "title": "Everyone",
-          "basis": "All passengers of each class. The second-class list also included the ship's eight bandsmen.",
+          "basis": "All passengers of each class. The second-class list also included the ship's eight bandsmen. Other counts differ slightly: the United States Senate's report has 199 of 329 in first class.",
           "entries": {
             "first": {
               "status": "found",
               "value": "203 of 325 saved • 62%",
               "detail": "122 people died.",
               "source_ids": [
-                "bot_inq_numbers_saved"
+                "bot_inq_numbers_saved",
+                "us_inq_numbers_saved"
               ],
               "saved": 203,
               "aboard": 325
@@ -499,7 +500,8 @@
               "value": "178 of 706 saved • 25%",
               "detail": "528 people died.",
               "source_ids": [
-                "bot_inq_numbers_saved"
+                "bot_inq_numbers_saved",
+                "bot_inq_third_class_finding"
               ],
               "saved": 178,
               "aboard": 706
@@ -635,12 +637,20 @@
       "reference": "Table of passengers and crew saved, by class, sex and age"
     },
     {
-      "id": "bot_inq_third_class_quarters",
+      "id": "bot_inq_third_class_finding",
       "title": "British Wreck Commissioner's Inquiry Report: Third Class Passengers",
       "author": "Lord Mersey (Titanic Inquiry Project)",
       "year": 1912,
       "url": "https://www.titanicinquiry.org/BOTInq/BOTReport/botRep3rdClass.php",
-      "reference": "Says that the third-class quarters were at the extreme ends of the ship"
+      "reference": "Places the third-class quarters at the extreme ends of the ship, and names reasons for the lower share saved"
+    },
+    {
+      "id": "us_inq_numbers_saved",
+      "title": "United States Senate Report: Summary of Passengers and Survivors",
+      "author": "Senate Committee on Commerce (Titanic Inquiry Project)",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/USInq/USReport/AmInqRep03.php",
+      "reference": "A different count: 1,324 passengers and 492 saved. It puts women and children together"
     },
     {
       "id": "ws_first_class_rates_liverpool_1912",

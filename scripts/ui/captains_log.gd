@@ -143,7 +143,7 @@ func _refresh_filters() -> void:
 		var found := facts.filter(func(f: Dictionary) -> bool: return GameState.is_fact_discovered(str(f["id"]))).size()
 		var loc := FactDatabase.get_location(id)
 		var label := "All Places" if id == ALL else str(loc.get("map_label", loc.get("name", id)))
-		_style_filter(_zone_buttons[id], "%s %d/%d" % [label, found, facts.size()], id == _zone_filter)
+		_style_filter(_zone_buttons[id], "%s: %d/%d" % [label, found, facts.size()], id == _zone_filter)
 	for id: String in _category_buttons:
 		var label := "All Categories" if id == ALL else id.capitalize()
 		_style_filter(_category_buttons[id], "%s (%d)" % [label, _matching(_zone_filter, id).size()], id == _category_filter)

@@ -161,9 +161,8 @@ func _check_filters() -> void:
 	var wrong := []
 	for zone: String in log_panel._zone_buttons:
 		log_panel._zone_buttons[zone].pressed.emit()
-		var progress := "%d/%d" % [0, 0]
 		var here: Array = facts.filter(func(f: Dictionary) -> bool: return zone in ["all", f["zone"]])
-		progress = "%d/%d" % [here.filter(func(f: Dictionary) -> bool: return state.is_fact_discovered(f["id"])).size(), here.size()]
+		var progress := ": %d/%d" % [here.filter(func(f: Dictionary) -> bool: return state.is_fact_discovered(f["id"])).size(), here.size()]
 		if not log_panel._zone_buttons[zone].text.ends_with(progress) or not log_panel._zone_buttons[zone].text.begins_with("▶"):
 			wrong.append("%s shows %s, not %s" % [zone, log_panel._zone_buttons[zone].text, progress])
 		for category: String in log_panel._category_buttons:
