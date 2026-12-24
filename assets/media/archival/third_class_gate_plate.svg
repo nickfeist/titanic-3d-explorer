@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#E8DCC2"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#5A3F28" stroke-width="2.5"/><rect x="20" y="20" width="600" height="320" fill="none" stroke="#5A3F28" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#3A2817" font-family="Georgia, serif" font-size="15" font-weight="bold">THE GATE ABOVE THE WELL DECK</text>
+  <rect x="60" y="66" width="520" height="242" fill="#CBD3D2" stroke="#3A2817" stroke-width="1.5"/>
+  <rect x="60" y="176" width="520" height="104" fill="#F1EADB" stroke="#3A2817" stroke-width="1.5"/>
+  <path d="M112 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <path d="M164 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <path d="M216 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <path d="M268 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <path d="M320 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <path d="M372 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <path d="M424 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <path d="M476 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <path d="M528 180 V280" stroke="#CFC3AA" stroke-width="1"/>
+  <rect x="60" y="168" width="520" height="12" fill="#A9794A" stroke="#3A2817" stroke-width="1.5"/>
+  <rect x="60" y="280" width="520" height="28" fill="#A9794A" stroke="#3A2817" stroke-width="1.5"/>
+  <path d="M60 287 H580" stroke="#3A2817" stroke-width=".6"/>
+  <path d="M60 294 H580" stroke="#3A2817" stroke-width=".6"/>
+  <path d="M60 301 H580" stroke="#3A2817" stroke-width=".6"/>
+  <path d="M60 120 H284" stroke="#3A2817" stroke-width="3"/>
+  <path d="M60 136 H284" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M60 152 H284" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M76 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M118 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M160 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M202 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M244 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M356 120 H580" stroke="#3A2817" stroke-width="3"/>
+  <path d="M356 136 H580" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M356 152 H580" stroke="#3A2817" stroke-width="1.6"/>
+  <path d="M396 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M438 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M480 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M522 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M564 118 V168" stroke="#3A2817" stroke-width="2.6"/>
+  <path d="M284 116 V168 M356 116 V168" stroke="#3A2817" stroke-width="4"/>
+  <path d="M287 126 H353 V160 H287 Z M309 126 V160 M331 126 V160" fill="none" stroke="#8C3B22" stroke-width="3"/>
+  <path d="M294 176 L280 292" stroke="#3A2817" stroke-width="7"/><path d="M294 176 L280 292" stroke="#8A8276" stroke-width="5"/>
+  <path d="M346 176 L360 292" stroke="#3A2817" stroke-width="7"/><path d="M346 176 L360 292" stroke="#8A8276" stroke-width="5"/>
+  <path d="M292.8 186.0 H347.2" stroke="#3A2817" stroke-width="3.4"/>
+  <path d="M291.2 199.5 H348.8" stroke="#3A2817" stroke-width="3.4"/>
+  <path d="M289.5 213.0 H350.5" stroke="#3A2817" stroke-width="3.4"/>
+  <path d="M287.9 226.5 H352.1" stroke="#3A2817" stroke-width="3.4"/>
+  <path d="M286.3 240.0 H353.7" stroke="#3A2817" stroke-width="3.4"/>
+  <path d="M284.6 253.5 H355.4" stroke="#3A2817" stroke-width="3.4"/>
+  <path d="M283.0 267.0 H357.0" stroke="#3A2817" stroke-width="3.4"/>
+  <path d="M281.4 280.5 H358.6" stroke="#3A2817" stroke-width="3.4"/>
+  <rect x="87.0" y="81" width="126" height="20" fill="#F8F3E8" stroke="#3A2817" stroke-width=".8"/>
+  <text x="150" y="94" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">B-Deck: second class</text>
+  <rect x="282.0" y="81" width="76" height="20" fill="#F8F3E8" stroke="#3A2817" stroke-width=".8"/>
+  <text x="320" y="94" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Hinged gate</text>
+  <rect x="125.0" y="213" width="86" height="34" fill="#F8F3E8" stroke="#3A2817" stroke-width=".8"/>
+  <text x="168" y="226" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Ladder from</text>
+  <text x="168" y="240" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">the well deck</text>
+  <rect x="432.0" y="213" width="96" height="34" fill="#F8F3E8" stroke="#3A2817" stroke-width=".8"/>
+  <text x="480" y="226" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Second-class</text>
+  <text x="480" y="240" text-anchor="middle" fill="#3A2817" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">deckhouse wall</text>
+  <text x="320" y="330" text-anchor="middle" fill="#5A3F28" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern reconstruction after testimony. The real gate’s design is not known.</text>
+</svg>

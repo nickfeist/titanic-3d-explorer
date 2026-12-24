@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/><rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">TWO WAYS UP FROM THIRD CLASS AT THE STERN</text>
+  <rect x="104" y="62" width="500" height="36" fill="none" stroke="#9BB3D1" stroke-width=".7"/>
+  <text x="96" y="84" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Boat Deck</text>
+  <rect x="104" y="98" width="500" height="36" fill="none" stroke="#9BB3D1" stroke-width=".7"/>
+  <text x="96" y="120" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">A-Deck</text>
+  <rect x="104" y="134" width="500" height="36" fill="none" stroke="#9BB3D1" stroke-width=".7"/>
+  <text x="96" y="156" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">B-Deck</text>
+  <rect x="104" y="170" width="500" height="36" fill="none" stroke="#9BB3D1" stroke-width=".7"/>
+  <text x="96" y="192" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">C-Deck</text>
+  <rect x="104" y="206" width="500" height="36" fill="none" stroke="#9BB3D1" stroke-width=".7"/>
+  <text x="96" y="228" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">D-Deck</text>
+  <rect x="104" y="242" width="500" height="36" fill="none" stroke="#9BB3D1" stroke-width=".7"/>
+  <text x="96" y="264" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">E-Deck</text>
+  <rect x="118" y="67" width="470" height="26" rx="3" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="353.0" y="84.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Lifeboats</text>
+  <rect x="440" y="112" width="120" height="160" rx="3" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="500.0" y="190.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Second-class</text>
+  <text x="500.0" y="202.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">stairs</text>
+  <rect x="122" y="175" width="120" height="26" rx="3" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="182.0" y="192.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Well deck</text>
+  <rect x="122" y="247" width="120" height="26" rx="3" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="182.0" y="264.0" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Third-class stairs</text>
+  <rect x="296" y="139" width="104" height="26" rx="3" fill="#C8A252" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="348.0" y="156.0" text-anchor="middle" fill="#10213A" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Hinged gate</text>
+  <rect x="296" y="247" width="104" height="26" rx="3" fill="#C8A252" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="348.0" y="264.0" text-anchor="middle" fill="#10213A" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Emergency door</text>
+  <path d="M182 247 L182.0 208.0" stroke="#F2B87C" stroke-width="2.4" fill="none" /><path d="M182 202 L187.0 211.0 L177.0 211.0 Z" fill="#F2B87C"/>
+  <path d="M182 175 L182 152 L289.0 152.0" stroke="#F2B87C" stroke-width="2.4" fill="none" /><path d="M295 152 L286.0 157.0 L286.0 147.0 Z" fill="#F2B87C"/>
+  <path d="M400 152 L433.0 152.0" stroke="#F2B87C" stroke-width="2.4" fill="none" /><path d="M439 152 L430.0 157.0 L430.0 147.0 Z" fill="#F2B87C"/>
+  <path d="M242 260 L289.0 260.0" stroke="#F2B87C" stroke-width="2.4" fill="none" stroke-dasharray="6 4"/><path d="M295 260 L286.0 265.0 L286.0 255.0 Z" fill="#F2B87C"/>
+  <path d="M400 260 L433.0 260.0" stroke="#F2B87C" stroke-width="2.4" fill="none" stroke-dasharray="6 4"/><path d="M439 260 L430.0 265.0 L430.0 255.0 Z" fill="#F2B87C"/>
+  <path d="M500 112 L500.0 100.0" stroke="#F2B87C" stroke-width="2.4" fill="none" /><path d="M500 94 L505.0 103.0 L495.0 103.0 Z" fill="#F2B87C"/>
+  <text x="172" y="229" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">1</text>
+  <text x="262" y="254" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">2</text>
+  <text x="236" y="146" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="10.5" font-weight="normal">Ladder</text>
+  <text x="320" y="294" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">1  Solid line: out to the well deck, up a ladder and through the gate</text>
+  <text x="320" y="310" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">2  Dashed line: along the working passage and through an emergency door</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern diagram after the British inquiry’s report, 1912. Not to scale</text>
+</svg>

@@ -148,3 +148,9 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 ## Milestone 3 staircase and second-class stories
 
 `dome_ironwork`, `dome_over_seven_decks`, `lowest_fares`, `first_class_stair_access`, `survival_chart` and `survival_table` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). The left side of `dome_ironwork` is a simplified sketch after William H. Rau's 1911 photograph of *Olympic* (Library of Congress 2002721350, no known restrictions). Their figures come from the 1912 inquiries and from *The Shipbuilder* and White Star's brochure of 1911.
+
+## Milestone 3 third class
+
+- `assets/media/archival/third_class_gate_plate.svg`: original modern reconstruction after Edward Wilding's testimony to the British inquiry, 1912. It copies no historical picture.
+- `assets/media/blueprints/third_class_ways_up.svg`: original diagram of the routes described in the British inquiry's report, 1912. Not to scale.
+- The piano plays the first eight bars of "Home, Sweet Home" by Henry Bishop (1786 to 1855), used in his opera *Clari* in 1823. The notes follow song 11 of *I Hear America Singing* (C. C. Birchard & Company, Boston, 1917), listed as public domain on [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:11_Home_Sweet_Home.png), moved from E flat to C. No recording or scan is included.
