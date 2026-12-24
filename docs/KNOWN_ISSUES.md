@@ -8,7 +8,6 @@ When you fix one, delete its row. Add new ones with the place, the time of day a
 
 | Issue | Detail | Suggestion |
 | --- | --- | --- |
-| **The stern flag is wrong** | It is plain red with no Union, which is not a British ensign, and it flies at night. It is 3.2 × 1.6 m, and the likely size is 4.57 × 2.29 m. | Fly a Blue Ensign by day and leave the staff bare at night. See the [evidence](milestone-3/handoffs/F23b.md#the-stern-ensign). |
 | **No evening clothes** | People wear the same clothes by day and at about 10:20 pm. | Evening dress needs new figures. |
 | **Two date and time styles** | "April 14, 1912" and "14 April 1912"; "9:30 pm" and "9.40 p.m.". Some are drawn into pictures. | Choose one style, then redraw those pictures. |
 | **Doubtful photographs left out** | Their rights or origins are unclear, so there is no Marconi Room photograph. | Decide on each one listed in [F24](milestone-3/handoffs/F24.md). |
