@@ -56,7 +56,7 @@ Interior scenes use local coordinates with ship axes. Add the origin to get ship
 
 | Room | Origin in ship space | Extent | Basis |
 | --- | --- | --- | --- |
-| `grand_staircase` | `(0, 14.89, -45.53)`, A-Deck floor | Boat Deck level about `11 × 8 m`, A-Deck foyer about `11 × 11 m`, deck rise `2.88 m` | Rise and house size follow the exterior model. Clock wall faces aft: 11 risers up from A-Deck, then 6 each side. |
+| `grand_staircase` | `(0, 14.89, -45.53)`, A-Deck floor | Boat Deck level about `11 × 8 m`, A-Deck foyer about `11 × 11 m`, deck rise `2.88 m` | Rise and house size follow the exterior model. Clock wall faces aft: 11 risers up from A-Deck, then 6 on each side, climbing outboard along the clock's wall to `X ±2.95`. The well is open from `Z −2.5` to a curve that bows aft to about `2.2`. Plan: `build_grand_staircase.py`. |
 | `cafe_parisien` | `(11.55, 12.10, 36.07)`, B-Deck floor | `4.7 × 24.8 m`, 16 window bays | **Estimate.** No measured plan was found. |
 | `second_class`, Library | `(0, 9.5, 75)`, C-Deck floor | `17.7 × 12.2 m`, height `2.75 m` | Length and width documented, height estimated |
 | `second_class`, Stateroom | `(10, 3.6, 75)`, E-Deck floor | `2.6 × 3.0 m` and an alley `0.8 × 2.4 m` | Estimate from the 1911 plan |

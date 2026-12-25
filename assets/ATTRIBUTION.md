@@ -33,6 +33,12 @@ All third-party 3D models, historical source texts, archival media, and audio as
 - **Assets**: `assets/models/interiors/marconi_room.glb`, `assets/models/props/engine_telegraph.glb`.
 - **License**: Project license (original work).
 
+### 4. Bronze Cherub on the Grand Staircase
+- **Source**: [Cherub with Torch Lamp](https://sketchfab.com/3d-models/cherub-with-torch-lamp-d12813a8eb894a79bf71c279c4a8f873) by [robloxdoge479](https://sketchfab.com/robloxdoge479), published 13 September 2025. Its page says that it was made with [Meshy](https://www.meshy.ai)'s AI tools.
+- **License**: [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/)
+- **Input Checksum (SHA-256)**: `source/model.glb`: `3e7a250ba4c334039ba7a173cbe472260e87e7b4efb3f8962785ecced72a5767` (kept outside the repository, in `third_party_sources/cherub-with-torch-lamp/`; Sketchfab needs a sign-in to download it)
+- **Modifications**: `tools/blender/cherub.py` cuts it from 560,864 to about 83,000 triangles, keeping the most in the face, hair and hands, and turns and scales it to fit the 1914 photograph of *Olympic*'s staircase. The square plinth is replaced by an oval plate, and the twisted part of the shaft by a plain one. The flame is a separate glass mesh. The result is `tools/blender/cherub.npz`, built into `assets/models/interiors/grand_staircase.glb`.
+
 ---
 
 ## Media & Schematic Diagrams
@@ -157,7 +163,7 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 
 ## Milestone 3 staircase and second-class stories
 
-`dome_ironwork`, `dome_over_seven_decks`, `lowest_fares`, `first_class_stair_access`, `survival_chart` and `survival_table` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). The left side of `dome_ironwork` is a simplified sketch after William H. Rau's 1911 photograph of *Olympic* (Library of Congress 2002721350, no known restrictions). Their figures come from the 1912 inquiries and from *The Shipbuilder* and White Star's brochure of 1911.
+`dome_ironwork`, `dome_over_seven_decks`, `lowest_fares`, `first_class_stair_access`, `survival_chart` and `survival_table` in `assets/media/blueprints/` are original drawings for this project (SVG and PNG). `dome_ironwork` is a sketch after William H. Rau's 1911 photograph of *Olympic* (Library of Congress 2002721350, no known restrictions). Their figures come from the 1912 inquiries and from *The Shipbuilder* and White Star's brochure of 1911.
 
 ## Milestone 3 third class
 

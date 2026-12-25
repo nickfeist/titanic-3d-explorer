@@ -25,7 +25,7 @@
       "archival_caption": "Modern drawing after 1911 photographs of the staircase aboard Olympic. It is not a photograph of Titanic.",
       "archival_alt": "Drawing of an arched oak panel with a round clock between two robed, winged figures.",
       "blueprint_diagram": "res://assets/media/blueprints/staircase_section.png",
-      "blueprint_alt": "Simplified section of the staircase. Eleven steps climb forward from A-Deck to the clock landing, then six turn back aft to the Boat Deck under a glass dome.",
+      "blueprint_alt": "Simplified section of the staircase. Eleven steps climb forward from A-Deck to the clock landing, then six more on each side climb outwards to the Boat Deck under a glass dome.",
       "interaction_id": ""
     },
     {
@@ -38,7 +38,7 @@
       "prompt_action": "Look up at the dome",
       "headline_stat": "Iron and glass • Over a stairwell more than 60 ft high • Seven decks",
       "summary": "A large dome of iron and glass let daylight into the forward first-class staircase. Its pattern is known from Olympic, not from Titanic.",
-      "body": "In 1911 The Shipbuilder described this staircase for both ships. It was 16 feet wide and more than 60 feet high, and a large dome lighted it from above. White Star's brochure said that the stairs served seven decks, and called the dome a fitting crown for the ships. Both were published before Titanic was finished.\n\nThe photographer William Rau stood on this level aboard Olympic in 1911. His picture shows curved iron ribs with white glass between them. Tall ovals alternate with panels of a more complicated shape. The dome here follows his picture, but its pattern is simpler, with rows of ovals only. We found no photograph of Titanic's dome, so we cannot show whether it differed.",
+      "body": "In 1911 The Shipbuilder described this staircase for both ships. It was 16 feet wide and more than 60 feet high, and a large dome lighted it from above. White Star's brochure said that the stairs served seven decks, and called the dome a fitting crown for the ships. Both were published before Titanic was finished.\n\nThe photographer William Rau stood on this level aboard Olympic in 1911. His picture shows curved iron ribs with white glass between them. Tall ovals alternate with panels of a more complicated shape. The dome here follows his picture, with the two shapes in turn and a leafy stem between them. We found no photograph of Titanic's dome, so we cannot show whether it differed.",
       "did_you_know": "In 1986 William Sellers piloted the submersible Alvin to this part of the wreck. He wrote that the dome was long gone, leaving a hole about 40 feet across. A small robot was sent down through it, into the ship.",
       "source_ids": [
         "shipbuilder_1911_accommodation",
@@ -47,10 +47,10 @@
         "whoi_sellers_2010"
       ],
       "evidence": "reconstruction",
-      "evidence_note": "The dome's materials and the size of the staircase come from publications of 1911. The pattern is simplified from a photograph of Olympic. The hanging lamp, and the light behind the glass at night, are our estimates.",
+      "evidence_note": "The dome's materials and the size of the staircase come from publications of 1911. The pattern is redrawn from a photograph of Olympic, and its smallest details are our estimates. The hanging lamp, and the light behind the glass at night, are our estimates.",
       "archival_image": "res://assets/media/blueprints/dome_ironwork.png",
-      "archival_caption": "Modern sketch comparing the dome in a 1911 photograph of Olympic with the simpler dome in this room. Titanic's own pattern is not shown.",
-      "archival_alt": "Two drawings of a dome. On the left, tall ovals alternate with shaped panels. On the right, there are three rows of ovals.",
+      "archival_caption": "Modern sketch of four bays of this room's dome, after a 1911 photograph of Olympic. Titanic's own pattern is not known.",
+      "archival_alt": "Drawing of four bays of a dome, laid out flat. A tall oval, a leafy stem, a panel with stepped corners and another leafy stem stand side by side.",
       "blueprint_diagram": "res://assets/media/blueprints/dome_over_seven_decks.png",
       "blueprint_alt": "Simplified section, not to scale. A dome stands above a staircase that joins seven decks, from the Boat Deck down to F-Deck, more than 60 feet in all.",
       "interaction_id": ""

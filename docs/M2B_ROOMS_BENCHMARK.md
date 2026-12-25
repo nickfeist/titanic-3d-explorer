@@ -45,10 +45,12 @@ python3 tests/export_benchmark.py --driver benchmark_m2b.gd
 build/visual-review/Benchmark.app/Contents/MacOS/"Titanic Benchmark"
 ```
 
+**Rebuilt staircase, December 2026.** The rows above are from the room before it was rebuilt from photographs. It now has 1.13 million triangles. In the editor build (`time_views.gd --only=grand_staircase`, six views) it takes 12.2 to 14.9 ms a frame, against 10.9 to 13.6 ms for the old room on the same day. The release build has not been timed again.
+
 ## What is reconstructed
 
 - The café's size (4.7 × 24.8 m) and table count are estimates. No measured plan was found.
 - The staircase follows photographs of *Olympic*. Its direction and step counts come from later published accounts.
-- The bronze cherub is an original sculpt of the type of figure that stood there. It is not a survey of the real casting.
+- The bronze cherub is a downloaded model (see [ATTRIBUTION](../assets/ATTRIBUTION.md)), fitted to a 1914 photograph of *Olympic*'s. It is a likeness, not a survey of the real casting.
 - Whether *Titanic*'s clock was fitted by sailing day is disputed. The dossier says so.
 - The café door on A-Deck is a shortcut. Guests used the restaurant on B-Deck.
