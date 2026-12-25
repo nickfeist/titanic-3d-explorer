@@ -5,7 +5,7 @@
 [node name="GrandStaircaseStories" type="Node3D"]
 
 [node name="staircase_glass_dome_marker" type="Node3D" parent="."]
-position = Vector3(1.65, 4.02, 1.64)
+position = Vector3(1.65, 4.02, 1.98)
 script = ExtResource("hotspot")
 fact_id = "staircase_glass_dome"
 anchor_id = "staircase_glass_dome_marker"
@@ -16,13 +16,13 @@ render_layer = 2
 [node name="ApproachMarker" type="Marker3D" parent="staircase_glass_dome_marker"]
 
 [node name="FocusTarget" type="Marker3D" parent="staircase_glass_dome_marker"]
-position = Vector3(-1.65, 1.73, -2.24)
+position = Vector3(-1.65, 1.73, -2.58)
 
 [node name="CameraPose" type="Marker3D" parent="staircase_glass_dome_marker"]
-position = Vector3(1.25, 0.48, 1.71)
+position = Vector3(1.25, 0.48, 1.4)
 
 [node name="staircase_first_class_access_marker" type="Node3D" parent="."]
-position = Vector3(2.15, 1.15, 2.02)
+position = Vector3(3.02, 1.15, 1.9)
 script = ExtResource("hotspot")
 fact_id = "staircase_first_class_access"
 anchor_id = "staircase_first_class_access_marker"
@@ -33,7 +33,7 @@ render_layer = 2
 [node name="ApproachMarker" type="Marker3D" parent="staircase_first_class_access_marker"]
 
 [node name="FocusTarget" type="Marker3D" parent="staircase_first_class_access_marker"]
-position = Vector3(-1.25, 0.6, -4.42)
+position = Vector3(-2.12, 0.6, -4.3)
 
 [node name="CameraPose" type="Marker3D" parent="staircase_first_class_access_marker"]
-position = Vector3(-1.15, 0.5, 2.88)
+position = Vector3(-2.02, 0.5, 3)

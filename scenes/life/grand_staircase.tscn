@@ -9,7 +9,7 @@
 
 [sub_resource type="Curve3D" id="walk"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -3.4, 0, 1.5, 0, 0, 0, 0, 0, 0, -3.4, 0, 4.4),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -2.2, 0, 2.3, 0, 0, 0, 0, 0, 0, -2.2, 0, 5.0),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
@@ -17,7 +17,7 @@ point_count = 2
 [node name="GrandStaircaseLife" type="Node3D"]
 
 [node name="GalleryMan" parent="." instance=ExtResource("first_class_man")]
-transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -2.72, 2.88, 0.75)
+transform = Transform3D(-1, 0, -0, 0, 1, 0, 0, 0, -1, -3.5, 2.88, 0.75)
 clip = &"talk"
 render_layer = 2
 time_of_day = "day"
@@ -25,7 +25,7 @@ phase = 0.3
 tint = Color(0.92, 0.92, 0.95, 1)
 
 [node name="GalleryWoman" parent="." instance=ExtResource("woman_bare")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -2.72, 2.88, 1.65)
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -3.5, 2.88, 1.65)
 clip = &"talk"
 render_layer = 2
 time_of_day = "day"
@@ -33,7 +33,7 @@ phase = 2.1
 tint = Color(1, 0.95, 0.9, 1)
 
 [node name="Balustrade" parent="." instance=ExtResource("first_class_woman_2")]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -0.7, 2.88, 2.05)
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -0.7, 2.88, 2.62)
 clip = &"stand"
 render_layer = 2
 time_of_day = "day"
@@ -73,7 +73,7 @@ phase = 0.9
 tint = Color(0.92, 0.9, 0.92, 1)
 
 [node name="NightGalleryMan" parent="." instance=ExtResource("first_class_man_bare")]
-transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -1.35, 2.88, 2.3)
+transform = Transform3D(-0, 0, -1, 0, 1, 0, 1, 0, -0, -1.35, 2.88, 2.75)
 clip = &"talk"
 render_layer = 2
 time_of_day = "night"
@@ -81,7 +81,7 @@ phase = 1.8
 tint = Color(0.9, 0.9, 0.92, 1)
 
 [node name="NightGalleryWoman" parent="." instance=ExtResource("woman_bare")]
-transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, -0.45, 2.88, 2.3)
+transform = Transform3D(-0, 0, 1, 0, 1, 0, -1, 0, -0, -0.45, 2.88, 2.75)
 clip = &"talk"
 render_layer = 2
 time_of_day = "night"

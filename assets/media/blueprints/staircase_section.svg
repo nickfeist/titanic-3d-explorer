@@ -4,16 +4,16 @@
   <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
   <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">GRAND STAIRCASE — BOAT DECK TO A-DECK, SEEN FROM STARBOARD</text>
   <g stroke="#C8A252" stroke-width="2" fill="none">
-    <path d="M92 110 H190 M410 110 H560" /><path d="M92 214 H150 M300 214 H560" stroke-width="3"/><path d="M92 292 H150 M345 292 H560" stroke-width="3"/>
+    <path d="M92 110 H190 M410 110 H560" /><path d="M92 214 H150 M345 214 H560" stroke-width="3"/><path d="M92 292 H150 M345 292 H560" stroke-width="3"/>
     <path d="M150 292 V110"/><path d="M190 110 Q300 44 410 110" stroke="#9BB3D1"/><path d="M190 110 H410" stroke="#9BB3D1" stroke-dasharray="4 4"/>
     <path d="M345 292 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 v-4.6 h-13 H150" stroke="#F4ECD8"/>
-    <path d="M202 241.4 v-4.6 h16 v-4.6 h16 v-4.6 h16 v-4.6 h16 v-4.6 h16 v-4.6 h16" stroke="#F2B87C"/>
+    <path d="M150 241.4 V214 H202 V241.4 M150 236.8 H202 M150 232.3 H202 M150 227.7 H202 M150 223.1 H202 M150 218.6 H202" stroke="#F2B87C" stroke-width="1.6"/>
   </g>
   <circle cx="158" cy="200" r="9" fill="#F4ECD8" stroke="#C8A252" stroke-width="2"/>
   <g font-family="sans-serif" font-size="11" fill="#F4ECD8">
     <text x="300" y="98" text-anchor="middle">Glass dome</text><text x="430" y="208">BOAT DECK</text><text x="430" y="286">A-DECK</text>
     <text x="104" y="196" text-anchor="middle">Clock</text><text x="104" y="246" text-anchor="middle">Landing</text>
-    <text x="345" y="252">11 steps up to the landing</text><text x="318" y="230" fill="#F2B87C">6 more, turning back aft</text>
+    <text x="345" y="252">11 steps up to the landing</text><text x="208" y="206" fill="#F2B87C">6 more on each side,</text><text x="208" y="219" fill="#F2B87C">out to the ship’s sides</text>
     <text x="104" y="136" fill="#9BB3D1">← BOW</text><text x="545" y="136" text-anchor="end" fill="#9BB3D1">STERN →</text></g>
   <text x="320" y="330" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-style="italic">Simplified section of the game reconstruction. Step counts follow later published accounts.</text>
 </svg>

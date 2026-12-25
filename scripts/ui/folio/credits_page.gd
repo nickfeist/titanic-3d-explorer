@@ -11,7 +11,8 @@ const CREDITS := [
 	["The ship", [
 		["KantLex", "3D-Titanic-Model, the outside of the ship. MIT License (Copyright © 2026 KantLex)."],
 		["Jonathan About", "Titanic-4D, another model of the ship, which was tried and can still be used. MIT License (Copyright © 2026 Jonathan About)."],
-		["Made for this game", "The rooms, furniture, machinery, props, drawings and diagrams, in Blender 5.3.1."],
+		["robloxdoge479", "Cherub with Torch Lamp, from Sketchfab, made with Meshy. CC BY 4.0. Cut down for this game, with a new base and shaft: the bronze on the Grand Staircase."],
+		["Made for this game", "The rest of the rooms, furniture, machinery, props, drawings and diagrams, in Blender 5.3.1."],
 	]],
 	["The people aboard", [
 		["Data Collection AB, Joel Palmius and Jonas Hauquier", "Bodies from MPFB 2.0.18, released as CC0. Clothes, hair, tools and movements were made for this game. No face is modelled on a real person."],
