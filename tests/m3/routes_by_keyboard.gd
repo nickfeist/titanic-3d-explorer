@@ -35,8 +35,15 @@ func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 ## The volume in the menu, all the way down with the Left arrow. Captions are on from the start.
 func _mute() -> void:
 	await _tap(KEY_ESCAPE)
+	for i in 20:
+		if suite.root.gui_get_focus_owner() == main.ship_menu._items["settings"]:
+			break
+		await _tap(KEY_DOWN)
+	await _tap(KEY_ENTER)
 	var menu: Control = main.pause_menu
+	suite._assert(menu.visible, "Settings opens from the ship's menu by key")
 	var slider: HSlider = menu._master_slider
+	await _tap(KEY_E)  # From Looking to Sound.
 	for i in 60:
 		if suite.root.gui_get_focus_owner() == slider:
 			break
@@ -44,10 +51,11 @@ func _mute() -> void:
 	for i in 40:
 		if slider.value > slider.min_value:
 			await _tap(KEY_LEFT)
-	suite._assert(state.get_setting("master_volume") == 0.0 and AudioServer.is_bus_mute(0) or AudioServer.get_bus_volume_db(0) < -60.0, "The sound is turned off in the menu with Tab and the Left arrow")
+	suite._assert(state.get_setting("master_volume") == 0.0 and AudioServer.is_bus_mute(0) or AudioServer.get_bus_volume_db(0) < -60.0, "The sound is turned off in the menu with E, Tab and the Left arrow")
 	suite._assert(state.get_setting("captions") and menu._captions_cb.button_pressed, "Captions are on")
 	await _tap(KEY_ESCAPE)
-	suite._assert(_not_free() == "", "Esc goes back to the walk")
+	await _tap(KEY_ESCAPE)
+	suite._assert(_not_free() == "", "Esc twice goes back to the walk")
 
 
 func _walk_route(id: String) -> void:

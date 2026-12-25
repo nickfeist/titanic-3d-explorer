@@ -29,10 +29,38 @@ func _space(id: String, spec: Dictionary) -> void:
 	for night in [false, true]:
 		state.set_night(night, false)
 		await get_tree().create_timer(1.6).timeout
-		for view in spec["VIEWS"]:
+		for view: Variant in spec["VIEWS"]:
+			if view is Dictionary:
+				await _camera_view(id, view, "night" if night else "day")
+				continue
 			player.global_position = view[1]
 			player.set_look_angles(0.0, deg_to_rad(view[3]))
 			await get_tree().create_timer(0.4).timeout
 			await _sample("%s %s %s turn" % [id, view[0], "night" if night else "day"], 3.0, "turn")
 	player.set_physics_process(true)
 	state.set_night(false, false)
+
+
+## Orbit views make a full circle. Free cameras stand still.
+func _camera_view(id: String, view: Dictionary, time: String) -> void:
+	var rig: Node = main.camera_rig
+	var label := "%s %s %s" % [id, view["name"], time]
+	if view.has("orbit"):
+		await rig.enter_orbit(true)
+		main.orbit_rig.yaw_deg = view["orbit"][0]
+		main.orbit_rig.pitch_deg = view["orbit"][1]
+		main.orbit_rig.distance = view["orbit"][2]
+		main.orbit_rig._update_transform()
+		await get_tree().create_timer(0.4).timeout
+		await _sample(label + " orbit", 3.0, "orbit")
+		await rig.exit_orbit(true)
+		return
+	var camera: Camera3D = rig._inspect_cam
+	camera.cull_mask = 1
+	camera.fov = view.get("fov", 50.0)
+	camera.look_at_from_position(view["from"], view["to"])
+	rig._set_single_camera(camera)
+	await get_tree().create_timer(0.4).timeout
+	await _sample(label + " fixed", 2.0)
+	camera.fov = 75.0
+	rig._set_single_camera(rig._player_cam)

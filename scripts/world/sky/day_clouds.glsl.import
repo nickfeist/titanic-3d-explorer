@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://kugr78sjivg"
+path="res://.godot/imported/day_clouds.glsl-aa4530b33e5ec5882518a612cd656286.res"
+
+[deps]
+
+source_file="res://scripts/world/sky/day_clouds.glsl"
+dest_files=["res://.godot/imported/day_clouds.glsl-aa4530b33e5ec5882518a612cd656286.res"]
+
+[params]
+

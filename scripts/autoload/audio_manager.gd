@@ -7,6 +7,12 @@ const BUS_AMBIENT := "Ambient"
 const BUS_OCEAN := "OceanWind"
 const BUS_SFX := "SFX"
 const BUS_UI := "UI"
+## Short sounds pass through the echo of the room on their way to Master.
+const BUS_ROOM := "Room"
+const PEAK_CEILING_DB := -3.0
+const SoundPlaces := preload("res://scripts/world/sound_places.gd")
+const STEP_DB := -11.0
+const STEP_VARIANTS := 5
 const LOOPS: Array[String] = [
 	"ocean_wind", "bridge_tone", "marconi_tone", "staircase_tone", "cafe_tone",
 	"second_class_tone", "third_class_tone", "boiler_room_tone",
@@ -33,7 +39,8 @@ var _target_cutoff_hz: float = 18000.0
 var _target_ocean_db: float = -8.0
 var _target_room_db: float = -40.0
 var _current_room_profile: String = "exterior"
-var _step_toggle: int = 0
+var _last_step: int = 0
+var _places: SoundPlaces
 
 var _streams: Dictionary = {}
 
@@ -45,13 +52,27 @@ func _ready() -> void:
 	GameState.settings_changed.connect(_apply_volumes)
 	_apply_volumes()
 	set_environment_profile("exterior", true)
+	_places = SoundPlaces.new()
+	add_child(_places)
 
 
 func _setup_buses() -> void:
 	_ensure_bus(BUS_AMBIENT, "Master")
 	_ensure_bus(BUS_OCEAN, BUS_AMBIENT)
-	_ensure_bus(BUS_SFX, "Master")
+	_ensure_bus(BUS_ROOM, "Master")
+	_ensure_bus(BUS_SFX, BUS_ROOM)
 	_ensure_bus(BUS_UI, "Master")
+
+	# However much sounds at once, the whole stays under the ceiling.
+	var limiter := AudioEffectHardLimiter.new()
+	limiter.ceiling_db = PEAK_CEILING_DB
+	AudioServer.add_bus_effect(0, limiter)
+	var echo := AudioEffectReverb.new()
+	echo.dry = 1.0
+	echo.wet = 0.0
+	var room_idx := AudioServer.get_bus_index(BUS_ROOM)
+	AudioServer.add_bus_effect(room_idx, echo)
+	AudioServer.set_bus_effect_enabled(room_idx, 0, false)
 
 	var ocean_idx := AudioServer.get_bus_index(BUS_OCEAN)
 	if ocean_idx >= 0:
@@ -82,18 +103,8 @@ func _preload_streams() -> void:
 		"ocean_wind": "res://assets/audio/ocean_wind_loop.wav",
 		"bridge_tone": "res://assets/audio/bridge_room_tone.wav",
 		"marconi_tone": "res://assets/audio/marconi_room_tone.wav",
-		"step_teak_1": "res://assets/audio/footstep_teak_1.wav",
-		"step_teak_2": "res://assets/audio/footstep_teak_2.wav",
-		"step_steel_1": "res://assets/audio/footstep_steel_1.wav",
-		"step_steel_2": "res://assets/audio/footstep_steel_2.wav",
 		"staircase_tone": "res://assets/audio/grand_staircase_tone.wav",
 		"cafe_tone": "res://assets/audio/cafe_parisien_tone.wav",
-		"step_marble_1": "res://assets/audio/footstep_marble_1.wav",
-		"step_marble_2": "res://assets/audio/footstep_marble_2.wav",
-		"step_carpet_1": "res://assets/audio/footstep_carpet_1.wav",
-		"step_carpet_2": "res://assets/audio/footstep_carpet_2.wav",
-		"step_linoleum_1": "res://assets/audio/footstep_linoleum_1.wav",
-		"step_linoleum_2": "res://assets/audio/footstep_linoleum_2.wav",
 		"second_class_tone": "res://assets/audio/second_class_tone.wav",
 		"third_class_tone": "res://assets/audio/third_class_tone.wav",
 		"boiler_room_tone": "res://assets/audio/boiler_room_tone.wav",
@@ -167,7 +178,7 @@ func _process(delta: float) -> void:
 	if _ocean_lpf != null:
 		_ocean_lpf.cutoff_hz = lerpf(_ocean_lpf.cutoff_hz, _target_cutoff_hz, rate)
 	if _ocean_player != null:
-		_ocean_player.volume_db = lerpf(_ocean_player.volume_db, _target_ocean_db, rate)
+		_ocean_player.volume_db = lerpf(_ocean_player.volume_db, _target_ocean_db + _places.sea_lift, rate)
 	if _room_tone_player != null:
 		_room_tone_player.volume_db = lerpf(_room_tone_player.volume_db, _target_room_db, rate)
 	if _room_tone_fading != null and _room_tone_fading.playing:
@@ -277,23 +288,16 @@ func _switch_room_tone(stream_key: String) -> void:
 		_room_tone_player.play()
 
 
+## A step is never the same recording twice running, and is softer when walking slowly.
 func play_footstep(surface: String = "teak") -> void:
-	_step_toggle = 1 - _step_toggle
-	var suffix := "_1" if _step_toggle == 0 else "_2"
-	var key := "step_teak" + suffix
-	match surface:
-		"steel":
-			key = "step_steel" + suffix
-		"marble":
-			key = "step_marble" + suffix
-		"carpet":
-			key = "step_carpet" + suffix
-		"linoleum":
-			key = "step_linoleum" + suffix
+	if surface not in ["steel", "marble", "carpet", "linoleum"]:
+		surface = "teak"
+	_last_step = (_last_step + randi_range(1, STEP_VARIANTS - 1)) % STEP_VARIANTS
+	var key := "footstep_%s_%d" % [surface, _last_step + 1]
 	if _streams.has(key):
 		_footstep_player.stream = _streams[key]
 		_footstep_player.pitch_scale = randf_range(0.94, 1.06)
-		_footstep_player.volume_db = -11.0
+		_footstep_player.volume_db = STEP_DB + _places.step_offset_db() + randf_range(-1.5, 1.0)
 		_footstep_player.play()
 
 

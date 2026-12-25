@@ -211,7 +211,7 @@ func _check_telegraph() -> void:
 	main._start_interaction_by_id("engine_telegraph", marker)
 	await suite.process_frame
 	await suite.process_frame
-	suite._assert(_focus() != null and _focus().text == "FULL\nAHEAD", "Telegraph: the keyboard starts on the current order")
+	suite._assert(_focus() != null and _focus().words() == "FULL\nAHEAD" and _focus().is_on(), "Telegraph: the keyboard starts on the current order")
 	await _tap(KEY_RIGHT)
 	suite._assert(telegraph.get_current_order_label() == "HALF AHEAD" and telegraph.get_reply_order_label() == "FULL AHEAD", "Telegraph: arrow keys still move the lever")
 	await suite.create_timer(1.1).timeout
@@ -252,7 +252,7 @@ func _check_looking() -> void:
 	main._on_toggle_pause()
 	await _hold(KEY_LEFT, 0.2)
 	suite._assert(is_zero_approx(player.rotation.y), "The view holds still behind a panel")
-	main.pause_menu.close_menu()
+	main.ship_menu.close()
 
 
 # --- Every panel can be used from the keyboard ---
@@ -260,7 +260,7 @@ func _check_looking() -> void:
 func _check_panels() -> void:
 	state.discovered_facts.assign(["bridge_engine_telegraphs"])
 	await _tap(KEY_J)
-	suite._assert(main.captains_log.visible and _focus() != null and _focus().text == "Read Dossier", "Log: opens on a story to read")
+	suite._assert(main.captains_log.visible and _focus() is FolioCard.Mount and _focus().card.found, "Log: opens on a story to read")
 	await _check_tab_order(main.captains_log, "Log")
 	await _tap(KEY_J)
 	state.discovered_facts.clear()
@@ -279,7 +279,10 @@ func _check_panels() -> void:
 	suite._assert(state.current_zone_id == "stern" and _is_free(), "Map: opens on the place asked for, and Enter travels there")
 
 	await _tap(KEY_ESCAPE)
-	suite._assert(main.pause_menu.visible and _focus().text == "Resume [Esc]", "Menu: opens on Resume")
+	suite._assert(main.ship_menu.visible and _focus().text == "Resume", "Menu: opens on Resume")
+	await _check_tab_order(main.ship_menu, "Ship's menu")
+	main.ship_menu._items["settings"].grab_focus()
+	await _tap(KEY_ENTER)
 	await _check_tab_order(main.pause_menu, "Menu")
 	var slider: HSlider = main.pause_menu._key_look_slider
 	var was: float = state.get_setting("keyboard_look_speed")
@@ -290,6 +293,8 @@ func _check_panels() -> void:
 	slider.release_focus()
 	await _tap(KEY_TAB)
 	suite._assert(PanelFocus.is_in(main.pause_menu), "Menu: Tab brings back a lost keyboard focus")
+	await _tap(KEY_ESCAPE)
+	suite._assert(main.ship_menu.visible and not main.pause_menu.visible and _focus().text == "Settings", "Menu: Esc in Settings goes back to the ship's menu")
 	await _tap(KEY_ESCAPE)
 	suite._assert(_is_free(), "Menu: Esc closes it")
 

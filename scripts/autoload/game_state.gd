@@ -56,12 +56,18 @@ func _default_settings() -> Dictionary:
 		"reduced_motion": false,
 		"captions": true,
 		"guide_pointer": true,
+		"hints_always": false,
+		"hints_seen": [], # Keys already taught, by the IDs in hint_line.gd
 		"marker_mode": "subtle", # "subtle" | "high_contrast" | "hidden"
 		"text_scale": 1.0,       # 0.9 | 1.0 | 1.15 | 1.3
 		"master_volume": 0.85,
 		"ambient_volume": 0.75,
 		"sfx_volume": 0.85,
 		"ui_volume": 0.70,
+		"graphics_quality": 2,   # GraphicsQuality.HIGH, the level it is designed for
+		"resolution": 0.0,       # GraphicsQuality.RESOLUTION; 0 is the level's own
+		"full_screen": null,     # Not chosen yet
+		"keys": {},              # KeyBindings: only the changed ones
 	}
 
 

@@ -306,7 +306,7 @@ func _test_systems(main_inst: Node) -> void:
 	_assert(wrong_materials.is_empty(), "Only deck plates use caulked planks (mismatches %s)" % [wrong_materials])
 	var atmosphere := main_inst.get_node("AtmosphereController")
 	var light_rig := main_inst.get_node("ShipRoot/NightLightingRig")
-	_assert(light_rig.find_children("*", "MultiMeshInstance3D", true, false).size() == 3, "Smoke on three working funnels")
+	_assert(main_inst.find_child("FunnelSmoke", true, false).WORKING.size() == 3, "Smoke on three working funnels")
 	_assert(ext_slot.has_node("ShipDetail"), "Batched railings and deck fittings loaded")
 	for part in ["EntranceDoor", "CompassCard", "BoatGear_BoatCanvas", "BulkheadLamp"]:
 		_assert(_count_nonempty_meshes(ext_slot.find_child(part, true, false)) > 0, part + " has geometry")
@@ -985,7 +985,7 @@ func _test_rooms(main_inst: Node) -> void:
 	dmap.open_map(0.0, "grand_staircase")
 	await process_frame
 	await process_frame
-	var pins: Dictionary = dmap._profile_canvas._pin_rects
+	var pins: Dictionary = dmap._drawing._pin_rects
 	_assert(pins.size() == db.get_all_locations().size(), "Map shows all %d places" % pins.size())
 	var clashes: Array[String] = []
 	for a in pins:
@@ -1085,7 +1085,8 @@ func _test_m2c(main_inst: Node) -> void:
 func _check_views_and_routes(main_inst: Node, id: String, consts: Dictionary, origin: Transform3D, layer: int) -> void:
 	var imgr := main_inst.get_node("InteriorManager")
 	var player := main_inst.get_node("Player") as CharacterBody3D
-	var views: Array = consts.get("VIEWS", [])
+	# Views given as dictionaries are orbit or free cameras, where nobody stands.
+	var views: Array = consts.get("VIEWS", []).filter(func(view: Variant) -> bool: return view is Array)
 	var blocked: Array = views.filter(func(view: Array) -> bool: return not imgr._can_stand(origin * (view[1] as Vector3), layer))
 	_assert(views.size() > 0 and blocked.is_empty(), "%s review cameras stand clear %s" % [id, blocked])
 	for route in consts.get("ROUTES", []):

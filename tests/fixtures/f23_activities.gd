@@ -120,7 +120,7 @@ func _check_activity(id: String, name: String, night: bool) -> void:
 	await _tap(KEYS[id])
 	main._on_toggle_pause()
 	await suite.process_frame
-	if _activity.is_active or not main.pause_menu.visible:
+	if _activity.is_active or not main.ship_menu.visible:
 		wrong.append("the menu does not end it")
 	await _tap(KEY_ESCAPE)
 	await _check_left("paused", wrong)

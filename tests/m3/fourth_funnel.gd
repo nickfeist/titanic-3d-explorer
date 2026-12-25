@@ -3,6 +3,7 @@ extends RefCounted
 ## Checks and review cameras for the "fourth_funnel" content set. Positions are ship coordinates.
 ## Only this set's feature needs to edit this file.
 
+const PAINT := preload("res://scripts/world/finishes/paint.gd")
 const Story := preload("res://tests/m2c/story_markers.gd")
 const Funnel := preload("res://scripts/interactions/mini_interactions/fourth_funnel.gd")
 const LOCATION := "boat_deck"
@@ -16,7 +17,7 @@ const VIEWS := [
 ]
 ## [name, points]. The player capsule walks each one in both directions.
 const ROUTES := [
-	["deck beside Funnel 4", [Vector3(9.2, 17.88, 37.0), STAND, Vector3(9.2, 17.88, 54.0)]],
+	["deck beside Funnel 4", [Vector3(7.4, 17.88, 37.0), STAND, Vector3(9.2, 17.88, 54.0)]],
 ]
 
 var suite: SceneTree
@@ -96,6 +97,7 @@ func _check_by_keyboard() -> void:
 	suite._assert(funnel.section_open and _is_cut() and funnel._model.find_child("Funnel4Cover", true, false).visible, "Funnel: O opens the section and hides the ship's funnel")
 	await suite.create_timer(Funnel.LIFT_SECONDS + 0.2).timeout
 	suite._assert(is_zero_approx(funnel.cover) and funnel._covers.all(func(p: ShaderMaterial) -> bool: return p.get_shader_parameter("lowest") > 42.9), "Funnel: the starboard side lifts right away")
+	suite._assert(funnel._covers.any(func(p: ShaderMaterial) -> bool: return (p.get_shader_parameter("paint") as Color).is_equal_approx(PAINT.BUFF)), "Funnel: the lifted side wears the funnel's own buff")
 	for i in 3:
 		await _tap([KEY_1, KEY_2, KEY_3][i])
 		var button: Button = overlay._path_buttons[i]
@@ -257,8 +259,7 @@ func _check_layout() -> void:
 		var overlay: Control = main._overlays[funnel]
 		var panel := overlay.get_global_rect()
 		var screen := overlay.get_viewport_rect()
-		var card: Rect2 = main.hud._status_card.get_global_rect()
-		var toast := Rect2(20, screen.size.y - 146, 360, 126)
+		var news: bool = main.hud._notice.is_visible_in_tree() or main.passage.card.is_visible_in_tree()
 		var hidden := []
 		for ahead: float in [0.0, Funnel.WORKING]:
 			for y: float in [21.0, 31.0, 42.5]:
@@ -266,13 +267,13 @@ func _check_layout() -> void:
 					var at := camera.unproject_position(Vector3(0.3, y, Funnel.centre(y) + ahead + side))
 					if not screen.has_point(at) or panel.has_point(at):
 						hidden.append([ahead, y, side, at])
-		suite._assert(hidden.is_empty() and screen.encloses(panel) and not panel.intersects(card) and not panel.intersects(toast), "Funnel: at %d%% text both funnels are clear of the panel %s %s" % [size * 100, panel, hidden])
+		suite._assert(hidden.is_empty() and screen.encloses(panel) and not news, "Funnel: at %d%% text both funnels are clear of the panel %s %s" % [size * 100, panel, hidden])
 		var boxes: Array[Rect2] = []
 		for label: Label3D in funnel._tags + funnel._titles:
 			boxes.append(_label_box(label, camera, screen))
 		var clash := []
 		for i in boxes.size():
-			if not screen.encloses(boxes[i]) or boxes[i].intersects(panel) or boxes[i].intersects(main.hud._controls.get_child(0).get_global_rect()):
+			if not screen.encloses(boxes[i]) or boxes[i].intersects(panel):
 				clash.append([i, boxes[i]])
 			for j in i:
 				if boxes[i].intersects(boxes[j]):

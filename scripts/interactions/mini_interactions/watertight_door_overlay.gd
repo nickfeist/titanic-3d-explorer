@@ -12,10 +12,7 @@ func get_title() -> String:
 
 
 func _build_controls(area: VBoxContainer) -> void:
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	area.add_child(row)
+	var row := add_row(area)
 	var letter := func(code: int) -> String: return Door.Piano.key_label(code)
 	add_button(row, "Pull the lever [%s]" % letter.call(Door.LEVER_KEY), interaction.pull_lever, true)
 	add_button(row, "Close from the bridge [%s]" % letter.call(Door.BRIDGE_KEY), interaction.close_from_bridge)

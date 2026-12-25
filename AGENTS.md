@@ -11,6 +11,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 - **Ship coordinates, deck sheer, stairs & source-mesh quirks:** [docs/SHIP_GEOMETRY_REFERENCE.md](docs/SHIP_GEOMETRY_REFERENCE.md)
 - **Adding interiors, hotspots, portals & JSON schemas:** [docs/INTERIOR_AND_DATA_CONTRACT.md](docs/INTERIOR_AND_DATA_CONTRACT.md)
 - **Visual benchmark & bake dimensions:** [docs/M15_VISUAL_BENCHMARK.md](docs/M15_VISUAL_BENCHMARK.md)
+- **Milestone 4 speed & how it was measured:** [docs/M4_BENCHMARK.md](docs/M4_BENCHMARK.md); notes of each part: `docs/milestone-4/handoffs/`
 - **Interior benchmark & reconstruction notes:** [docs/M2B_ROOMS_BENCHMARK.md](docs/M2B_ROOMS_BENCHMARK.md)
 
 ## Canonical Coordinate Frame
@@ -26,7 +27,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | --- | --- |
 | `scenes/main.tscn` + `scripts/main.gd` | Root coordinator linking `ShipRoot`, `InteriorRoot`, `Player`, `OrbitRig`, `AtmosphereController`, `InteriorManager`, `CameraRig`, `InputRouter`, and UI overlays |
 | `scenes/ship/ship_exterior.tscn` | `ExteriorVisualSlot` (swappable GLBs), `WalkableCollisionLayer`, `ZoneTrackers`, `InteriorDoorPortals`, `NightLightingRig`, and exterior hotspots/telegraph |
-| `scenes/interiors/marconi_room.tscn` | The oldest enclosed interior for enclosed interiors (layer 2 isolation, local ocean horizon, exit door, hotspot) |
+| `scenes/interiors/marconi_room.tscn` | The oldest enclosed interior (layer 2 isolation, local ocean horizon, exit door, hotspot) |
 | `scripts/world/deck_collider_builder.gd` | Procedural sheer-matched colliders, perimeter/transverse rails, deckhouse blockers, Crow's Nest, Docking Bridge, and all 6 exterior stair runs |
 | `scenes/interiors/grand_staircase.tscn`, `cafe_parisien.tscn` | Rooms built with the shared kit. Copy these, not Marconi, for new rooms |
 | `scenes/interiors/second_class.tscn`, `third_class.tscn`, `boiler_room.tscn` | Milestone 2C rooms. Each holds one or two spaces from `scenes/interiors/spaces/`. Copy `third_class.tscn` for a room with two spaces |
@@ -35,7 +36,16 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `assets/materials/room_surface.gdshaderinc` | Shared interior shader: blends the baked daylight and lamplight |
 | `scripts/world/deck_view.gd` | The real deck outside the staircase windows, using the ship's own materials (`tools/blender/build_deck_view.py` cuts it) |
 | `scripts/world/interior_manager.gd` | Exterior ↔ interior door transfers, passages between the spaces of one room, exterior shortcuts (e.g., Foremast Ladder, A-Deck screen doors), fast-travel, and render/physics/sun layer switching |
-| `scripts/world/atmosphere_controller.gd` | Day ↔ April 14, 1912 night blend, sky/ocean/fog, `ReflectionProbe` lifecycle, and procedural exterior lamp pools |
+| `scripts/world/atmosphere_controller.gd` | Day ↔ April 14, 1912 night blend (`blend_changed(t)`), sky/ocean/fog and `ReflectionProbe` lifecycle |
+| `scripts/world/deck_lamps.gd` | Every lamp on deck (table `LAMPS`), its shadows, glare and the navigation lights |
+| `scripts/world/ocean/`, `ocean_surface.gd`, `ship_wash.gd` | FFT sea in compute shaders, and the ship's own waves, foam and spray. Heights: `ShipWash.height_at()` |
+| `scripts/world/sky/` | Computed day sky with moving clouds, and the stars of that night |
+| `scripts/world/air/`, `ensign.gd`, `sea_birds.gd` | Funnel smoke, steam, breath, ensign, gulls: all listed in `exterior_effects.gd` |
+| `scripts/world/finishes/{paint,windows}.gd`, `ship_light.gd` | Painted steel, rooms behind windows, and baked bounced light for everything outside |
+| `scripts/world/room_air/room_air.gd` | Sun shafts, dust, embers and polish in rooms |
+| `scripts/world/{ship_motion,sound_places,warm_up}.gd` | Slow pitch and roll, sound placed in space, shaders made behind the title's black |
+| `scripts/world/look/ship_look.gd` | Colour grading by place and light (`assets/looks/`, made by `tools/look/build_looks.gd`) |
+| `scripts/autoload/graphics_quality.gd` | `LOW`, `MEDIUM`, `HIGH` (default) and `ULTRA` |
 | `scripts/world/material_enhancer.gd` | Runtime material overrides (never mutates imported GLBs). Only `deck_planks` uses `assets/materials/deck.gdshader` |
 | `scripts/world/zone_tracker.gd` | `Area3D` zone triggers updating `GameState` zone and `AudioManager` acoustic profile |
 | `scripts/player/player_controller.gd` | First-person `CharacterBody3D` (`floor_max_angle = 48°`, `floor_snap_length = 0.28`), footsteps, and single-target Notice raycast |
@@ -43,7 +53,10 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/player/orbit_camera.gd` | 360° exterior ship orbit view (also accessible from indoors) |
 | `scripts/interactions/door_portal.gd` | Deckhouse doors, interior exits, and exterior shortcuts (`is_exterior_shortcut = true`) |
 | `scripts/interactions/fact_hotspot.gd` | Diegetic brass fact beacon with `ApproachMarker`, `FocusTarget`, and `CameraPose` child markers |
-| `scripts/ui/input_router.gd` | Input ownership & panel stack (`Esc` closes top panel before pause menu) |
+| `scripts/ui/input_router.gd` | Input ownership & panel stack (`Esc` closes top panel before pause menu). `key_bindings.gd` holds keys that the visitor changed |
+| `scenes/boot.tscn` + `scripts/ui/boot.gd` | What the game starts with: a picture and a line while `main.tscn` loads. Let the engine change the scene, never `add_child()` |
+| `scripts/ui/title_screen.gd`, `ship_menu.gd` | Title over the live ship, and the menu behind `Esc` |
+| `scripts/ui/kit/`, `display/`, `folio/`, `chart/` | Shared interface parts ([UI kit](docs/milestone-4/UI_KIT.md)), HUD lines and place names, stories and album, the ship's chart |
 | `scripts/ui/deck_map_overlay.gd` | Fast-Travel Deck Map (`M`) with interactive 269 m ship side-profile schematic |
 | `scripts/autoload/fact_database.gd` | Loads & validates `data/{locations,routes}.json` and the per-set `data/{facts,sources}/` |
 | `scripts/autoload/game_state.gd` | Versioned atomic saves (`user://titanic_explorer_save.json`), settings, night state, active route |
@@ -52,7 +65,8 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/world/people/` + `scenes/{people,life}/` | `Person`, the figures, and one life scene per place |
 | `scenes/stories/`, `scenes/props/life/` | Story markers and activities per content set; loose everyday props |
 | `scripts/ui/{guide,class_comparison,photo_library}.gd` | Guide Me (`data/walkways.json`), class ledger (`classes.json`), photographs (`photographs.json`) |
-| `tests/m3/*.gd`, `tests/benchmark_m3.gd` | Milestone 3 sets, views and release timing |
+| `tests/m3/*.gd`, `tests/benchmark_m3.gd` | Sets, views and checks of Milestones 3 and 4 (`m4_*.gd`), and Milestone 3 release timing |
+| `tests/benchmark_m4.gd`, `time_views.gd`, `time_hitches.gd` | Release timing, and quick timing of views and of single slow frames in the editor build |
 | `tools/blender/*.py` | Repeatable Blender 5.3.1 asset builders and texture bakers (`fittings.py` holds shared close-range parts, `interior_kit.py` and `interior_light.py` build and light rooms, `interior_parts.py`, `parts_library.py` and `parts_boiler_room.py` hold furniture and machinery) |
 | `tests/run.gd` | Automated headless verification suite (alignment, data, save recovery, colliders, stairs, portals, UI, day/night, whole journeys) |
 | `tests/m2c/*.gd` | Checks, walking routes and camera views for each 2C space, used by the suite, the captures and the benchmark |
@@ -91,6 +105,17 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_deck_ao.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_room.py
 
+# After a new exterior, boat_deck_details or ship_detail, also run these in this order, then import
+godot --headless --import
+godot --headless --script res://tools/windows/build_window_table.gd
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/bake_ship_light.py
+blender --background --factory-startup --python-exit-code 1 --python tools/ui/build_chart.py
+
+# Pictures of the interface: build_ui_art.py, and build_album.gd after changing a photograph (see each file's head)
+
+# After adding a shader, or a new kind of material made in code: bakes it into builds (docs/M4_BENCHMARK.md)
+godot --script res://tools/shaders/build_shader_list.gd
+
 # Audio SFX regeneration
 python3 tools/audio/generate_sfx.py
 
@@ -100,10 +125,11 @@ godot --script res://tests/capture_m2b.gd -- --only=cafe_parisien   # or deck, g
 godot --script res://tests/capture_m2c.gd -- --only=third_class_cabin   # or any space ID, deck, panels
 godot --script res://tests/capture_m15.gd -- --motion
 godot --script res://tests/capture_m3.gd -- --only=life_bow --time=night --moving   # options may be left out
-python3 tests/export_benchmark.py --driver benchmark_m3.gd   # see docs/M3_BENCHMARK.md
+python3 tests/export_benchmark.py --driver benchmark_m4.gd --cold   # see docs/M4_BENCHMARK.md
 
 # People (needs MPFB, see tools/blender/people/README.md), then light in rooms
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/people/build_people.py -- woman
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/people/build_close.py   # after any rebuilt figure
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/people/build_light_grids.py
 ```
 
@@ -127,6 +153,9 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 - With `--fixed-fps`, wait with `suite._until()`, not frames. A set that measures sound needs `REAL_TIME`.
 - Keep solid people off the walks in `data/walkways.json`. Move them; never weaken `check_people()`.
 - After rebuilding a room, rerun `build_light_grids.py`, or people and props are lit wrongly.
+- `ship_light.gd`, `windows.gd` and `deck_lamps.gd` change only what the renderer draws: `get_active_material()` still gives the imported material. Use `worn_for()`.
+- Rebake `bake_ship_light.py` after changing `LAMPS`, the sun or the paint colours.
+- `ship_motion.gd` and the title are off in anything started with `--script`.
 - `cloth_wind.gdshader` repeats the boat positions in `build_ship_detail.py`. Change both.
 
 ## Large Work

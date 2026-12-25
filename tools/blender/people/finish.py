@@ -492,17 +492,8 @@ def slim(path):
     print(f"slimmed from {len(raw) // 1024} to {(28 + len(text) + len(body)) // 1024} KB, joints off by {math.degrees(worst):.2f} degrees at most, at {where}")
 
 
-def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500), bare_only=False):
-    """bare_only: make just <name>_bare.glb, the woman without her hat, for the finished <name>.glb and its textures."""
-    started = time.time()
-    size = 1024 if QUICK else 2048
-    for o in list(bpy.data.objects):
-        bpy.data.objects.remove(o)
-    parts = figure["parts"]
-    tools = figure.get("tools", {"work": [k for k in parts if k in ("wood", "blade")]})
-    held = [k for group in tools.values() for k in group]
-    loose = figure.get("loose", {})       # Hats that come off: {label: parts}
-    apart = held + [k for group in loose.values() for k in group]
+def cut_parts(parts, budgets, apart):
+    """The fine and the drawn mesh of each part, without what others cover."""
     buried = hidden(parts, apart)
     high, low = {}, {}
     for k, p in parts.items():
@@ -516,6 +507,21 @@ def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500), ba
         low[k] = high[k].decimate(budgets[k])
         if k == "skin" and high[k].triangles() < 60000:
             high[k] = high[k].subdivide(1)
+    return high, low
+
+
+def build(figure, name, budgets, density, clip_names, lady, far=(6000, 1500), bare_only=False):
+    """bare_only: make just <name>_bare.glb, the woman without her hat, for the finished <name>.glb and its textures."""
+    started = time.time()
+    size = 1024 if QUICK else 2048
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    parts = figure["parts"]
+    tools = figure.get("tools", {"work": [k for k in parts if k in ("wood", "blade")]})
+    held = [k for group in tools.values() for k in group]
+    loose = figure.get("loose", {})       # Hats that come off: {label: parts}
+    apart = held + [k for group in loose.values() for k in group]
+    high, low = cut_parts(parts, budgets, apart)
     print("parts:", {k: (parts[k].triangles(), high[k].triangles(), p.triangles()) for k, p in low.items()}, f"{time.time() - started:.0f} s")
     unwrap(low, density, size)
     if bare_only:

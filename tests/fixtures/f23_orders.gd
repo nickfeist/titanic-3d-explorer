@@ -39,7 +39,7 @@ func _run(tests: SceneTree, main_scene: Node, seed_: int, route: String, starts_
 		wrong.append_array(_differences(order.slice(0, i + 1), route if i >= starts_after else "", order[i]))
 	suite._assert(order.size() == 28 and wrong.is_empty(), "Order %d: 28 stories found, and the count, the routes and the visitor are right after each %s" % [seed_, wrong])
 	await _check_log(order)
-	suite._assert(state.get_current_route_stop().is_empty() and main.hud._route_label.text.contains("complete"), "Order %d: the route is complete" % seed_)
+	suite._assert(state.get_current_route_stop().is_empty() and main.hud.directions().contains("complete"), "Order %d: the route is complete" % seed_)
 	state.reset_progress()
 	state.set_night(false, false)
 	await _finish()
@@ -60,8 +60,8 @@ func _differences(found: Array, route: String, when: String) -> Array[String]:
 		var on_it: int = db.get_route(id)["stops"].filter(func(s: Dictionary) -> bool: return s["fact_id"] in found).size()
 		if Guide.found_on(id) != on_it:
 			wrong.append("%s: %s has %d found" % [when, id, Guide.found_on(id)])
-	if not main.hud._progress_label.text.ends_with("%d / 28" % found.size()):
-		wrong.append("%s: the HUD shows %s" % [when, main.hud._progress_label.text])
+	if not main.hud.count().begins_with("%d of 28" % found.size()):
+		wrong.append("%s: the HUD shows %s" % [when, main.hud.count()])
 	return wrong
 
 
@@ -70,13 +70,13 @@ func _check_log(found: Array) -> void:
 	await _tap(KEY_J)
 	var log_panel: Control = main.captains_log
 	var wrong := []
-	if not log_panel.visible or not log_panel._summary_label.text.begins_with("Discovered %d of 28" % found.size()):
+	if not log_panel.visible or not log_panel._summary_label.text.begins_with("%d of 28 stories found" % found.size()):
 		wrong.append(log_panel._summary_label.text)
 	for zone: String in log_panel._zone_buttons:
 		var here: Array = db.get_all_facts().filter(func(f: Dictionary) -> bool: return zone in ["all", f["zone"]])
-		var progress := ": %d/%d" % [here.filter(func(f: Dictionary) -> bool: return f["id"] in found).size(), here.size()]
-		if not log_panel._zone_buttons[zone].text.ends_with(progress):
-			wrong.append(log_panel._zone_buttons[zone].text)
+		var progress := "%d of %d" % [here.filter(func(f: Dictionary) -> bool: return f["id"] in found).size(), here.size()]
+		if log_panel._zone_buttons[zone].note != progress:
+			wrong.append("%s: %s" % [zone, log_panel._zone_buttons[zone].note])
 	for topic: Dictionary in ClassComparison.topics():
 		for id: String in ClassComparison.story_links():
 			if not db.has_fact(id):

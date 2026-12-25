@@ -61,6 +61,7 @@ func _check_gallery(suite: SceneTree, main: Node) -> void:
 			problems.append("%s has no first focus" % id)
 		for i in count:
 			var item: Dictionary = panel._items[i]
+			await suite._until(func() -> bool: return panel._media_rect.texture != null)
 			if (item["kind"] == "photo") != (i < photos):
 				problems.append("%s: photographs do not come first" % id)
 			var badge: String = PhotoLibrary.DRAWING_BADGE if i >= photos else PhotoLibrary.BADGES[PhotoLibrary.for_fact(id)[i]["ship"]]
@@ -100,11 +101,13 @@ func _check_viewer(suite: SceneTree, main: Node) -> void:
 	main._open_dossier_for_fact(STORY, null)
 	await suite.process_frame
 	var viewer: Control = panel._viewer
+	await suite._until(func() -> bool: return panel._media_rect.texture != null)
 	panel._zoom_btn.grab_focus()
 	await _press(suite, KEY_ENTER)
 	suite._assert(viewer.is_visible_in_tree() and viewer._picture.texture == panel._media_rect.texture and viewer.get_global_rect().encloses(suite.root.get_visible_rect())
 		and viewer._badge.text == panel._media_badge.text and viewer._credit.text != "", "Enter on Full Screen fills the screen with the picture, its badge and its credit")
 	await _press(suite, KEY_RIGHT)
+	await suite._until(func() -> bool: return panel._media_rect.texture != null)
 	suite._assert(panel._index == 1 and viewer._picture.texture == panel._media_rect.texture and viewer._count.text.ends_with("2 of %d" % panel._items.size()), "Right shows the next picture")
 	await _press(suite, KEY_LEFT)
 	await _press(suite, KEY_EQUAL)
@@ -168,9 +171,11 @@ func _check_text_fits(suite: SceneTree, main: Node) -> void:
 				panel._update_media_display()
 				await suite.process_frame
 				await suite.process_frame
-				var frame: ScrollContainer = panel._media_caption.get_parent().get_parent()
-				if panel._media_caption.get_parent().size.y > frame.size.y + 0.5 or not suite.root.get_visible_rect().encloses(panel.get_global_rect()):
+				# Nothing scrolls here now: the words must end above the row of links and leave the picture room.
+				if panel._media_credit.visible and panel._media_credit.get_global_rect().end.y > panel._media_nav.get_global_rect().position.y or panel._media_caption.get_line_count() > panel._media_caption.get_visible_line_count() \
+						or panel._media_caption.get_global_rect().end.y > panel._media_nav.get_global_rect().position.y or panel._print.size.y < 300.0 or not suite.root.get_visible_rect().encloses(panel.get_global_rect()):
 					cut.append("%s at %.1f: %s" % [fact["id"], size, panel._items[i]["path"].get_file()])
+			await suite._until(func() -> bool: return panel._media_rect.texture != null)
 			panel._open_viewer()
 			await suite.process_frame
 			await suite.process_frame

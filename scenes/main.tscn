@@ -14,6 +14,8 @@
 [ext_resource type="Script" path="res://scripts/ui/captains_log.gd" id="13_log"]
 [ext_resource type="Script" path="res://scripts/ui/deck_map_overlay.gd" id="14_map"]
 [ext_resource type="Script" path="res://scripts/ui/pause_settings.gd" id="15_pause"]
+[ext_resource type="Script" path="res://scripts/ui/ship_menu.gd" id="16_ship_menu"]
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="17_title"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.34
@@ -84,7 +86,6 @@ script = ExtResource("6_atmo")
 world_environment_path = NodePath("../WorldEnvironment")
 sun_light_path = NodePath("../SunLight")
 ocean_path = NodePath("../OceanSurface")
-ship_lights_path = NodePath("../ShipRoot/NightLightingRig")
 
 [node name="InteriorManager" type="Node" parent="."]
 script = ExtResource("7_imgr")
@@ -118,6 +119,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("10_hud")
+
+[node name="ShipMenu" type="PanelContainer" parent="UILayer"]
+script = ExtResource("16_ship_menu")
+
+[node name="TitleScreen" type="Control" parent="UILayer"]
+script = ExtResource("17_title")
 
 [node name="FactDossierPanel" type="PanelContainer" parent="UILayer"]
 script = ExtResource("12_dossier")

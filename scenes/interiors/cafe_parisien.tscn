@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/world/room_air/room_air.gd" id="room_air"]
 [ext_resource type="PackedScene" path="res://assets/models/interiors/cafe_parisien.glb" id="1_glb"]
 [ext_resource type="Script" path="res://scripts/world/ocean_surface.gd" id="2_ocean"]
 [ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="3_door"]
@@ -25,6 +26,18 @@ glow = {
 "Lamp_Globe": Vector2(1.3, 4.2),
 "Restaurant_Glass": Vector2(0.28, 0.62)
 }
+local_reflections = true
+polish = {
+"TableTop": Vector2(0.1, 0.3)
+}
+
+[node name="RoomAir" type="Node3D" parent="."]
+script = ExtResource("room_air")
+windows = PackedVector3Array(2.45, 0.72, -12.225, 2.45, 2.12, -11.025, 2.45, 0.72, -10.675, 2.45, 2.12, -9.475, 2.45, 0.72, -9.125, 2.45, 2.12, -7.925, 2.45, 0.72, -7.575, 2.45, 2.12, -6.375, 2.45, 0.72, -6.025, 2.45, 2.12, -4.825, 2.45, 0.72, -4.475, 2.45, 2.12, -3.275, 2.45, 0.72, -2.925, 2.45, 2.12, -1.725, 2.45, 0.72, -1.375, 2.45, 2.12, -0.175, 2.45, 0.72, 0.175, 2.45, 2.12, 1.375, 2.45, 0.72, 1.725, 2.45, 2.12, 2.925, 2.45, 0.72, 3.275, 2.45, 2.12, 4.475, 2.45, 0.72, 4.825, 2.45, 2.12, 6.025, 2.45, 0.72, 6.375, 2.45, 2.12, 7.575, 2.45, 0.72, 7.925, 2.45, 2.12, 9.125, 2.45, 0.72, 9.475, 2.45, 2.12, 10.675, 2.45, 0.72, 11.025, 2.45, 2.12, 12.225)
+reach = 5.2
+motes_each = 14
+lamps = PackedVector3Array(0.72, 2.372, -11.625, 0.72, 2.372, -10.075, 0.72, 2.372, -8.525, 0.72, 2.372, -6.975, 0.72, 2.372, -5.425, 0.72, 2.372, -3.875, 0.72, 2.372, -2.325, 0.72, 2.372, -0.775, 0.72, 2.372, 0.775, 0.72, 2.372, 2.325, 0.72, 2.372, 3.875, 0.72, 2.372, 5.425, 0.72, 2.372, 6.975, 0.72, 2.372, 8.525, 0.72, 2.372, 10.075, 0.72, 2.372, 11.625)
+core = Vector2(0.35, 0.95)
 
 [node name="CafeParisienMesh" parent="." instance=ExtResource("1_glb")]
 

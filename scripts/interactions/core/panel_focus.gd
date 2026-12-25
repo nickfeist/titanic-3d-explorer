@@ -80,6 +80,8 @@ func _outline_rect() -> Rect2:
 
 
 func _draw() -> void:
-	if _drawn.has_area():
+	# A kit page shows the focus itself, with its brass rule, and so does an activity.
+	var focused := get_viewport().gui_get_focus_owner()
+	if _drawn.has_area() and KitPage.of(focused) == null and focused != null and not focused.has_method("rule_rect"):
 		draw_rect(_drawn.grow(1.5), Color(0.02, 0.04, 0.08), false, 6.0)
 		draw_rect(_drawn, OUTLINE, false, 3.0)

@@ -25,14 +25,14 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 				hidden += int(used != null and used.get_shader_parameter("furled") == true)
 			elif source != null and source.resource_name == "BoatCanvas":
 				covers = part.get_active_material(i) as ShaderMaterial
-	var sheets: Array = main.ship_root.find_children("EnsignCloth", "MeshInstance3D", true, false)
+	var sheets: Array = main.ship_root.find_children("Ensign", "MeshInstance3D", true, false)
 	suite._assert(hidden == 1 and sheets.size() == 1, "One ensign flies in place of the model's stiff one")
 	suite._assert(covers != null and covers.has_meta(MaterialEnhancer.WIND_CLOTH), "The lifeboat covers have the wind material")
 	if sheets.size() != 1 or covers == null:
 		return
-	var ensign := (sheets[0] as MeshInstance3D).get_active_material(0) as ShaderMaterial
-	var box: AABB = main.ship_root.global_transform.affine_inverse() * (sheets[0] as MeshInstance3D).global_transform * (sheets[0] as MeshInstance3D).mesh.get_aabb()
-	suite._assert(absf(box.position.z - 133.74) < 0.02 and box.end.z > 136.0, "The ensign is fixed at the staff and streams aft")
+	var ensign := (sheets[0] as MeshInstance3D).material_override as ShaderMaterial
+	var foot := Ensign.point(0.0, 0.0, 1.0, 1.0)
+	suite._assert(absf(foot.z - Ensign.STAFF) < 0.001 and Ensign.point(1.0, 0.0, 1.0, 1.0).z > foot.z + 4.0, "The ensign is fixed at the staff and streams aft")
 
 	var held := _phases(ensign, covers)
 	await suite._physics(20)

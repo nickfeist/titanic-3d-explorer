@@ -405,7 +405,9 @@ func _cover_paint(surface: String, finishes: Dictionary) -> Material:
 	var paint := ShaderMaterial.new()
 	paint.shader = LIFT_SHADER
 	_covers.append(paint)
-	var real := finishes.get(surface) as BaseMaterial3D
-	if real != null:
+	var real: Material = finishes.get(surface)
+	if real is BaseMaterial3D:
 		paint.set_shader_parameter("paint", real.albedo_color)
+	elif real is ShaderMaterial and real.get_shader_parameter("paint") != null:
+		paint.set_shader_parameter("paint", real.get_shader_parameter("paint"))
 	return paint

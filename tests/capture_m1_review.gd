@@ -62,13 +62,13 @@ func _run_capture() -> void:
 	var main_packed := ResourceLoader.load("res://scenes/main.tscn") as PackedScene
 	var main_inst := main_packed.instantiate()
 	root.add_child(main_inst)
-	for _i in range(15):
+	main_inst._show_welcome()
+	for _i in range(40):
 		await process_frame
 
 	await _save_shot("00_welcome.png")
 	# Exercise the actual welcome button and camera handoff.
-	var intro := main_inst.get_node("InputRouter").get_top_panel() as Control
-	var explore := intro.find_children("*", "Button", true, false).back() as Button
+	var explore := main_inst.get_node("InputRouter").get_top_panel()._items["free"] as Button
 	explore.pressed.emit()
 	if not main_inst.get_node("Player/Head/PlayerCamera").current:
 		push_error("Welcome screen did not restore the player camera")

@@ -63,36 +63,110 @@ def make_seamless_loop(samples, xfade_sec=0.35):
     return out
 
 
+def at_rms(samples, db):
+    """Scale to an RMS level in dBFS."""
+    rms = math.sqrt(sum(x * x for x in samples) / len(samples))
+    return [x * 10.0 ** (db / 20.0) / rms for x in samples]
+
+
+def cycles(hz, seconds):
+    """The nearest pitch with a whole number of cycles in the loop."""
+    return round(hz * seconds) / seconds
+
+
 def gen_ocean_wind():
     rng = random.Random(1912)
-    dur = 4.35
-    n = int(dur * SR)
-    raw = [rng.uniform(-1.0, 1.0) for _ in range(n)]
-    surf = lowpass_onepole(raw, 420.0)
-    wind = lowpass_onepole(raw, 1100.0)
-    out = []
-    for i in range(n):
-        t = i / SR
-        swell = 0.55 + 0.45 * math.sin(2.0 * math.pi * t / 4.0)
-        breeze = 0.70 + 0.30 * math.sin(2.0 * math.pi * t / 2.0 + 1.1)
-        # Subtle distant reciprocating engine thrum (~28 Hz & 56 Hz)
-        hum = 0.04 * math.sin(2.0 * math.pi * 28.0 * t) + 0.025 * math.sin(2.0 * math.pi * 56.0 * t)
-        out.append(0.45 * surf[i] * swell + 0.16 * wind[i] * breeze + hum)
-    write_wav("ocean_wind_loop.wav", make_seamless_loop(out, 0.35))
+    seconds = 31
+    n = seconds * TONE_SR
+    surf = loop_noise(rng, n, 420.0, 40.0)
+    air = loop_noise(rng, n, 1100.0, 200.0)
+    swell, breeze = loop_drift(rng, n, 9), loop_drift(rng, n, 13)
+    out = [surf[i] * (0.55 + 0.7 * swell[i]) + 0.3 * air[i] * (0.6 + 0.6 * breeze[i]) for i in range(n)]
+    write_loop("ocean_wind_loop.wav", at_rms(out, -25.0))
 
 
-def gen_room_tone(filename, seed, hum_hz, brightness_hz, amp=0.28):
+def gen_room_tone(filename, seed, hum_hz, brightness_hz, level_db):
     rng = random.Random(seed)
-    dur = 3.35
-    n = int(dur * SR)
-    raw = [rng.uniform(-1.0, 1.0) for _ in range(n)]
-    air = lowpass_onepole(raw, brightness_hz)
+    seconds = 13
+    n = seconds * TONE_SR
+    air = loop_noise(rng, n, brightness_hz, 30.0)
+    drift = loop_drift(rng, n, 5)
+    hz = cycles(hum_hz, seconds)
+    out = []
+    for i in range(n):
+        turn = 2.0 * math.pi * hz * i / TONE_SR
+        out.append(0.6 * air[i] * (0.85 + 0.3 * drift[i]) + math.sin(turn) + 0.4 * math.sin(2.0 * turn))
+    write_loop(filename, at_rms(out, level_db))
+
+
+# Sounds placed about the ship. sound_places.gd sets how loud each is where the visitor stands.
+
+
+def gen_sea_layer(filename, seed, seconds, high_hz, low_hz, surges, depth, level_db):
+    rng = random.Random(seed)
+    n = seconds * TONE_SR
+    body = loop_noise(rng, n, high_hz, low_hz)
+    swell, spray = loop_drift(rng, n, surges), loop_drift(rng, n, surges * 3)
+    out = [body[i] * (1.0 - depth + depth * swell[i] ** 2 * 2.0) * (0.85 + 0.3 * spray[i]) for i in range(n)]
+    write_loop(filename, at_rms(out, level_db))
+
+
+def gen_engine_hum():
+    """Two slow reciprocating engines: low pitches a little apart, so that they beat."""
+    seconds = 17
+    n = seconds * TONE_SR
+    parts = [(cycles(hz, seconds), lv) for hz, lv in ((38.0, 1.0), (39.3, 0.6), (57.0, 0.5), (76.0, 0.35), (114.0, 0.12))]
+    out = [sum(lv * math.sin(2.0 * math.pi * hz * i / TONE_SR) for hz, lv in parts) for i in range(n)]
+    write_loop("engine_hum.wav", at_rms(out, -24.0))
+
+
+def gen_halyard():
+    """A rope tapping its staff at uneven times."""
+    rng = random.Random(1401)
+    seconds = 23
+    n = seconds * TONE_SR
+    rush = loop_noise(rng, n, 900.0, 250.0)
+    out = [0.002 * x for x in rush]
+    at = 0.4
+    while at < seconds - 0.5:
+        for k in range(rng.choice((1, 1, 2, 3))):
+            hz = rng.uniform(620.0, 760.0)
+            add_strike(out, at + k * rng.uniform(0.13, 0.22), [(hz, 1.0, 0.018), (hz * 2.7, 0.3, 0.008)], 0.11 * rng.uniform(0.4, 1.0))
+        at += rng.uniform(0.6, 2.4)
+    write_loop("halyard_tap.wav", out)
+
+
+def gen_funnel_roar():
+    rng = random.Random(1402)
+    seconds = 19
+    n = seconds * TONE_SR
+    deep = loop_noise(rng, n, 190.0, 35.0)
+    throat = loop_noise(rng, n, 520.0, 260.0)
+    drift = loop_drift(rng, n, 11)
+    out = [(deep[i] + 0.35 * throat[i]) * (0.75 + 0.5 * drift[i]) for i in range(n)]
+    write_loop("funnel_roar.wav", at_rms(out, -23.0))
+
+
+def gen_creak(filename, seed, body_hz, slip_hz, dur_s):
+    """A panel or a plate settling."""
+    rng = random.Random(seed)
+    out = [0.0] * int((dur_s + 0.3) * TONE_SR)
+    add_creak(out, rng, 0.02, dur_s, slip_hz, body_hz, 1.0)
+    finish(filename, out, 0.22, rate=TONE_SR)
+
+
+def gen_spark(filename, seed, length_s):
+    """A rotary spark gap: a quick, even run of small cracks while the key is down."""
+    rng = random.Random(seed)
+    n = int((length_s + 0.03) * SR)
+    hiss = lowpass_onepole(bandpass(noise(rng, n), 1700.0, 0.7), 4200.0)
     out = []
     for i in range(n):
         t = i / SR
-        hum = 0.12 * math.sin(2.0 * math.pi * hum_hz * t) + 0.05 * math.sin(2.0 * math.pi * hum_hz * 2.0 * t)
-        out.append((0.28 * air[i] + hum) * amp)
-    write_wav(filename, make_seamless_loop(out, 0.35))
+        tooth = math.exp(-((t * 420.0) % 1.0) / 0.22)
+        env = min(1.0, t / 0.004) * min(1.0, max(0.0, length_s + 0.025 - t) / 0.025)
+        out.append(hiss[i] * tooth * env)
+    finish(filename, out, 0.20, fade_s=0.01)
 
 
 def gen_footstep(filename, seed, freq_hz, decay_s, metallic=False, scuff_hz=750.0):
@@ -725,12 +799,53 @@ def gen_flag_flap():
     write_loop("flag_flap.wav", [2.4 * x for x in out])
 
 
+def gen_ui_paper():
+    """A sheet slid over another: the menus open, or turn to another tab."""
+    rng = random.Random(1201)
+    n = int(0.26 * SR)
+    hiss = noise(rng, n)
+    sheet, body = bandpass(hiss, 3100.0, 0.6), bandpass(hiss, 900.0, 0.8)
+    out = []
+    for i in range(n):
+        t = i / SR
+        slide = math.exp(-(((t - 0.075) / 0.045) ** 2))
+        lay = math.exp(-(t - 0.15) / 0.02) * min(1.0, (t - 0.15) / 0.002) if t > 0.15 else 0.0
+        out.append(sheet[i] * (0.7 * slide + 0.12 * lay) + body[i] * (0.25 * slide + 0.7 * lay))
+    finish("ui_paper.wav", out, 0.20)
+
+
+def gen_ui_brass():
+    """A small brass blade going home in its jaws: two contacts, a very short ring."""
+    rng = random.Random(1202)
+    n = int(0.16 * SR)
+    snap = bandpass(noise(rng, n), 2400.0, 1.2)
+    out = [0.0] * n
+    for start, level in ((0.0, 0.5), (0.021, 1.0)):
+        for i in range(int(start * SR), n):
+            t = i / SR - start
+            ring = sum(a * math.sin(2.0 * math.pi * f * t) * math.exp(-t / d) for f, a, d in ((1830.0, 0.5, 0.020), (3170.0, 0.3, 0.012), (610.0, 0.5, 0.010)))
+            out[i] += level * min(1.0, t / 0.0006) * (0.6 * ring + 1.3 * snap[i] * math.exp(-t / 0.005))
+    finish("ui_brass.wav", out, 0.26)
+
+
+def gen_ui_tick():
+    """The focus rule reaching the next item: one tooth of a small ratchet, well damped."""
+    rng = random.Random(1203)
+    n = int(0.05 * SR)
+    grit = bandpass(noise(rng, n), 1900.0, 1.0)
+    out = []
+    for i in range(n):
+        t = i / SR
+        out.append(min(1.0, t / 0.0008) * (math.sin(2.0 * math.pi * 740.0 * t) * math.exp(-t / 0.006) + 0.7 * grit[i] * math.exp(-t / 0.004)))
+    finish("ui_tick.wav", out, 0.13, fade_s=0.01)
+
+
 def main():
     gen_ocean_wind()
-    gen_room_tone("bridge_room_tone.wav", seed=101, hum_hz=48.0, brightness_hz=320.0, amp=0.22)
-    gen_room_tone("marconi_room_tone.wav", seed=202, hum_hz=120.0, brightness_hz=580.0, amp=0.30)
-    gen_room_tone("grand_staircase_tone.wav", seed=303, hum_hz=42.0, brightness_hz=240.0, amp=0.24)
-    gen_room_tone("cafe_parisien_tone.wav", seed=404, hum_hz=54.0, brightness_hz=760.0, amp=0.20)
+    gen_room_tone("bridge_room_tone.wav", seed=101, hum_hz=48.0, brightness_hz=320.0, level_db=-33.3)
+    gen_room_tone("marconi_room_tone.wav", seed=202, hum_hz=120.0, brightness_hz=580.0, level_db=-30.5)
+    gen_room_tone("grand_staircase_tone.wav", seed=303, hum_hz=42.0, brightness_hz=240.0, level_db=-32.6)
+    gen_room_tone("cafe_parisien_tone.wav", seed=404, hum_hz=54.0, brightness_hz=760.0, level_db=-33.8)
     gen_footstep("footstep_marble_1.wav", seed=41, freq_hz=410.0, decay_s=0.019, metallic=False)
     gen_footstep("footstep_marble_2.wav", seed=42, freq_hz=448.0, decay_s=0.017, metallic=False)
     gen_footstep("footstep_teak_1.wav", seed=11, freq_hz=155.0, decay_s=0.032, metallic=False)
@@ -741,6 +856,13 @@ def main():
     gen_footstep("footstep_carpet_2.wav", seed=32, freq_hz=118.0, decay_s=0.022, metallic=False)
     gen_footstep("footstep_linoleum_1.wav", seed=51, freq_hz=228.0, decay_s=0.021, scuff_hz=1500.0)
     gen_footstep("footstep_linoleum_2.wav", seed=52, freq_hz=246.0, decay_s=0.019, scuff_hz=1500.0)
+    for surface, seed, freq_hz, decay_s, metallic, scuff_hz in (
+            ("marble", 43, 428.0, 0.018, False, 750.0), ("teak", 13, 163.0, 0.030, False, 750.0),
+            ("steel", 23, 275.0, 0.036, True, 750.0), ("carpet", 33, 114.0, 0.023, False, 750.0),
+            ("linoleum", 53, 237.0, 0.020, False, 1500.0)):
+        for i, shift in enumerate((1.0, 0.93, 1.08)):
+            gen_footstep("footstep_%s_%d.wav" % (surface, i + 3), seed + 100 * i, freq_hz * shift,
+                         decay_s * (2.0 - shift), metallic, scuff_hz)
     gen_brass_bell("telegraph_bell.wav", base_hz=1080.0, double_strike=True)
     gen_brass_bell("telegraph_reply.wav", base_hz=860.0, double_strike=False)
     gen_door_wood()
@@ -766,6 +888,21 @@ def main():
     gen_crockery()
     gen_shovel_coal()
     gen_flag_flap()
+    gen_ui_paper()
+    gen_ui_brass()
+    gen_ui_tick()
+    gen_sea_layer("wash_bow.wav", 1301, 17, 1500.0, 160.0, 7, 0.8, -24.0)
+    gen_sea_layer("wash_hull.wav", 1302, 27, 900.0, 90.0, 11, 0.55, -26.0)
+    gen_sea_layer("wake_stern.wav", 1303, 21, 600.0, 50.0, 9, 0.45, -25.0)
+    gen_sea_layer("deck_wind.wav", 1304, 29, 750.0, 220.0, 6, 0.3, -26.0)
+    gen_sea_layer("steam_hiss.wav", 1305, 13, 4500.0, 1600.0, 5, 0.25, -30.0)
+    gen_engine_hum()
+    gen_halyard()
+    gen_funnel_roar()
+    for i, (body_hz, slip_hz, dur_s) in enumerate(((310.0, 26.0, 0.7), (190.0, 17.0, 1.1), (420.0, 34.0, 0.45), (130.0, 12.0, 1.3))):
+        gen_creak("creak_%d.wav" % (i + 1), 1500 + i, body_hz, slip_hz, dur_s)
+    gen_spark("spark_dot.wav", 1601, 0.09)
+    gen_spark("spark_dash.wav", 1602, 0.28)
 
 
 if __name__ == "__main__":

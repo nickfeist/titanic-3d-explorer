@@ -33,6 +33,7 @@ import math
 import os
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
+import deck_seats
 import fittings
 from fittings import add_cyl
 import bmesh
@@ -662,48 +663,27 @@ def build_boat_deck_details():
         fittings.bulkhead_lamp((lx, ly, lz), m_brass, m_lamp_glow, add_bevel_box, facing=lface)
 
     # 3. Edwardian Teak & Cast-Iron Promenade Benches along Officers' Quarters (starboard walkway)
-    for b_idx, (bx, by, bz) in enumerate([(6.98, 18.14, -65.0), (6.98, 17.98, -58.2)]):
-        # 3 sculpted cast-iron leg frames
-        for dz_leg in (-0.75, 0.0, 0.75):
-            # Open, splayed feet with a round cast brace under the seat.
-            leg_y = by - 0.023 * dz_leg
-            add_bevel_box("SeatBearer", (.504,.044,.042), (bx,by+.405,bz+dz_leg), m_iron)
-            for k in (-1,1):
-                add_bevel_box("BenchLeg", (.042,.394,.044), (bx+k*.174,(leg_y+by)*.5+.211,bz+dz_leg), m_iron,
-                              rot_g=(0,0,.19*k))
-                add_bevel_box("Shoe", (.098,.042,.069), (bx+k*.21,leg_y+.019,bz+dz_leg), m_iron)
-            bpy.ops.mesh.primitive_torus_add(major_radius=.135, minor_radius=.012, major_segments=32,
-                minor_segments=8, location=(bx,-bz-dz_leg,by+.25), rotation=(math.pi/2,0,0))
-            bpy.context.object.data.materials.append(m_iron)
-            add_bevel_box(f"BenchBackStay_{b_idx}_{dz_leg}", (0.045, 0.48, 0.045), (bx - 0.24, by + 0.64, bz + dz_leg), m_iron, rot_g=(0.0, 0.0, -0.18), bevel_w=0.006)
-        # Slatted teak seat & backrest
-        for s in range(4):
-            add_bevel_box(f"BenchSeat_{b_idx}_{s}", (0.10, 0.03, 1.82), (bx - 0.16 + s * 0.115, by + 0.44, bz), m_teak, bevel_w=0.004)
-        for s in range(3):
-            add_bevel_box(f"BenchBack_{b_idx}_{s}", (0.03, 0.11, 1.82), (bx - 0.22 - s * 0.02, by + 0.58 + s * 0.13, bz), m_teak, rot_g=(0.0, 0.0, -0.18), bevel_w=0.004)
+    seat = deck_seats.bench("DeckBenchOfficers", m_teak, m_iron, m_brass, 1.82, (-.75, 0, .75), .455, .445, .895, .04)
+    for i, spot in enumerate([(6.98, 18.14, -65.0), (6.98, 17.98, -58.2)]):
+        deck_seats.place(f"DeckBench_Detail_{i:02d}", seat, spot, slope=-.023)
 
-    # 4. Lifebuoy Rings mounted on Officers' Quarters solid bulkhead between windows
-    for r_idx, (rx, ry, rz) in enumerate([(6.68, 19.38, -64.6), (6.68, 19.22, -56.4)]):
-        bpy.ops.mesh.primitive_torus_add(
-            major_radius=0.34, minor_radius=0.075, major_segments=80, minor_segments=14,
-            location=(rx, -rz, ry), rotation=Euler((0.0, math.pi / 2.0, 0.0), "XYZ")
-        )
-        buoy = bpy.context.active_object
-        buoy.name = f"Lifebuoy_{r_idx}"
-        buoy.data.materials.append(m_white)
-        set_smooth(buoy, 45.0)
-        buoy.data.materials.append(m_red)
-        for polygon in buoy.data.polygons:
-            # Assign fabric bands directly to the curved cork float.
-            if abs(math.sin(2 * math.atan2(polygon.center.y, polygon.center.x))) < .32:
-                polygon.material_index = 1
+    # 4. Life preservers on the solid wall of the Officers' Quarters, between windows
+    m_canvas = make_mat("Detail_BuoyCanvas_Wall", (0.80, 0.77, 0.69), roughness=0.78, metallic=0.0)
+    m_rope = make_mat("Detail_Rope", (0.31, 0.22, 0.14), roughness=0.8, metallic=0.0)
+    # The forward one hangs 12 cm higher than it did, clear of the back of the bench below it.
+    ring = deck_seats.life_ring(m_canvas, m_red, m_rope, m_iron)
+    for i, spot in enumerate([(6.605, 19.50, -64.6), (6.605, 19.22, -56.4)]):
+        deck_seats.place(f"LifeRing_Detail_{i:02d}", ring, spot)
 
     # 5. Bridge Binnacle Compass Stand with Port (Red) & Starboard (Green) Kelvin Spheres!
     cx, cy, cz = 6.2, 18.43, -75.0
     binnacle_prof = [
-        (0.24, 0.00), (0.24, 0.05), (0.18, 0.12), (0.15, 0.85), (0.19, 0.94), (0.17, 1.05)
+        (.240, 0), (.240, .032), (.234, .044), (.214, .050), (.204, .060), (.192, .084), (.176, .112), (.170, .126),
+        (.177, .136), (.179, .146), (.175, .156), (.164, .164), (.157, .182), (.151, .32), (.148, .80), (.150, .838),
+        (.160, .846), (.166, .858), (.163, .870), (.154, .878), (.160, .904), (.178, .930), (.190, .944), (.190, .956),
+        (.180, .964), (.170, 1.05)
     ]
-    add_lathe_z("BinnacleStand", binnacle_prof, (cx, -cz, cy), m_mahogany, segs=36)
+    add_lathe_z("BinnacleStand", binnacle_prof, (cx, -cz, cy), m_mahogany, segs=44)
     # Gimballed, glazed compass card. The ship has a fixed heading in this scene.
     start = set(bpy.context.scene.objects)
     ivory = make_mat("CompassIvory", (.84,.78,.62), .43, 0)
@@ -741,7 +721,7 @@ def build_boat_deck_details():
     # Kelvin iron compensating spheres (Port = red, Starboard = green)
     for sx, mat_k in ((-0.32, m_red), (0.32, m_green)):
         add_bevel_box(f"KelvinArm_{sx}", (0.22, 0.035, 0.035), (cx + sx * 0.55, cy + 0.96, cz), m_brass, bevel_w=0.004)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=14, radius=0.105, location=(cx + sx, -cz, cy + 0.98))
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=18, radius=0.105, location=(cx + sx, -cz, cy + 0.98))
         ks = bpy.context.active_object
         ks.data.materials.append(mat_k)
         set_smooth(ks, 45.0)

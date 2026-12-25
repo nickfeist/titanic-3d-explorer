@@ -86,6 +86,9 @@ const POOP_DECK_SHEER: Array[Vector2] = [
 	Vector2(134.30, 13.958),
 ]
 
+## The cranes' pedestals: 0.66 m in tools/blender/deck_machinery.py, less a little to pass them by.
+const CRANE_RADIUS := 0.60
+
 const BOW_HALF_BEAM: Array[Vector2] = [
 	Vector2(-133.55, 0.55),
 	Vector2(-129.65, 1.75),
@@ -107,6 +110,20 @@ const STERN_HALF_BEAM: Array[Vector2] = [
 	Vector2(133.47, 2.59),
 	Vector2(134.38, 0.55),
 ]
+
+## The cowl vents: X, Z, 1 for a mouth that looks aft or -1 for one that looks forward, and 1 for
+## the large size or 0 for the small one, as align_exterior_model.py places them.
+const COWL_VENTS: Array[Vector4] = [
+	Vector4(8.0, -48.53, -1, 0), Vector4(-8.0, -48.53, 1, 1), Vector4(-9.0, -35.53, 1, 0),
+	Vector4(-8.3, -16.63, -1, 1), Vector4(8.5, -16.53, 1, 0), Vector4(8.0, 2.47, 1, 1), Vector4(-8.0, 2.47, -1, 0),
+	Vector4(8.0, 25.47, 1, 0), Vector4(-8.0, 25.47, -1, 0), Vector4(9.0, 38.22, 1, 0), Vector4(-9.0, 38.47, -1, 1),
+	Vector4(10.0, 69.47, 1, 1), Vector4(-10.0, 69.47, -1, 0),
+]
+## Radius of the trunk's collar, height where the trunk ends, and height and radius of the mouth
+## with its rolled edge, from cowl_vent() in deck_fittings.py: small, then large.
+const COWL_SIZES: Array[Vector4] = [Vector4(0.445, 0.96, 1.60, 0.623), Vector4(0.447, 1.58, 2.24, 0.635)]
+## How far the mouth's edge stands ahead of the middle of the trunk.
+const COWL_REACH: Array[float] = [0.89, 0.91]
 
 const CROWS_NEST_Y := 28.47
 const DOCKING_BRIDGE_Y := 16.52
@@ -198,7 +215,12 @@ func _build_boat_deck() -> void:
 	for side in [-1, 1]:
 		_add_blocker("Collapsible%d" % side, Vector3(9.2 * side, 18.95, -68.9), Vector3(1.72, 1.55, 5.4), "teak")
 		_add_blocker("WingScreen%d" % side, Vector3(10.03 * side, 19.63, -74.03), Vector3(2.4, 2.5, 0.16), "steel")
-		_add_blocker("Vent%d" % side, Vector3(8.0 * side, 19.0, -48.75 if side > 0 else -48.28), Vector3(1.28, 2.55, 1.4), "steel")
+		# One on each wing, and one between the wing and the binnacle, against the front bulwark.
+		# The way across the bridge, 0.76 m wide in front of the wheelhouse, stays free.
+		_add_blocker("BridgeTelegraph%d" % side, Vector3(10.03 * side, 19.25, -76.05), Vector3(0.46, 1.66, 0.50), "steel")
+		_add_blocker("BridgeTelegraphInner%d" % side, Vector3(8.0 * side, 19.25, -76.05), Vector3(0.46, 1.66, 0.50), "steel")
+	for i in COWL_VENTS.size():
+		_add_cowl_vent("CowlVent_%d" % i, COWL_VENTS[i])
 	_add_blocker("TelegraphStand", Vector3(4.35, 19.06, -74.9), Vector3(0.36, 1.3, 0.46), "steel")
 	_add_blocker("BinnacleStand", Vector3(6.2, 19.0, -75.0), Vector3(0.52, 1.22, 0.44), "steel")
 	_add_blocker("ForwardBench", Vector3(6.98, 18.63, -65.0), Vector3(0.55, 0.95, 1.82), "teak")
@@ -206,11 +228,11 @@ func _build_boat_deck() -> void:
 
 	# Midship & Aft Boat Deck deckhouses & funnel casings
 	_add_blocker("GymHouseBlocker", Vector3(6.50, 19.2, -35.28), Vector3(8.30, 3.0, 9.80), "steel")
-	_add_blocker("Casing2Blocker", Vector3(0.0, 19.0, -24.50), Vector3(8.50, 2.8, 7.70), "steel")
+	_add_blocker("Casing2Blocker", Vector3(0.0, 19.0, -24.25), Vector3(8.50, 2.8, 8.20), "steel")
 	_add_blocker("FanRoomBlocker", Vector3(0.0, 19.0, -7.03), Vector3(11.10, 2.8, 26.30), "steel")
-	_add_blocker("Casing3Blocker", Vector3(0.0, 19.0, 11.16), Vector3(8.50, 2.8, 7.70), "steel")
+	_add_blocker("Casing3Blocker", Vector3(0.0, 19.0, 10.82), Vector3(8.50, 2.8, 9.46), "steel")
 	_add_blocker("SkylightHouseBlocker", Vector3(0.0, 19.0, 19.47), Vector3(10.10, 2.8, 7.90), "steel")
-	_add_blocker("Casing4Blocker", Vector3(0.0, 19.0, 46.36), Vector3(8.50, 2.8, 7.70), "steel")
+	_add_blocker("Casing4Blocker", Vector3(0.0, 19.0, 46.36), Vector3(8.50, 2.8, 10.25), "steel")
 	_add_blocker("SecondEntranceBlocker", Vector3(0.0, 19.08, 67.0), Vector3(5.90, 2.9, 8.10), "steel")
 
 
@@ -277,10 +299,23 @@ func _build_forecastle_and_fwd_well() -> void:
 	# Break-of-Forecastle rail (Z = -96.43) with clean openings at X = ±7.40 for stairs to Forward Well Deck
 	_add_transverse_rail_with_gaps("ForecastleBreakRail", -96.43, 14.65, -8.75, 8.75, [Vector2(-8.16, -6.64), Vector2(6.64, 8.16)], 2.0)
 
-	# The centre anchor's head and the windlass (keep wide side walkways open!). The anchor's
-	# chain lies flat on the deck and is stepped over.
+	# The bollards at the prow, and the hatches with a cargo winch on each side (keep wide side
+	# walkways open!). The anchor cables lie flat on the deck and are stepped over.
 	_add_blocker("BowCenterAnchorBlock", Vector3(0.0, 16.05, -130.75), Vector3(1.1, 0.8, 1.5), "steel")
-	_add_blocker("BowWindlassBlock", Vector3(0.0, 14.9, -113.5), Vector3(3.2, 1.4, 4.2), "steel")
+	_add_blocker("BowWindlassBlock", Vector3(0.0, 14.9, -113.55), Vector3(4.0, 1.4, 4.1), "steel")
+	_add_cargo_winches("CargoWinchFwd", -113.025, 14.55, 2.0)
+	_add_blocker("ForecastleHatch", Vector3(0.0, 14.24, -102.285), Vector3(4.39, 1.0, 2.55), "steel")
+	_add_cargo_winches("CargoWinchMid", -102.285, 13.94, 2.195)
+	# The centre anchor: its head, its shank and a fluke on each side
+	_add_blocker("CentreAnchorHead", Vector3(0.0, 15.17, -117.62), Vector3(2.5, 0.9, 0.86), "steel")
+	_add_blocker("CentreAnchorShank", Vector3(0.0, 14.9, -116.0), Vector3(0.3, 0.78, 2.4), "steel")
+	for s in [-1, 1]:
+		_add_blocker("CentreAnchorFluke_%d" % s, Vector3(s * 1.04, 15.15, -116.58), Vector3(0.74, 0.8, 1.26), "steel")
+
+	# The capstans, where align_exterior_model.py puts them: outboard of the walk to the prow
+	for s in [-1, 1]:
+		_add_drum("CapstanFwd_%d" % s, Vector3(s * 3.66, 14.85, -118.1), 0.62, 1.08)
+		_add_drum("CapstanAft_%d" % s, Vector3(s * 5.0, 14.47, -112.0), 0.62, 1.08)
 
 	# 2. Forward Well Deck floor (C-Deck Fwd, Z = -96.50 .. -80.77)
 	var fw_hw: Array[float] = [8.96, 9.15, 9.75, 10.38, 10.88, 11.00]
@@ -301,8 +336,8 @@ func _build_forecastle_and_fwd_well() -> void:
 	_add_blocker("FwdHatch1", Vector3(0.0, 10.80, -89.50), Vector3(4.95, 0.96, 4.10), "steel")
 	_add_blocker("FwdHatch2", Vector3(0.0, 10.60, -82.78), Vector3(4.95, 0.96, 3.65), "steel")
 	for s in [-1, 1]:
-		_add_blocker("FwdCraneBaseA_%d" % s, Vector3(s * 5.2, 11.9, -94.03), Vector3(1.1, 2.6, 1.1), "steel")
-		_add_blocker("FwdCraneBaseB_%d" % s, Vector3(s * 5.2, 11.4, -82.03), Vector3(0.8, 2.6, 0.8), "steel")
+		_add_drum("FwdCraneBaseA_%d" % s, Vector3(s * 5.2, 10.60, -94.03), CRANE_RADIUS, 3.2)
+		_add_drum("FwdCraneBaseB_%d" % s, Vector3(s * 5.2, 10.16, -82.03), CRANE_RADIUS, 3.2)
 	_add_blocker("ForemastShaft", Vector3(0.0, 12.5, -90.48), Vector3(1.10, 4.2, 1.10), "steel")
 
 
@@ -327,8 +362,8 @@ func _build_aft_well_and_poop_deck() -> void:
 	_add_blocker("AftHatch1", Vector3(0.0, 10.2, 93.47), Vector3(4.95, 1.0, 4.15), "steel")
 	_add_blocker("AftHatch2", Vector3(0.0, 10.35, 98.97), Vector3(4.95, 1.0, 3.15), "steel")
 	for s in [-1, 1]:
-		_add_blocker("AftCraneBaseA_%d" % s, Vector3(s * 5.2, 10.9, 88.47), Vector3(0.9, 2.6, 0.9), "steel")
-		_add_blocker("AftCraneBaseB_%d" % s, Vector3(s * 5.2, 11.2, 100.97), Vector3(1.1, 2.6, 1.1), "steel")
+		_add_drum("AftCraneBaseA_%d" % s, Vector3(s * 5.2, 9.65, 88.47), CRANE_RADIUS, 3.2)
+		_add_drum("AftCraneBaseB_%d" % s, Vector3(s * 5.2, 9.91, 100.97), CRANE_RADIUS, 3.2)
 	_add_blocker("MainmastShaft", Vector3(0.0, 11.8, 95.52), Vector3(1.10, 4.2, 1.10), "steel")
 
 	# 2. Poop Deck floor (B-Deck Aft, Z = 102.53 .. 134.30)
@@ -339,6 +374,8 @@ func _build_aft_well_and_poop_deck() -> void:
 
 	for s in [-1, 1]:
 		_add_polyline_rail("SternHullRail_%d" % s, STERN_HALF_BEAM, s, sample_poop_deck_y, 2.0)
+	_add_blocker("PoopHatch", Vector3(0.0, 13.4, 110.47), Vector3(5.0, 1.0, 4.0), "steel")
+	_add_cargo_winches("CargoWinchPoop", 110.47, 13.04, 2.5)
 	_add_blocker("SternTipStop", Vector3(0.0, 14.8, 134.15), Vector3(3.4, 2.0, 0.4), "teak")
 
 	# Break-of-Poop rail (Z = 102.53) with openings at X = ±9.60 for stairs from Aft Well Deck
@@ -405,6 +442,8 @@ func _build_all_exterior_stairs() -> void:
 		_add_blocker("Landing_AftWell_Back_%s" % tag, Vector3(al_cx, 12.65, 92.97), Vector3(4.0, 1.9, 0.2), "steel")
 		_add_blocker("Landing_AftWell_Out_%s" % tag, Vector3(float(s) * 12.14, 12.65, 92.25), Vector3(0.2, 1.9, 1.5), "steel")
 		_add_blocker("Landing_AftWell_In_%s" % tag, Vector3(float(s) * 8.22, 12.65, 92.25), Vector3(0.2, 1.9, 1.5), "steel")
+		# The rail between the heads of the two flights
+		_add_blocker("Landing_AftWell_Mid_%s" % tag, Vector3(float(s) * 10.15, 12.65, 91.45), Vector3(0.9, 1.9, 0.16), "steel")
 
 		# Run 5: Aft Well Deck <-> Poop Deck
 		_add_stair_ramp_z("Stair_Poop_%s" % tag, float(s) * 9.60, 1.50, 97.88, 9.85, 102.65, 12.81, "teak")
@@ -585,6 +624,59 @@ func _add_transverse_rail_with_gaps(prefix: String, z_val: float, y_center: floa
 		cur = maxf(cur, g.y)
 	if x1 > cur + 0.1:
 		_add_blocker("%s_%d" % [prefix, idx], Vector3(0.5 * (cur + x1), y_center, z_val), Vector3(x1 - cur, height, 0.30), "teak")
+
+
+## A cowl vent in two solids: the round trunk, and the cowl that bends out of it to its mouth.
+func _add_cowl_vent(node_name: String, vent: Vector4) -> void:
+	var size := COWL_SIZES[int(vent.w)]
+	var body := StaticBody3D.new()
+	body.name = node_name
+	body.position = Vector3(vent.x, sample_boat_deck_y(vent.y), vent.y)
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.set_meta("surface", "steel")
+	var ring := func(center: Vector3, up: Vector3, radius: float) -> PackedVector3Array:
+		var out := PackedVector3Array()
+		for k in 24:
+			var a := TAU * k / 24.0
+			out.append(center + (Vector3.RIGHT * cos(a) + up * sin(a)) * radius)
+		return out
+	var ahead := Vector3(0, 0, vent.z)
+	var top := Vector3(0, size.y, 0)
+	var trunk: PackedVector3Array = ring.call(Vector3(0, -0.05, 0), ahead, size.x) + ring.call(top, ahead, size.x)
+	# Three rings round the bend, which widens as it goes. The last two are the mouth's rolled edge.
+	var bend := size.z - size.y
+	var reach: float = COWL_REACH[int(vent.w)]
+	var cowl: PackedVector3Array = ring.call(top, ahead, size.x - 0.04)
+	for k: int in [1, 2, 3]:
+		var a := PI / 8.0 * k
+		var along := bend * a / (bend * PI / 2.0 + reach - bend)
+		cowl += ring.call(top + (ahead * (1.0 - cos(a)) + Vector3.UP * sin(a)) * bend,
+			Vector3.UP * sin(a) - ahead * cos(a), lerpf(size.x - 0.04, size.w, pow(along, 2.1)))
+	var mouth := ahead * reach + Vector3(0, size.z, 0)
+	cowl += ring.call(mouth, Vector3.UP, size.w) + ring.call(mouth - ahead * 0.04, Vector3.UP, size.w)
+	for points: PackedVector3Array in [trunk, cowl]:
+		var shape := ConvexPolygonShape3D.new()
+		shape.points = points
+		var col := CollisionShape3D.new()
+		col.shape = shape
+		body.add_child(col)
+	add_child(body)
+
+
+## The upright round solid of a crane's pedestal or a capstan. foot is on the deck.
+func _add_drum(node_name: String, foot: Vector3, radius: float, height: float) -> void:
+	_add_blocker(node_name, foot + Vector3(0, height / 2.0, 0), Vector3.ONE, "steel")
+	var drum := CylinderShape3D.new()
+	drum.radius = radius
+	drum.height = height
+	(get_node(node_name).get_child(0) as CollisionShape3D).shape = drum
+
+
+## The winch on each side of a hatch, at the size and place that deck_machinery.py gives it.
+func _add_cargo_winches(node_name: String, z: float, deck_y: float, half_hatch: float) -> void:
+	for s: int in [-1, 1]:
+		_add_blocker("%s_%d" % [node_name, s], Vector3(s * (half_hatch + 0.465), deck_y + 0.5, z + s * 0.42), Vector3(0.68, 1.1, 1.7), "steel")
 
 
 func _add_blocker(node_name: String, center: Vector3, size: Vector3, surface: String) -> void:

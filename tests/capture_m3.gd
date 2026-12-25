@@ -7,6 +7,10 @@ extends "res://tests/capture_m2c.gd"
 ## People at work or walking: add "--moving". Otherwise reduced motion keeps them standing.
 ## Another folder: add "--out=res://build/visual-review/f05".
 ##
+## A view is [name, feet, yaw, pitch], or a dictionary for a camera that nobody carries:
+##   {"name": "beam", "orbit": [yaw, pitch, distance]}
+##   {"name": "davit", "from": Vector3(...), "to": Vector3(...), "fov": 50.0}    (fov may be left out)
+##
 ## A file may also have a function that photographs its activity or story panel, called at
 ## each time of day with the interface shown and the visitor at the arrival point:
 ##   func capture(tool: SceneTree, main: Node, space: Node3D, time: String) -> void:
@@ -90,10 +94,43 @@ func _place(id: String, spec: Object, times: Array) -> void:
 			main.get_node("UILayer").hide()
 		main.player.set_physics_process(false)
 		var origin := space.global_transform if space else Transform3D.IDENTITY
-		for view: Array in consts["VIEWS"]:
-			main.player.global_position = origin * (view[1] as Vector3)
-			main.player.set_look_angles(deg_to_rad(view[2]), deg_to_rad(view[3]))
-			await _settle(24)
-			await _capture("%s_%s_%s" % [id, view[0], time])
+		for view: Variant in consts["VIEWS"]:
+			await _pose(view, origin)
+			await _shoot(id, view["name"] if view is Dictionary else view[0], time)
+		await _release_camera()
 	if imgr.is_indoors:
 		await imgr.exit_current_interior(false, true)
+
+
+func _shoot(id: String, view: String, time: String) -> void:
+	await _settle(24)
+	await _capture("%s_%s_%s" % [id, view, time])
+
+
+func _pose(view: Variant, origin: Transform3D) -> void:
+	var rig: Node = main.camera_rig
+	if view is Dictionary and view.has("orbit"):
+		await rig.enter_orbit(true)
+		main.orbit_rig.yaw_deg = view["orbit"][0]
+		main.orbit_rig.pitch_deg = view["orbit"][1]
+		main.orbit_rig.distance = view["orbit"][2]
+		main.orbit_rig._update_transform()
+		return
+	await _release_camera()
+	if view is Dictionary:
+		var camera: Camera3D = rig._inspect_cam
+		camera.cull_mask = main.player.camera.cull_mask
+		camera.fov = view.get("fov", 50.0)
+		camera.look_at_from_position(origin * (view["from"] as Vector3), origin * (view["to"] as Vector3))
+		rig._set_single_camera(camera)
+	else:
+		main.player.global_position = origin * (view[1] as Vector3)
+		main.player.set_look_angles(deg_to_rad(view[2]), deg_to_rad(view[3]))
+
+
+## Back to the visitor's own eyes.
+func _release_camera() -> void:
+	var rig: Node = main.camera_rig
+	await rig.exit_orbit(true)
+	rig._inspect_cam.fov = 75.0
+	rig._set_single_camera(rig._player_cam)
