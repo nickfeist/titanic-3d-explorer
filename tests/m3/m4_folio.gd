@@ -111,7 +111,7 @@ func _check_log_keys() -> void:
 	state.discovered_facts.assign([PHOTO_STORY])
 	await _press(KEY_J)
 	await suite.process_frame
-	suite._assert(log_.visible and _focus() is FolioCard.Mount and _focus().card.fact_id == PHOTO_STORY and log_._summary_label.text == "1 of 28 stories found", "J opens the Log at a story that has been found")
+	suite._assert(log_.visible and _focus() is FolioCard.Mount and _focus().card.fact_id == PHOTO_STORY and log_._summary_label.text == "1 of 31 stories found", "J opens the Log at a story that has been found")
 	# The arrows reach every card, the index and the subject.
 	log_._cards[0].mount.grab_focus()
 	var seen := {}
@@ -125,7 +125,7 @@ func _check_log_keys() -> void:
 		if log_._card_beside(_focus().card, Vector2.DOWN) == null:
 			break
 		await _press(KEY_DOWN)
-	suite._assert(seen.size() == 28, "The arrow keys reach all 28 places in the album (%d)" % seen.size())
+	suite._assert(seen.size() == 31, "The arrow keys reach all 31 places in the album (%d)" % seen.size())
 	log_._cards[0].mount.grab_focus()
 	await _press(KEY_LEFT)
 	var at_index: bool = _focus() == log_._zone_buttons["all"]

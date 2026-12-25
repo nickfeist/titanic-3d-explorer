@@ -152,6 +152,8 @@ loc.gov refuses automated reading. For Library of Congress pictures the rights l
 | `olympic_dining_saloon.jpg` | olympic | Bain News Service, 1911 | [Library of Congress, 90707556](https://www.loc.gov/pictures/item/90707556/) | No known restrictions on publication (Library of Congress). | converted to JPEG | `e2b9c6541cf7fcf8` |
 | `olympic_reading_room.jpg` | olympic | William H. Rau, June 1911 | [Library of Congress, cph.3a27610](https://commons.wikimedia.org/wiki/File:Wrau-olympic-reading-room.jpg) | Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons). | resized to 2048 px | `5b4cf431cf086fd4` |
 | `olympic_smoking_room.jpg` | olympic | William H. Rau, 1911 | [Library of Congress, cph.3a27621](https://commons.wikimedia.org/wiki/File:First_Class_Smoking_Room_Olympic.jpg) | Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons). | resized to 2048 px | `a46ac95ac92a52fa` |
+| `titanic_swimming_bath.jpg` | titanic | Francis Browne, April 1912 | [Spaarnestad Photo, SFA022806878](https://commons.wikimedia.org/wiki/File:Scheepvaart,_scheepsrampen,_SFA022806878.jpg) | Public domain in the United States (published before 1931). Browne died in 1960, so it may be in copyright until the end of 2030 where the term is life plus 70 years, as in the UK and EU. | resized to 2048 px | `166583a8e9aa3117` |
+| `olympic_swimming_bath.jpg` | olympic | Photographer not recorded, 1911 | [J. Bernard Walker, An Unsinkable Titanic, 1912](https://commons.wikimedia.org/wiki/File:Swimming_pool_of_the_RMS_Olympic.jpg) | Public domain: published in 1912, and the book's author died in 1928 (Wikimedia Commons). | unchanged | `92c34e38096b2416` |
 
 ## Milestone 3 staircase and second-class stories
 
@@ -223,3 +225,9 @@ From [Google Fonts](https://github.com/google/fonts/tree/main/ofl), downloaded o
 ## Milestone 4 album prints
 
 `tools/ui/build_album.gd` makes the small pictures in `assets/ui/album/` for the Captain's Log. Each is a smaller copy, 760 px at most, of a photograph listed under *Milestone 3 photographs* or of a drawing made for this project. Nothing else is changed.
+
+## Swimming bath
+
+- `assets/models/interiors/swimming_bath.glb`, its light map, `pool_tile.png` and `bath_floor.png`: original work for this project, built by `tools/blender/build_swimming_bath.py` and `build_interior_textures.py`. Photographs were studied, and none is used in the model or its textures. Two are in the album, listed under *Milestone 3 photographs*. See [docs/SWIMMING_BATH.md](../docs/SWIMMING_BATH.md).
+- `swimming_bath_section_plate`, `gracie_sunday_plate` and `deck_door_key_plate` in `assets/media/archival/`, and `swimming_bath_plan`, `gracie_way_down` and `swimming_bath_doors_plan` in `assets/media/blueprints/`: original modern drawings (SVG and PNG). They copy no historical picture.
+- `assets/audio/swimming_bath_tone.wav`: synthetic, from `tools/audio/generate_sfx.py`.

@@ -241,6 +241,18 @@ prompt_action = "Go down to Boiler Room 6"
 interaction_radius = 5.0
 render_layer = 1
 
+[node name="SwimmingBathDoor" type="Node3D" parent="InteriorDoorPortals"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.73, -41.453)
+script = ExtResource("7_door")
+portal_id = "swimming_bath_boat_deck_door"
+destination_zone = "swimming_bath"
+plaque_text = "SWIMMING BATH"
+prompt_title = "First-Class Swimming Bath"
+prompt_question = "Tour shortcut · down six decks to F-Deck"
+prompt_action = "Go down to the Swimming Bath"
+interaction_radius = 5.0
+render_layer = 1
+
 [node name="ForemastClimbPortal" type="Node3D" parent="InteriorDoorPortals"]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0.64, 11.40, -90.5)
 script = ExtResource("7_door")
@@ -461,6 +473,15 @@ omni_range = 5.0
 
 [node name="BoilerRoomDoorLamp" type="OmniLight3D" parent="NightLightingRig"]
 position = Vector3(3.6, 13.08, -95.92)
+light_color = Color(1, 0.82, 0.50, 1)
+light_energy = 0.6
+light_specular = 0.18
+light_size = 0.08
+light_cull_mask = 1
+omni_range = 5.0
+
+[node name="SwimmingBathDoorLamp" type="OmniLight3D" parent="NightLightingRig"]
+position = Vector3(0, 20.05, -41.02)
 light_color = Color(1, 0.82, 0.50, 1)
 light_energy = 0.6
 light_specular = 0.18

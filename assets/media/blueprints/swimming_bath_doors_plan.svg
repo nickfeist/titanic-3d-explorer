@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">F-DECK BESIDE THE BATHS</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern sketch after testimony and a tracing of the plan. Not to scale</text>
+  <text x="66" y="74" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">← BOW</text>
+  <text x="574" y="74" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">STERN →</text>
+  <text x="320" y="74" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">PORT SIDE</text>
+  <text x="320" y="308" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">STARBOARD SIDE</text>
+  <path d="M60 84 H580 M60 292 H580" stroke="#C8A252" stroke-width="3" fill="none"/>
+  <rect x="90" y="186" width="220" height="98" fill="#2F7F92" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="200" y="240" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">Swimming bath</text>
+  <rect x="352" y="186" width="204" height="98" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="454" y="240" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="13" font-weight="bold">Turkish baths</text>
+  <rect x="400" y="96" width="150" height="44" fill="#2A2F38" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="475" y="115" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Wheat's room</text>
+  <text x="475" y="130" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">by the Turkish baths</text>
+  <path d="M340 86 V290" stroke="#F4ECD8" stroke-width="4" fill="none"/>
+  <text x="332" y="112" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Bulkhead</text>
+  <path d="M340 156 V176" stroke="#E08A3A" stroke-width="8" fill="none"/>
+  <path d="M340 252 V272" stroke="#E08A3A" stroke-width="8" fill="none"/>
+  <text x="330" y="162" text-anchor="end" fill="#FFD9A8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Closed by Wheat alone</text>
+  <path d="M334 262 H326 V178" stroke="#E08A3A" stroke-width="1.2" fill="none"/>
+  <text x="322" y="178" text-anchor="end" fill="#FFD9A8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Closed with a key from E-Deck</text>
+</svg>

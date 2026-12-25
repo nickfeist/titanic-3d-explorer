@@ -5,7 +5,7 @@ extends SceneTree
 ## One line for each step: worst frame, second worst, mean, worst frame that was not behind
 ## a black screen, and the draw pipelines compiled in the step. Each room is entered twice.
 
-const ROOMS := ["grand_staircase", "cafe_parisien", "marconi_room", "second_class", "third_class", "boiler_room"]
+const ROOMS := ["grand_staircase", "cafe_parisien", "marconi_room", "second_class", "third_class", "boiler_room", "swimming_bath"]
 
 var main: Node
 var state: Node

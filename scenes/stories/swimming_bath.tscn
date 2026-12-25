@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactions/fact_hotspot.gd" id="hotspot"]
+
+[node name="SwimmingBathStories" type="Node3D"]
+
+[node name="swimming_bath_sea_water_marker" type="Node3D" parent="."]
+position = Vector3(0.85, 1.35, 2.95)
+script = ExtResource("hotspot")
+fact_id = "swimming_bath_sea_water"
+anchor_id = "swimming_bath_sea_water_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="swimming_bath_sea_water_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="swimming_bath_sea_water_marker"]
+position = Vector3(0, -1.1, -3.5)
+
+[node name="CameraPose" type="Marker3D" parent="swimming_bath_sea_water_marker"]
+position = Vector3(0, 0.4, 0.95)
+
+[node name="swimming_bath_gracie_marker" type="Node3D" parent="."]
+position = Vector3(2.55, 1.35, -5.05)
+script = ExtResource("hotspot")
+fact_id = "swimming_bath_gracie"
+anchor_id = "swimming_bath_gracie_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="swimming_bath_gracie_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="swimming_bath_gracie_marker"]
+position = Vector3(0, -1.2, 0.9)
+
+[node name="CameraPose" type="Marker3D" parent="swimming_bath_gracie_marker"]
+position = Vector3(-1.1, 0.5, -1.35)
+
+[node name="swimming_bath_deck_doors_marker" type="Node3D" parent="."]
+position = Vector3(-1.05, 1.4, 7.02)
+script = ExtResource("hotspot")
+fact_id = "swimming_bath_deck_doors"
+anchor_id = "swimming_bath_deck_doors_marker"
+interaction_radius = 5.0
+interior_target = true
+render_layer = 2
+
+[node name="ApproachMarker" type="Marker3D" parent="swimming_bath_deck_doors_marker"]
+
+[node name="FocusTarget" type="Marker3D" parent="swimming_bath_deck_doors_marker"]
+position = Vector3(1.15, -0.3, 0.1)
+
+[node name="CameraPose" type="Marker3D" parent="swimming_bath_deck_doors_marker"]
+position = Vector3(0.35, 0.25, -1.6)

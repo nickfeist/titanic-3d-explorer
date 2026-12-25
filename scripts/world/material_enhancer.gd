@@ -82,6 +82,15 @@ const ROOM_FINISHES := {
 	"Paper": {"diffuse": "res://assets/textures/general_room_papers.png", "roughness": 0.72},
 
 
+	# --- Swimming bath ---
+	"PoolTile": {"diffuse": "res://assets/textures/pool_tile.png", "repeat": Vector2(2.3, 1.16) / 0.608, "roughness": 0.13},
+	"PoolBlue": {"diffuse": "res://assets/textures/pool_tile.png", "repeat": Vector2(2.3, 1.16) / 0.608, "tint": Vector3(0.050, 0.085, 0.205), "roughness": 0.13},
+	"BathFloor": {"diffuse": "res://assets/textures/bath_floor.png", "repeat": Vector2(2.3 / 1.8, 1.16 / 1.0392), "roughness": 0.36},
+	"Marble": {"tint": Vector3(0.80, 0.795, 0.77), "roughness": 0.20},
+	"BathTeak": {"diffuse": TIMBER, "grain_mean": 0.0435, "tint": Vector3(0.215, 0.092, 0.038), "roughness": 0.62, "finish": Vector4(0, 0, 0, 1)},
+	"CostumeBlue": {"tint": Vector3(0.030, 0.048, 0.115), "roughness": 0.96, "sheen": 0.25, "relief": LINEN, "relief_depth": 0.7, "repeat": 7.0},
+
+
 	# --- 2C Third-class cabin ---
 	"CabinPaint": {"tint": Vector3(0.71, 0.70, 0.655), "roughness": 1.35, "finish": Vector4(0, 1, 0, 0)},
 	"SalmonLino": {"diffuse": "res://assets/textures/salmon_lino.png", "repeat": Vector2(2.3, 1.16) / 2.4, "tint": Vector3(1.22, 1.72, 2.25), "roughness": 0.50},

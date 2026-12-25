@@ -8,8 +8,8 @@ For coding agents, start with [AGENTS.md](AGENTS.md), [docs/SHIP_GEOMETRY_REFERE
 
 ## What You Can Do
 
-- Explore the ship bow to stern, its seven interiors, by day and on the night of April 14, 1912.
-- Find 28 sourced stories. Each says how sure it is. 26 period photographs, many of the sister ship *Olympic* and labelled so, go with them.
+- Explore the ship bow to stern, its eight interiors, by day and on the night of April 14, 1912.
+- Find 31 sourced stories. Each says how sure it is. 28 period photographs, many of the sister ship *Olympic* and labelled so, go with them.
 - Try seven activities: ring orders on the engine telegraph, tap the Morse key, ring the lookout bell, open up the fourth funnel, close a watertight door, read the menus and play the piano.
 - Meet passengers and crew going about an ordinary day and evening. They are unnamed and stand for no real person.
 - Follow one of two guided walks, or choose **Guide Me** on the chart for any place or story.
@@ -22,6 +22,8 @@ See the [Milestone 4 benchmark](docs/M4_BENCHMARK.md) for performance, [pictures
 See [known issues](docs/KNOWN_ISSUES.md) for what is wrong, uncertain or unchecked.
 
 See the [Milestone 2C measurements](docs/milestone-2c/handoffs/F15.md) for the newest rooms, and what in them is [documented, estimated or reconstructed](docs/milestone-2c/ESTIMATES.md).
+
+See [the swimming bath](docs/SWIMMING_BATH.md) for the sources and estimates of the newest room.
 
 See the [Milestone 1.5 benchmark](docs/M15_VISUAL_BENCHMARK.md) and open the [day/night gallery](docs/m15/index.html) locally to compare the Marconi lighting.
 
@@ -63,6 +65,7 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_general_room.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_cabin.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_boiler_room.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_swimming_bath.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_lookout_bell.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_life_props.py

@@ -16,6 +16,7 @@ A **room** is one scene and one entry in `locations.json`. A **space** is a walk
 - **Lighting:** `InteriorManager` calls `AtmosphereController.register_room(room)` on arrival, `set_active_space(space)` at each passage and `unregister_room(room)` on leaving. Do not add probes by hand.
 - **Blocked arrivals:** a transfer changes nothing until the destination has loaded and has a clear place to stand. It tries the authored point, then rings up to 1.2 m around it, then the optional `fallback_spawns` in `locations.json`. If all fail, the visitor stays put and sees a message.
 - **Rooms without an ocean:** leave out `LocalOceanHorizon` and `window_horizon_height`. Boiler Room 6 has neither.
+- **Rooms that reach below the sea:** set `hollow` on `LocalOceanHorizon` (X and Z of its own origin, in metres) to push the sea down inside that rectangle. The swimming bath uses it.
 - **Firelight:** set `fixed_blend` on `RoomLighting` for a room that must not follow day and night. Boiler Room 6 uses it, with its furnaces in the baked map and in `glow`.
 - **Reflections:** `local_reflections = true` on `RoomLighting` makes polished surfaces reflect the room instead of the sky. It is off by default. The second-class library and stateroom use it. Compare captures by day and night before turning it on elsewhere.
 

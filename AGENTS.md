@@ -12,6 +12,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 - **Adding interiors, hotspots, portals & JSON schemas:** [docs/INTERIOR_AND_DATA_CONTRACT.md](docs/INTERIOR_AND_DATA_CONTRACT.md)
 - **Visual benchmark & bake dimensions:** [docs/M15_VISUAL_BENCHMARK.md](docs/M15_VISUAL_BENCHMARK.md)
 - **Milestone 4 speed & how it was measured:** [docs/M4_BENCHMARK.md](docs/M4_BENCHMARK.md); notes of each part: `docs/milestone-4/handoffs/`
+- **Swimming bath: sources, estimates & how it is built:** [docs/SWIMMING_BATH.md](docs/SWIMMING_BATH.md)
 - **Interior benchmark & reconstruction notes:** [docs/M2B_ROOMS_BENCHMARK.md](docs/M2B_ROOMS_BENCHMARK.md)
 
 ## Canonical Coordinate Frame
@@ -31,6 +32,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/world/deck_collider_builder.gd` | Procedural sheer-matched colliders, perimeter/transverse rails, deckhouse blockers, Crow's Nest, Docking Bridge, and all 6 exterior stair runs |
 | `scenes/interiors/grand_staircase.tscn`, `cafe_parisien.tscn` | Rooms built with the shared kit. Copy these, not Marconi, for new rooms |
 | `scenes/interiors/second_class.tscn`, `third_class.tscn`, `boiler_room.tscn` | Milestone 2C rooms. Each holds one or two spaces from `scenes/interiors/spaces/`. Copy `third_class.tscn` for a room with two spaces |
+| `scenes/interiors/swimming_bath.tscn` + `scripts/world/pool_water.gd` | First-class swimming bath, F-Deck, and its water. `hollow` on `ocean_surface.gd` keeps the sea out of it |
 | `scripts/world/room_lighting.gd` | Per-room probes, ambient, baked map, glowing materials and sun, driven by `AtmosphereController` |
 | `scripts/world/room_colliders.gd` | Builds a room's box and ramp colliders on physics layer 2 |
 | `assets/materials/room_surface.gdshaderinc` | Shared interior shader: blends the baked daylight and lamplight |
@@ -99,6 +101,7 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_general_room.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_third_class_cabin.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_boiler_room.py
+blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_swimming_bath.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_hero_props.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_ship_detail.py
 blender --background --factory-startup --python-exit-code 1 --python tools/blender/build_deck_view.py

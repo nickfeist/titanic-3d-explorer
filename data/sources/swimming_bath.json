@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "set": "swimming_bath",
+  "sources": [
+    {
+      "id": "plate_v_f_deck_tracing",
+      "title": "Tracing of Plate V: F-Deck",
+      "author": "Hans Canonico, after the deck plans in The Shipbuilder, 1911",
+      "year": 2026,
+      "url": "https://github.com/hanscanonico/sinking_ship",
+      "reference": "tools/titanic_plates/f.py: the room between two bulkheads, thirteen boxes, two showers, the stair and the ash-ejector trunk"
+    },
+    {
+      "id": "browne_swimming_bath_1912",
+      "title": "Swimming bath of the Titanic",
+      "author": "Francis Browne (Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:Scheepvaart,_scheepsrampen,_SFA022806878.jpg",
+      "reference": "Photograph looking forward, with the bath dry"
+    },
+    {
+      "id": "olympic_swimming_bath_1911",
+      "title": "Swimming pool of the RMS Olympic",
+      "author": "Published in J. B. Walker, An Unsinkable Titanic (Wikimedia Commons)",
+      "year": 1912,
+      "url": "https://commons.wikimedia.org/wiki/File:Swimming_pool_of_the_RMS_Olympic.jpg",
+      "reference": "Photograph with the bath filled: the clock, the sign of the depth, the lamps and the floor"
+    },
+    {
+      "id": "titanicpages_swimming_bath",
+      "title": "The Swimming Pool",
+      "author": "Titanic Pages",
+      "year": 2022,
+      "url": "https://www.titanicpages.com/swimmingpool",
+      "reference": "Hours for women and men, tickets and price. It names no source for them"
+    },
+    {
+      "id": "et_swimming_bath_thread",
+      "title": "The Swimming Bath",
+      "author": "Encyclopedia Titanica, message board",
+      "year": 2002,
+      "url": "https://www.encyclopedia-titanica.org/community/threads/the-swimming-bath.17585/",
+      "reference": "Historians on the size, the stair, the sprays, how it was filled, and whether the water was heated"
+    },
+    {
+      "id": "gracie_1913_swim",
+      "title": "The Truth about the Titanic",
+      "author": "Archibald Gracie (Project Gutenberg)",
+      "year": 1913,
+      "url": "https://www.gutenberg.org/ebooks/67584",
+      "reference": "Chapter 1: racquets, the swim, the attendant, and the temperature of the sea"
+    },
+    {
+      "id": "bot_inq_wheat_bath_doors",
+      "title": "Testimony of Joseph Wheat, Assistant Second Steward",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq09Wheat01.php",
+      "reference": "Day 9, questions 10882 to 10941: his room, the water on G-Deck, and the two doors by the Turkish baths"
+    },
+    {
+      "id": "bot_inq_wheat_recalled",
+      "title": "Testimony of Joseph Wheat, recalled",
+      "author": "British Wreck Commissioner's Inquiry",
+      "year": 1912,
+      "url": "https://www.titanicinquiry.org/BOTInq/BOTInq11Wheat01.php",
+      "reference": "Day 11, questions 13209 and 13230 to 13234: Lifeboat 11, and whose duty the doors on F-Deck were"
+    }
+  ]
+}

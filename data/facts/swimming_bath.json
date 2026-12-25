@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "set": "swimming_bath",
+  "facts": [
+    {
+      "id": "swimming_bath_sea_water",
+      "title": "Thirty Feet of Sea Water",
+      "zone": "swimming_bath",
+      "category": "daily life",
+      "anchor_id": "swimming_bath_sea_water_marker",
+      "prompt_question": "Who could swim aboard Titanic?",
+      "prompt_action": "Look into the bath",
+      "headline_stat": "30 × 14 feet • 13 dressing boxes • 2 showers",
+      "summary": "First-class passengers could swim in a bath of sea water on F-Deck, beside the Turkish baths. Few ships had one. It was reached from the forward Grand Staircase.",
+      "body": "The Shipbuilder described the bath in 1911, for both Olympic and Titanic. It gave a size of 30 feet by 14 and compared it with modern baths ashore. The deck plan shows thirteen dressing boxes and two showers along the inner side, and a stair down into the water.\n\nFrancis Browne photographed Titanic's bath in April 1912 while it was still dry. His picture shows the white columns, the teak handrail, four dark lines along the bottom and a scale in feet on the forward wall. Aboard Olympic, a sign below the clock gave the depth at that end as 4 feet 5½ inches.\n\nA modern account says that men swam free from 6 to 9 in the morning. After that a ticket cost one shilling, or 25 cents, with separate hours for women and men.",
+      "did_you_know": "The floor you stand on was a little above the sea outside. The bottom of the bath was about a metre below it.",
+      "source_ids": [
+        "shipbuilder_1911_accommodation",
+        "plate_v_f_deck_tracing",
+        "browne_swimming_bath_1912",
+        "olympic_swimming_bath_1911",
+        "titanicpages_swimming_bath",
+        "et_swimming_bath_thread"
+      ],
+      "evidence": "disputed",
+      "evidence_note": "The size is from 1911. A tracing of the deck plan measures nearer 32½ by 13 feet, and one historian quotes 33½ by 15. The hours and price come from a modern website that names no source. The colours, the number of portholes, the sprinkler's pipes and the height above the sea are our estimates. The clock and sign copy Olympic's: Titanic's photograph shows only a round fitting there.",
+      "archival_image": "res://assets/media/archival/swimming_bath_section_plate.png",
+      "archival_caption": "Modern drawing, not a historical picture. The depth aft and the height above the sea are estimates.",
+      "archival_alt": "Drawing of the swimming bath cut lengthwise. The water is 4 feet 5½ inches deep forward and about 5 feet 4 inches aft, and its bottom lies below the level of the sea outside.",
+      "blueprint_diagram": "res://assets/media/blueprints/swimming_bath_plan.png",
+      "blueprint_alt": "Modern plan of the room. Thirteen dressing boxes and two showers line the inner side, the bath lies between two walks, the stair is in the forward starboard corner and the door is aft. Not to scale.",
+      "interaction_id": ""
+    },
+    {
+      "id": "swimming_bath_gracie",
+      "title": "Colonel Gracie's Last Plunge",
+      "zone": "swimming_bath",
+      "category": "daily life",
+      "anchor_id": "swimming_bath_gracie_marker",
+      "prompt_question": "Who swam here on the last morning?",
+      "prompt_action": "Read about his swim",
+      "headline_stat": "Sunday, April 14 • before breakfast • a promise to return",
+      "summary": "Archibald Gracie, a first-class passenger, swam here early on the last Sunday. He told the attendant that he would be back the next morning.",
+      "body": "Gracie had rested for most of the voyage. On Sunday he rose early, played racquets for half an hour with the ship's professional, Frederick Wright, and then came down to swim. He wrote that no other swimming bath had ever given him such pleasure.\n\nHe planned the same for Monday, only earlier. That night he met Wright on the stairs and joked about cancelling their game. The racquet court had flooded by then. He never saw the bath attendant again.\n\nGracie went down with the ship, came up, and climbed onto an overturned lifeboat. He wrote that the sea was at 28 degrees Fahrenheit, or about −2 °C. He finished a book about the disaster, but died in December 1912, before it was published.",
+      "did_you_know": "Gracie remembered the water as “heated to a refreshing temperature”. At least one historian doubts it, having found no plan of a heater for the bath.",
+      "source_ids": [
+        "gracie_1913_swim",
+        "et_swimming_bath_thread"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The swim, the promise and both temperatures are Gracie's own words, written within months. He calls the bath six feet deep, which may be the tank and not the water. Whether the water was heated is disputed, so this room shows no heater. The dressing box, towels and costumes are typical of the time, not his.",
+      "archival_image": "res://assets/media/archival/gracie_sunday_plate.png",
+      "archival_caption": "Modern drawing, not a historical picture. The times of his morning are not recorded.",
+      "archival_alt": "Four steps of Gracie's Sunday: racquets on G-Deck, a swim on F-Deck, a promise to the attendant, and the sea after two in the morning.",
+      "blueprint_diagram": "res://assets/media/blueprints/gracie_way_down.png",
+      "blueprint_alt": "Modern diagram of the decks forward. The gymnasium is on the Boat Deck, the swimming bath six decks lower on F-Deck, and the racquet court on G-Deck. Not to scale.",
+      "interaction_id": ""
+    },
+    {
+      "id": "swimming_bath_deck_doors",
+      "title": "The Doors Beside the Baths",
+      "zone": "swimming_bath",
+      "category": "safety",
+      "anchor_id": "swimming_bath_deck_doors_marker",
+      "prompt_question": "Who shut the doors outside this room?",
+      "prompt_action": "Read about the doors",
+      "headline_stat": "2 doors on F-Deck • closed by hand • no order given",
+      "summary": "Two watertight doors stood on F-Deck by the Turkish baths, next to this room. The bridge could not close them. A steward shut them on his own decision.",
+      "body": "Joseph Wheat, the assistant second steward, slept across the ship on F-Deck. After the collision he went forward and saw water reach G-Deck by the mail room. Then he came back to the two bulkhead doors by the Turkish baths.\n\nHe closed the inner door by himself. The other had to be turned with a key from E-Deck, the deck above, and two men helped him: Mr. Dodd, the second steward, and Crosby, the Turkish bath attendant. Wheat saw no water on F-Deck at that time.\n\nHe told the British inquiry that nobody had ordered it. The doors were the bath attendant's duty, but Wheat did it himself. The switch on the bridge worked only the doors far below, on the tank top.",
+      "did_you_know": "Wheat left in Lifeboat 11. At daylight he counted the people in it, among them 51 women and nine children.",
+      "source_ids": [
+        "bot_inq_wheat_bath_doors",
+        "bot_inq_wheat_recalled",
+        "bot_inq_watertight_doors"
+      ],
+      "evidence": "documented",
+      "evidence_note": "The doors, the key and the helpers come from Wheat's testimony in May 1912. He put them on the starboard side by the Turkish baths, but gave no exact place, so the plan here is approximate. The doors themselves are outside this room and are not modelled.",
+      "archival_image": "res://assets/media/archival/deck_door_key_plate.png",
+      "archival_caption": "Modern drawing, not a historical picture. The gearing is a guess.",
+      "archival_alt": "Drawing of a man on E-Deck turning a tall key in the floor. A rod leads down to a door on F-Deck, which slides shut.",
+      "blueprint_diagram": "res://assets/media/blueprints/swimming_bath_doors_plan.png",
+      "blueprint_alt": "Modern sketch plan of F-Deck near the baths. The swimming bath is forward, the Turkish baths are aft on the starboard side, and two doors are marked in the bulkhead there. Wheat's room is to port. Not to scale.",
+      "interaction_id": ""
+    }
+  ]
+}

@@ -48,7 +48,7 @@ func _check_every_story() -> void:
 func _check_every_place() -> void:
 	await rooms.travel_to_location("stern", false, true)
 	var lost: Array[String] = []
-	for id: String in ["crows_nest", "third_class", "bow", "cafe_parisien", "boiler_room", "bridge", "second_class", "promenade", "grand_staircase", "stern", "marconi_room", "boat_deck"]:
+	for id: String in ["crows_nest", "third_class", "bow", "cafe_parisien", "boiler_room", "swimming_bath", "bridge", "second_class", "promenade", "grand_staircase", "stern", "marconi_room", "boat_deck"]:
 		guide.to_place(id)
 		var problem := await _follow("")
 		if problem != "" or state.current_zone_id != id or guide.chosen_kind != "":
@@ -61,7 +61,7 @@ func _check_every_place() -> void:
 func _check_odd_corners() -> void:
 	var lost: Array[String] = []
 	for spec: Array in [["second_class/Stateroom", Vector3(3.3, 0.1, -1.1)], ["third_class/Cabin", Vector3(1.0, 0.1, 0.0)], ["grand_staircase", Vector3(-1.2, 0.1, 6.2)],
-			["boiler_room/Boiler Room 6", Vector3(-9.6, 0.1, 4.5)], [Guide.SHIP, Vector3(12.9, 17.8, -39.0)], [Guide.SHIP, Vector3(-12.9, 17.8, 20.0)], [Guide.SHIP, Vector3(-6.5, 16.6, 123.9)],
+			["boiler_room/Boiler Room 6", Vector3(-9.6, 0.1, 4.5)], ["swimming_bath/Swimming Bath", Vector3(3.5, 0.1, -6.3)], [Guide.SHIP, Vector3(12.9, 17.8, -39.0)], [Guide.SHIP, Vector3(-12.9, 17.8, 20.0)], [Guide.SHIP, Vector3(-6.5, 16.6, 123.9)],
 			[Guide.SHIP, Vector3(-1.0, 15.7, -128.0)], [Guide.SHIP, Vector3(-6.8, 16.6, 78.0)], [Guide.SHIP, Vector3(-9.0, 13.5, 89.2)], [Guide.SHIP, Vector3(0.0, 10.0, 101.6)], [Guide.SHIP, Vector3(-11.0, 14.9, -52.0)]]:
 		await _go_to_space(spec[0])
 		player.global_position = _world(spec[1])

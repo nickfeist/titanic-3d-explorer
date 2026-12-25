@@ -80,7 +80,8 @@
         "Deckhouse Door ↔ Marconi Wireless Room",
         "Shortcut Door (Officers' Quarters Aft) ↔ A-Deck Promenade (−1 Deck)",
         "Aft Boat Deck Stairs (Port & Starboard) ↔ A-Deck Promenade (−1 Deck)",
-        "Second-Class Stairs (Aft Boat Deck) ↔ Second-Class Library, C-Deck (−3 Decks)"
+        "Second-Class Stairs (Aft Boat Deck) ↔ Second-Class Library, C-Deck (−3 Decks)",
+        "Tour shortcut (First-Class Entrance, aft end) ↔ First-Class Swimming Bath, F-Deck (−6 Decks)"
       ],
       "accessible_in_m1": true,
       "accessible_in_m2a": true,
@@ -292,6 +293,33 @@
       "accessible_in_m2b": false,
       "accessible_in_m2c": true,
       "description": "Four double-ended boilers between two stokeholds, with coal bunkers, signals and a watertight door. The door on the well deck is a tour shortcut, not a real entrance. The firemen came down their own stairs."
+    },
+    {
+      "id": "swimming_bath",
+      "map_label": "Swimming Bath",
+      "name": "First-Class Swimming Bath",
+      "deck": "F-Deck (Forward, Starboard)",
+      "zone_type": "interior",
+      "scene_path": "res://scenes/interiors/swimming_bath.tscn",
+      "ship_position": [9.8, 1.2, -46.75],
+      "spawn_position": [-0.3, 0.05, 6.2],
+      "spawn_yaw_deg": -12.0,
+      "exit_return_position": [0.0, 17.73, -40.3],
+      "exit_return_yaw_deg": 180.0,
+      "exit_return_zone": "boat_deck",
+      "portal_pair_id": "swimming_bath_boat_deck_door",
+      "surface": "linoleum",
+      "nearest_landmark": "Forward of the Turkish Baths, on the starboard side of F-Deck",
+      "connections": [
+        "Tour shortcut ↔ Boat Deck, First-Class Entrance (+6 Decks)"
+      ],
+      "window_horizon_height": 1.2,
+      "window_facing_deg": 90.0,
+      "accessible_in_m1": false,
+      "accessible_in_m2a": false,
+      "accessible_in_m2b": false,
+      "accessible_in_m2c": true,
+      "description": "Salt-water bath, 30 feet by 14, with thirteen dressing boxes and two showers. The door on the Boat Deck is a tour shortcut. Passengers came down the forward Grand Staircase to F-Deck."
     }
   ]
 }

@@ -23,7 +23,7 @@ func _run() -> void:
 	for photograph: Dictionary in photographs:
 		var print_: Texture2D = load("res://assets/media/photographs/" + photograph["file"])
 		_check(print_ != null and print_.get_width() > 300, "Cannot load photograph " + photograph["id"])
-	_check(photographs.size() == 26, "%d photographs, not 26" % photographs.size())
+	_check(photographs.size() == 28, "%d photographs, not 28" % photographs.size())
 	print("Photographs: %d loaded" % photographs.size())
 	var imgr: Node = main.interior_manager
 	var audio := get_node("/root/AudioManager")

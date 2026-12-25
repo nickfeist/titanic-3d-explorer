@@ -16,6 +16,7 @@ const ROOMS := {
 	"second_class/Library": Vector3(0, 9.5, 75), "second_class/Stateroom": Vector3(10, 3.6, 75),
 	"third_class/General Room": Vector3(5.8, 10.2, 112), "third_class/Cabin": Vector3(10.35, 1.7, 100),
 	"boiler_room/Boiler Room 6": Vector3(0, -8.4, -67.5),
+	"swimming_bath/Swimming Bath": Vector3(9.8, 1.2, -46.75),
 }
 const SHEET_WIDTH := 480.0
 const NEAR := 2.6  ## How close the chart comes to a place it was opened for.

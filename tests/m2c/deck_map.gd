@@ -79,7 +79,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 
 	# The passages drawn on the map start at the real doors.
 	var portals: Node = main.get_node("ShipRoot/InteriorDoorPortals")
-	for spec in [["SecondClassDoor", "second_class"], ["ThirdClassDoor", "third_class"], ["BoilerRoomDoor", "boiler_room"]]:
+	for spec in [["SecondClassDoor", "second_class"], ["ThirdClassDoor", "third_class"], ["BoilerRoomDoor", "boiler_room"], ["SwimmingBathDoor", "swimming_bath"]]:
 		var door: Vector3 = portals.get_node(spec[0]).global_position
 		var inside: Vector3 = db.vec3_from_array(db.get_location(spec[1])["ship_position"])
 		var drawn := false
@@ -90,7 +90,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 
 	# Deck counts agree with the "Decks" that the records give for the same trips.
 	for spec in [["boat_deck", "second_class", "3 decks down from here, on C-Deck."], ["second_class", "boat_deck", "3 decks up from here, on the Boat Deck."],
-			["promenade", "cafe_parisien", "1 deck down from here, on B-Deck."], ["bridge", "boat_deck", "On the same deck as you."],
+			["boat_deck", "swimming_bath", "6 decks down from here, on F-Deck."], ["promenade", "cafe_parisien", "1 deck down from here, on B-Deck."], ["bridge", "boat_deck", "On the same deck as you."],
 			["boat_deck", "boiler_room", "About 26 metres down from here. The tank top has no deck letter."],
 			["crows_nest", "boat_deck", "About 10 metres down from here. The foremast lookout has no deck letter."]]:
 		var said: String = dmap._decks_travelled(dmap._where_visitor_is(db.get_location(spec[0])), db.get_location(spec[1]))

@@ -24,7 +24,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets"))
 OUT = os.path.join(ROOT, "models", "props", "life", "light")
 SPACES = ("grand_staircase", "cafe_parisien", "second_class_library", "second_class_stateroom",
-          "third_class_general_room", "third_class_cabin", "boiler_room")
+          "third_class_general_room", "third_class_cabin", "boiler_room", "swimming_bath")
 CELL, LAYER, REACH, DENSITY = .36, .28, .9, 160
 SCALE = 2.0      # The brightest mean the red channel can hold
 

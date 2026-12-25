@@ -10,12 +10,15 @@ When you fix one, delete its row. Add new ones with the place, the time of day a
 | --- | --- | --- |
 | **No evening clothes** | People wear the same clothes by day and at about 10:20 pm. | Evening dress needs new figures. |
 | **Two date and time styles** | "April 14, 1912" and "14 April 1912"; "9:30 pm" and "9.40 p.m.". Some are drawn into pictures. | Choose one style, then redraw those pictures. |
+| **Rights of one photograph** | Browne's picture of the swimming bath may be in copyright in the UK and EU until the end of 2030. | Settle it before publishing there, or [take it out](SWIMMING_BATH.md#the-photographs). |
 | **Doubtful photographs left out** | Their rights or origins are unclear, so there is no Marconi Room photograph. | Decide on each one listed in [F24](milestone-3/handoffs/F24.md). |
 
 ## Seen in the game
 
 | Place | Issue |
 | --- | --- |
+| Swimming bath | Its six portholes are 1.83 m apart. The ports on the hull outside are about 2.2 m apart and a little lower. |
+| Swimming bath | It has not been timed in a release build. |
 | Boiler Room 6 | A faint blue tint may show on the boilers for a moment on arrival. It was much stronger before Milestone 3's final checks. |
 | Boiler Room 6 | While the watertight door moves, its racks slide past pinions that do not turn. |
 | Fourth funnel | The ship's guy wires cross in front of the open section. They do not hide its labels. |

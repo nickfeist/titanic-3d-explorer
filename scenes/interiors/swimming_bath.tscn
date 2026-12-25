@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ocean_surface.gd" id="ocean"]
+[ext_resource type="PackedScene" path="res://scenes/interiors/spaces/swimming_bath.tscn" id="swimming_bath"]
+
+[node name="SwimmingBath" type="Node3D"]
+
+[node name="LocalOceanHorizon" type="MeshInstance3D" parent="."]
+position = Vector3(0, -1.2, 0)
+layers = 2
+script = ExtResource("ocean")
+plane_size = Vector2(1400, 1400)
+subdivisions = 96
+wake_enabled = false
+hollow = Rect2(-5, -9, 12, 16)
+
+[node name="Swimming Bath" parent="." instance=ExtResource("swimming_bath")]

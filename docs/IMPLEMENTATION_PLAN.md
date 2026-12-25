@@ -276,6 +276,8 @@ Keep navy (`#0E1726`), parchment (`#F4ECD8`), brass (`#C8A252`) and serif headin
 | **3** | **Life aboard and historical storytelling (built, awaiting the user's review)** | Encounter passengers and crew, try seven interactions and discover 28 stories. |
 | **4** | **Cinematic polish, optimisation and release (built, awaiting the user's review)** | Explore the complete ship at a sustained 60 FPS on the target Mac. |
 
+**Added after Milestone 4: the first-class swimming bath.** An eighth interior on F-Deck with three stories, which makes 31. See [its sources and estimates](SWIMMING_BATH.md).
+
 ### Milestone 1 — Prove one complete visit
 
 - Set up Godot 4.8 Forward+, Blender 5.3.1, input actions, export preset and a repeatable import test. Compare the two exterior pipelines using section 2. Record the chosen source and remaining repairs.

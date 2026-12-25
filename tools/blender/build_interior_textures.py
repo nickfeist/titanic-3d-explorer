@@ -22,7 +22,8 @@ import numpy as np
 
 OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "assets", "textures"))
 SIZES = {"tapestry": 1.2, "silk": .36, "cabin_carpet": 1.8, "floral": .9,
-         "pattern_tile": 3.6, "salmon_lino": 2.4, "boiler_plate": 2.4, "chequer_plate": .48, "coal": .9}
+         "pattern_tile": 3.6, "salmon_lino": 2.4, "boiler_plate": 2.4, "chequer_plate": .48, "coal": .9,
+         "pool_tile": .608, "bath_floor": (1.8, 1.0392)}
 
 
 def rgb(code):
@@ -324,7 +325,54 @@ def coal():
     save("coal_normal", relief(height, 14), True)
 
 
-ALL = [sycamore, tapestry, silk, cabin_carpet, floral, pattern_tile, salmon_lino, boiler_plate, chequer_plate, coal]
+# --- Swimming bath --------------------------------------------------------------------
+
+def pool_tile():
+    """White glazed tiles, 6 x 3 inches, laid like bricks. The rows run along the image's height."""
+    n, rows, across = 1024, 8, 4
+    y, x = np.mgrid[0:n, 0:n] / n
+    row = (x * rows).astype(int)
+    along = y * across + .5 * (row % 2)
+    col = along.astype(int) % across
+    u, v = x * rows - row, along - along.astype(int)
+    fired = np.random.default_rng(121).uniform(-.030, .022, (rows, across))[row, col]
+    # Metres to the nearest joint.
+    joint = np.minimum(np.minimum(u, 1 - u) * .076, np.minimum(v, 1 - v) * .152)
+    line, lip = soft(.0011 - joint, .0007), soft(.0032 - joint, .0025)
+    tone = (1 + fired + noise((n, n), 64, 122) * .008) * (1 - .05 * lip)
+    px = rgb("e9ece6") * tone[..., None]
+    save("pool_tile", px * (1 - line[..., None]) + rgb("a3a59d") * line[..., None])
+
+
+def bath_floor():
+    """Linoleum cut in 0.15 m hexagons, one sky blue to every two white. 1.8 x 1.0392 m."""
+    w, h, a = 2048, 1184, .15
+    y, x = np.mgrid[0:h, 0:w]
+    x, y = (x + .5) / w * 1.8, (y + .5) / h * 1.0392
+    r0, first, second = np.round(y / (a * math.sqrt(3) / 2)), np.full((h, w), 9.0), np.full((h, w), 9.0)
+    colour, place = np.zeros((h, w), int), np.zeros((h, w), int)
+    for dr in (-1, 0, 1):
+        r = r0 + dr
+        q0 = np.round(x / a - r / 2)
+        for dq in (-1, 0, 1):
+            q = q0 + dq
+            d = np.hypot(x - a * (q + r / 2), y - a * math.sqrt(3) / 2 * r)
+            near = d < first
+            second = np.where(near, first, np.minimum(second, d))
+            first = np.where(near, d, first)
+            colour = np.where(near, ((q - r) % 3).astype(int), colour)
+            # A number for each tile that is the same after 12 tiles across or 8 rows.
+            row = (r % 8).astype(int)
+            column = np.floor(np.round((q + r / 2) * 2) / 2 % 12).astype(int)
+            place = np.where(near, row * 12 + column, place)
+    cut = np.random.default_rng(131).uniform(-.030, .030, 96)[place]
+    fleck = noise((h, w), (420, 240), 132) * .030 + noise((h, w), (150, 88), 133) * .025
+    px = np.where((colour == 0)[..., None], rgb("7fa3bd"), rgb("dfe0d8")) * (1 + cut + fleck)[..., None]
+    joint = soft(.0011 - (second - first) / 2, .0012)[..., None]
+    save("bath_floor", px * (1 - .42 * joint))
+
+
+ALL = [sycamore, tapestry, silk, cabin_carpet, floral, pattern_tile, salmon_lino, boiler_plate, chequer_plate, coal, pool_tile, bath_floor]
 
 if __name__ == "__main__":
     wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []

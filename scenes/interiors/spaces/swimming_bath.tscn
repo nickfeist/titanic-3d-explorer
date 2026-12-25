@@ -1,0 +1,211 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/room_air/room_air.gd" id="room_air"]
+[ext_resource type="Script" path="res://scripts/world/room_lighting.gd" id="light"]
+[ext_resource type="Script" path="res://scripts/world/room_colliders.gd" id="col"]
+[ext_resource type="Script" path="res://scripts/world/pool_water.gd" id="water"]
+[ext_resource type="Script" path="res://scripts/interactions/door_portal.gd" id="door"]
+[ext_resource type="Script" path="res://scripts/world/ship_clock.gd" id="clock"]
+[ext_resource type="PackedScene" path="res://assets/models/interiors/swimming_bath.glb" id="glb"]
+[ext_resource type="Texture2D" path="res://assets/textures/swimming_bath_light.png" id="map"]
+[ext_resource type="PackedScene" path="res://scenes/stories/swimming_bath.tscn" id="stories"]
+[ext_resource type="PackedScene" path="res://scenes/life/swimming_bath.tscn" id="life"]
+
+[sub_resource type="StandardMaterial3D" id="Blued"]
+albedo_color = Color(0.02, 0.02, 0.03, 1)
+metallic = 0.4
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="HourHand"]
+material = SubResource("Blued")
+size = Vector3(0.010, 0.095, 0.0015)
+
+[sub_resource type="BoxMesh" id="MinuteHand"]
+material = SubResource("Blued")
+size = Vector3(0.006, 0.148, 0.0015)
+
+[node name="Swimming Bath" type="Node3D" groups=["room_space"]]
+
+[node name="RoomLighting" type="Node" parent="."]
+script = ExtResource("light")
+probe_centers = PackedVector3Array(0.4, 1.35, -3.6, 0.4, 1.35, 3.6)
+probe_sizes = PackedVector3Array(8.6, 5, 7.6, 8.6, 5, 7.6)
+ambient_day = 0.45
+ambient_night = 0.3
+live_sun = true
+sun_day = 2.65
+transfer = ExtResource("map")
+glow = {
+"Lamp_Globe": Vector2(1.8, 4.2)
+}
+local_reflections = true
+polish = {
+"BathFloor": Vector2(0.24, 0.5),
+"BathTeak": Vector2(0.34, 0.35)
+}
+
+[node name="RoomAir" type="Node3D" parent="."]
+script = ExtResource("room_air")
+windows = PackedVector3Array(4.04, 1.45, -6.483, 4.04, 1.75, -6.183, 4.04, 1.45, -4.655, 4.04, 1.75, -4.355, 4.04, 1.45, -2.827, 4.04, 1.75, -2.527, 4.04, 1.45, -0.999, 4.04, 1.75, -0.699, 4.04, 1.45, 0.829, 4.04, 1.75, 1.129, 4.04, 1.45, 2.657, 4.04, 1.75, 2.957)
+round_windows = true
+reach = 5.6
+floor_y = -0.69
+motes_each = 10
+lamps = PackedVector3Array(-1.98, 2.207, -5.876, 0.85, 2.207, -5.876, -1.98, 2.207, -3.134, 0.85, 2.207, -3.134, -1.98, 2.207, -0.392, 0.85, 2.207, -0.392, -1.98, 2.207, 2.35, 0.85, 2.207, 2.35, -1.98, 2.207, 5.092, 0.85, 2.207, 5.092)
+glare = Vector2(0.45, 0.8)
+core = Vector2(0.5, 0.95)
+
+[node name="BathMesh" parent="." instance=ExtResource("glb")]
+
+[node name="Water" type="MeshInstance3D" parent="."]
+position = Vector3(0.845, -0.69, -0.958)
+layers = 2
+script = ExtResource("water")
+size = Vector2(4.27, 9.144)
+
+[node name="ShipClock" type="Node3D" parent="."]
+position = Vector3(2.05, 1.72, -7.0995)
+script = ExtResource("clock")
+hour_hand = NodePath("Hour")
+minute_hand = NodePath("Minute")
+
+[node name="Hour" type="Node3D" parent="ShipClock"]
+
+[node name="Hand" type="MeshInstance3D" parent="ShipClock/Hour"]
+position = Vector3(0, 0.036, 0)
+layers = 2
+mesh = SubResource("HourHand")
+
+[node name="Minute" type="Node3D" parent="ShipClock"]
+position = Vector3(0, 0, 0.003)
+
+[node name="Hand" type="MeshInstance3D" parent="ShipClock/Minute"]
+position = Vector3(0, 0.056, 0)
+layers = 2
+mesh = SubResource("MinuteHand")
+
+[node name="InteriorColliders" type="StaticBody3D" parent="."]
+script = ExtResource("col")
+boxes = PackedVector3Array(0, -0.1, 0, 8.4, 0.2, 14.8, 0, 2.43, 0, 8.4, 0.2, 14.8, -3.44, 1.2, 0, 1.72, 2.4, 14.8, 0, 1.2, -7.2, 8.6, 2.4, 0.3, 0, 1.2, 7.4, 8.6, 2.4, 0.3, 4.02, 1.2, 0, 0.3, 2.4, 14.8, 3.605, 1.2, 6.01, 1.13, 2.4, 2.78, 1.91, 0.5, 7.1, 1.66, 1, 0.6, -1.37, 0.575, -0.958, 0.2, 1.15, 9.504, 3.05, 0.575, -0.958, 0.2, 1.15, 9.504, 0.84, 0.575, -5.61, 4.62, 1.15, 0.2, 0.84, 0.575, 3.694, 4.62, 1.15, 0.2, -1.38, 1.165, 5.5, 0.22, 2.33, 0.22)
+surface = "linoleum"
+
+[node name="InteriorLights" type="Node3D" parent="."]
+
+[node name="Lamp0" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-1.98, 2.207, -5.876)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp1" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.85, 2.207, -5.876)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp2" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-1.98, 2.207, -3.134)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp3" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.85, 2.207, -3.134)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp4" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-1.98, 2.207, -0.392)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp5" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.85, 2.207, -0.392)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp6" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-1.98, 2.207, 2.35)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp7" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.85, 2.207, 2.35)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp8" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(-1.98, 2.207, 5.092)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="Lamp9" type="OmniLight3D" parent="InteriorLights"]
+position = Vector3(0.85, 2.207, 5.092)
+light_color = Color(1, 0.79, 0.53, 1)
+light_energy = 0.4
+light_size = 0.05
+light_cull_mask = 2
+omni_range = 5
+metadata/day_energy = 0.18
+metadata/night_energy = 0.4
+
+[node name="SwimmingBathExitDoor" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.1, 0, 7.2)
+script = ExtResource("door")
+portal_id = "swimming_bath_exit_door"
+destination_zone = "boat_deck"
+is_exit_door = true
+plaque_text = "BOAT DECK"
+plaque_offset = Vector3(0, 2.16, -0.03)
+prompt_title = "Boat Deck"
+prompt_question = "Tour shortcut · up about 16 m to the Boat Deck"
+prompt_action = "Go up to the Boat Deck"
+interaction_radius = 4.2
+interior_target = true
+render_layer = 2
+
+[node name="Stories" parent="." instance=ExtResource("stories")]
+
+[node name="Life" parent="." instance=ExtResource("life")]

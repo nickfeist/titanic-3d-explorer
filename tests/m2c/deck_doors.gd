@@ -1,6 +1,6 @@
 extends RefCounted
 
-## The three 2C doors on deck, their lamps, and the walkways round the second-class
+## The three 2C doors on deck and the Swimming Bath's, their lamps, and the walkways round the second-class
 ## entrance house. There is no LOCATION here, so only check() runs, out on deck.
 
 ## [portal, door lamps]
@@ -8,8 +8,11 @@ const DOORS := {
 	"SecondClassDoor": ["SecondClassDoorLampForward", "SecondClassDoorLampAft"],
 	"ThirdClassDoor": ["ThirdClassDoorLamp"],
 	"BoilerRoomDoor": ["BoilerRoomDoorLamp"],
+	"SwimmingBathDoor": ["SwimmingBathDoorLamp"],
 }
-const ROOMS := {"SecondClassDoor": "second_class", "ThirdClassDoor": "third_class", "BoilerRoomDoor": "boiler_room"}
+const ROOMS := {"SecondClassDoor": "second_class", "ThirdClassDoor": "third_class", "BoilerRoomDoor": "boiler_room", "SwimmingBathDoor": "swimming_bath"}
+## The door in the model, where it was there before its portal.
+const DRAWN := {"SwimmingBathDoor": "EntranceHouseAftDoor"}
 
 
 func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
@@ -23,7 +26,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 	for id: String in DOORS:
 		var portal: Node3D = ship.get_node("InteriorDoorPortals/" + id)
 		# The plaque must sit just proud of the door's dark plate, not inside the door.
-		var panel: Node3D = ship.get_node("ExteriorVisualSlot").find_child(id, true, false)
+		var panel: Node3D = ship.get_node("ExteriorVisualSlot").find_child(DRAWN.get(id, id), true, false)
 		suite._assert(panel != null, "%s can be seen on deck" % id)
 		var lamps: Array = DOORS[id].map(func(n: String) -> Node: return ship.get_node("NightLightingRig/" + n))
 		state.set_night(true, false)

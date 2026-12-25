@@ -1039,16 +1039,16 @@ func _test_m2c(main_inst: Node) -> void:
 	for file in DirAccess.get_files_at("res://tests/m2c"):
 		if file.ends_with(".gd"):
 			specs[file.get_basename()] = load("res://tests/m2c/" + file).new()
-	_assert(specs.has_all(["second_class_library", "second_class_stateroom", "third_class_general_room", "third_class_cabin", "boiler_room"]),
+	_assert(specs.has_all(["second_class_library", "second_class_stateroom", "third_class_general_room", "third_class_cabin", "boiler_room", "swimming_bath"]),
 		"Every space has a test file")
 
 	# One continuous tour from the Boat Deck: in by each deck door, through every
 	# passage and back, and out again. [room, deck portal, zone outside]
 	await imgr.travel_to_location("boat_deck", false, true)
-	for spec in [["second_class", "SecondClassDoor", "boat_deck"], ["third_class", "ThirdClassDoor", "stern"], ["boiler_room", "BoilerRoomDoor", "bow"]]:
+	for spec in [["second_class", "SecondClassDoor", "boat_deck"], ["third_class", "ThirdClassDoor", "stern"], ["boiler_room", "BoilerRoomDoor", "bow"], ["swimming_bath", "SwimmingBathDoor", "boat_deck"]]:
 		await _tour_room(main_inst, spec[0], spec[1], spec[2])
 	state.set_night(true, false)
-	for id in ["third_class", "second_class", "boiler_room", "third_class", "boiler_room", "second_class"]:
+	for id in ["third_class", "second_class", "boiler_room", "third_class", "boiler_room", "swimming_bath", "second_class"]:
 		var arrived: bool = await imgr.travel_to_location(id, false, true)
 		await _physics(8)
 		_assert(arrived and imgr.active_interior_id == id and player.is_on_floor()
@@ -1231,7 +1231,7 @@ func _tour_room(main_inst: Node, id: String, deck_door: String, outside: String)
 	_assert(atmosphere._probes.size() == 3 and atmosphere._room == null and not is_instance_valid(room) and sun.layers == 1, "%s released" % id)
 
 
-const ENCLOSED := ["marconi_room", "grand_staircase", "cafe_parisien", "second_class", "third_class", "boiler_room"]
+const ENCLOSED := ["marconi_room", "grand_staircase", "cafe_parisien", "second_class", "third_class", "boiler_room", "swimming_bath"]
 ## The second space of a room, by the marker that leads to it.
 const LOWER_SPACE := {"second_class": &"StateroomArrival", "third_class": &"CabinArrival"}
 
@@ -1261,7 +1261,8 @@ func _test_doors_on_foot(main_inst: Node) -> void:
 	_assert(await _there_and_back(main_inst, "MarconiEntranceDoor", "marconi_room", "boat_deck"), "Marconi Room by its door and back")
 	await _walk_along(player, [Vector2(6.5, -50.5), Vector2(6.5, -46)])
 	_assert(await _there_and_back(main_inst, "GrandStaircaseDoor", "grand_staircase", "boat_deck"), "Grand Staircase by its door and back")
-	_assert(await _walk_along(player, [Vector2(6.6, -40.85), Vector2(-7, -40.85), Vector2(-7, 61.8), Vector2(4.4, 61.8), Vector2(4.4, 65.5)]), "Walked aft to the second-class entrance")
+	_assert(await _walk_along(player, [Vector2(6.6, -40.85), Vector2(1.0, -40.4)]) and await _there_and_back(main_inst, "SwimmingBathDoor", "swimming_bath", "boat_deck"), "Swimming Bath by its door and back")
+	_assert(await _walk_along(player, [Vector2(-7, -40.85), Vector2(-7, 61.8), Vector2(4.4, 61.8), Vector2(4.4, 65.5)]), "Walked aft to the second-class entrance")
 	_assert(await _there_and_back(main_inst, "SecondClassDoor", "second_class", "boat_deck"), "Second class by its door, down to the stateroom, and back")
 
 	# Down two flights to the aft well deck, on each side of the ship.
@@ -1342,7 +1343,7 @@ func _there_and_back(main_inst: Node, deck_door: String, id: String, outside: St
 	return ok and not imgr.is_indoors and state.current_zone_id == outside and player.is_on_floor() and player.global_position.distance_to(back) < 0.15
 
 
-## By map between every ordered pair of enclosed rooms: 30 trips in one unbroken chain.
+## By map between every ordered pair of enclosed rooms: 42 trips in one unbroken chain.
 func _test_room_to_room(main_inst: Node) -> void:
 	print("\n[journeys] Every ordered pair of enclosed rooms")
 	var imgr := main_inst.get_node("InteriorManager")
@@ -1365,11 +1366,11 @@ func _test_room_to_room(main_inst: Node) -> void:
 				var faults := _room_faults(main_inst, to)
 				_assert(ok and not done.has([from, to]) and faults.is_empty(), "%s to %s %s" % [from, to, faults])
 				done[[from, to]] = true
-	_assert(done.size() == 30, "All 30 ordered trips made")
+	_assert(done.size() == 42, "All 42 ordered trips made")
 	await imgr.exit_current_interior(false, true)
 	await _physics(4)
 	_assert(_solids_on(main_inst, 2).is_empty() and imgr.active_space == null, "No room colliders left on deck")
-	_check_settled(main_inst, "After 30 trips")
+	_check_settled(main_inst, "After 42 trips")
 
 
 ## Everything that must be true inside a room: one room, one camera, its own probes,
@@ -1424,7 +1425,7 @@ func _test_failures_in_new_rooms(main_inst: Node) -> void:
 	_add_place("f15_missing", "res://tests/fixtures/f01_no_such_room.tscn")
 	_add_place("f15_blocked", "res://tests/fixtures/f01_blocked_room.tscn")
 	_add_place("f15_not_a_room", "res://tests/fixtures/f01_not_a_room.tscn")
-	for start in ["second_class", "second_class lower", "third_class", "third_class lower", "boiler_room"]:
+	for start in ["second_class", "second_class lower", "third_class", "third_class lower", "boiler_room", "swimming_bath"]:
 		var id: String = start.get_slice(" ", 0)
 		await imgr.travel_to_location(id, false, true)
 		if start.ends_with("lower"):
@@ -1457,7 +1458,7 @@ func _test_failures_in_new_rooms(main_inst: Node) -> void:
 
 	# Each new room's own arrival point, blocked by a crate and then completely.
 	for from in ["boat_deck", "cafe_parisien"]:
-		for id in LOWER_SPACE.keys() + ["boiler_room"]:
+		for id in LOWER_SPACE.keys() + ["boiler_room", "swimming_bath"]:
 			await imgr.travel_to_location(from, false, true)
 			await _physics(4)
 			var spawn: Vector3 = db.vec3_from_array(db.get_location(id)["spawn_position"])

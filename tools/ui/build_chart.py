@@ -40,6 +40,7 @@ STRIPS = 4
 # at (metres to starboard of its origin), and the box shown: aft end, fore end, floor, ceiling.
 ROOMS = {
     "boiler_room": ((0.0, -8.4, -67.5), 9.0, (-8.2, 8.1, -0.1, 8.7)),
+    "swimming_bath": ((9.8, 1.2, -46.75), 0.6, (-7.25, 7.25, -2.35, 2.55)),
     "second_class_library": ((0.0, 9.5, 75.0), 2.0, (-6.1, 6.1, -0.05, 2.75)),
     "second_class_stateroom": ((10.0, 3.6, 75.0), 0.0, (-1.6, 1.6, -0.05, 2.4)),
     "third_class_general_room": ((5.8, 10.2, 112.0), 1.0, (-5.6, 5.6, -0.05, 2.55)),

@@ -9,6 +9,7 @@ uniform vec4 waves[24]; // wave number x and z, height, phase now
 uniform sampler2D sea : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float night_mix = 0.0;
 uniform bool wake_enabled = true;
+uniform vec4 hollow = vec4(0.0);
 varying vec2 rest;
 varying vec2 swell;
 
@@ -26,6 +27,8 @@ void vertex() {
 	}
 	swell *= keep;
 	if (wake_enabled) d.y += ship_height(rest, 0.1 * r + 0.3, night_mix);
+	vec2 aside = abs(rest - MODEL_MATRIX[3].xz - hollow.xy);
+	if (aside.x < hollow.z && aside.y < hollow.w) d.y -= 8.0 / max(keep, 0.01);
 	VERTEX = vec3(rest.x, 0.0, rest.y) + d * keep - vec3(MODEL_MATRIX[3].x, 0.0, MODEL_MATRIX[3].z);
 }
 

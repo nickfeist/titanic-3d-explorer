@@ -15,8 +15,8 @@ const ClassLedger := preload("res://scripts/ui/class_ledger.gd")
 ## any other.
 const CATEGORIES := ["command", "safety", "communication", "design", "daily life", "engineering"]
 const ALL := "all"
-const INDEX := 330.0
-const BETWEEN := 64.0
+const INDEX := 356.0
+const BETWEEN := 38.0
 const ACROSS := FolioSheet.WIDE - INDEX - BETWEEN
 const GAP := 40.0
 const THUMBS := "res://assets/ui/album/%s.jpg"  ## Made by tools/ui/build_album.gd.

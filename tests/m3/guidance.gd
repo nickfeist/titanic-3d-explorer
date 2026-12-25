@@ -211,7 +211,7 @@ func _check_path_on_floors() -> void:
 	var path: GuidePath = main.hud._path
 	var wrong: Array[String] = []
 	var laid := 0
-	for spec: Array in [["ship", "stern"], ["ship", "bow"], ["grand_staircase", "bow"], ["second_class/Library", "bow"], ["third_class/General Room", "bow"], ["boiler_room/Boiler Room 6", "bow"]]:
+	for spec: Array in [["ship", "stern"], ["ship", "bow"], ["grand_staircase", "bow"], ["second_class/Library", "bow"], ["third_class/General Room", "bow"], ["boiler_room/Boiler Room 6", "bow"], ["swimming_bath/Swimming Bath", "bow"]]:
 		await _go_to_space(spec[0])
 		for id: String in guide._nodes:
 			if guide._nodes[id]["place"] != spec[0]:

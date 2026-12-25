@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">PLACES TO EXERCISE, DECK BY DECK</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern diagram. Not to scale</text>
+  <rect x="150" y="72" width="400" height="29" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="140" y="91" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Boat Deck</text>
+  <rect x="150" y="101" width="400" height="29" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="140" y="120" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">A-Deck</text>
+  <rect x="150" y="130" width="400" height="29" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="140" y="149" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">B-Deck</text>
+  <rect x="150" y="159" width="400" height="29" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="140" y="178" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">C-Deck</text>
+  <rect x="150" y="188" width="400" height="29" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="140" y="207" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">D-Deck</text>
+  <rect x="150" y="217" width="400" height="29" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="140" y="236" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">E-Deck</text>
+  <rect x="150" y="246" width="400" height="29" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="140" y="265" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">F-Deck</text>
+  <rect x="150" y="275" width="400" height="29" fill="none" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="140" y="294" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">G-Deck</text>
+  <rect x="400" y="73" width="120" height="27" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="460" y="91" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Gymnasium</text>
+  <rect x="330" y="247" width="170" height="27" fill="#2F7F92" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="415" y="265" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Swimming bath</text>
+  <rect x="180" y="247" width="110" height="55" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="235" y="279" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12" font-weight="bold">Racquet court</text>
+  <path d="M530 88 V260 H504 m7 -6 l-7 6 l7 6" stroke="#C8A252" stroke-width="2" fill="none"/>
+  <text x="522" y="170" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Six decks down</text>
+  <text x="66" y="64" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">← BOW</text>
+  <text x="574" y="64" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">STERN →</text>
+</svg>
