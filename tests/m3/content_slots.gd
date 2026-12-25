@@ -3,7 +3,7 @@ extends RefCounted
 ## Checks for the shared content sets, slots and saves that every story feature relies on.
 
 const SETS := ["bow", "crows_nest", "bridge", "promenade", "boat_deck", "fourth_funnel", "stern", "marconi_room",
-	"grand_staircase", "cafe_parisien", "second_class", "third_class", "boiler_room"]
+	"grand_staircase", "cafe_parisien", "second_class", "third_class", "boiler_room", "swimming_bath"]
 ## The stories from before Milestone 3, in the order the Log has always shown them.
 const FIRST_STORIES := ["bridge_engine_telegraphs", "welin_davits_lifeboats", "marconi_ice_warnings", "staircase_clock",
 	"cafe_parisien_pavement", "second_class_library_sunday", "third_class_piano", "boiler_room_coal"]
@@ -19,6 +19,7 @@ const ROOM_SLOTS := {
 	"spaces/third_class_general_room": ["third_class", "third_class_general_room"],
 	"spaces/third_class_cabin": ["", "third_class_cabin"],
 	"spaces/boiler_room": ["boiler_room", "boiler_room"],
+	"spaces/swimming_bath": ["swimming_bath", "swimming_bath"],
 }
 
 
@@ -32,7 +33,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 
 func _check_sets(suite: SceneTree) -> void:
 	var db: Node = suite.root.get_node("FactDatabase")
-	suite._assert(db.content_sets.map(func(s: Dictionary) -> String: return s["id"]) == SETS, "sets.json lists the 13 sets in order")
+	suite._assert(db.content_sets.map(func(s: Dictionary) -> String: return s["id"]) == SETS, "sets.json lists the 14 sets in order")
 	var order: Array = db.facts_order.filter(func(id: String) -> bool: return id in FIRST_STORIES)
 	suite._assert(order == FIRST_STORIES, "The first eight stories keep their order %s" % [order])
 	# A file that sets.json does not list would never be read.
@@ -91,7 +92,7 @@ func _check_slots(suite: SceneTree, main: Node) -> void:
 			_check_slot(room.get_node_or_null("Stories"), "stories", ROOM_SLOTS[scene][0], room, lost)
 		_check_slot(room.get_node_or_null("Life"), "life", ROOM_SLOTS[scene][1], room, lost)
 		room.free()
-	suite._assert(lost.is_empty(), "All 27 story and life slots are in place, at their parent's origin %s" % [lost])
+	suite._assert(lost.is_empty(), "All 29 story and life slots are in place, at their parent's origin %s" % [lost])
 
 
 func _check_slot(slot: Node3D, folder: String, id: String, parent: Node3D, lost: Array) -> void:

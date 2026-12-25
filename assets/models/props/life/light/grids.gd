@@ -63,6 +63,18 @@ const GRIDS := {
 			-1.5
 		]
 	},
+	"swimming_bath": {
+		"high": [
+			4.04,
+			2.554,
+			7.25
+		],
+		"low": [
+			-4.04,
+			-2.3141,
+			-7.25
+		]
+	},
 	"third_class_cabin": {
 		"high": [
 			1.4624,

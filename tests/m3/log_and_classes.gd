@@ -132,7 +132,7 @@ func _check_try_or_locate() -> void:
 	await suite.process_frame
 
 
-## Fills the data up to the 28 planned stories, with long titles.
+## Fills the data up to the 31 planned stories, with long titles.
 func _add_missing_stories() -> void:
 	var zones := {}
 	for content_set: Dictionary in db.content_sets:
@@ -157,7 +157,7 @@ func _check_filters() -> void:
 	main._open_log_panel()
 	await suite.process_frame
 	await suite.process_frame
-	suite._assert(facts.size() == 28 and _cards().size() == 28 and _focus() is FolioCard.Mount and _focus().card.found, "The Log lists 28 stories and opens on one to read (%d)" % _cards().size())
+	suite._assert(facts.size() == 31 and _cards().size() == 31 and _focus() is FolioCard.Mount and _focus().card.found, "The Log lists 31 stories and opens on one to read (%d)" % _cards().size())
 	var wrong := []
 	for zone: String in log_panel._zone_buttons:
 		log_panel._zone_buttons[zone].pressed.emit()
@@ -179,7 +179,7 @@ func _check_filters() -> void:
 			if expected.is_empty() == log_panel._list_vb.get_children().filter(func(n: Node) -> bool: return n is FolioText and not n.is_queued_for_deletion()).is_empty():
 				wrong.append("%s and %s: message for an empty list" % [zone, category])
 		log_panel.choose_category("all")
-	suite._assert(wrong.is_empty() and log_panel._zone_buttons.size() == 13 and log_panel._subject.options.size() == 7, "Zone and category filter together, with progress for each zone %s" % [wrong])
+	suite._assert(wrong.is_empty() and log_panel._zone_buttons.size() == 14 and log_panel._subject.options.size() == 7, "Zone and category filter together, with progress for each zone %s" % [wrong])
 
 	# From the keyboard: a filter keeps the keyboard when it is used.
 	log_panel._zone_buttons["all"].grab_focus()
@@ -230,7 +230,7 @@ func _check_log_fits() -> void:
 		if not list.grow(1.0).encloses(buttons[-1].get_global_rect()):
 			cut.append("%.2f: the last button is out of view" % size)
 		log_panel.close_log()
-	suite._assert(cut.is_empty(), "The Log with 28 stories fits at every text size %s" % [cut])
+	suite._assert(cut.is_empty(), "The Log with 31 stories fits at every text size %s" % [cut])
 
 
 func _check_links() -> void:

@@ -15,7 +15,7 @@ const STEP_DB := -11.0
 const STEP_VARIANTS := 5
 const LOOPS: Array[String] = [
 	"ocean_wind", "bridge_tone", "marconi_tone", "staircase_tone", "cafe_tone",
-	"second_class_tone", "third_class_tone", "boiler_room_tone",
+	"second_class_tone", "third_class_tone", "boiler_room_tone", "swimming_bath_tone",
 ]
 const SILENT_DB := -60.0
 const SOUND_DIR := "res://assets/audio/"
@@ -108,6 +108,7 @@ func _preload_streams() -> void:
 		"second_class_tone": "res://assets/audio/second_class_tone.wav",
 		"third_class_tone": "res://assets/audio/third_class_tone.wav",
 		"boiler_room_tone": "res://assets/audio/boiler_room_tone.wav",
+		"swimming_bath_tone": "res://assets/audio/swimming_bath_tone.wav",
 		"telegraph_bell": "res://assets/audio/telegraph_bell.wav",
 		"telegraph_reply": "res://assets/audio/telegraph_reply.wav",
 		"door_wood": "res://assets/audio/door_wood_open.wav",
@@ -205,7 +206,7 @@ func _set_bus_linear(bus_name: String, linear_val: float) -> void:
 
 func set_environment_profile(profile: String, immediate: bool = false) -> void:
 	## Profiles: "exterior", "bridge_sheltered", "promenade_enclosed", "crows_nest_exposed", "marconi_room",
-	## "grand_staircase", "cafe_parisien", "second_class", "third_class", "boiler_room"
+	## "grand_staircase", "cafe_parisien", "second_class", "third_class", "boiler_room", "swimming_bath"
 	_current_room_profile = profile
 	match profile:
 		"marconi_room":
@@ -238,6 +239,11 @@ func set_environment_profile(profile: String, immediate: bool = false) -> void:
 			_target_ocean_db = -46.0
 			_target_room_db = -15.0
 			_switch_room_tone("boiler_room_tone")
+		"swimming_bath":
+			_target_cutoff_hz = 420.0
+			_target_ocean_db = -23.0
+			_target_room_db = -13.0
+			_switch_room_tone("swimming_bath_tone")
 		"bridge_sheltered":
 			_target_cutoff_hz = 4800.0
 			_target_ocean_db = -13.0

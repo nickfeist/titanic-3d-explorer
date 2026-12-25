@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">THE SWIMMING BATH FROM ABOVE</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern plan after The Shipbuilder, 1911, and photographs. Not to scale</text>
+  <text x="66" y="74" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">← BOW</text>
+  <text x="574" y="74" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">STERN →</text>
+  <text x="320" y="74" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">MIDDLE OF THE SHIP</text>
+  <rect x="73.5" y="82.96" width="493" height="210.08" fill="none" stroke="#C8A252" stroke-width="3"/>
+  <rect x="439.918" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="409.556" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="379.194" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="348.832" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="318.47" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="288.108" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="257.746" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="227.384" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="197.022" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="166.66" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="136.298" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="105.936" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="75.574" y="82.96" width="30.362" height="37.18" fill="#35577F" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="470.28" y="82.96" width="30.362" height="37.18" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <rect x="500.642" y="82.96" width="30.362" height="37.18" fill="#B98A3C" stroke="#F4ECD8" stroke-width="1"/>
+  <text x="272.4" y="138" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">13 dressing boxes</text>
+  <text x="500.6" y="138" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Showers</text>
+  <rect x="131.98" y="154.46" width="310.896" height="111.02" fill="#2F7F92" stroke="#F4ECD8" stroke-width="2"/>
+  <path d="M139.8 172.66 H435.6" stroke="#10213A" stroke-width="1.4" fill="none"/>
+  <path d="M139.8 190.86 H435.6" stroke="#10213A" stroke-width="1.4" fill="none"/>
+  <path d="M139.8 209.06 H435.6" stroke="#10213A" stroke-width="1.4" fill="none"/>
+  <path d="M139.8 227.26 H435.6" stroke="#10213A" stroke-width="1.4" fill="none"/>
+  <rect x="208" y="190.6" width="156" height="22" fill="#2F7F92" stroke="none" stroke-width="1"/>
+  <text x="286.0" y="205.6" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="12.5" font-weight="bold">Bath, 30 by 14 feet</text>
+  <path d="M131.98 244.68 V265.48" stroke="#F4ECD8" stroke-width="1.1" fill="none"/>
+  <path d="M142.18 244.68 V265.48" stroke="#F4ECD8" stroke-width="1.1" fill="none"/>
+  <path d="M152.38 244.68 V265.48" stroke="#F4ECD8" stroke-width="1.1" fill="none"/>
+  <path d="M162.58 244.68 V265.48" stroke="#F4ECD8" stroke-width="1.1" fill="none"/>
+  <path d="M172.78 244.68 V265.48" stroke="#F4ECD8" stroke-width="1.1" fill="none"/>
+  <text x="185.7" y="258.72" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Stair</text>
+  <circle cx="136.4" cy="152.12" r="3" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <circle cx="228.2" cy="152.12" r="3" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <circle cx="320" cy="152.12" r="3" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <circle cx="411.8" cy="152.12" r="3" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <circle cx="507" cy="152.12" r="3" fill="#10213A" stroke="#F4ECD8" stroke-width="1.2"/>
+  <rect x="517.2" y="267.04" width="49.3" height="26" fill="#2A2F38" stroke="#9BB3D1" stroke-width="1"/>
+  <text x="541.68" y="284.2" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Trunk</text>
+  <path d="M566.5 176.3 V204.9" stroke="#10213A" stroke-width="5" fill="none"/>
+  <text x="524.0" y="194.5" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">Door</text>
+  <path d="M97.678 293.04 H111.678" stroke="#F4ECD8" stroke-width="4" fill="none"/>
+  <path d="M159.83 293.04 H173.83" stroke="#F4ECD8" stroke-width="4" fill="none"/>
+  <path d="M221.982 293.04 H235.982" stroke="#F4ECD8" stroke-width="4" fill="none"/>
+  <path d="M284.134 293.04 H298.134" stroke="#F4ECD8" stroke-width="4" fill="none"/>
+  <path d="M346.286 293.04 H360.286" stroke="#F4ECD8" stroke-width="4" fill="none"/>
+  <path d="M408.438 293.04 H422.438" stroke="#F4ECD8" stroke-width="4" fill="none"/>
+  <text x="320" y="312" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">SHIP'S SIDE, STARBOARD, WITH PORTHOLES</text>
+</svg>

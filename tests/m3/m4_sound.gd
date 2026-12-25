@@ -14,7 +14,7 @@ const SURFACES: Array[String] = ["teak", "carpet", "linoleum", "steel", "marble"
 const STANDS := {
 	"bow": ["exterior", Vector3(0, 17, -118)], "boat_deck": ["exterior", Vector3(10, 20, -40)],
 	"stern": ["exterior", Vector3(0, 16, 122)], "crows_nest": ["crows_nest_exposed", Vector3(0, 30, -90)],
-	"boiler_room": ["boiler_room", Vector3(0, -6, 0)], "grand_staircase": ["grand_staircase", Vector3(0, 17, -45)],
+	"boiler_room": ["boiler_room", Vector3(0, -6, 0)], "swimming_bath": ["swimming_bath", Vector3(10, 3, -45)], "grand_staircase": ["grand_staircase", Vector3(0, 17, -45)],
 }
 
 var suite: SceneTree

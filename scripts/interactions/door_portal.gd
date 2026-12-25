@@ -62,7 +62,9 @@ func _build_indicator() -> void:
 	engraving.text = plaque_text
 	engraving.layers = render_layer
 	engraving.font_size = 72
-	engraving.pixel_size = 0.00078
+	# A long name is made smaller, so that it keeps a margin on the plate.
+	var wide := ThemeDB.fallback_font.get_string_size(plaque_text, HORIZONTAL_ALIGNMENT_LEFT, -1, engraving.font_size).x
+	engraving.pixel_size = minf(0.00078, bm.size.x * 0.9 / maxf(wide, 1.0)) if plaque_offset.y > 1.9 else 0.00078
 	engraving.outline_size = 0
 	engraving.modulate = Color("231910")
 	engraving.position.z = bm.size.z / 2.0 + 0.001

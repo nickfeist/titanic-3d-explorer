@@ -9,6 +9,10 @@ uniform sampler2DArray ocean_slopes : filter_linear_mipmap_anisotropic, repeat_e
 uniform sampler2DArray ocean_slopes_fine : filter_linear_mipmap, repeat_enable;
 uniform sampler2D sea : filter_linear_mipmap, repeat_enable;
 uniform float night_mix = 0.0;
+#ifdef ROOM
+// Middle and half size, in metres from the node, of a part of the room below the sea.
+uniform vec4 hollow = vec4(0.0);
+#endif
 uniform bool wake_enabled = true;
 uniform float ring_step = 0.02; // spacing of the mesh as a share of the distance
 uniform sampler2D cloud_shade : filter_linear, repeat_disable, hint_default_white; // 18 km of sea, from day_sky.gd
@@ -47,6 +51,11 @@ void vertex() {
 	flat_offset = d.xz;
 #ifndef ROOM
 	if (wake_enabled) d.y += ship_height(rest + d.xz, spacing, night_mix);
+#endif
+#ifdef ROOM
+	// A room that reaches below the sea keeps dry: the sheet is pushed down out of its sight.
+	vec2 aside = abs(rest - level.xz - hollow.xy);
+	if (aside.x < hollow.z && aside.y < hollow.w) d.y -= 8.0;
 #endif
 	crest = d.y;
 	vec3 world = vec3(rest.x, level.y, rest.y) + d;

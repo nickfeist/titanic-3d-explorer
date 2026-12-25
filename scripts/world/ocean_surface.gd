@@ -9,6 +9,9 @@ extends MeshInstance3D
 @export var plane_size: Vector2 = Vector2(2400.0, 2400.0)
 @export var subdivisions: int = 96
 @export var wake_enabled: bool = true
+## A part of the room that lies below the sea, in metres from this node: x and z. The sea is
+## kept out of it. Leave 2 m or more round it, because the sheet is coarse.
+@export var hollow := Rect2()
 
 ## For each GraphicsQuality level: rings and spokes, and frames for each step of the waves.
 const DETAIL: Array[Dictionary] = [
@@ -58,6 +61,8 @@ func _ready() -> void:
 	_shader_mat.set_shader_parameter("sea", preload("res://assets/textures/sea.png"))
 	_shader_mat.set_shader_parameter("wake_enabled", wake_enabled)
 	_shader_mat.set_shader_parameter("night_mix", 0.0)
+	var middle := hollow.get_center()
+	_shader_mat.set_shader_parameter("hollow", Vector4(middle.x, middle.y, hollow.size.x / 2.0, hollow.size.y / 2.0))
 	material_override = _shader_mat
 	_use_shader()
 	GraphicsQuality.level_changed.connect(_use_level)

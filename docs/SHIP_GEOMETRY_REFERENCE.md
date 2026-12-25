@@ -38,6 +38,7 @@ Authoritative spatial reference for the aligned exterior model (`assets/models/e
 | `second_class` | `[5.5, 0.05, -4.9]` (interior local) | `180.0` | `second_class` |
 | `third_class` | `[-4.3, 0.05, -4.3]` (interior local) | `180.0` | `third_class` |
 | `boiler_room` | `[0.0, 0.05, -6.6]` (interior local) | `180.0` | `boiler_room` |
+| `swimming_bath` | `[-0.3, 0.05, 6.2]` (interior local) | `-12.0` | `swimming_bath` |
 
 The ladder from the Crow's Nest lands at `[3.6, 10.47, -89.6]` on the Forward Well Deck.
 
@@ -47,6 +48,7 @@ Exterior return for `cafe_parisien`: `[10.6, 14.80, 18.26]` on A-Deck, yaw `-90.
 Exterior return for `second_class`: `[4.4, 17.80, 66.0]`, yaw `-90.0°` (door at `[2.977, 17.75, 66.0]`, in the entrance house).
 Exterior return for `third_class`: `[3.6, 9.97, 100.9]` on the Aft Well Deck, yaw `0.0°` (door at `[3.6, 9.92, 102.403]`).
 Exterior return for `boiler_room`: `[3.6, 10.70, -94.6]` on the Forward Well Deck, yaw `180.0°` (door at `[3.6, 10.65, -96.323]`).
+Exterior return for `swimming_bath`: `[0.0, 17.73, -40.3]`, yaw `180.0°` (door at `[0.0, 17.73, -41.453]`, the after door of the entrance house).
 
 ### Interior Origins
 
@@ -61,6 +63,7 @@ Interior scenes use local coordinates with ship axes. Add the origin to get ship
 | `third_class`, General Room | `(5.8, 10.2, 112)`, C-Deck floor | `11.0 m` long, `11.35` narrowing to `9.3 m` wide, height `2.5 m` | Length and width documented, taper scaled from the plan |
 | `third_class`, Cabin | `(10.35, 1.7, 100)`, F-Deck floor | `2.9 × 2.4 × 2.2 m` | Estimate from the 1911 plan |
 | `boiler_room` | `(0, −8.4, −67.5)`, floor plates | `16.5 m` long, sides `10.1 m` forward to `12.05 m` aft, height `8.5 m` | Length scaled from the plan. Floor height is an estimate |
+| `swimming_bath` | `(9.8, 1.2, -46.75)`, F-Deck floor | `14.5 × 8.08 m`, height `2.55 m`, bath `9.144 × 4.267 m` and down to `2.32 m` below the floor | Bath documented, the rest [estimated](SWIMMING_BATH.md) |
 
 The stair direction and step counts come from later published accounts, not a primary plan. The café door is a shortcut: guests reached the real café through the restaurant on B-Deck. The hull outside still shows its original B-Deck window pattern, which does not match the café's larger windows.
 

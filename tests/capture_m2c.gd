@@ -10,6 +10,8 @@ const DECK := [
 	["second_class_close", Vector3(4.4, 17.80, 66.0), 90, 2],
 	["third_class_close", Vector3(3.6, 9.97, 100.9), 180, 4],
 	["boiler_room_close", Vector3(3.6, 10.70, -94.6), 0, 6],
+	["swimming_bath_close", Vector3(0.0, 17.80, -39.9), 0, 2],
+	["swimming_bath_door", Vector3(1.6, 17.80, -37.6), 26, -2],
 	["second_class_door", Vector3(6.4, 17.80, 66.0), 90, -4],
 	["second_class_return", Vector3(4.4, 17.80, 66.0), -90, -4],
 	["third_class_door", Vector3(3.3, 9.99, 98.0), 183, -4],

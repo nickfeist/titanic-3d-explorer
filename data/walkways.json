@@ -152,7 +152,16 @@
     "boiler_in": {"place": "boiler_room/Boiler Room 6", "at": [0, 0.05, -6.6], "name": "the forward stokehold"},
     "boiler_aft": {"place": "boiler_room/Boiler Room 6", "at": [0, 0.05, 4.5], "name": "the aft stokehold"},
     "boiler_furnace": {"place": "boiler_room/Boiler Room 6", "at": [2.6, 0.05, 4.6], "name": "the furnaces of the aft stokehold"},
-    "boiler_wtd": {"place": "boiler_room/Boiler Room 6", "at": [2.7, 0.05, 5.7], "name": "the watertight door"}
+    "boiler_wtd": {"place": "boiler_room/Boiler Room 6", "at": [2.7, 0.05, 5.7], "name": "the watertight door"},
+    "bath_door": {"place": "ship", "at": [0, 17.73, -40.4], "name": "the door to the Swimming Bath"},
+    "bath_in": {"place": "swimming_bath/Swimming Bath", "at": [-0.3, 0.05, 6.2], "name": "the door"},
+    "bath_head": {"place": "swimming_bath/Swimming Bath", "at": [-0.3, 0.05, 4.65], "name": "the after end of the bath"},
+    "bath_boxes": {"place": "swimming_bath/Swimming Bath", "at": [-2.0, 0.05, 4.65], "name": "the showers and dressing boxes"},
+    "bath_forward": {"place": "swimming_bath/Swimming Bath", "at": [-2.0, 0.05, -6.35], "name": "the forward end of the dressing boxes"},
+    "bath_stair": {"place": "swimming_bath/Swimming Bath", "at": [1.6, 0.05, -6.35], "name": "the stair into the bath"},
+    "bath_side": {"place": "swimming_bath/Swimming Bath", "at": [3.5, 0.05, -6.35], "name": "the forward end of the ship's side"},
+    "bath_ports": {"place": "swimming_bath/Swimming Bath", "at": [3.5, 0.05, 4.2], "name": "the after end of the ship's side"},
+    "bath_rail": {"place": "swimming_bath/Swimming Bath", "at": [0.85, 0.05, 4.4], "name": "the rail across the after end of the bath"}
   },
   "stairs": {
     "boat_aft": {"name": "the stairs at the aft end of the Boat Deck", "top": "the Boat Deck", "bottom": "the A-Deck terrace"},
@@ -322,7 +331,16 @@
     ["cabin_in", "cabin"],
     ["boiler_in", "boiler_aft"],
     ["boiler_aft", "boiler_furnace"],
-    ["boiler_furnace", "boiler_wtd"]
+    ["boiler_furnace", "boiler_wtd"],
+    ["gym_inner", "bath_door"],
+    ["bath_in", "bath_head"],
+    ["bath_head", "bath_boxes"],
+    ["bath_boxes", "bath_forward"],
+    ["bath_forward", "bath_stair"],
+    ["bath_stair", "bath_side"],
+    ["bath_side", "bath_ports"],
+    ["bath_ports", "bath_rail"],
+    ["bath_rail", "bath_head"]
   ],
   "doors": [
     {"from": "marconi_door", "to": "marconi_in", "portal": "marconi_boat_deck_door", "say": "Go in by the door marked MARCONI"},
@@ -341,6 +359,8 @@
     {"from": "cabin_in", "to": "general_stairs", "portal": "third_class_cabin_to_general_room", "say": "Take the door marked C-DECK, three decks up to the General Room"},
     {"from": "boiler_door", "to": "boiler_in", "portal": "boiler_room_well_deck_door", "say": "Go in by the door marked BOILER ROOM 6, a tour shortcut down inside the ship"},
     {"from": "boiler_in", "to": "boiler_door", "portal": "boiler_room_exit_door", "say": "Leave by the door marked WELL DECK, a tour shortcut up to the Forward Well Deck"},
+    {"from": "bath_door", "to": "bath_in", "portal": "swimming_bath_boat_deck_door", "say": "Go in by the door marked SWIMMING BATH, a tour shortcut down to F-Deck"},
+    {"from": "bath_in", "to": "bath_door", "portal": "swimming_bath_exit_door", "say": "Leave by the door marked BOAT DECK, a tour shortcut up six decks"},
     {"from": "ladder_foot", "to": "nest", "portal": "foremast_ladder_up", "say": "Climb the foremast ladder, marked CROW'S NEST"},
     {"from": "nest_hatch", "to": "ladder_foot", "portal": "foremast_ladder_down", "say": "Climb down by the hatch marked WELL DECK"},
     {"from": "companion_top", "to": "companion_foot", "portal": "boat_to_a_deck_fwd_shortcut", "say": "Take the forward companionway, marked A-DECK STAIRS, one deck down"},

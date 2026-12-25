@@ -1,6 +1,6 @@
 extends RefCounted
 
-## How much of Milestone 3 exists: its 28 stories, 7 activities and 2 routes.
+## How much of Milestone 3 exists: its 28 stories with the swimming bath's three, 7 activities and 2 routes.
 ## It always reports progress, and fails for unfinished work only when run with
 ##   godot --headless --script res://tests/run.gd -- --part=m3 --only=milestone --milestone-complete
 ## A story or activity that is present but misplaced, or not planned, always fails.
@@ -20,6 +20,7 @@ const STORIES := {
 	"second_class": ["second_class_library_sunday", "second_class_survival"],
 	"third_class": ["third_class_piano", "third_class_gates"],
 	"boiler_room": ["boiler_room_coal", "boiler_room_watertight_doors"],
+	"swimming_bath": ["swimming_bath_sea_water", "swimming_bath_gracie", "swimming_bath_deck_doors"], # Added after Milestone 4
 }
 ## Activity -> the story it unlocks.
 const ACTIVITIES := {
@@ -63,7 +64,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 				wrong.append("%s needs one marker in %s, found %s" % [id, zone, markers.get(id, [])])
 	for fact: Dictionary in db.get_all_facts():
 		if fact["id"] not in planned:
-			wrong.append("%s is not one of the 28 planned stories" % fact["id"])
+			wrong.append("%s is not one of the 31 planned stories" % fact["id"])
 	for id: String in markers:
 		if not db.has_fact(id):
 			wrong.append("A marker names the unknown story '%s'" % id)

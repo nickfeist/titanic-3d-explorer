@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#10213A"/>
+  <rect x="13" y="13" width="614" height="334" fill="none" stroke="#C8A252" stroke-width="2.5"/>
+  <rect x="20" y="20" width="600" height="320" fill="none" stroke="#C8A252" stroke-width="1"/>
+  <text x="320" y="46" text-anchor="middle" fill="#F4ECD8" font-family="Georgia, serif" font-size="15" font-weight="bold">THE BATH CUT LENGTHWISE</text>
+  <text x="320" y="331" text-anchor="middle" fill="#C8A252" font-family="Georgia, serif" font-size="10.5" font-weight="normal">Modern drawing. Depth aft and height above the sea are estimates</text>
+  <text x="66" y="74" text-anchor="start" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">← BOW</text>
+  <text x="574" y="74" text-anchor="end" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">STERN →</text>
+  <path d="M59 85.1 H581" stroke="#C8A252" stroke-width="3" fill="none"/>
+  <text x="368" y="101.10000000000001" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">E-Deck above</text>
+  <path d="M120.92 208.22 H450.104 V270.16 L120.92 259.9 Z" fill="#2F7F92"/>
+  <path d="M59 182 H120.92 V259.9 L450.104 270.16 V182 H581" stroke="#F4ECD8" stroke-width="2.5" fill="none"/>
+  <path d="M59 85.1 V280.8 M581 85.1 V280.8" stroke="#C8A252" stroke-width="3" fill="none"/>
+  <path d="M125.6 85.1 V182" stroke="#9BB3D1" stroke-width="3" fill="none"/>
+  <path d="M222.8 85.1 V182" stroke="#9BB3D1" stroke-width="3" fill="none"/>
+  <path d="M320 85.1 V182" stroke="#9BB3D1" stroke-width="3" fill="none"/>
+  <path d="M417.2 85.1 V182" stroke="#9BB3D1" stroke-width="3" fill="none"/>
+  <path d="M518 85.1 V182" stroke="#9BB3D1" stroke-width="3" fill="none"/>
+  <path d="M118.4 144 H453.2" stroke="#B98A3C" stroke-width="3" fill="none"/>
+  <path d="M33 227.6 H607" stroke="#E08A3A" stroke-width="1.6" fill="none" stroke-dasharray="7 4"/>
+  <rect x="192" y="218.6" width="184" height="18" fill="#2F7F92" stroke="none" stroke-width="1"/>
+  <text x="284" y="231.6" text-anchor="middle" fill="#FFD9A8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Level of the sea outside</text>
+  <path d="M136.4 208.22 V260.28" stroke="#F4ECD8" stroke-width="1" fill="none"/>
+  <text x="140.0" y="248.5" text-anchor="start" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">4 ft 5½ in</text>
+  <path d="M435.2 208.22 V269.78" stroke="#F4ECD8" stroke-width="1" fill="none"/>
+  <text x="431.6" y="252.3" text-anchor="end" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="bold">About 5 ft 4 in</text>
+  <text x="89.6" y="176" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">F-Deck</text>
+  <text x="543.6" y="176" text-anchor="middle" fill="#F4ECD8" font-family="Helvetica, sans-serif" font-size="11" font-weight="normal">F-Deck</text>
+  <text x="320" y="296" text-anchor="middle" fill="#9BB3D1" font-family="Helvetica, sans-serif" font-size="11.5" font-weight="normal">Boiler Room 5 lies below</text>
+</svg>

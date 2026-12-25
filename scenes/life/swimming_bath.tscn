@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/people/steward.tscn" id="steward"]
+[ext_resource type="PackedScene" path="res://scenes/people/first_class_man.tscn" id="first_class_man"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/shoes_mens.tscn" id="shoes_mens"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/newspaper_folded.tscn" id="newspaper_folded"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/coat_hung.tscn" id="coat_hung"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/bowler_hat.tscn" id="bowler_hat"]
+[ext_resource type="PackedScene" path="res://scenes/props/life/travel_bag.tscn" id="travel_bag"]
+
+[node name="SwimmingBathLife" type="Node3D"]
+
+[node name="Attendant" parent="." instance=ExtResource("steward")]
+transform = Transform3D(0.81915, 0, 0.57358, 0, 1, 0, -0.57358, 0, 0.81915, 2.05, 0, 6.35)
+clip = &"stand"
+render_layer = 2
+time_of_day = "day"
+phase = 0.6
+
+[node name="Passenger" parent="." instance=ExtResource("first_class_man")]
+transform = Transform3D(-0.96593, 0, 0.25882, 0, 1, 0, -0.25882, 0, -0.96593, 1.95, 0, 5.35)
+clip = &"talk"
+render_layer = 2
+time_of_day = "day"
+phase = 2.2
+
+[node name="ShoesAft" parent="." instance=ExtResource("shoes_mens")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.3, 0.033, 2.36)
+
+[node name="Newspaper" parent="." instance=ExtResource("newspaper_folded")]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, -3.79, 0.471, 2.02)
+
+[node name="Coat" parent="." instance=ExtResource("coat_hung")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -3.985, 1.6, -1.335)
+
+[node name="Hat" parent="." instance=ExtResource("bowler_hat")]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -3.8, 0.471, -1.62)
+
+[node name="ShoesMiddle" parent="." instance=ExtResource("shoes_mens")]
+transform = Transform3D(0.13917, 0, -0.99027, 0, 1, 0, 0.99027, 0, 0.13917, -3.32, 0.033, -1.18)
+
+[node name="BagForward" parent="." instance=ExtResource("travel_bag")]
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, -3.8, 0.471, -5.16)
+
+[node name="ShoesForward" parent="." instance=ExtResource("shoes_mens")]
+transform = Transform3D(-0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, -0.08716, -3.3, 0.033, -4.8)

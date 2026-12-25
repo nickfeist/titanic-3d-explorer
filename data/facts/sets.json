@@ -13,6 +13,7 @@
     { "id": "cafe_parisien", "zone": "cafe_parisien" },
     { "id": "second_class", "zone": "second_class" },
     { "id": "third_class", "zone": "third_class" },
-    { "id": "boiler_room", "zone": "boiler_room" }
+    { "id": "boiler_room", "zone": "boiler_room" },
+    { "id": "swimming_bath", "zone": "swimming_bath" }
   ]
 }

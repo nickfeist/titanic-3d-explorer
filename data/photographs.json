@@ -459,6 +459,41 @@
 			"archive": "Library of Congress, cph.3a27621",
 			"rights": "Out of copyright: Rau died in 1920 (public domain on Wikimedia Commons).",
 			"page": "https://commons.wikimedia.org/wiki/File:First_Class_Smoking_Room_Olympic.jpg"
+		},
+		{
+			"id": "titanic_swimming_bath",
+			"file": "titanic_swimming_bath.jpg",
+			"zone": "swimming_bath",
+			"fact_ids": [
+				"swimming_bath_sea_water"
+			],
+			"ship": "titanic",
+			"identification": "Listed as Titanic's bath by Spaarnestad Photo and Wikimedia Commons. It differs from Olympic's photograph: a scale in feet, a gap in the rail at the stair, and a round fitting in place of the clock.",
+			"photographer": "Francis Browne",
+			"date": "April 1912",
+			"caption": "Titanic's swimming bath, still dry, looking forward. The scale on the end wall is in feet. The dressing boxes are on the left.",
+			"alt": "An empty tiled bath with four dark lines along the bottom, a scale numbered 1 to 6, white columns and dark doors on the left, and a stair at the far right corner.",
+			"archive": "Spaarnestad Photo, SFA022806878",
+			"rights": "Public domain in the United States (published before 1931). Browne died in 1960, so it may be in copyright until the end of 2030 where the term is life plus 70 years, as in the UK and EU.",
+			"page": "https://commons.wikimedia.org/wiki/File:Scheepvaart,_scheepsrampen,_SFA022806878.jpg"
+		},
+		{
+			"id": "olympic_swimming_bath",
+			"file": "olympic_swimming_bath.jpg",
+			"zone": "swimming_bath",
+			"fact_ids": [
+				"swimming_bath_sea_water",
+				"swimming_bath_gracie"
+			],
+			"ship": "olympic",
+			"identification": "Wikimedia Commons names Olympic and dates it to 1911, before Titanic was finished.",
+			"photographer": "Photographer not recorded",
+			"date": "1911",
+			"caption": "Olympic's swimming bath with water in it, looking forward. A clock and a sign giving the depth are on the end wall.",
+			"alt": "A long bath filled with water in a white steel room, with columns and dressing boxes on the left, a handrail on the right and a clock on the far wall.",
+			"archive": "J. Bernard Walker, An Unsinkable Titanic, 1912",
+			"rights": "Public domain: published in 1912, and the book's author died in 1928 (Wikimedia Commons).",
+			"page": "https://commons.wikimedia.org/wiki/File:Swimming_pool_of_the_RMS_Olympic.jpg"
 		}
 	]
 }

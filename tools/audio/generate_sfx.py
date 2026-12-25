@@ -434,6 +434,34 @@ def gen_boiler_room_tone():
     write_loop("boiler_room_tone.wav", out)
 
 
+def gen_swimming_bath_tone():
+    """Water lapping at the sides of a bath, a scupper trickling and drops from the showers."""
+    rng = random.Random(1912)
+    seconds = 28
+    n = seconds * TONE_SR
+    air = loop_noise(rng, n, 380.0, 60.0)
+    lap = loop_noise(rng, n, 1100.0, 240.0)
+    trickle = loop_noise(rng, n, 3800.0, 1500.0)
+    swell = loop_drift(rng, n, 19)
+    slap = loop_drift(rng, n, 61)
+    out = [
+        0.020 * air[i] + 0.050 * lap[i] * (0.15 + 0.85 * swell[i]) * slap[i] ** 2
+        + 0.0045 * trickle[i] * (0.6 + 0.4 * slap[i])
+        for i in range(n)
+    ]
+    # Water caught under the ledge: a low, hollow note
+    for gulp in range(16):
+        hz = rng.uniform(170.0, 290.0)
+        add_strike(out, (gulp + rng.uniform(0.1, 0.8)) * seconds / 16,
+                   [(hz, 1.0, 0.050), (hz * 1.62, 0.4, 0.030)], 0.050 * rng.uniform(0.4, 1.0), 0.014)
+    # Drops, each a rounder note than the last few
+    for drop in range(13):
+        hz = rng.uniform(900.0, 1700.0)
+        add_strike(out, (drop + rng.uniform(0.05, 0.95)) * seconds / 13,
+                   [(hz, 1.0, 0.028), (hz * 1.9, 0.3, 0.012)], 0.045 * rng.uniform(0.35, 1.0), 0.003)
+    write_loop("swimming_bath_tone.wav", out)
+
+
 # Milestone 3 sounds for activities and scenes. AudioManager finds each by its file name.
 # Pitches and timbres are plausible for the object. None is copied from a recording.
 
@@ -872,6 +900,7 @@ def main():
     gen_second_class_tone()
     gen_third_class_tone()
     gen_boiler_room_tone()
+    gen_swimming_bath_tone()
     gen_morse("morse_dot.wav", 0.10)
     gen_morse("morse_dash.wav", 0.30)
     gen_lookout_bell()

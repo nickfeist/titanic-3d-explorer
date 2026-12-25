@@ -32,7 +32,7 @@ const PAPER := Color(0.938, 0.900, 0.812)
 const HULL := Color(0.700, 0.708, 0.675)  ## The black hull, as washed on the paper.
 
 ## Names stand in two rows, above the ship and below the keel. Left and right follow a row.
-const BELOW := ["third_class", "second_class", "cafe_parisien", "boiler_room"]
+const BELOW := ["third_class", "second_class", "cafe_parisien", "swimming_bath", "boiler_room"]
 
 ## Decks inside the hull. C-Deck follows the well decks and the rooms. E- and F-Deck keep the
 ## stateroom's and the cabin's depth below it, so amidships and forward they are estimates.
@@ -58,6 +58,7 @@ const LINKS := [
 	[Vector2(102.4, 9.92), Vector2(106.6, 10.2), ["stern", "third_class"]],
 	[Vector2(117.4, 10.2), Vector2(100.0, 1.7), ["third_class"]],
 	[Vector2(-96.3, 10.65), Vector2(-75.7, -8.4), ["bow", "boiler_room"]],
+	[Vector2(-41.5, 17.73), Vector2(-39.6, 1.2), ["boat_deck", "swimming_bath"]],
 ]
 
 ## What Enter does here. The plate on the side sheet says the same.

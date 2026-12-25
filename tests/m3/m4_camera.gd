@@ -353,7 +353,7 @@ func _check_transfers() -> void:
 	var flown := 0
 	var covered := 0
 	var wrong := []
-	for place: String in ["bow", "bridge", "boat_deck", "promenade", "stern", "marconi_room", "grand_staircase", "cafe_parisien", "boiler_room", "second_class_library", "third_class_general_room"]:
+	for place: String in ["bow", "bridge", "boat_deck", "promenade", "stern", "marconi_room", "grand_staircase", "cafe_parisien", "boiler_room", "swimming_bath", "second_class_library", "third_class_general_room"]:
 		await rooms.travel_to_location(place, false, true)
 		await suite._physics(40)
 		for hotspot: Node in suite.get_nodes_in_group("fact_hotspot"):

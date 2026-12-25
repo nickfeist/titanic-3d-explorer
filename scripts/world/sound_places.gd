@@ -15,13 +15,14 @@ const ECHOES := {
 	"promenade_enclosed": [0.05, 0.35, 0.6, 15.0],
 	"grand_staircase": [0.22, 0.75, 0.55, 25.0], # large and wooden
 	"boiler_room": [0.26, 0.85, 0.15, 30.0], # large and iron
+	"swimming_bath": [0.3, 0.7, 0.12, 22.0], # tiles, steel and water
 	"cafe_parisien": [0.09, 0.4, 0.8, 12.0], # soft
 	"library": [0.09, 0.4, 0.85, 12.0],
 	"third_class": [0.11, 0.45, 0.45, 12.0], # the plain painted general room
 	"cabin": [0.05, 0.12, 0.75, 4.0], # small and dry
 	"marconi_room": [0.05, 0.12, 0.7, 4.0],
 }
-const HUM_IN_ROOMS := {"boiler_room": 1.0, "third_class": 0.8, "second_class": 0.55, "cafe_parisien": 0.4, "grand_staircase": 0.35, "marconi_room": 0.3}
+const HUM_IN_ROOMS := {"boiler_room": 1.0, "swimming_bath": 0.75, "third_class": 0.8, "second_class": 0.55, "cafe_parisien": 0.4, "grand_staircase": 0.35, "marconi_room": 0.3}
 const FUNNELS: Array[float] = [-58.6, -23.86, 11.8]
 const SILENT := 0.001
 
