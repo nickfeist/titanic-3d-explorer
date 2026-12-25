@@ -1,0 +1,2711 @@
+[gd_scene format=4]
+
+[ext_resource type="Shader" path="res://assets/materials/air_puff.gdshader" id="1_xx4v2"]
+[ext_resource type="Shader" path="res://assets/materials/atlantic_sky.gdshader" id="2_n0uqh"]
+[ext_resource type="Shader" path="res://assets/materials/cloth_wind.gdshader" id="3_vky3j"]
+[ext_resource type="Shader" path="res://assets/materials/deck.gdshader" id="4_kjsqw"]
+[ext_resource type="Shader" path="res://assets/materials/ensign.gdshader" id="5_gufq1"]
+[ext_resource type="Shader" path="res://assets/materials/funnel_lift.gdshader" id="6_e4uh8"]
+[ext_resource type="Shader" path="res://assets/materials/funnel_mark.gdshader" id="7_pgnxt"]
+[ext_resource type="Shader" path="res://assets/materials/funnel_smoke.gdshader" id="8_yw47d"]
+[ext_resource type="Shader" path="res://assets/materials/gull.gdshader" id="9_v3x3o"]
+[ext_resource type="Shader" path="res://assets/materials/lamp_fitting.gdshader" id="10_ujmtd"]
+[ext_resource type="Shader" path="res://assets/materials/lamp_glare.gdshader" id="11_v1kh7"]
+[ext_resource type="Shader" path="res://assets/materials/lamp_glass.gdshader" id="12_02sb2"]
+[ext_resource type="Shader" path="res://assets/materials/marconi_shell.gdshader" id="13_7ql0c"]
+[ext_resource type="Shader" path="res://assets/materials/ocean_fallback.gdshader" id="14_vhsq4"]
+[ext_resource type="Shader" path="res://assets/materials/ocean_room.gdshader" id="15_2cxlb"]
+[ext_resource type="Shader" path="res://assets/materials/ocean_shader.gdshader" id="16_3r0bx"]
+[ext_resource type="Shader" path="res://assets/materials/room_coals.gdshader" id="17_oa76h"]
+[ext_resource type="Shader" path="res://assets/materials/room_embers.gdshader" id="18_k6t13"]
+[ext_resource type="Shader" path="res://assets/materials/room_motes.gdshader" id="19_455ga"]
+[ext_resource type="Shader" path="res://assets/materials/room_shaft.gdshader" id="20_fnfgf"]
+[ext_resource type="Shader" path="res://assets/materials/room_shimmer.gdshader" id="21_euua6"]
+[ext_resource type="Shader" path="res://assets/materials/room_spark.gdshader" id="22_m2lif"]
+[ext_resource type="Shader" path="res://assets/materials/room_steam.gdshader" id="23_nplpm"]
+[ext_resource type="Shader" path="res://assets/materials/room_surface.gdshader" id="24_8mema"]
+[ext_resource type="Shader" path="res://assets/materials/room_surface_two_sided.gdshader" id="25_rfg34"]
+[ext_resource type="Shader" path="res://assets/materials/ship_bow_wave.gdshader" id="26_5carm"]
+[ext_resource type="Shader" path="res://assets/materials/ship_paint.gdshader" id="27_tqjlp"]
+[ext_resource type="Shader" path="res://assets/materials/ship_window.gdshader" id="28_5ne54"]
+[ext_resource type="Shader" path="res://assets/materials/watertight_door_shade.gdshader" id="29_ui55y"]
+[ext_resource type="Shader" path="res://assets/models/people/person.gdshader" id="30_0eik4"]
+[ext_resource type="Shader" path="res://assets/models/props/life/life_contact.gdshader" id="31_6hd33"]
+[ext_resource type="Shader" path="res://assets/models/props/life/life_prop.gdshader" id="32_7sdqc"]
+[ext_resource type="Shader" path="res://scripts/ui/chart/chart_drawing.gdshader" id="33_pjmo1"]
+[ext_resource type="Shader" path="res://scripts/ui/display/passage.gdshader" id="34_fi10i"]
+[ext_resource type="Shader" path="res://scripts/ui/display/soft_shade.gdshader" id="35_du2ox"]
+[ext_resource type="Shader" path="res://scripts/ui/kit/kit_clear.gdshader" id="36_3qajg"]
+[ext_resource type="Shader" path="res://scripts/ui/kit/kit_paper.gdshader" id="37_otdbl"]
+[ext_resource type="Shader" path="res://scripts/ui/kit/kit_picture.gdshader" id="38_1guqi"]
+[ext_resource type="Shader" path="res://scripts/world/sky/horizon_haze.gdshader" id="39_irrxn"]
+[ext_resource type="Shader" path="res://scripts/world/sky/night_stars.gdshader" id="40_g3jxa"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xtvyy"]
+render_priority = 0
+shader = ExtResource("1_xx4v2")
+shader_parameter/now = 0.0
+shader_parameter/skylight = Vector3(0.5, 0.5, 0.5)
+shader_parameter/wind = 2.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uo3ro"]
+shader = ExtResource("2_n0uqh")
+shader_parameter/night_mix = 0.0
+shader_parameter/to_sun = Vector3(0.668, 0.407, 0.623)
+shader_parameter/clouds_ready = false
+shader_parameter/radiance_turn = 0.0
+
+[sub_resource type="Sky" id="Sky_a0qr7"]
+sky_material = SubResource("ShaderMaterial_uo3ro")
+
+[sub_resource type="Environment" id="Environment_d21jq"]
+sky = SubResource("Sky_a0qr7")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d4cd5"]
+render_priority = 0
+shader = ExtResource("3_vky3j")
+shader_parameter/lines = false
+shader_parameter/furled = false
+shader_parameter/wind = 1.0
+shader_parameter/phase = 0.0
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/relief_depth = 1.0
+shader_parameter/roughness = 0.85
+shader_parameter/metallic = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b57ov"]
+render_priority = 0
+shader = ExtResource("4_kjsqw")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gnsyp"]
+render_priority = 0
+shader = ExtResource("5_gufq1")
+shader_parameter/wind = 1.0
+shader_parameter/phase = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pvb2i"]
+render_priority = 0
+shader = ExtResource("6_e4uh8")
+shader_parameter/paint = Color(0.8, 0.8, 0.8, 1)
+shader_parameter/lowest = 19.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6f0h8"]
+render_priority = 0
+shader = ExtResource("7_pgnxt")
+shader_parameter/fill = Color(1, 1, 1, 1)
+shader_parameter/strength = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oq418"]
+render_priority = 0
+shader = ExtResource("8_yw47d")
+shader_parameter/sunlight = Vector3(1, 1, 1)
+shader_parameter/skylight = Vector3(1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xmy5e"]
+render_priority = 0
+shader = ExtResource("9_v3x3o")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oe4pb"]
+render_priority = 0
+shader = ExtResource("10_ujmtd")
+shader_parameter/albedo = Color(0.8, 0.8, 0.8, 1)
+shader_parameter/metallic = 0.0
+shader_parameter/roughness = 0.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1tt4s"]
+render_priority = 0
+shader = ExtResource("11_v1kh7")
+shader_parameter/lit = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sywqa"]
+render_priority = 0
+shader = ExtResource("12_02sb2")
+shader_parameter/lit = 0.0
+shader_parameter/centre = Vector3(0, 0, 0)
+shader_parameter/kind = 0
+shader_parameter/tint = Vector3(0, 0, 0)
+shader_parameter/arc = Vector4(0, 0, 4, 0.1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_up8ui"]
+render_priority = 0
+shader = ExtResource("13_7ql0c")
+shader_parameter/night_mix = 0.0
+shader_parameter/linoleum = false
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rinis"]
+render_priority = 0
+shader = ExtResource("14_vhsq4")
+shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
+shader_parameter/ocean_drift = 0.0
+shader_parameter/waves = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/night_mix = 0.0
+shader_parameter/wake_enabled = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j0uw6"]
+render_priority = 0
+shader = ExtResource("15_2cxlb")
+shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
+shader_parameter/ocean_drift = 0.0
+shader_parameter/night_mix = 0.0
+shader_parameter/wake_enabled = true
+shader_parameter/ring_step = 0.02
+shader_parameter/star_gain = 0.35
+shader_parameter/reach = 2250.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rilfj"]
+render_priority = 0
+shader = ExtResource("16_3r0bx")
+shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
+shader_parameter/ocean_drift = 0.0
+shader_parameter/night_mix = 0.0
+shader_parameter/wake_enabled = true
+shader_parameter/ring_step = 0.02
+shader_parameter/star_gain = 0.35
+shader_parameter/reach = 2250.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_73x3i"]
+render_priority = 0
+shader = ExtResource("17_oa76h")
+shader_parameter/fire = 1.0
+shader_parameter/clock = 0.0
+shader_parameter/energy = 5.0
+shader_parameter/coals = true
+shader_parameter/hue = Vector3(1, 0.42, 0.12)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_urcgu"]
+render_priority = 0
+shader = ExtResource("18_k6t13")
+shader_parameter/ages = PackedFloat32Array(0, 0, 0, 0, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ds312"]
+render_priority = 0
+shader = ExtResource("19_455ga")
+shader_parameter/day = 1.0
+shader_parameter/clock = 0.0
+shader_parameter/gain = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wbxiw"]
+render_priority = 0
+shader = ExtResource("20_fnfgf")
+shader_parameter/floor_y = 0.0
+shader_parameter/day = 1.0
+shader_parameter/clock = 0.0
+shader_parameter/sun_way = Vector3(-0.61, -0.41, 0.68)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_quf3a"]
+render_priority = 0
+shader = ExtResource("21_euua6")
+shader_parameter/clock = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2swy4"]
+render_priority = 0
+shader = ExtResource("22_m2lif")
+shader_parameter/level = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oliro"]
+render_priority = 0
+shader = ExtResource("23_nplpm")
+shader_parameter/clock = 0.0
+shader_parameter/light = Vector3(0.85, 0.66, 0.46)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_484xr"]
+render_priority = 0
+shader = ExtResource("24_8mema")
+shader_parameter/from_vertices = false
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/grain_mean = 0.0
+shader_parameter/repeat_uv = Vector2(1, 1)
+shader_parameter/relief_depth = 0.0
+shader_parameter/finish_channel = Vector4(0, 0, 0, 0)
+shader_parameter/roughness = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/sheen = 0.0
+shader_parameter/wear = 0.0
+shader_parameter/night_mix = 0.0
+shader_parameter/day_light = Vector3(0.93, 0.97, 1)
+shader_parameter/lamp_light = Vector3(1, 0.74, 0.47)
+shader_parameter/day_gain = 1.2
+shader_parameter/lamp_gain = 1.75
+shader_parameter/day_lamp_share = 0.42
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2dg60"]
+render_priority = 0
+shader = ExtResource("25_rfg34")
+shader_parameter/from_vertices = false
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/grain_mean = 0.0
+shader_parameter/repeat_uv = Vector2(1, 1)
+shader_parameter/relief_depth = 0.0
+shader_parameter/finish_channel = Vector4(0, 0, 0, 0)
+shader_parameter/roughness = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/sheen = 0.0
+shader_parameter/wear = 0.0
+shader_parameter/night_mix = 0.0
+shader_parameter/day_light = Vector3(0.93, 0.97, 1)
+shader_parameter/lamp_light = Vector3(1, 0.74, 0.47)
+shader_parameter/day_gain = 1.2
+shader_parameter/lamp_gain = 1.75
+shader_parameter/day_lamp_share = 0.42
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ldqkp"]
+render_priority = 0
+shader = ExtResource("26_5carm")
+shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
+shader_parameter/ocean_drift = 0.0
+shader_parameter/night_mix = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7mrhk"]
+render_priority = 0
+shader = ExtResource("27_tqjlp")
+shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
+shader_parameter/ocean_drift = 0.0
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/kind = 0
+shader_parameter/paint = Color(0.8, 0.8, 0.8, 1)
+shader_parameter/gloss_roughness = 0.4
+shader_parameter/sheen = 0.5
+shader_parameter/salt = 0.0
+shader_parameter/soot = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x4820"]
+render_priority = 0
+shader = ExtResource("28_5ne54")
+shader_parameter/glass = 0
+shader_parameter/simple = false
+shader_parameter/lamps = 0.0
+shader_parameter/daylight = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_peea3"]
+render_priority = 0
+shader = ExtResource("29_ui55y")
+shader_parameter/drop = 0.0
+shader_parameter/raised_foot = 2.06
+shader_parameter/lamp_height = 2.5
+shader_parameter/lamp_distance = 1.41
+shader_parameter/fill = 0.07
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xjx7y"]
+render_priority = 0
+shader = ExtResource("30_0eik4")
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/baked = false
+shader_parameter/room_from_world = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+shader_parameter/grid_low = Vector3(0, 0, 0)
+shader_parameter/grid_size = Vector3(1, 1, 1)
+shader_parameter/grid_scale = 1.0
+shader_parameter/night_mix = 0.0
+shader_parameter/day_light = Vector3(0.93, 0.97, 1)
+shader_parameter/lamp_light = Vector3(1, 0.74, 0.47)
+shader_parameter/day_gain = 1.2
+shader_parameter/lamp_gain = 1.75
+shader_parameter/day_lamp_share = 0.42
+shader_parameter/room_gain = 1.3
+shader_parameter/deck_bounce = 0.34
+shader_parameter/fine = 0.0
+shader_parameter/wind = 0.0
+shader_parameter/eye_at = Vector3(0.03, 1.64, -0.12)
+shader_parameter/eye_radius = 0.0165
+shader_parameter/lid_upper = Vector3(0.19, 0, -0.3)
+shader_parameter/lid_lower = Vector3(-0.33, 0, 0.3)
+shader_parameter/lid_lift = 0.0
+shader_parameter/mouth_at = Vector3(0, 1.58, -0.16)
+shader_parameter/mouth_wide = 0.026
+shader_parameter/nose_at = Vector3(0, 1.613, -0.17)
+shader_parameter/hair_pole = Vector3(0, 0, 1)
+shader_parameter/iris_color = Color(0.33, 0.4, 0.4, 1)
+shader_parameter/lid_color = Color(0.8, 0.65, 0.55, 1)
+shader_parameter/hair_color = Color(0.2, 0.13, 0.08, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5ys5b"]
+render_priority = 0
+shader = ExtResource("31_6hd33")
+shader_parameter/strength = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5fl0r"]
+render_priority = 0
+shader = ExtResource("32_7sdqc")
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/grain_mean = 0.0
+shader_parameter/repeat_uv = Vector2(1, 1)
+shader_parameter/relief_repeat = Vector2(1, 1)
+shader_parameter/relief_depth = 0.0
+shader_parameter/finish_channel = Vector4(0, 0, 0, 0)
+shader_parameter/roughness = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/sheen = 0.0
+shader_parameter/worn = 0.0
+shader_parameter/glow = 0.0
+shader_parameter/dyed = false
+shader_parameter/baked = false
+shader_parameter/room_from_world = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+shader_parameter/grid_low = Vector3(0, 0, 0)
+shader_parameter/grid_size = Vector3(1, 1, 1)
+shader_parameter/grid_scale = 1.0
+shader_parameter/night_mix = 0.0
+shader_parameter/day_light = Vector3(0.93, 0.97, 1)
+shader_parameter/lamp_light = Vector3(1, 0.74, 0.47)
+shader_parameter/day_gain = 1.2
+shader_parameter/lamp_gain = 1.75
+shader_parameter/day_lamp_share = 0.42
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y0y7u"]
+shader = ExtResource("33_pjmo1")
+shader_parameter/window = Vector4(0, 0, 0, 0)
+shader_parameter/profile_box = Vector4(0, 0, 0, 0)
+shader_parameter/plan_box = Vector4(0, 0, 0, 0)
+shader_parameter/per_metre = 4.0
+shader_parameter/ink = Vector3(0.1, 0.125, 0.205)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_i5uuy"]
+shader = ExtResource("34_fi10i")
+shader_parameter/night = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hs2le"]
+shader = ExtResource("35_du2ox")
+shader_parameter/form = 0
+shader_parameter/size = Vector2(100, 100)
+shader_parameter/reach = Vector2(90, 90)
+shader_parameter/strength = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg68p"]
+shader = ExtResource("36_3qajg")
+shader_parameter/amount = 1.0
+shader_parameter/reach = 0.4
+shader_parameter/soft = 0.3
+shader_parameter/ceiling = 0.28
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lu4c0"]
+shader = ExtResource("37_otdbl")
+shader_parameter/size = Vector2(1600, 900)
+shader_parameter/room = 60.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bwg2i"]
+shader = ExtResource("38_1guqi")
+shader_parameter/amount = 1.0
+shader_parameter/ceiling = 0.34
+shader_parameter/window_at = Vector2(0.5, 0.5)
+shader_parameter/window_size = Vector2(0, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d6d8b"]
+render_priority = 0
+shader = ExtResource("39_irrxn")
+shader_parameter/to_sun = Vector3(0.668, 0.407, 0.623)
+shader_parameter/amount = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ddy3c"]
+render_priority = 0
+shader = ExtResource("40_g3jxa")
+shader_parameter/amount = 1.0
+shader_parameter/twinkle = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eqhcm"]
+albedo_color = Color(0.02, 0.02, 0.03, 1)
+metallic = 0.4
+roughness = 0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ejj6y"]
+albedo_color = Color(0.9333334, 0.92156863, 0.8901961, 1)
+roughness = 0.55
+normal_enabled = true
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o6d7f"]
+albedo_color = Color(0.65882355, 0.47843137, 0.27058822, 1)
+metallic = 1.0
+normal_enabled = true
+normal_scale = 0.18
+uv1_scale = Vector3(2, 2, 2)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dckoq"]
+albedo_color = Color(0.8352941, 0.85490197, 0.8392157, 1)
+roughness_texture_channel = 3
+clearcoat_enabled = true
+clearcoat = 0.24
+clearcoat_roughness = 0.31
+uv1_scale = Vector3(0.46, 0.64, 0.46)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2q7fn"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.654902, 0.48235294, 0.29803923, 1)
+roughness = 0.6
+normal_enabled = true
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yyubu"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_022as"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.8352941, 0.85490197, 0.8392157, 1)
+roughness_texture_channel = 3
+clearcoat_enabled = true
+clearcoat = 0.24
+clearcoat_roughness = 0.31
+uv1_scale = Vector3(0.46, 0.64, 0.46)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yn6x7"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.16862746, 0.16470589, 0.15686275, 1)
+metallic = 0.6
+roughness = 0.85
+normal_enabled = true
+normal_scale = 0.55
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kpd12"]
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9309246, 0.83228356, 0.5370987, 1)
+metallic = 0.94
+normal_enabled = true
+normal_scale = 0.18
+uv1_scale = Vector3(2, 2, 2)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bi6yx"]
+cull_mode = 2
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ylxtd"]
+transparency = 1
+cull_mode = 2
+specular_mode = 2
+albedo_color = Color(0.9063318, 0.9546871, 0.9639762, 0.04)
+metallic_specular = 0.22
+roughness_texture_channel = 2
+uv1_scale = Vector3(1.7, 1.7, 1.7)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_74lg8"]
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ry6sv"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.90588236, 0.89411765, 0.85490197, 1)
+roughness = 0.85
+roughness_texture_channel = 1
+normal_scale = 0.24
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c6oew"]
+cull_mode = 2
+albedo_color = Color(0.87058824, 0.8, 0.7176471, 1)
+metallic = 0.04
+roughness = 0.98
+roughness_texture_channel = 3
+clearcoat_enabled = true
+clearcoat = 0.24
+clearcoat_roughness = 0.31
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vwjat"]
+cull_mode = 2
+albedo_color = Color(0.86504203, 0.6872172, 0.38109186, 1)
+metallic = 0.84
+normal_enabled = true
+normal_scale = 0.18
+uv1_scale = Vector3(2, 2, 2)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="Shader" id="Shader_rvigy"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+
+// Cloth and slack lines in the wind, moved by the vertices alone. AtmosphereController sets
+// \"phase\" and \"wind\"; MaterialEnhancer sets the rest. There are two kinds:
+// - the lifeboat covers. On the ship each repeats one mesh, centred on its boat. In the view
+//   from the Grand Staircase they are one mesh in ship space, placed by BOATS.
+// - \"lines\": the wireless aerial and its downleads, in a surface that also holds the taut
+//   stays. Only places on the aerial's own curves move. They are from rigging() in
+//   tools/blender/build_ship_detail.py.
+// The stern ensign has its own shader, ensign.gdshader.
+// Every speed below has at most two decimals, so nothing jumps when \"phase\" wraps.
+
+uniform bool lines = false;
+// Hides the model's own stiff ensign.
+uniform bool furled = false;
+// 1 is the day's breeze. The night's calm keeps a little, from the ship's own speed.
+uniform float wind = 1.0;
+uniform float phase = 0.0;
+
+uniform vec4 tint : source_color = vec4(1.0);
+uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float relief_depth = 1.0;
+uniform float roughness = 0.85;
+uniform float metallic = 0.0;
+
+// From tools/blender/lifeboats.py; tests/m3/m4_lifeboats.gd compares them. Distance from the
+// centreline and ship z of each pair of boats, then the length and beam of half a hull, the
+// distance from one lashing to the next, and that of the gripes from the middle.
+const vec2 BOATS[7] = {
+	vec2(10.99, -62.03), vec2(11.56, -53.53), vec2(12.26, -45.03),
+	vec2(12.15, 33.47), vec2(12.15, 41.97), vec2(12.15, 50.47), vec2(12.15, 58.97)
+};
+const float HALF_LENGTH = 3.57;
+const float HALF_BEAM = 1.27;
+const float POST = 0.034;
+const float LACE = 0.72;
+const float GRIPE = 1.44;
+
+varying vec3 cloth_position;
+varying vec3 axis_weight;
+
+
+// The swing of an aerial wire \"x\" from the centreline, \"t\" from its forward to its after end.
+vec2 aerial_swing(float x, float t) {
+	float wave = sin(2.1 * phase + 0.7 * x) + 0.3 * sin(3.4 * phase + 2.0 * x + 3.0 * t);
+	return wind * sin(PI * clamp(t, 0.0, 1.0)) * vec2(0.09, 0.025 * cos(2.1 * phase)) * wave;
+}
+
+
+vec2 line_swing(vec3 at) {
+	float x = abs(at.x);
+	float t = (at.z + 89.18) / 185.93;
+	float y = mix(50.1, 47.42, t) - 7.76 * t * (1.0 - t);
+	if (t > 0.0 && t < 1.0 && abs(at.y - y) < 0.12 && min(abs(x - 2.9), abs(x - 0.96)) < 0.06) {
+		return aerial_swing(at.x, t);
+	}
+	// A downlead follows the wire at its head and is still at its foot.
+	float u = (at.z + 56.0) / 4.0;
+	y = mix(48.2, 20.9, u) - 0.96 * u * (1.0 - u);
+	if (u > -0.02 && u < 1.02 && abs(at.y - y) < 0.3) {
+		float head = x > 1.3 ? mix(x, 1.3, -u / (1.0 - min(u, 0.99))) : x;
+		head = abs(head - 2.9) < abs(head - 0.96) ? 2.9 : 0.96;
+		if (abs(x - mix(head, 1.3, u)) < 0.06) {
+			return aerial_swing(sign(at.x) * head, 0.178) * (1.0 - u);
+		}
+	}
+	return vec2(0.0);
+}
+
+
+// How far a boat's cover lifts, \"at\" being across and along from the boat's middle. It stays
+// down at the ridge, the gunwale, every lashing and the two gripes, so no rope is ever left
+// behind or covered.
+float cover_lift(vec2 at, vec2 boat) {
+	float d = at.y;
+	float half_width = 0.067 + POST + (HALF_BEAM - POST) * pow(max(1.0 - pow(min(abs(d) / HALF_LENGTH, 1.0), 2.7), 0.0), 0.7);
+	float across = clamp(abs(at.x) / half_width, 0.0, 1.0);
+	float held = sin(PI * across) * sin(PI * (d + 0.5 * LACE) / LACE);
+	held *= held * (1.0 - smoothstep(2.3, 2.75, abs(d)));
+	held *= smoothstep(0.06, 0.24, abs(abs(d) - GRIPE));
+	vec2 place = at + boat;
+	float ripple = sin(5.0 * place.y - 3.1 * phase) * 0.6 + sin(8.0 * place.x + 3.0 * place.y - 5.3 * phase) * 0.4;
+	return 0.016 * wind * held * (0.5 + 0.5 * ripple);
+}
+
+
+void vertex() {
+	cloth_position = VERTEX;
+	axis_weight = abs(NORMAL);
+	if (furled) {
+		VERTEX = vec3(0.0);
+	} else if (lines) {
+		VERTEX.xy += line_swing((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+	} else {
+		// Godot's own triplanar frame, as on the still canvas.
+		TANGENT = normalize(vec3(axis_weight.y + axis_weight.z, 0.0, -axis_weight.x));
+		BINORMAL = normalize(vec3(0.0, axis_weight.x + axis_weight.z, -axis_weight.y));
+		vec2 boat = abs(MODEL_MATRIX[3].xz);
+		vec2 at = VERTEX.xz;
+		float side = 1.0;
+		if (abs(VERTEX.x) > 5.0) {
+			side = sign(VERTEX.x);
+			for (int i = 0; i < 7; i++) {
+				if (abs(VERTEX.z - BOATS[i].y) < 4.0) {
+					boat = BOATS[i];
+				}
+			}
+			at = vec2(abs(VERTEX.x), VERTEX.z) - boat;
+		}
+		float lift = cover_lift(at, boat);
+		float slope_x = (cover_lift(at + vec2(0.01, 0.0), boat) - lift) / 0.01 * side;
+		float slope_z = (cover_lift(at + vec2(0.0, 0.01), boat) - lift) / 0.01;
+		VERTEX.y += lift;
+		NORMAL = normalize(NORMAL - NORMAL.y * vec3(slope_x, 0.0, slope_z));
+	}
+	axis_weight /= dot(axis_weight, vec3(1.0));
+}
+
+
+void fragment() {
+	ALBEDO = tint.rgb;
+	METALLIC = metallic;
+	ROUGHNESS = roughness;
+	if (!lines) {
+		vec3 p = cloth_position * vec3(2.0, -2.0, 2.0);
+		NORMAL_MAP = texture(relief, p.xy).rgb * axis_weight.z
+			+ texture(relief, p.xz).rgb * axis_weight.y
+			+ texture(relief, p.zy * vec2(-1.0, 1.0)).rgb * axis_weight.x;
+		NORMAL_MAP_DEPTH = relief_depth;
+	}
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_att70"]
+render_priority = 0
+shader = SubResource("Shader_rvigy")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/lines = false
+shader_parameter/furled = false
+shader_parameter/wind = 1.0
+shader_parameter/phase = 0.0
+shader_parameter/tint = Color(1, 1, 1, 1)
+shader_parameter/relief_depth = 1.0
+shader_parameter/roughness = 0.85
+shader_parameter/metallic = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c4uo5"]
+transparency = 4
+albedo_color = Color(0.91764706, 0.95686275, 1, 0.55)
+roughness = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wk0hd"]
+albedo_color = Color(0.35686275, 0.37254906, 0.38039216, 1)
+metallic = 0.6
+roughness = 0.85
+normal_enabled = true
+normal_scale = 0.55
+uv1_scale = Vector3(0.45, 0.45, 0.45)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yevpv"]
+cull_mode = 2
+albedo_color = Color(0.95686275, 0.77254903, 0.41568628, 1)
+metallic = 0.23
+roughness = 0.55
+texture_filter = 5
+grow = true
+grow_amount = 0.045
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s8g86"]
+cull_mode = 2
+albedo_color = Color(0.08235294, 0.17254902, 0.21176471, 1)
+metallic = 0.19
+roughness_texture_channel = 2
+uv1_scale = Vector3(1.7, 1.7, 1.7)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2d150"]
+cull_mode = 2
+albedo_color = Color(1, 0.9685766, 0.886004, 1)
+roughness = 0.12
+emission_enabled = true
+emission = Color(1, 0.92607486, 0.7611122, 1)
+emission_energy_multiplier = 3.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tgh7g"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.935741, 0.9593466, 0.9639762, 0.04)
+metallic_specular = 0.22
+roughness_texture_channel = 2
+uv1_scale = Vector3(1.7, 1.7, 1.7)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tc04q"]
+cull_mode = 2
+albedo_color = Color(0.8352941, 0.85490197, 0.8392157, 1)
+roughness_texture_channel = 3
+clearcoat_enabled = true
+clearcoat = 0.24
+clearcoat_roughness = 0.31
+uv1_scale = Vector3(0.46, 0.64, 0.46)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ob2b2"]
+transparency = 1
+albedo_color = Color(0.88, 0.7, 0.3, 0.95)
+metallic = 0.8
+roughness = 0.22
+emission_enabled = true
+emission = Color(0.98, 0.78, 0.34, 1)
+emission_energy_multiplier = 0.95
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b335n"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.98, 0.86, 0.5, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yohe4"]
+albedo_color = Color(0.84, 0.66, 0.28, 1)
+metallic = 0.66
+roughness = 0.46
+emission_enabled = true
+emission = Color(0.95, 0.78, 0.38, 1)
+emission_energy_multiplier = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4lvru"]
+shading_mode = 0
+albedo_color = Color(0.97, 0.95, 0.88, 1)
+
+[sub_resource type="Shader" id="Shader_q7dj6"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+
+// One material for a whole person. Indoors the diffuse lamplight is baked into the rooms,
+// so people take theirs from a small grid measured from the same bake
+// (tools/blender/people/build_light_grids.py). Parameter names shared with
+// room_surface.gdshaderinc are driven by RoomLighting. Out on deck every light is live.
+uniform sampler2D color : source_color, filter_linear_mipmap_anisotropic;  // a: .25 dyed cloth, .4 other cloth and hair, 1 skin
+uniform sampler2D relief : hint_default_white, filter_linear_mipmap_anisotropic; // rg normal, b contact, a roughness
+uniform vec3 tint = vec3(1.);
+
+uniform bool baked = false;
+uniform sampler3D grid_day : filter_linear, repeat_disable;   // r: root of the mean, gba: direction
+uniform sampler3D grid_lamp : filter_linear, repeat_disable;
+uniform mat4 room_from_world = mat4(1.);
+uniform vec3 grid_low = vec3(0.);
+uniform vec3 grid_size = vec3(1.);
+uniform float grid_scale = 1.;
+uniform float night_mix = 0.;
+uniform vec3 day_light = vec3(.93, .97, 1.);
+uniform vec3 lamp_light = vec3(1., .74, .47);
+uniform float day_gain = 1.2;
+uniform float lamp_gain = 1.75;
+uniform float day_lamp_share = .42;
+// Heads stand in the open, nearer to the lamps than the floor and chairs that the grid was
+// measured from, so people get a little more light than those surfaces did.
+uniform float room_gain = 1.3;
+// White paint and pale planks send lamplight back into the shaded side of people on deck.
+uniform float deck_bounce = .34;
+
+// --- Seen from close by. Made by tools/blender/people/build_close.py ---
+uniform sampler2D close_map : hint_default_black, filter_linear, repeat_disable; // r kind, g scale, b hairline, a thin flesh
+uniform sampler2D fine_skin : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D fine_cloth : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float fine = 0.;       // 1 for fine work within NEAR metres, 0 at LOW
+uniform float wind = 0.;       // Of skirts on deck, in metres at the hem
+uniform vec3 eye_at = vec3(.03, 1.64, -.12);   // The one on +X. The other mirrors it
+uniform float eye_radius = .0165;
+uniform vec3 lid_upper = vec3(.19, 0., -.3);   // Curves across the opening
+uniform vec3 lid_lower = vec3(-.33, 0., .3);
+uniform float lid_lift = 0.;    // Radians that heavy upper lids are raised
+uniform vec3 mouth_at = vec3(0., 1.58, -.16);
+uniform float mouth_wide = .026;
+uniform vec3 nose_at = vec3(0., 1.613, -.17);
+uniform vec3 hair_pole = vec3(0., 0., 1.);
+uniform vec3 iris_color : source_color = vec3(.33, .4, .4);
+uniform vec3 lid_color : source_color = vec3(.8, .65, .55);
+uniform vec3 hair_color : source_color = vec3(.2, .13, .08);
+
+// Rows of the matrix from the posed model back to the head at rest. Zero when far away.
+instance uniform vec4 head_x = vec4(0.);
+instance uniform vec4 head_y = vec4(0.);
+instance uniform vec4 head_z = vec4(0.);
+instance uniform vec4 face = vec4(0.);   // Eyes right and up in radians, lids shut, mouth open
+instance uniform vec4 looks = vec4(0.);  // Own shade of dyed cloth, hair and skin; width of jaw
+
+const float NEAR = 6.;
+const int SKIN = 1, EYES = 2, HAIR = 3, WOOL = 4, LINEN = 5, SILK = 6, FELT = 7, STRAW = 8, LEATHER = 9;
+
+varying vec3 place;
+varying vec3 rest;           // Place on the head at rest
+varying flat float has_head;
+varying vec4 stuff;          // For light(): skin, hair, thin flesh, eye
+varying vec3 strand;
+
+void vertex() {
+	has_head = dot(head_x.xyz, head_x.xyz) > .5 ? 1. : 0.;
+	rest = vec3(0.);
+	if (has_head > .5) {
+		vec4 v = vec4(VERTEX, 1.);
+		rest = vec3(dot(head_x, v), dot(head_y, v), dot(head_z, v));
+		vec3 d = rest - mouth_at;
+		vec3 push = vec3(0.);
+		float front = smoothstep(.075, .03, d.z);
+		// The lower lip and chin drop, fading out under the chin
+		push.y -= .0052 * face.w * smoothstep(0., -.010, d.y) * smoothstep(-.085, -.045, d.y) * front * smoothstep(.075, .03, abs(d.x));
+		// The lips meet: a hair's breadth between them would show the deck behind.
+		push.y -= sign(d.y) * .0009 * exp(-d.y * d.y / .000009) * front * smoothstep(mouth_wide * 1.05, mouth_wide * .8, abs(d.x)) * (1. - face.w);
+		// Nor do the halves of a moustache part
+		push.x -= sign(d.x) * .0013 * exp(-d.x * d.x / .000009) * front * smoothstep(.001, .004, d.y) * smoothstep(.022, .016, d.y);
+		push.x += rest.x * looks.w * smoothstep(.045, .0, d.y) * smoothstep(-.075, -.035, d.y);
+		if (lid_lift > 0.) {
+			vec3 q = vec3(rest.x < 0. ? -rest.x : rest.x, rest.yz) - eye_at;
+			float far = length(q);
+			if (far > eye_radius * 1.004 && far < eye_radius + .012 && q.z < 0.) {
+				float across = atan(q.x, -q.z);
+				float above = asin(clamp(q.y / far, -1., 1.)) - (lid_upper.x + across * (lid_upper.y + across * lid_upper.z));
+				float turn = lid_lift * max(1. - across * across / .5, 0.) * smoothstep(-.22, -.05, above) * smoothstep(1., .25, above)
+						* smoothstep(eye_radius + .012, eye_radius + .004, far) * (1. - .8 * face.z);
+				push.y += -q.z * turn;
+				push.z += q.y * turn;
+			}
+		}
+		VERTEX += head_x.xyz * push.x + head_y.xyz * push.y + head_z.xyz * push.z;
+	}
+	if (wind > 0. && VERTEX.y < .45) {
+		int kind = int(texelFetch(close_map, ivec2(UV * vec2(textureSize(close_map, 0))), 0).r * 255. / 16. + .5);
+		if (kind == WOOL || kind == LINEN) {
+			vec3 aft = transpose(mat3(MODEL_MATRIX)) * vec3(0., 0., 1.);
+			vec3 home = MODEL_MATRIX[3].xyz;
+			float t = TIME * 2.1 + home.x * 1.7 + home.z * .9;
+			float gust = .55 + .45 * sin(t * .31) * sin(t * .17 + 1.);
+			float wave = .6 + .4 * sin(t * 1.9 + VERTEX.x * 9. + VERTEX.y * 7.) + .18 * sin(t * 4.3 + VERTEX.z * 21.);
+			float low = smoothstep(.45, .04, VERTEX.y);
+			VERTEX += aft * wind * low * low * gust * wave;
+		}
+	}
+	place = ((room_from_world * (MODEL_MATRIX * vec4(VERTEX, 1.))).xyz - grid_low) / grid_size;
+}
+
+float gathered(sampler3D grid, vec3 at, vec3 n) {
+	vec4 v = texture(grid, at.xzy);  // Layers of the picture are heights
+	vec3 way = v.gba * 2. - 1.;
+	return max(v.r * v.r * grid_scale * (1. + dot(way, n)), 0.);
+}
+
+float blob(vec3 p, vec3 at, float wide) {
+	vec3 d = (p - at) / wide;
+	return exp(-dot(d, d));
+}
+
+// Streaks along the hair, which runs from the pole outwards.
+float streaks(vec3 p, float count) {
+	vec3 q = p - vec3(0., eye_at.y + .03, eye_at.z + .10);
+	vec3 side = normalize(cross(hair_pole, vec3(1., 0., 0.)));
+	vec3 other = cross(side, hair_pole);
+	float turn = atan(dot(q, side), dot(q, other));
+	return texture(fine_skin, vec2(turn * count, acos(clamp(dot(normalize(q), hair_pole), -1., 1.)) * .35)).b;
+}
+
+void fragment() {
+	vec4 c = texture(color, UV);
+	vec4 r = texture(relief, UV);
+	float skin = smoothstep(.45, .85, c.a);
+	vec3 paint = c.rgb * mix(tint * (1. + looks.x * vec3(1.35, 1., .55)), vec3(1.), smoothstep(.29, .37, c.a)); // Dyes the main cloth only
+	// Living skin returns less light than it was painted with, red least so.
+	paint *= mix(vec3(1.), vec3(.85, .80, .77) * (1. + looks.z * vec3(.7, 1., 1.15)), skin);
+	vec2 slope = r.rg * 2. - 1.;
+	float rough = r.a;
+	float contact = r.b;
+	float gloss = mix(.35, .42, skin);
+	float away = -VERTEX.z;
+	float near = fine * smoothstep(NEAR, NEAR * .7, away) * has_head;
+	bool facing_set = false;
+	vec3 facing_eye = vec3(0.);
+	stuff = vec4(skin, 0., 0., 0.);
+	strand = vec3(0.);
+	int kind = 0;
+	vec4 m = vec4(0.);
+	if (near > 0. || looks.y != 0.) {
+		m = texture(close_map, UV);
+		kind = int(texelFetch(close_map, ivec2(UV * vec2(textureSize(close_map, 0))), 0).r * 255. / 16. + .5);
+		if (kind == HAIR) {
+			paint *= 1. + looks.y * vec3(1., .85, .7);
+		} else if (kind == SILK || kind == LINEN) {
+			paint = mix(paint, mix(paint.bgr, vec3(dot(paint, vec3(.3, .5, .2))), .45), clamp(-looks.x * 2.6, 0., .9)); // Another scarf or tie; white stays white
+		} else if (kind == WOOL && c.a > .33) {
+			paint *= 1. - looks.x * 1.1;
+		}
+	}
+	if (near > 0.) {
+		mat3 to_view = mat3(VIEW_MATRIX) * mat3(MODEL_MATRIX) * mat3(head_x.xyz, head_y.xyz, head_z.xyz); // Rows taken as columns turn the other way
+		vec2 metres = UV * m.g * 4.;
+		float nv = clamp(dot(NORMAL, VIEW), 0., 1.);
+		if (kind == SKIN) {
+			stuff.z = m.a * near;
+			vec4 pore = texture(fine_skin, metres / .034);
+			vec3 p = vec3(abs(rest.x), rest.yz);
+			float oily = blob(p, nose_at, .020) + .7 * blob(p, vec3(0., eye_at.y + .045, nose_at.z + .02), .030);
+			float cheek = blob(p, vec3(eye_at.x + .012, eye_at.y - .038, eye_at.z + .012), .022);
+			slope += (pore.rg * 2. - 1.) * near * (.20 + .22 * clamp(oily + cheek, 0., 1.));
+			paint *= 1. + near * .20 * (pore.b - .62);
+			rough = clamp(rough + near * (.10 * (.6 - pore.b) - .13 * oily), .26, 1.);
+			// Blood near the surface: cheeks, nose, ears and knuckles, more so in cold air.
+			float blood = clamp(.8 * cheek + .75 * blob(p, nose_at, .015) + .55 * m.a, 0., 1.) * (baked ? .28 : .40);
+			blood *= .7 + .6 * texture(fine_skin, metres / .21).b;
+			paint = mix(paint, paint * vec3(1.0, .74, .70), blood * near);
+			// Shade that light has crossed skin to reach is warm, and creases keep their depth.
+			paint *= mix(vec3(1.), mix(vec3(.70, .56, .52), vec3(1.), smoothstep(.25, .95, contact)), near * .8);
+			// Parted lips
+			vec3 d = rest - mouth_at;
+			float gap = smoothstep(.0021, .0009, abs(d.y + .0011)) * smoothstep(mouth_wide * .80, mouth_wide * .45, abs(d.x)) * step(d.z, .03);
+			float seam = smoothstep(.0022, .0007, abs(d.y)) * smoothstep(mouth_wide, mouth_wide * .8, abs(d.x)) * step(d.z, .03) * near;
+			paint *= 1. - .55 * seam;
+			rough = mix(rough, 1., seam);
+			gloss *= 1. - seam;
+			contact *= 1. - .7 * seam;
+			paint = mix(paint, vec3(.030, .008, .007), gap * smoothstep(0., .35, face.w) * near);
+			// Fine hairs cross the edge of the hair.
+			if (m.b > .02) {
+				float hairs = streaks(rest, 9.) * .6 + streaks(rest, 3.7) * .4;
+				float edge = m.b * 1.25 - .12;
+				float wisp = smoothstep(-.30, .30, edge - hairs * .85);
+				paint = mix(paint, hair_color * (1. + looks.y) * (.45 + 1.3 * hairs), wisp * near * .92);
+				rough = mix(rough, .75, wisp * near);
+				gloss *= 1. - .6 * wisp * near;
+				stuff.x *= 1. - wisp * near * .9;
+			}
+		} else if (kind == EYES) {
+			// Everything here is worked out from the shape of the eye, in metres and radians.
+			float side = rest.x < 0. ? -1. : 1.;
+			vec3 q = rest - vec3(eye_at.x * side, eye_at.yz);
+			vec3 out_way = normalize(q);
+			float across = atan(out_way.x * side, -out_way.z);
+			float up = asin(clamp(out_way.y, -1., 1.));
+			float top = lid_upper.x + across * (lid_upper.y + across * lid_upper.z);
+			top += lid_lift * max(1. - across * across / .5, 0.);
+			float low = lid_lower.x + across * (lid_lower.y + across * lid_lower.z);
+			float line = mix(top - .035 + min(face.y, 0.) * .55, low + .02, face.z);
+			// At rest they look through the middle of the opening, a little nearer to the upper lid.
+			float level = mix(lid_upper.x + lid_lift, lid_lower.x, .42);
+			vec3 gaze = normalize(vec3(sin(face.x) - side * .012, tan(face.y + level), -cos(face.x)));
+			// The iris lies behind the clear front of the eye, so it shifts as you move round it.
+			vec3 look_in = normalize(transpose(to_view) * VIEW);
+			vec3 flat_at = q - dot(q, gaze) * gaze;
+			vec3 bend = look_in - dot(look_in, gaze) * gaze;
+			vec3 iris_at = flat_at - bend * .0016 / max(dot(look_in, gaze), .35);
+			bool front = dot(q, gaze) > 0.;
+			float ir = length(iris_at);
+			float px = max(fwidth(ir), .00012);
+			float turn = atan(iris_at.y, iris_at.x);
+			float fibre = texture(fine_skin, vec2(turn * .95, ir * 14.)).b;
+			vec3 white = vec3(.56, .49, .44);
+			white = mix(white, vec3(.46, .20, .16), smoothstep(.45, .85, abs(across)) * .55);
+			vec3 iris = iris_color * mix(.55, 1.65, fibre);
+			iris = mix(iris, iris * 1.5 + vec3(.02, .012, .0), smoothstep(.0044, .0026, ir) * .6);
+			iris *= mix(1., .22, smoothstep(.0046, .0060, ir));
+			float wide = mix(.0019, .0026, night_mix);
+			iris = mix(iris, vec3(.004), smoothstep(wide + px, wide - px, ir));
+			vec3 ball = mix(white, iris, front ? smoothstep(.0060 + px, .0060 - px * 1.5, ir) : 0.);
+			// Shade under the lid and its lashes, and a wet edge below.
+			float under = (line - up) * eye_radius;
+			float over = (up - low) * eye_radius;
+			ball *= mix(.22, 1., smoothstep(-.0002, .0034, under)) * mix(.62, 1., smoothstep(0., .0014, over));
+			ball = mix(ball, vec3(.40, .17, .14), smoothstep(.0008, .0002, over) * .7);
+			float lid = smoothstep(px, -px, under);
+			vec3 shut = lid_color * vec3(.70, .52, .45);
+			shut = mix(shut, vec3(.018, .010, .008), smoothstep(-.0016, -.0004, under) * .92);
+			paint = mix(paint, mix(ball, shut, lid), near);
+			float clear = front ? smoothstep(.0066, .0056, length(flat_at)) : 0.;
+			vec3 bulge = normalize(out_way + flat_at / .0060 * .22 * clear);
+			facing_eye = normalize(to_view * mix(bulge, out_way, lid));
+			facing_set = true;
+			rough = mix(rough, mix(mix(.17, .06, clear), .5, lid), near);
+			gloss = mix(gloss, mix(.55, .4, lid), near);
+			contact = mix(contact, mix(.45, 1., smoothstep(0., .004, under)), near);
+			stuff = vec4(mix(.35, 1., lid), 0., 0., (1. - lid) * near);
+		} else if (kind == HAIR) {
+			float s = streaks(rest, 5.);
+			vec3 n0 = transpose(to_view) * NORMAL;
+			strand = normalize(to_view * (hair_pole - dot(hair_pole, n0) * n0) + NORMAL * (s - .55) * .35);
+			float scalp = near * smoothstep(.035, .055, length(rest - mouth_at)); // Not the moustache
+			paint *= mix(1., .62 + .75 * s, scalp * .75);
+			float hem = smoothstep(.72, 1., m.b) * smoothstep(.62, .40, s);
+			paint = mix(paint, lid_color * vec3(.62, .48, .42), hem * near * .55);
+			rough = mix(rough, .62, near);
+			float parted = near * (1. - scalp / max(near, .001)) * smoothstep(.0045, .002, abs(rest.x));
+			paint = mix(paint, max(paint, hair_color * 1.5), parted);
+			contact = mix(contact, 1., parted);
+			stuff.y = scalp;
+			gloss = .3;
+		} else if (kind >= WOOL) {
+			bool woven = kind <= SILK;
+			vec4 weave = woven ? texture(fine_cloth, metres / (kind == WOOL ? .044 : (kind == SILK ? .020 : .030))) : texture(fine_skin, metres / .024);
+			float deep = kind == WOOL ? .34 : (kind == LINEN ? .22 : (kind == SILK ? .08 : (kind == FELT ? .22 : .05)));
+			slope += (weave.rg * 2. - 1.) * deep * near;
+			paint *= 1. + (weave.b - .5) * near * (kind == WOOL ? .34 : (kind == LINEN ? .13 : (kind == FELT ? .22 : .06)));
+			// Fibres that stand up catch the light at the edges of wool and felt.
+			float fuzz = kind == WOOL ? .75 : (kind == FELT ? .95 : (kind == LINEN ? .18 : 0.));
+			float rim = 1. - nv;
+			paint += (paint * 1.1 + .012) * fuzz * rim * rim * rim * near;
+			if (kind == SILK) {
+				rough = mix(rough, .56, near);
+				gloss = .36;
+			} else if (kind == STRAW) {
+				rough = mix(rough, .44, near);
+				gloss = .45;
+			} else if (kind == LEATHER) {
+				gloss = .5;
+			} else {
+				rough = mix(rough, .94, near);
+				gloss = .22;
+			}
+		}
+	}
+	ALBEDO = max(paint, vec3(0.));
+	vec3 n;
+	if (facing_set) {
+		NORMAL = facing_eye;
+		n = facing_eye;
+	} else {
+		slope *= min(1., .97 / max(length(slope), .001));
+		NORMAL_MAP = vec3(.5 + .5 * slope, .5 + .5 * sqrt(max(1. - dot(slope, slope), 0.)));
+		NORMAL_MAP_DEPTH = 1.;
+		n = NORMAL;
+	}
+	ROUGHNESS = rough;
+	SPECULAR = gloss;
+	AO = pow(contact, mix(.75, .4, skin)); // Hats would hide faces in a dim room
+	AO_LIGHT_AFFECT = .25;
+	n = normalize((INV_VIEW_MATRIX * vec4(n, 0.)).xyz);
+	if (baked) {
+		vec3 local = normalize(mat3(room_from_world) * n);
+		float d = gathered(grid_day, place, local);
+		float l = gathered(grid_lamp, place, local);
+		IRRADIANCE = vec4((day_light * d * day_gain * (1. - night_mix)
+				+ lamp_light * l * lamp_gain * mix(day_lamp_share, 1., night_mix)) * room_gain, 1.);
+	} else {
+		IRRADIANCE = vec4(0.);
+	}
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+
+float glint(float nh, float a) {
+	float d = nh * nh * (a * a - 1.) + 1.;
+	return a * a / (PI * d * d) * .25;
+}
+
+void light() {
+	float skin = stuff.x;
+	float raw = dot(NORMAL, LIGHT);
+	float facing = max(raw, 0.);
+	vec3 h = normalize(VIEW + LIGHT);
+	float a = max(ROUGHNESS * ROUGHNESS, mix(.012, .04, stuff.w));
+	float nh = max(dot(NORMAL, h), 0.);
+	float lobe = glint(nh, a) / max(mix(1., dot(VIEW, h), .7), .1);
+	if (stuff.y > 0.) {
+		// Light runs across the strands in two soft bands, the lower one in the hair's own colour.
+		float first = dot(normalize(strand + NORMAL * .10), h);
+		float second = dot(normalize(strand - NORMAL * .16), h);
+		float open = smoothstep(-.2, .5, raw);
+		vec3 bands = vec3(.022) * pow(max(1. - first * first, 0.), 70.) + ALBEDO * .24 * pow(max(1. - second * second, 0.), 16.);
+		SPECULAR_LIGHT += bands * open * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT * stuff.y;
+		lobe *= 1. - stuff.y;
+	}
+	SPECULAR_LIGHT += .04 * lobe * facing * ATTENUATION * LIGHT_COLOR * SPECULAR_AMOUNT;
+	// Room lamps are already in the grid. Only sunlight is added there.
+	if (!baked || LIGHT_IS_DIRECTIONAL) {
+		// Light bleeds a little past the shadow line in skin, red furthest.
+		vec3 wrap = vec3(.25, .12, .08) * skin;
+		vec3 soft = clamp((raw + wrap) / ((1. + wrap) * (1. + wrap)), 0., 1.);
+		if (!LIGHT_IS_DIRECTIONAL) {
+			soft += deck_bounce * (.75 - .25 * raw);
+		}
+		// The edge of a cast shadow glows red on skin for the same reason.
+		vec3 lit = mix(vec3(ATTENUATION), pow(vec3(ATTENUATION), vec3(.72, 1., 1.08)), skin);
+		// Ears, fingers and nostrils let light through from behind.
+		vec3 through = vec3(.62, .13, .06) * stuff.z * clamp(-raw * .8 + .25, 0., 1.);
+		DIFFUSE_LIGHT += (soft * lit + through * ATTENUATION) * LIGHT_COLOR / PI;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a7rt4"]
+render_priority = 0
+shader = SubResource("Shader_q7dj6")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/baked = false
+shader_parameter/room_from_world = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
+shader_parameter/grid_low = Vector3(0, 0, 0)
+shader_parameter/grid_size = Vector3(1, 1, 1)
+shader_parameter/grid_scale = 1.0
+shader_parameter/night_mix = 0.0
+shader_parameter/day_light = Vector3(0.93, 0.97, 1)
+shader_parameter/lamp_light = Vector3(1, 0.74, 0.47)
+shader_parameter/day_gain = 1.2
+shader_parameter/lamp_gain = 1.75
+shader_parameter/day_lamp_share = 0.42
+shader_parameter/room_gain = 1.3
+shader_parameter/deck_bounce = 0.34
+shader_parameter/fine = 0.0
+shader_parameter/wind = 0.0
+shader_parameter/eye_at = Vector3(0.03, 1.64, -0.12)
+shader_parameter/eye_radius = 0.0165
+shader_parameter/lid_upper = Vector3(0.19, 0, -0.3)
+shader_parameter/lid_lower = Vector3(-0.33, 0, 0.3)
+shader_parameter/lid_lift = 0.0
+shader_parameter/mouth_at = Vector3(0, 1.58, -0.16)
+shader_parameter/mouth_wide = 0.026
+shader_parameter/nose_at = Vector3(0, 1.613, -0.17)
+shader_parameter/hair_pole = Vector3(0, 0, 1)
+shader_parameter/iris_color = Color(0.33, 0.4, 0.4, 1)
+shader_parameter/lid_color = Color(0.8, 0.65, 0.55, 1)
+shader_parameter/hair_color = Color(0.2, 0.13, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tvoy2"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.00999999, 0.012000024, 0.014999986, 0.05)
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="Shader" id="Shader_0bxh6"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = roughness;
+	METALLIC = metallic;
+	SPECULAR = specular;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wtlvg"]
+render_priority = 0
+shader = SubResource("Shader_0bxh6")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_aueah"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= texture(texture_albedo, uv).rgb;
+	ROUGHNESS = roughness;
+	METALLIC = metallic;
+	SPECULAR = specular;
+	NORMAL_MAP = texture(texture_normal, uv).rgb;
+	NORMAL_MAP_DEPTH = normal_scale;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cafft"]
+render_priority = 0
+shader = SubResource("Shader_aueah")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_jgrv0"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = NORMAL;
+	spot = (VERTEX * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+	TANGENT = normalize(vec3(0.0, 0.0, -1.0) * abs(n.x) + vec3(1.0, 0.0, 0.0) * abs(n.y) + vec3(1.0, 0.0, 0.0) * abs(n.z));
+	BINORMAL = normalize(vec3(0.0, 1.0, 0.0) * abs(n.x) + vec3(0.0, 0.0, -1.0) * abs(n.y) + vec3(0.0, 1.0, 0.0) * abs(n.z));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	NORMAL_MAP = three(texture_normal).rgb;
+	NORMAL_MAP_DEPTH = normal_scale;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_nlm6k"]
+render_priority = 0
+shader = SubResource("Shader_jgrv0")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_np11b"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	spot = (((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin) * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= three(texture_albedo).rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	CLEARCOAT = clearcoat;
+	CLEARCOAT_ROUGHNESS = clearcoat_roughness;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vg224"]
+render_priority = 0
+shader = SubResource("Shader_np11b")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_13wew"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	spot = (((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin) * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= three(texture_albedo).rgb;
+	ALBEDO *= COLOR.rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	CLEARCOAT = clearcoat;
+	CLEARCOAT_ROUGHNESS = clearcoat_roughness;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xpm47"]
+render_priority = 0
+shader = SubResource("Shader_13wew")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_q1hqi"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	spot = (((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin) * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= COLOR.rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	NORMAL_MAP = three(texture_normal).rgb;
+	NORMAL_MAP_DEPTH = normal_scale;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eg5ws"]
+render_priority = 0
+shader = SubResource("Shader_q1hqi")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_c513f"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = NORMAL;
+	spot = (VERTEX * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+	TANGENT = normalize(vec3(0.0, 0.0, -1.0) * abs(n.x) + vec3(1.0, 0.0, 0.0) * abs(n.y) + vec3(1.0, 0.0, 0.0) * abs(n.z));
+	BINORMAL = normalize(vec3(0.0, 1.0, 0.0) * abs(n.x) + vec3(0.0, 0.0, -1.0) * abs(n.y) + vec3(0.0, 1.0, 0.0) * abs(n.z));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= COLOR.rgb;
+	ROUGHNESS = roughness;
+	METALLIC = metallic;
+	SPECULAR = specular;
+	NORMAL_MAP = three(texture_normal).rgb;
+	NORMAL_MAP_DEPTH = normal_scale;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yxfye"]
+render_priority = 0
+shader = SubResource("Shader_c513f")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_mau57"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	spot = (((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin) * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= three(texture_albedo).rgb;
+	ALBEDO *= COLOR.rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iiuqk"]
+render_priority = 0
+shader = SubResource("Shader_mau57")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_dqdkk"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = NORMAL;
+	spot = (VERTEX * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+	TANGENT = normalize(vec3(0.0, 0.0, -1.0) * abs(n.x) + vec3(1.0, 0.0, 0.0) * abs(n.y) + vec3(1.0, 0.0, 0.0) * abs(n.z));
+	BINORMAL = normalize(vec3(0.0, 1.0, 0.0) * abs(n.x) + vec3(0.0, 0.0, -1.0) * abs(n.y) + vec3(0.0, 1.0, 0.0) * abs(n.z));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= COLOR.rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	NORMAL_MAP = three(texture_normal).rgb;
+	NORMAL_MAP_DEPTH = normal_scale;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hk1u8"]
+render_priority = 0
+shader = SubResource("Shader_dqdkk")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_ddm6x"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= texture(texture_albedo, uv).rgb;
+	ROUGHNESS = roughness;
+	METALLIC = metallic;
+	SPECULAR = specular;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v7fct"]
+render_priority = 0
+shader = SubResource("Shader_ddm6x")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_bwhbt"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= texture(texture_albedo, uv).rgb;
+	ROUGHNESS = roughness * dot(texture(texture_roughness, uv), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	CLEARCOAT = clearcoat;
+	CLEARCOAT_ROUGHNESS = clearcoat_roughness;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lypgf"]
+render_priority = 0
+shader = SubResource("Shader_bwhbt")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_1sm0w"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = NORMAL;
+	spot = (VERTEX * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+	TANGENT = normalize(vec3(0.0, 0.0, -1.0) * abs(n.x) + vec3(1.0, 0.0, 0.0) * abs(n.y) + vec3(1.0, 0.0, 0.0) * abs(n.z));
+	BINORMAL = normalize(vec3(0.0, 1.0, 0.0) * abs(n.x) + vec3(0.0, 0.0, -1.0) * abs(n.y) + vec3(0.0, 1.0, 0.0) * abs(n.z));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	NORMAL_MAP = three(texture_normal).rgb;
+	NORMAL_MAP_DEPTH = normal_scale;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1xrt3"]
+render_priority = 0
+shader = SubResource("Shader_1sm0w")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_ffybk"]
+code = "shader_type spatial;
+render_mode cull_back;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	spot = (((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin) * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= three(texture_albedo).rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	NORMAL_MAP = three(texture_normal).rgb;
+	NORMAL_MAP_DEPTH = normal_scale;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ft7a4"]
+render_priority = 0
+shader = SubResource("Shader_ffybk")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_dh1kr"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = roughness;
+	METALLIC = metallic;
+	SPECULAR = specular;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cjfmr"]
+render_priority = 0
+shader = SubResource("Shader_dh1kr")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_o573e"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = NORMAL;
+	spot = (VERTEX * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ftcmq"]
+render_priority = 0
+shader = SubResource("Shader_o573e")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_4vcwe"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = NORMAL;
+	spot = (VERTEX * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+	TANGENT = normalize(vec3(0.0, 0.0, -1.0) * abs(n.x) + vec3(1.0, 0.0, 0.0) * abs(n.y) + vec3(1.0, 0.0, 0.0) * abs(n.z));
+	BINORMAL = normalize(vec3(0.0, 1.0, 0.0) * abs(n.x) + vec3(0.0, 0.0, -1.0) * abs(n.y) + vec3(0.0, 1.0, 0.0) * abs(n.z));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ROUGHNESS = roughness;
+	METALLIC = metallic;
+	SPECULAR = specular;
+	NORMAL_MAP = three(texture_normal).rgb;
+	NORMAL_MAP_DEPTH = normal_scale;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sau2j"]
+render_priority = 0
+shader = SubResource("Shader_4vcwe")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[sub_resource type="Shader" id="Shader_8pi2q"]
+code = "shader_type spatial;
+render_mode cull_disabled;
+#include \"res://assets/materials/ship_light.gdshaderinc\"
+
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform float roughness = 1.0;
+uniform float metallic = 0.0;
+uniform float specular = 0.5;
+uniform float normal_scale = 1.0;
+uniform float clearcoat = 0.0;
+uniform float clearcoat_roughness = 0.5;
+uniform float grow = 0.0;
+uniform float sharpness = 1.0;
+uniform vec3 uv_scale = vec3(1.0);
+uniform vec3 uv_offset = vec3(0.0);
+uniform vec4 roughness_channel = vec4(0.0);
+uniform vec4 metallic_channel = vec4(0.0);
+instance uniform vec3 ship_origin = vec3(0.0);
+uniform sampler2D texture_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D texture_roughness : filter_linear_mipmap_anisotropic, repeat_enable;
+
+varying vec3 weight;
+varying vec3 spot;
+
+vec4 three(sampler2D picture) {
+	return texture(picture, spot.xy) * weight.z + texture(picture, spot.xz) * weight.y
+		+ texture(picture, spot.zy * vec2(-1.0, 1.0)) * weight.x;
+}
+
+void vertex() {
+	VERTEX += NORMAL * grow;
+	vec3 n = normalize(MODEL_NORMAL_MATRIX * NORMAL);
+	spot = (((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin) * uv_scale + uv_offset) * vec3(1.0, -1.0, 1.0);
+	weight = pow(abs(n), vec3(sharpness));
+	weight /= dot(weight, vec3(1.0));
+}
+
+void fragment() {
+	vec2 uv = UV * uv_scale.xy + uv_offset.xy;
+	ALBEDO = albedo.rgb;
+	ALBEDO *= three(texture_albedo).rgb;
+	ROUGHNESS = roughness * dot(three(texture_roughness), roughness_channel);
+	METALLIC = metallic;
+	SPECULAR = specular;
+	CLEARCOAT = clearcoat;
+	CLEARCOAT_ROUGHNESS = clearcoat_roughness;
+
+	{
+		vec4 map_irradiance = vec4(0.0);
+		vec4 map_radiance = vec4(0.0);
+		ship_light((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz + ship_origin, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz),
+			normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz), map_irradiance, map_radiance);
+		IRRADIANCE = map_irradiance;
+		RADIANCE = map_radiance;
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mq6id"]
+render_priority = 0
+shader = SubResource("Shader_8pi2q")
+shader_parameter/ship_light_on = 0.0
+shader_parameter/ship_light_night = 0.0
+shader_parameter/albedo = Color(1, 1, 1, 1)
+shader_parameter/roughness = 1.0
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/normal_scale = 1.0
+shader_parameter/clearcoat = 0.0
+shader_parameter/clearcoat_roughness = 0.5
+shader_parameter/grow = 0.0
+shader_parameter/sharpness = 1.0
+shader_parameter/uv_scale = Vector3(1, 1, 1)
+shader_parameter/uv_offset = Vector3(0, 0, 0)
+shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
+shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
+
+[node name="ShaderList" type="Node3D" unique_id=2145993275]
+visible = false
+
+[node name="AirPuff" type="MeshInstance3D" parent="." unique_id=1551726598]
+material_override = SubResource("ShaderMaterial_xtvyy")
+
+[node name="AtlanticSky" type="WorldEnvironment" parent="." unique_id=2132592056]
+environment = SubResource("Environment_d21jq")
+
+[node name="ClothWind" type="MeshInstance3D" parent="." unique_id=1578131601]
+material_override = SubResource("ShaderMaterial_d4cd5")
+
+[node name="Deck" type="MeshInstance3D" parent="." unique_id=228114315]
+material_override = SubResource("ShaderMaterial_b57ov")
+
+[node name="Ensign" type="MeshInstance3D" parent="." unique_id=1667945217]
+material_override = SubResource("ShaderMaterial_gnsyp")
+
+[node name="FunnelLift" type="MeshInstance3D" parent="." unique_id=806043909]
+material_override = SubResource("ShaderMaterial_pvb2i")
+
+[node name="FunnelMark" type="MeshInstance3D" parent="." unique_id=942710350]
+material_override = SubResource("ShaderMaterial_6f0h8")
+
+[node name="FunnelSmoke" type="MeshInstance3D" parent="." unique_id=1514185219]
+material_override = SubResource("ShaderMaterial_oq418")
+
+[node name="Gull" type="MeshInstance3D" parent="." unique_id=1888286601]
+material_override = SubResource("ShaderMaterial_xmy5e")
+
+[node name="LampFitting" type="MeshInstance3D" parent="." unique_id=1869914623]
+material_override = SubResource("ShaderMaterial_oe4pb")
+
+[node name="LampGlare" type="MeshInstance3D" parent="." unique_id=836096383]
+material_override = SubResource("ShaderMaterial_1tt4s")
+
+[node name="LampGlass" type="MeshInstance3D" parent="." unique_id=813913589]
+material_override = SubResource("ShaderMaterial_sywqa")
+
+[node name="MarconiShell" type="MeshInstance3D" parent="." unique_id=415932767]
+material_override = SubResource("ShaderMaterial_up8ui")
+
+[node name="OceanFallback" type="MeshInstance3D" parent="." unique_id=1342341851]
+material_override = SubResource("ShaderMaterial_rinis")
+
+[node name="OceanRoom" type="MeshInstance3D" parent="." unique_id=1938055228]
+material_override = SubResource("ShaderMaterial_j0uw6")
+
+[node name="OceanShader" type="MeshInstance3D" parent="." unique_id=1969954963]
+material_override = SubResource("ShaderMaterial_rilfj")
+
+[node name="RoomCoals" type="MeshInstance3D" parent="." unique_id=1767570256]
+material_override = SubResource("ShaderMaterial_73x3i")
+
+[node name="RoomEmbers" type="MeshInstance3D" parent="." unique_id=473642035]
+material_override = SubResource("ShaderMaterial_urcgu")
+
+[node name="RoomMotes" type="MeshInstance3D" parent="." unique_id=241136136]
+material_override = SubResource("ShaderMaterial_ds312")
+
+[node name="RoomShaft" type="MeshInstance3D" parent="." unique_id=1527244114]
+material_override = SubResource("ShaderMaterial_wbxiw")
+
+[node name="RoomShimmer" type="MeshInstance3D" parent="." unique_id=1688680654]
+material_override = SubResource("ShaderMaterial_quf3a")
+
+[node name="RoomSpark" type="MeshInstance3D" parent="." unique_id=1668926394]
+material_override = SubResource("ShaderMaterial_2swy4")
+
+[node name="RoomSteam" type="MeshInstance3D" parent="." unique_id=1732622287]
+material_override = SubResource("ShaderMaterial_oliro")
+
+[node name="RoomSurface" type="MeshInstance3D" parent="." unique_id=1948417334]
+material_override = SubResource("ShaderMaterial_484xr")
+
+[node name="RoomSurfaceTwoSided" type="MeshInstance3D" parent="." unique_id=1478468160]
+material_override = SubResource("ShaderMaterial_2dg60")
+
+[node name="ShipBowWave" type="MeshInstance3D" parent="." unique_id=1385296986]
+material_override = SubResource("ShaderMaterial_ldqkp")
+
+[node name="ShipPaint" type="MeshInstance3D" parent="." unique_id=247768327]
+material_override = SubResource("ShaderMaterial_7mrhk")
+
+[node name="ShipWindow" type="MeshInstance3D" parent="." unique_id=1773148899]
+material_override = SubResource("ShaderMaterial_x4820")
+
+[node name="WatertightDoorShade" type="MeshInstance3D" parent="." unique_id=1701957868]
+material_override = SubResource("ShaderMaterial_peea3")
+
+[node name="Person" type="MeshInstance3D" parent="." unique_id=1597798195]
+material_override = SubResource("ShaderMaterial_xjx7y")
+
+[node name="LifeContact" type="MeshInstance3D" parent="." unique_id=692144514]
+material_override = SubResource("ShaderMaterial_5ys5b")
+
+[node name="LifeProp" type="MeshInstance3D" parent="." unique_id=199640248]
+material_override = SubResource("ShaderMaterial_5fl0r")
+
+[node name="ChartDrawing" type="ColorRect" parent="." unique_id=1169761151]
+material = SubResource("ShaderMaterial_y0y7u")
+
+[node name="Passage" type="ColorRect" parent="." unique_id=573272427]
+material = SubResource("ShaderMaterial_i5uuy")
+
+[node name="SoftShade" type="ColorRect" parent="." unique_id=1676677766]
+material = SubResource("ShaderMaterial_hs2le")
+
+[node name="KitClear" type="ColorRect" parent="." unique_id=1255762554]
+material = SubResource("ShaderMaterial_bg68p")
+
+[node name="KitPaper" type="ColorRect" parent="." unique_id=1303297906]
+material = SubResource("ShaderMaterial_lu4c0")
+
+[node name="KitPicture" type="ColorRect" parent="." unique_id=1716009347]
+material = SubResource("ShaderMaterial_bwg2i")
+
+[node name="HorizonHaze" type="MeshInstance3D" parent="." unique_id=620501111]
+material_override = SubResource("ShaderMaterial_d6d8b")
+
+[node name="NightStars" type="MeshInstance3D" parent="." unique_id=1806052400]
+material_override = SubResource("ShaderMaterial_ddy3c")
+
+[node name="Made40" type="MeshInstance3D" parent="." unique_id=1355205977]
+material_override = SubResource("StandardMaterial3D_eqhcm")
+
+[node name="Made41" type="MeshInstance3D" parent="." unique_id=1070560171]
+material_override = SubResource("StandardMaterial3D_ejj6y")
+
+[node name="Made42" type="MeshInstance3D" parent="." unique_id=1351663876]
+material_override = SubResource("StandardMaterial3D_o6d7f")
+
+[node name="Made43" type="MeshInstance3D" parent="." unique_id=1813146220]
+material_override = SubResource("StandardMaterial3D_dckoq")
+
+[node name="Made44" type="MeshInstance3D" parent="." unique_id=827707707]
+material_override = SubResource("StandardMaterial3D_2q7fn")
+
+[node name="Made45" type="MeshInstance3D" parent="." unique_id=249069215]
+material_override = SubResource("StandardMaterial3D_yyubu")
+
+[node name="Made46" type="MeshInstance3D" parent="." unique_id=768596687]
+material_override = SubResource("StandardMaterial3D_022as")
+
+[node name="Made47" type="MeshInstance3D" parent="." unique_id=1632687042]
+material_override = SubResource("StandardMaterial3D_yn6x7")
+
+[node name="Made48" type="MeshInstance3D" parent="." unique_id=590764713]
+material_override = SubResource("StandardMaterial3D_kpd12")
+
+[node name="Made49" type="MeshInstance3D" parent="." unique_id=811001475]
+material_override = SubResource("StandardMaterial3D_bi6yx")
+
+[node name="Made50" type="MeshInstance3D" parent="." unique_id=1143212216]
+material_override = SubResource("StandardMaterial3D_ylxtd")
+
+[node name="Made51" type="MeshInstance3D" parent="." unique_id=1395743094]
+material_override = SubResource("StandardMaterial3D_74lg8")
+
+[node name="Made52" type="MeshInstance3D" parent="." unique_id=1935842142]
+material_override = SubResource("StandardMaterial3D_ry6sv")
+
+[node name="Made53" type="MeshInstance3D" parent="." unique_id=1262272480]
+material_override = SubResource("StandardMaterial3D_c6oew")
+
+[node name="Made54" type="MeshInstance3D" parent="." unique_id=298884041]
+material_override = SubResource("StandardMaterial3D_vwjat")
+
+[node name="Made55" type="MeshInstance3D" parent="." unique_id=824799747]
+material_override = SubResource("ShaderMaterial_att70")
+
+[node name="Made56" type="MeshInstance3D" parent="." unique_id=282633195]
+material_override = SubResource("StandardMaterial3D_c4uo5")
+
+[node name="Made57" type="MeshInstance3D" parent="." unique_id=1210217980]
+material_override = SubResource("StandardMaterial3D_wk0hd")
+
+[node name="Made58" type="MeshInstance3D" parent="." unique_id=401578315]
+material_override = SubResource("StandardMaterial3D_yevpv")
+
+[node name="Made59" type="MeshInstance3D" parent="." unique_id=259881893]
+material_override = SubResource("StandardMaterial3D_s8g86")
+
+[node name="Made60" type="MeshInstance3D" parent="." unique_id=699418856]
+material_override = SubResource("StandardMaterial3D_2d150")
+
+[node name="Made61" type="MeshInstance3D" parent="." unique_id=1960634236]
+material_override = SubResource("StandardMaterial3D_tgh7g")
+
+[node name="Made62" type="MeshInstance3D" parent="." unique_id=566083004]
+material_override = SubResource("StandardMaterial3D_tc04q")
+
+[node name="Made63" type="MeshInstance3D" parent="." unique_id=1251753971]
+material_override = SubResource("StandardMaterial3D_ob2b2")
+
+[node name="Made64" type="MeshInstance3D" parent="." unique_id=451324135]
+material_override = SubResource("StandardMaterial3D_b335n")
+
+[node name="Made65" type="MeshInstance3D" parent="." unique_id=1221489611]
+material_override = SubResource("StandardMaterial3D_yohe4")
+
+[node name="Made66" type="MeshInstance3D" parent="." unique_id=1738280644]
+material_override = SubResource("StandardMaterial3D_4lvru")
+
+[node name="Made67" type="MeshInstance3D" parent="." unique_id=1667895115]
+material_override = SubResource("ShaderMaterial_a7rt4")
+
+[node name="Made68" type="MeshInstance3D" parent="." unique_id=2025837458]
+material_override = SubResource("StandardMaterial3D_tvoy2")
+
+[node name="Made69" type="MeshInstance3D" parent="." unique_id=1737946300]
+material_override = SubResource("ShaderMaterial_wtlvg")
+
+[node name="Made70" type="MeshInstance3D" parent="." unique_id=553466864]
+material_override = SubResource("ShaderMaterial_cafft")
+
+[node name="Made71" type="MeshInstance3D" parent="." unique_id=552678056]
+material_override = SubResource("ShaderMaterial_nlm6k")
+
+[node name="Made72" type="MeshInstance3D" parent="." unique_id=2036777537]
+material_override = SubResource("ShaderMaterial_vg224")
+
+[node name="Made73" type="MeshInstance3D" parent="." unique_id=297221902]
+material_override = SubResource("ShaderMaterial_xpm47")
+
+[node name="Made74" type="MeshInstance3D" parent="." unique_id=1911591718]
+material_override = SubResource("ShaderMaterial_eg5ws")
+
+[node name="Made75" type="MeshInstance3D" parent="." unique_id=883777902]
+material_override = SubResource("ShaderMaterial_yxfye")
+
+[node name="Made76" type="MeshInstance3D" parent="." unique_id=1514195040]
+material_override = SubResource("ShaderMaterial_iiuqk")
+
+[node name="Made77" type="MeshInstance3D" parent="." unique_id=593096728]
+material_override = SubResource("ShaderMaterial_hk1u8")
+
+[node name="Made78" type="MeshInstance3D" parent="." unique_id=1045400355]
+material_override = SubResource("ShaderMaterial_v7fct")
+
+[node name="Made79" type="MeshInstance3D" parent="." unique_id=1770787948]
+material_override = SubResource("ShaderMaterial_lypgf")
+
+[node name="Made80" type="MeshInstance3D" parent="." unique_id=1176196882]
+material_override = SubResource("ShaderMaterial_1xrt3")
+
+[node name="Made81" type="MeshInstance3D" parent="." unique_id=1981942420]
+material_override = SubResource("ShaderMaterial_ft7a4")
+
+[node name="Made82" type="MeshInstance3D" parent="." unique_id=1633950206]
+material_override = SubResource("ShaderMaterial_cjfmr")
+
+[node name="Made83" type="MeshInstance3D" parent="." unique_id=777490658]
+material_override = SubResource("ShaderMaterial_ftcmq")
+
+[node name="Made84" type="MeshInstance3D" parent="." unique_id=655431725]
+material_override = SubResource("ShaderMaterial_sau2j")
+
+[node name="Made85" type="MeshInstance3D" parent="." unique_id=835427634]
+material_override = SubResource("ShaderMaterial_mq6id")

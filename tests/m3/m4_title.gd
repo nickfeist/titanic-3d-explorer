@@ -33,6 +33,10 @@ func check(suite_: SceneTree, main_: Node, _space: Node3D) -> void:
 	var splash: String = ProjectSettings.get_setting("application/boot_splash/image")
 	suite._assert(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/boot.tscn" and Boot.PICTURE.resource_path == splash
 		and FileAccess.file_exists(splash) and ResourceLoader.exists(Boot.MAIN), "The game starts with a picture of the ship, the same one that the engine shows")
+	var listed := FileAccess.get_file_as_string("res://assets/materials/shader_list.tscn")
+	var missing := _shader_files("res://assets") + _shader_files("res://scripts")
+	missing = missing.filter(func(path: String) -> bool: return path not in listed)
+	suite._assert(missing.is_empty(), "Every shader is baked into builds. If not, run tools/shaders/build_shader_list.gd: %s" % [missing])
 	suite._assert(not TitleScreen.wanted(main) and not title.is_open, "Tests and tools that load main.tscn never meet the title")
 	await _check_opening()
 	await _check_new_visitor()
@@ -477,3 +481,13 @@ func _shoot(tool: SceneTree, label: String) -> void:
 	if frame == null or frame.save_jpg(tool.out.path_join("m4_title_%s.jpg" % label), 0.93) != OK:
 		tool.failed = true
 		push_error("Unable to save " + label)
+
+
+func _shader_files(folder: String) -> Array:
+	var found := []
+	for entry in ResourceLoader.list_directory(folder):
+		if entry.ends_with("/"):
+			found += _shader_files(folder.path_join(entry))
+		elif entry.get_extension() == "gdshader":
+			found.append(folder.path_join(entry))
+	return found

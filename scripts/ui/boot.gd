@@ -5,11 +5,11 @@ extends CanvasLayer
 ## game loads behind it. The engine shows the same picture before any script runs
 ## (boot_splash in project.godot).
 ##
-## On a new computer the graphics driver must translate every shader once. That holds the
-## first frame of the ship for some 35 seconds, and the line with it: the words say so.
-## Translating in the background instead, with the line moving, was tried on 25 December
-## 2026 in five ways. All were slower, by 12 to 30 seconds or more: the driver works faster
-## for a game that waits for it.
+## On a new computer the graphics driver must translate every shader once, which holds the
+## first frame of the ship, and the line with it. Release builds hold shaders that are half
+## translated (assets/materials/shader_list.tscn), so that takes some 5 seconds. In a build
+## without them it takes 36. Translating in the background instead, with the line moving,
+## was slower every time: the driver works faster for a game that waits for it.
 
 const MAIN := "res://scenes/main.tscn"
 const PICTURE := preload("res://assets/ui/first_picture.png")
@@ -78,7 +78,7 @@ func _build() -> void:
 	_all.add_child(column)
 	if is_first_start():
 		column.add_child(KitText.new("Making the ship ready", KitType.STRAP))
-		column.add_child(KitText.new("The first start takes about a minute, and the line stands still for half of it. Later starts take a few seconds.", KitType.READING, "quiet"))
+		column.add_child(KitText.new("The first start takes a little longer than later ones.", KitType.READING, "quiet"))
 	_track.custom_minimum_size.y = 2
 	_track.color = Color(0.86, 0.72, 0.42, 0.22)
 	column.add_child(_track)

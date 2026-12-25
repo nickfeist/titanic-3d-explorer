@@ -17,18 +17,18 @@ build/visual-review/Cold.app/Contents/MacOS/* -- --only=first    # then title, v
 
 | | Result |
 | --- | --- |
-| First start of the app, from launch to the title | 52 to 55 s. A picture of the ship shows from second 7 or earlier, and stands still for 36 s |
+| First start of the app, from launch to the title | 12 s. A picture of the ship shows from second 2, and stands still for 4.5 s. Without baked shaders: 52 to 55 s, and 36 s |
 | Later starts, from launch to the title | 2.9 s |
 | Worst frame seen, 12 places by day and night | 17.8 ms (Promenade) |
 | Worst frame of the title | 28.9 ms |
 | Title to ship, one frame | 16 to 53 ms; two of 15 runs were over 50, the last ten were not |
-| Longest frame behind a door's black, first visit | Marconi Room 5.7 s, Grand Staircase 3.0 s, Boiler Room 6 2.2 s, others under 0.9 s |
+| Longest frame behind a door's black, first visit | Grand Staircase 1.9 s, Marconi Room 1.5 s, others about 0.9 s or less. Without baked shaders: 3.0, 5.7 and up to 2.2 s |
 
-Godot's shader baker was tried. Without Apple's Metal toolchain it saves nothing, and it printed errors, so it is off.
+Builds hold baked shaders. That needs Xcode with its Metal toolchain (`xcodebuild -downloadComponent MetalToolchain`), an export **without** `--headless`, and macOS 14 or later to play. Godot bakes only what saved scenes hold, so `assets/materials/shader_list.tscn` lists every shader made while the game runs.
 
 ## Size and memory
 
-- App: 496 MB, of which 417 MB is game data. Removing the unused sky photograph saved 32 MB.
+- App: 724 MB. About 200 MB of it is baked shaders; before them it was 496 MB. Removing the unused sky photograph saved 32 MB.
 - Peak memory of the process: 3.3 to 3.8 GB. Video memory: 2.3 to 2.6 GB.
 - `benchmark_contents.gd` passed: all data, 28 stories, 26 photographs, every room and its sound. The sea, clouds and smoke were seen working in pictures from the build.
 

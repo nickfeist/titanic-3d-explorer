@@ -69,7 +69,8 @@ script = ExtResource("1")
                                                  else ['--export-release', 'macOS', out/app])]:
         log = out/f'{job}.log'
         with log.open('w') as f:
-            subprocess.run(['godot', '--headless', *step], cwd=stage, check=True,
+            # Baking shaders needs the graphics chip, so only the import is headless.
+            subprocess.run(['godot', *(['--headless'] if job == 'import' else []), *step], cwd=stage, check=True,
                            stdout=f, stderr=subprocess.STDOUT)
         if 'ERROR:' in log.read_text():
             raise RuntimeError(f"Godot reported errors, see {log}")

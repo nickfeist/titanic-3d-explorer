@@ -113,6 +113,9 @@ blender --background --factory-startup --python-exit-code 1 --python tools/ui/bu
 
 # Pictures of the interface: build_ui_art.py, and build_album.gd after changing a photograph (see each file's head)
 
+# After adding a shader, or a new kind of material made in code: bakes it into builds (docs/M4_BENCHMARK.md)
+godot --script res://tools/shaders/build_shader_list.gd
+
 # Audio SFX regeneration
 python3 tools/audio/generate_sfx.py
 
