@@ -998,25 +998,23 @@ func _test_rooms(main_inst: Node) -> void:
 	# Grand Staircase: A-Deck to Boat Deck and back, on both sides.
 	for side in [1.0, -1.0]:
 		var label := "starboard" if side > 0.0 else "port"
-		player.global_position = Vector3(side, 0.05, 2.5)
+		player.global_position = Vector3(0.75 * side, 0.05, 2.5)
 		await _physics(4)
 		await _walk(player, 0.0, 100)
 		_assert(absf(player.global_position.y - 1.864) < 0.08 and player.is_on_floor(), "Climbed to the clock landing, %s (y=%.2f)" % [label, player.global_position.y])
-		await _walk(player, -90.0 * side, 24)
-		player.global_position.x = 2.65 * side
-		await _walk(player, 180.0, 60)
+		player.global_position = Vector3(0.75 * side, 1.9, -3.25)
+		await _walk(player, -90.0 * side, 70)
 		_assert(absf(player.global_position.y - 2.88) < 0.08 and player.is_on_floor(), "Climbed to the Boat Deck, %s (y=%.2f)" % [label, player.global_position.y])
-		player.global_position = Vector3(2.65 * side, 2.93, -0.3)
-		await _walk(player, 0.0, 60)
-		_assert(absf(player.global_position.y - 1.864) < 0.08, "Came down to the clock landing, %s (y=%.2f)" % [label, player.global_position.y])
-		await _walk(player, 90.0 * side, 24)
-		player.global_position.x = 1.0 * side
-		await _walk(player, 180.0, 90)
+		player.global_position = Vector3(3.8 * side, 2.93, -3.25)
+		await _walk(player, 90.0 * side, 55) # Farther, and the visitor climbs the opposite flight.
+		_assert(absf(player.global_position.y - 1.864) < 0.08, "Came down to the clock landing, %s (x=%.2f, y=%.2f)" % [label, player.global_position.x, player.global_position.y])
+		player.global_position = Vector3(0.75 * side, 1.9, -3.1)
+		await _walk(player, 180.0, 100)
 		_assert(player.global_position.y < 0.08 and player.is_on_floor(), "Came down to A-Deck, %s (y=%.2f)" % [label, player.global_position.y])
-		player.global_position = Vector3(2.65 * side, 0.05, 1.0)
-		await _walk(player, 0.0, 90)
-		_assert(player.global_position.z > -0.9 and absf(player.global_position.y) < 0.08,
-			"Rope closes the %s flight to B-Deck (z=%.2f)" % [label, player.global_position.z])
+		player.global_position = Vector3(4.6 * side, 0.05, -3.25)
+		await _walk(player, 90.0 * side, 90)
+		_assert(absf(player.global_position.x) > 3.1 and absf(player.global_position.y) < 0.08,
+			"Rope closes the %s flight to B-Deck (x=%.2f)" % [label, player.global_position.x])
 
 	# Café: a way at least 0.9 m wide from the door to the far end.
 	await imgr.travel_to_location("cafe_parisien", false, true)

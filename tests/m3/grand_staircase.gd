@@ -13,9 +13,9 @@ const VIEWS := [
 ]
 ## [name, points]. The player capsule walks each one in both directions.
 const ROUTES := [
-	["boat deck gallery", [Vector3(4.3, 2.93, 0), Vector3(4.3, 2.93, 3.3), Vector3(-4.3, 2.93, 3.3), Vector3(-4.3, 2.93, 0)]],
-	["starboard flights", [Vector3(1, 0.05, 6), Vector3(1, 1.9, -3.1), Vector3(2.65, 1.9, -3.1), Vector3(2.65, 2.93, 0), Vector3(4.3, 2.93, 0)]],
-	["port flights", [Vector3(-1, 0.05, 6), Vector3(-1, 1.9, -3.1), Vector3(-2.65, 1.9, -3.1), Vector3(-2.65, 2.93, 0), Vector3(-4.3, 2.93, 0)]],
+	["boat deck gallery", [Vector3(4.3, 2.93, 0), Vector3(4.3, 2.93, 3.4), Vector3(-4.3, 2.93, 3.4), Vector3(-4.3, 2.93, 0)]],
+	["starboard flights", [Vector3(1, 0.05, 6), Vector3(0.7, 1.9, -3.1), Vector3(3.7, 2.93, -3.25), Vector3(4.3, 2.93, 0)]],
+	["port flights", [Vector3(-1, 0.05, 6), Vector3(-0.7, 1.9, -3.1), Vector3(-3.7, 2.93, -3.25), Vector3(-4.3, 2.93, 0)]],
 ]
 ## Philip Franklin's figures, US Senate inquiry, day 3. Dollars, Southampton to New York.
 const FARES := {"first": 125, "second": 66, "third": 40}
@@ -27,8 +27,8 @@ const FARES := {"first": 125, "second": 66, "third": 40}
 func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 	for id: String in ["staircase_clock", "staircase_glass_dome", "staircase_first_class_access"]:
 		await Story.check_story(suite, main, id)
-	await Story.check_marker(suite, main, space, "staircase_glass_dome_marker", LOCATION, Vector3(1.6, 2.93, 2.9), ROUTES, "staircase_glass_dome")
-	await Story.check_marker(suite, main, space, "staircase_first_class_access_marker", LOCATION, Vector3(2.0, 0.05, 3.7), ROUTES, "staircase_first_class_access")
+	await Story.check_marker(suite, main, space, "staircase_glass_dome_marker", LOCATION, Vector3(1.6, 2.93, 3.2), ROUTES, "staircase_glass_dome")
+	await Story.check_marker(suite, main, space, "staircase_first_class_access_marker", LOCATION, Vector3(2.5, 0.05, 3.6), ROUTES, "staircase_first_class_access")
 	_check_flights(suite, space)
 	await _check_clock_marker(suite, main, space)
 	_check_fares(suite)
@@ -37,7 +37,7 @@ func check(suite: SceneTree, main: Node, space: Node3D) -> void:
 ## check_marker() measures from the routes. This measures from the steps themselves.
 func _check_flights(suite: SceneTree, space: Node3D) -> void:
 	# x and z of the lower flight, and of the two upper ones.
-	var flights := [Rect2(-1.85, -2.6, 3.7, 3.4), Rect2(1.95, -2.8, 1.4, 1.8), Rect2(-3.35, -2.8, 1.4, 1.8)]
+	var flights := [Rect2(-2.8, -2.5, 5.6, 3.5), Rect2(1.5, -4, 1.45, 1.5), Rect2(-2.95, -4, 1.45, 1.5)]
 	for id: String in ["staircase_glass_dome", "staircase_first_class_access"]:
 		var at := space.to_local((space.find_child(id + "_marker", true, false) as Node3D).get_approach_position())
 		var gap := INF
@@ -51,7 +51,7 @@ func _check_flights(suite: SceneTree, space: Node3D) -> void:
 func _check_clock_marker(suite: SceneTree, main: Node, space: Node3D) -> void:
 	var player: CharacterBody3D = main.player
 	var clock := space.find_child("StaircaseClockHotspot", true, false) as Node3D
-	for stand: Vector3 in [Vector3(2.65, 2.93, -0.2), Vector3(0.6, 1.9, -1.9)]:
+	for stand: Vector3 in [Vector3(3.5, 2.93, -3.2), Vector3(0.7, 1.9, -2.2)]:
 		player.global_position = space.to_global(stand)
 		await suite._physics(4)
 		var way: Vector3 = clock.get_approach_position() - player.head.global_position
