@@ -1,13 +1,13 @@
 extends Control
 
 ## What is on screen while walking: as a rule, nothing. A ring and a line of words when
-## something can be used, a needle and the next step while being guided, news and hints that
+## something can be used, the next step while being guided, news and hints that
 ## leave by themselves, and captions. H brings back the place, the count and every key.
 ## The name of a place on arriving is in display/passage.gd, above the veil between places.
 
 signal post_discovery_open_log()
 
-## "pointer" switches the pointer, or answers the offer when a route is complete.
+## "pointer" switches the path on the floor, or answers the offer when a route is complete.
 ## "where_am_i", held or pressed once: the place, what has been found, and the keys.
 const RECALL_HOLD := 9.0
 const TAP := 0.35
@@ -29,7 +29,8 @@ var _keys_line := KitFooter.new()
 var _notice := NoticeLine.new()
 var _recall := RecallSheet.new()
 
-var _pointer := GuidePointer.new()
+var _path := GuidePath.new()
+var _cue := GuideCue.new()
 var _route_panel := VBoxContainer.new()
 var _route_head := DisplayText.new("", KitType.LABEL, "brass")
 var _route_label := DisplayText.new("", KitType.READING, "text", 700.0)
@@ -62,6 +63,8 @@ func _ready() -> void:
 	guide.main = owner
 	guide.changed.connect(_refresh_route)
 	add_child(guide)
+	_path.guide = guide
+	add_child(_path)
 	_refresh_route()
 
 
@@ -113,8 +116,7 @@ func _build_ui() -> void:
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_theme_constant_override("separation", 26)
 	add_child(top)
-	_pointer.visible = false
-	top.add_child(_pointer)
+	top.add_child(_cue)
 	_route_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_route_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_route_panel.add_theme_constant_override("separation", 8)
@@ -211,7 +213,7 @@ func _refresh_route() -> void:
 	else:
 		_route_head.write("%s, %d of %d" % [route["title"], GameState.active_route_stop + 1, route["stops"].size()] if guide.chosen_kind == "" else "To %s" % guide.goal_name())
 		_route_label.write(guide.current_step())
-		_set_route_keys([] if _pointer_on() else [[["pointer"], "Show the pointer"]])
+		_set_route_keys([] if _path_on() else [[["pointer"], "Show the path"]])
 	_route_label.visible = _route_label.text != ""
 	if directions() != before:
 		_route_left = OFFER_HOLD if goal.is_empty() else STEP_HOLD
@@ -237,20 +239,19 @@ func has_directions() -> bool:
 	return _route_head.text != ""
 
 
-func _pointer_on() -> bool:
-	return bool(GameState.get_setting("guide_pointer", true))
+func _path_on() -> bool:
+	return bool(GameState.get_setting("guide_path", true))
 
 
 func _step_route(delta: float) -> void:
 	var walking := is_walking() and owner != null
-	var to := guide.pointer() if walking and _pointer_on() else {}
-	_pointer.visible = not to.is_empty()
-	if _pointer.visible:
-		_pointer.point(owner.player.head, to, guide.step_length())
+	if owner != null:
+		_path.step(delta, walking and _path_on())
+		_cue.step(delta, _path, guide.pointer() if _path.visible else {}, owner.player)
 	if walking:
 		_route_left = maxf(0.0, _route_left - delta)
-	# Without the needle the words are all there is, so they stay.
-	var words_only := not _pointer_on() and not guide.goal().is_empty()
+	# Without the path the words are all there is, so they stay.
+	var words_only := not _path_on() and not guide.goal().is_empty()
 	PlaceCard.fade_step(_route_panel, walking and has_directions() and (_route_left > 0.0 or words_only or is_recalling()), delta)
 
 
@@ -268,7 +269,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if not guide.goal().is_empty():
-		GameState.set_setting("guide_pointer", not _pointer_on())
+		GameState.set_setting("guide_path", not _path_on())
 	elif Guide.next_route().is_empty():
 		GameState.clear_route()
 	else:

@@ -142,14 +142,14 @@ func _check_controller() -> void:
 	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	await _stick(JOY_AXIS_RIGHT_X, 0.0)
 	suite._assert(walk.y < -0.9 and look.x > 0.9, "The left stick walks and the right stick looks")
-	var pointing := bool(state.get_setting("guide_pointer", true))
+	var pointing := bool(state.get_setting("guide_path", true))
 	guide.to_place("marconi_room")
 	await _button(JOY_BUTTON_DPAD_RIGHT)
-	var switched := bool(state.get_setting("guide_pointer", true)) != pointing
+	var switched := bool(state.get_setting("guide_path", true)) != pointing
 	await _button(JOY_BUTTON_DPAD_DOWN)
-	suite._assert(switched and main.hud.is_recalling(), "The pad switches the pointer and asks where you are")
+	suite._assert(switched and main.hud.is_recalling(), "The pad switches the path and asks where you are")
 	await _button(JOY_BUTTON_DPAD_DOWN)
-	state.set_setting("guide_pointer", pointing, false)
+	state.set_setting("guide_path", pointing, false)
 	guide.stop()
 	await _button(JOY_BUTTON_START)
 	await suite._physics(20)

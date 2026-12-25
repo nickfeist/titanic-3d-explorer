@@ -1,6 +1,6 @@
 extends "res://tests/fixtures/f16_follower.gd"
 
-## Guidance: both routes on foot, by map and by keyboard, resuming them, the pointer, and
+## Guidance: both routes on foot, by map and by keyboard, resuming them, the path on the floor, and
 ## the room on the HUD. guidance_ways.gd and guidance_stories.gd check the way itself.
 
 const LOCATION := "boat_deck"
@@ -15,7 +15,7 @@ func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 	await _check_routes_on_foot()
 	await _check_routes_by_map()
 	await _check_resuming()
-	await _check_pointer()
+	await _check_path()
 	await _check_layout()
 	await _check_missing_stories()
 
@@ -34,7 +34,7 @@ func _check_routes_on_foot() -> void:
 	suite._assert(state.active_route_id == "follow_a_message", "By keyboard: the welcome starts Follow a Message")
 	await _finish_route("follow_a_message", "By keyboard")
 	var strip: String = main.hud.directions()
-	suite._assert(strip.contains("Follow a Message: complete") and strip.contains("Next walk: Three Classes") and not main.hud._pointer.visible,
+	suite._assert(strip.contains("Follow a Message: complete") and strip.contains("Next walk: Three Classes") and not main.hud._path.visible,
 		"The end of the first route offers the second %s" % strip)
 	await _tap(KEY_G)
 	suite._assert(state.active_route_id == "three_classes" and state.active_route_stop == 0, "By keyboard: G accepts it")
@@ -146,7 +146,7 @@ func _check_resuming() -> void:
 		state._apply_loaded_dict(save.duplicate(true))
 		await suite.process_frame
 		await suite.process_frame
-		suite._assert(state.active_route_id == "" and guide.goal().is_empty() and not main.hud.has_directions() and not main.hud._pointer.visible and state.get_setting("guide_pointer"),
+		suite._assert(state.active_route_id == "" and guide.goal().is_empty() and not main.hud.has_directions() and not main.hud._path.visible and state.get_setting("guide_path"),
 			"A save with no route shows no directions")
 		main._open_map_panel()
 		await suite.process_frame
@@ -158,58 +158,85 @@ func _check_resuming() -> void:
 	state.discovered_facts.clear()
 
 
-# --- The pointer ---
+# --- The path on the floor ---
 
-func _check_pointer() -> void:
-	var pointer: GuidePointer = main.hud._pointer
+func _check_path() -> void:
+	var path: GuidePath = main.hud._path
+	var cue: GuideCue = main.hud._cue
 	await rooms.travel_to_location("boat_deck", false, true)
-	state.set_setting("reduced_motion", false, false)
 	guide.to_place("stern")
 	await suite._physics(12)
-	suite._assert(pointer.visible, "The pointer shows while guiding")
-	# The words agree with the way, all round the compass, and the arrow with the words.
+	suite._assert(path.visible and path.layers == 1 and path.points.size() > 20, "The path shows while guiding")
+	suite._assert(_flat(path.ahead(0.0)) < 1.0 and path.left > 10.0, "It starts at the visitor's feet")
+	# The words agree with the way, all round, and come only when the path is out of view.
 	var off: Array[String] = []
-	for quiet: bool in [false, true]:
-		state.set_setting("reduced_motion", quiet, false)
-		for i in 8:
-			var ahead: Vector3 = guide.pointer()["at"] - player.head.global_position
-			player.set_look_angles(atan2(-ahead.x, -ahead.z) + i * TAU / 8.0, 0.0)
-			await suite.process_frame
-			await suite.process_frame
-			if pointer._where.text != GuidePointer.WORDS[i] or absf(angle_difference(pointer._arrow.angle, i * TAU / 8.0)) > 0.1:
-				off.append("%d: %s, %.2f" % [i, pointer._where.text, pointer._arrow.angle])
-	suite._assert(off.is_empty(), "The arrow and its words give the same true direction, all round %s" % [off])
-	# With reduced motion nothing moves for small turns.
-	var angles := {}
-	var ahead: Vector3 = guide.pointer()["at"] - player.head.global_position
-	for i in 40:
-		player.set_look_angles(atan2(-ahead.x, -ahead.z) + sin(i * 0.7) * deg_to_rad(20.0), 0.0)
-		await suite.process_frame
-		angles[pointer._arrow.angle] = true
-	suite._assert(angles.size() == 1, "With reduced motion the arrow holds still for small turns %s" % [angles.keys()])
+	for i in 8:
+		var ahead: Vector3 = path.ahead() - player.head.global_position
+		player.set_look_angles(atan2(-ahead.x, -ahead.z) + i * TAU / 8.0, 0.0)
+		await suite._physics(80)
+		var words := cue._label.text if cue.visible else ""
+		if words != ("" if path.is_in_view(player.camera) else "The path " + GuideCue.WORDS[i]):
+			off.append("%d: %s" % [i, words])
+		if i == 0 and cue.visible or i == 4 and not cue.visible:
+			off.append("%d: cue %s" % [i, cue.visible])
+	suite._assert(off.is_empty(), "Words tell where the path is, only when it is out of view %s" % [off])
 	# Easy to switch off, and remembered.
 	await _tap(KEY_G)
-	suite._assert(not pointer.visible and not state.get_setting("guide_pointer") and main.hud._route_panel.visible and main.hud._route_keys.get_child(0).label.text == "Show the pointer", "G hides the pointer and keeps the directions")
+	suite._assert(not path.visible and not cue.visible and not state.get_setting("guide_path") and main.hud._route_panel.visible and main.hud._route_keys.get_child(0).label.text == "Show the path", "G hides the path and keeps the directions")
 	await _tap(KEY_M)
 	await _press_button("Guided walks")
-	await _press_button("Pointer while walking")
+	await _press_button("Path on the floor")
 	await _tap(KEY_M)
 	await suite.process_frame
-	suite._assert(pointer.visible and state.get_setting("guide_pointer"), "The map shows it again")
+	suite._assert(path.visible and state.get_setting("guide_path"), "The map shows it again")
 	# Out of the way of panels, activities and the ship view.
 	await _tap(KEY_J)
 	await suite.process_frame
-	var hidden := not pointer.visible
+	var hidden := not path.visible
 	await _tap(KEY_J)
 	await main.camera_rig.enter_orbit(true)
 	await suite.process_frame
-	hidden = hidden and not pointer.visible
+	hidden = hidden and not path.visible
 	await main.camera_rig.exit_orbit(true)
-	suite._assert(hidden, "The pointer hides behind panels and in the ship view")
+	suite._assert(hidden, "The path hides behind panels and in the ship view")
 	await _tap(KEY_M)
 	await _press_button("Stop Guiding")
 	await suite.process_frame
-	suite._assert(not pointer.visible and not main.hud.has_directions(), "Stop Guiding ends it")
+	suite._assert(not path.visible and not cue.visible and not main.hud.has_directions(), "Stop Guiding ends it")
+	await _check_path_on_floors()
+
+
+## From every point of the walks towards a far goal, the path lies on a floor and has no gap or jump.
+func _check_path_on_floors() -> void:
+	var path: GuidePath = main.hud._path
+	var wrong: Array[String] = []
+	var laid := 0
+	for spec: Array in [["ship", "stern"], ["ship", "bow"], ["grand_staircase", "bow"], ["second_class/Library", "bow"], ["third_class/General Room", "bow"], ["boiler_room/Boiler Room 6", "bow"]]:
+		await _go_to_space(spec[0])
+		for id: String in guide._nodes:
+			if guide._nodes[id]["place"] != spec[0]:
+				continue
+			player.global_position = _world(guide._nodes[id]["at"])
+			player.velocity = Vector3.ZERO
+			await suite._physics(3)
+			guide.to_place(spec[1])
+			path.step(1.0, true)
+			if not path.visible:
+				continue # Already there, or at the door itself.
+			laid += 1
+			if path.layers != (2 if rooms.is_indoors else 1):
+				wrong.append("%s: layer" % id)
+			for i in path.points.size():
+				var at := path.points[i]
+				var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.3, at + Vector3.DOWN * 0.3, path.layers, [player.get_rid()])
+				if player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty():
+					wrong.append("%s to %s: no floor at %s" % [id, spec[1], at])
+					break
+				if i > 0 and absf(at.y - path.points[i - 1].y) > 0.35:
+					wrong.append("%s to %s: jumps at %s" % [id, spec[1], at])
+					break
+	guide.stop()
+	suite._assert(laid > 60 and wrong.is_empty(), "The path lies on the floor, over decks and stairs (%d laid) %s" % [laid, wrong.slice(0, 12)])
 
 
 ## Nothing on the HUD leaves the screen or covers anything else, at any text size.
@@ -229,12 +256,14 @@ func _check_layout() -> void:
 		hud._on_caption_posted(long, 60.0)
 		if main.passage.card.visible:
 			main.passage.card.dismiss()
+		var away: Vector3 = player.head.global_position - hud._path.ahead()
+		player.set_look_angles(atan2(-away.x, -away.z), 0.0) # Away from the path, so that the words show.
 		for i in 60: # The last name and the last news leave first.
 			await suite.process_frame
 		hud.update_target_prompt(main._find_hotspot_by_fact("welin_davits_lifeboats"))
 		main.passage.card.announce("Second-Class Library & Stateroom", "C-Deck & E-Deck, Aft")
 		await suite._until(func() -> bool: return main.passage.card.modulate.a >= 1.0)
-		var shown := {"place": main.passage.card, "directions": hud._route_panel, "pointer": hud._pointer, "prompt": hud._prompt_panel, "caption": hud._caption_panel, "news": hud._notice}
+		var shown := {"place": main.passage.card, "directions": hud._route_panel, "cue": hud._cue, "prompt": hud._prompt_panel, "caption": hud._caption_panel, "news": hud._notice}
 		tallest = hud._caption_panel.size.y
 		for a: String in shown:
 			var box: Rect2 = shown[a].get_global_rect()

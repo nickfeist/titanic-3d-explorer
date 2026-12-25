@@ -13,7 +13,7 @@ const HINTS := [
 	["look", ["look_left", "look_right"], "Look around, or move the mouse", 3.0],
 	["recall", ["where_am_i"], "See where you are, and every key", 12.0],
 	["sprint", ["sprint"], "Hold to walk faster", 24.0],
-	["pointer", ["pointer"], "Hide or show the pointer", 0.0],
+	["pointer", ["pointer"], "Hide or show the path", 0.0],
 	["chart", ["toggle_map"], "Open the chart, or be guided", 45.0],
 	["orbit", ["toggle_orbit"], "See the whole ship", 80.0],
 	["night", ["toggle_night"], "Change day to night", 120.0],
@@ -98,7 +98,7 @@ func step(delta: float, may: bool) -> void:
 func _is_useful(id: String) -> bool:
 	match id:
 		"pointer":
-			return hud._pointer.visible
+			return hud._path.visible
 		"orbit", "night":
 			return not hud.owner.interior_manager.is_indoors
 	return true

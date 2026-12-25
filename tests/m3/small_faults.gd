@@ -10,7 +10,6 @@ func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 	await _check_neighbours()
 	await _check_solid()
 	await _check_wheelhouse()
-	_check_arrow()
 	state.reset_progress()
 
 
@@ -119,17 +118,3 @@ func _check_wheelhouse() -> void:
 	var first: Dictionary = guide.pointer()
 	suite._assert(guide._is_clear(guide._position(), first["at"]), "The first way from the Bridge is open: to %s" % first["at"])
 	guide.stop()
-
-
-## Both parts of the pointer's arrow can be filled at every angle, so it never vanishes.
-func _check_arrow() -> void:
-	var shape: Array[Vector2] = GuidePointer.Arrow.SHAPE
-	var failed := []
-	for i in 3600:
-		var points := PackedVector2Array()
-		for p in shape:
-			points.append(Vector2(22, 22) + p.rotated(i * TAU / 3600.0) * 22.0)
-		for part: PackedVector2Array in GuidePointer.Arrow.FACES.map(func(face: Array) -> PackedVector2Array: return PackedVector2Array(face.map(func(at: int) -> Vector2: return points[at]))):
-			if Geometry2D.triangulate_polygon(part).is_empty():
-				failed.append(i)
-	suite._assert(failed.is_empty(), "The pointer's arrow can be drawn at every angle %s" % [failed])

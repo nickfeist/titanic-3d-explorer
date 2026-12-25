@@ -12,7 +12,7 @@ const WALKING := [
 	[["toggle_log"], "Captain’s Log"],
 	[["toggle_orbit"], "The whole ship"],
 	[["toggle_night"], "Day or night"],
-	[["pointer"], "Pointer on or off"],
+	[["pointer"], "Path on or off"],
 	[["where_am_i"], "Where you are"],
 	[["pause_cancel"], "Ship’s menu"],
 ]

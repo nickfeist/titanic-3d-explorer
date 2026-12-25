@@ -27,6 +27,8 @@ const DOOR_COST := 4.0
 ## longer than any walk on the ship: from one Bridge wing round to the other is over 70 m.
 const BLOCKED_COST := 1000.0
 const EYE := 1.6
+## How far the path on the floor goes on from the end of the way, towards a door or marker.
+const LAST_STEPS := 2.5
 
 ## The main scene. Set before this node enters the tree.
 var main: Node
@@ -44,6 +46,8 @@ var _portals: Dictionary = {}
 ## Points still to pass: {"place", "at", "name", "stair", "door"}. "at" is in the place's own metres.
 var _path: Array[Dictionary] = []
 var _planned_for := ""
+## Goes up whenever `_path` changes.
+var way_version := 0
 var _origin := Vector3.ZERO
 var _marker: Node3D = null
 var _last_step := ""
@@ -223,6 +227,7 @@ func _pass_points() -> void:
 			return
 		_origin = at
 		_path.remove_at(0)
+		way_version += 1
 
 
 func _on_interact() -> void:
@@ -258,17 +263,64 @@ func pointer() -> Dictionary:
 	return {"at": space.to_global(first["at"]) if space != null else first["at"], "text": "", "aim": false}
 
 
+## True if there is somewhere to walk to.
+func has_way() -> bool:
+	return not _path.is_empty()
+
+
+## The goal and place that the present way was planned for.
+func planned_for() -> String:
+	return _planned_for
+
+
+## The way to the next door, or to the goal, as points in the world: {"points", "stairs"}.
+## "stairs" holds for each point whether a stair leads to it.
+func trail() -> Dictionary:
+	var points := PackedVector3Array([_origin])
+	var stairs := [false]
+	var target: Node3D = _marker
+	for point in _path:
+		if point["door"] != "":
+			target = _portal(point["door"])
+			break
+		if points[-1].distance_to(point["at"]) > 0.05:
+			points.append(point["at"])
+			stairs.append(point["stair"] != "")
+	if is_instance_valid(target):
+		var on := _last_steps(points[-1], target)
+		if on != points[-1]:
+			points.append(on)
+			stairs.append(false)
+	var space := _space()
+	if space != null:
+		points = space.global_transform * points
+	return {"points": points, "stairs": stairs}
+
+
+## From the end of the way towards a door or marker, as far as the floor is open.
+func _last_steps(from: Vector3, target: Node3D) -> Vector3:
+	var at: Vector3 = target.get_approach_position()
+	var space := _space()
+	if space != null:
+		at = space.to_local(at)
+	var on := from.move_toward(Vector3(at.x, from.y, at.z), minf(LAST_STEPS, maxf(_flat(from, at) - 0.2, 0.0)))
+	on = from.lerp(on, _clear_share(from, on))
+	return on if _flat(from, on) > 0.4 and _has_floor(on) else from
+
+
+func _has_floor(at: Vector3) -> bool:
+	var space := _space()
+	if space != null:
+		at = space.to_global(at)
+	var ray := PhysicsRayQueryParameters3D.create(at + Vector3.UP * 0.3, at + Vector3.DOWN * 0.3, 1 if space == null else 2, [main.player.get_rid()])
+	return not main.player.get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
+
+
 ## True if E would work from here, once the visitor looks at the door or marker.
 func _is_in_reach(target: Node3D) -> bool:
 	var eye: Vector3 = main.player.head.global_position
 	var at: Vector3 = target.get_approach_position()
 	return eye.distance_to(at) < target.get_interaction_radius() and _sees(null, eye, at, 2 if main.interior_manager.is_indoors else 1)
-
-
-## The metres left to the end of the present step.
-func step_length() -> float:
-	var all := _legs()
-	return all[0]["length"] if not all.is_empty() else 0.0
 
 
 func current_step() -> String:
@@ -333,6 +385,7 @@ static func _way(from: Vector3, to: Vector3) -> String:
 # --- Planning ---
 
 func _plan() -> void:
+	way_version += 1
 	_path = []
 	_marker = null
 	_planned_for = ""
@@ -530,6 +583,12 @@ func _portal(portal_id: String) -> Node3D:
 ## True if a visitor, not just a line, can pass: a ball a little slimmer than they are is
 ## moved along the way at knee and head height.
 func _is_clear(from: Vector3, to: Vector3) -> bool:
+	return _clear_share(from, to) >= 1.0
+
+
+## How much of the way such a visitor can go, from 0 to 1.
+func _clear_share(from: Vector3, to: Vector3) -> float:
+	var share := 1.0
 	var space := _space()
 	if space != null:
 		from = space.to_global(from)
@@ -543,9 +602,8 @@ func _is_clear(from: Vector3, to: Vector3) -> bool:
 	move.exclude = [main.player.get_rid()]
 	for height: float in [0.75, 1.4]:
 		move.transform.origin = from + Vector3.UP * height
-		if main.player.get_world_3d().direct_space_state.cast_motion(move)[0] < 1.0:
-			return false
-	return true
+		share = minf(share, main.player.get_world_3d().direct_space_state.cast_motion(move)[0])
+	return share
 
 
 ## The same test as the visitor's own aim. Positions are in the space's metres, or the ship's if null.
