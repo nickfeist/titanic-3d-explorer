@@ -148,7 +148,7 @@ The ways through the ship, used by `scripts/ui/guide.gd`:
 - `doors`: one-way `{"from", "to", "portal", "say"}`. `say` must quote the door's plate.
 - `stories`: story ID → node, only where the nearest point is wrong, such as a room with two levels.
 
-The guide finds the shortest way from where the visitor stands to a place, a story or the next stop of the route, and plans again if they stray. The HUD shows the present step, a pointer and the distance. The map shows every step. A story is found by its marker, and until its room is loaded the way ends at the room's door. So a new story needs no change here, if an existing walk reaches its marker. After moving a marker run `--part=m3 --only=guidance_stories`. `guidance_ways` walks every walk and uses every door.
+The guide finds the shortest way from where the visitor stands to a place, a story or the next stop of the route, and plans again if they stray. A path on the floor (`guide_path.gd`) leads to the next door or the story, and the HUD shows the present step. If the visitor looks away from the path, `guide_cue.gd` says where it is. The path lies on the colliders, so a floor that is drawn more than about 5 cm above its collider hides it. The map shows every step. A story is found by its marker, and until its room is loaded the way ends at the room's door. So a new story needs no change here, if an existing walk reaches its marker. After moving a marker run `--part=m3 --only=guidance_stories`. `guidance_ways` walks every walk and uses every door.
 
 ---
 

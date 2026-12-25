@@ -45,7 +45,7 @@ func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 ## Everything of the display that can be seen now.
 func _on_view() -> Array[String]:
 	var parts := {"ring": hud._reticle, "prompt": hud._prompt_panel, "hint": hud._hint, "keys": hud._keys_line, "news": hud._notice, "recall": hud._recall,
-		"pointer": hud._pointer, "directions": hud._route_panel, "caption": hud._caption_panel, "place": main.passage.card}
+		"cue": hud._cue, "directions": hud._route_panel, "caption": hud._caption_panel, "place": main.passage.card}
 	var seen: Array[String] = []
 	for id: String in parts:
 		if parts[id].is_visible_in_tree():
@@ -424,7 +424,6 @@ func _capture_deck(tool: SceneTree, tag: String) -> void:
 	hud.update_target_prompt(player.get_selected_target() if player.get_selected_target() != null else main._find_hotspot_by_fact("welin_davits_lifeboats"))
 	await tool._settle(20)
 	await _measure(tool, hud._prompt_panel, "prompt " + tag)
-	await _measure(tool, hud._pointer, "pointer " + tag)
 	await tool._capture("display_3_prompt_" + tag)
 	_quiet()
 	player.global_position = Vector3(8.1, 18.08, -62.5)

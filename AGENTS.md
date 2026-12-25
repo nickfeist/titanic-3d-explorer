@@ -64,7 +64,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/interactions/core/` + `mini_interactions/` | Base class and panel for the seven activities |
 | `scripts/world/people/` + `scenes/{people,life}/` | `Person`, the figures, and one life scene per place |
 | `scenes/stories/`, `scenes/props/life/` | Story markers and activities per content set; loose everyday props |
-| `scripts/ui/{guide,class_comparison,photo_library}.gd` | Guide Me (`data/walkways.json`), class ledger (`classes.json`), photographs (`photographs.json`) |
+| `scripts/ui/{guide,guide_path,guide_cue,class_comparison,photo_library}.gd` | Guide Me (`data/walkways.json`), its path on the floor and the words when that is out of view, class ledger (`classes.json`), photographs (`photographs.json`) |
 | `tests/m3/*.gd`, `tests/benchmark_m3.gd` | Sets, views and checks of Milestones 3 and 4 (`m4_*.gd`), and Milestone 3 release timing |
 | `tests/benchmark_m4.gd`, `time_views.gd`, `time_hitches.gd` | Release timing, and quick timing of views and of single slow frames in the editor build |
 | `tools/blender/*.py` | Repeatable Blender 5.3.1 asset builders and texture bakers (`fittings.py` holds shared close-range parts, `interior_kit.py` and `interior_light.py` build and light rooms, `interior_parts.py`, `parts_library.py` and `parts_boiler_room.py` hold furniture and machinery) |

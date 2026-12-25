@@ -44,7 +44,7 @@ These are the usual keys. All but Esc can be changed in Settings.
 - **N**: Toggle Late-Afternoon North Atlantic Day ↔ Starry Night of April 14, 1912
 - **M**: Open the Chart, to travel or be guided
 - **J**: Open Captain's Log
-- **G**: Hide or show the guide pointer, or start the second route when it is offered
+- **G**: Hide or show the path on the floor that guides you, or start the second route when it is offered
 - **Page Up / Page Down**: Scroll a story
 - **Activities**: each panel names its keys, and every activity also works with the mouse
 - **Esc**: Close panel / step back from interaction / return from orbit / open the menu

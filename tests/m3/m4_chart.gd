@@ -171,12 +171,12 @@ func _check_steps() -> void:
 	chart._walks.grab_focus()
 	await _press(KEY_ENTER)
 	suite._assert(sheet.step == ChartSheet.Step.WALKS and PanelFocus.is_in(sheet), "Guided walks open on the side sheet")
-	var pointer: bool = state.get_setting("guide_pointer", true)
-	var switch := sheet.find_child("Pointer while walking", true, false) as KitItem
+	var pointer: bool = state.get_setting("guide_path", true)
+	var switch := sheet.find_child("Path on the floor", true, false) as KitItem
 	switch.grab_focus()
 	await _press(KEY_ENTER)
-	suite._assert(state.get_setting("guide_pointer", true) != pointer and switch.note == ("Off" if pointer else "On") and _focus() == switch, "The pointer switches, and says so")
-	state.set_setting("guide_pointer", pointer)
+	suite._assert(state.get_setting("guide_path", true) != pointer and switch.note == ("Off" if pointer else "On") and _focus() == switch, "The path switches, and says so")
+	state.set_setting("guide_path", pointer)
 	await suite.process_frame
 	suite._assert(PanelFocus.is_in(chart), "A change of the settings does not lose the keyboard")
 	await _press(KEY_ESCAPE)

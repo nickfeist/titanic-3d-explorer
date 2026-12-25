@@ -55,7 +55,7 @@ func _default_settings() -> Dictionary:
 		"head_bob": true,
 		"reduced_motion": false,
 		"captions": true,
-		"guide_pointer": true,
+		"guide_path": true,
 		"hints_always": false,
 		"hints_seen": [], # Keys already taught, by the IDs in hint_line.gd
 		"marker_mode": "subtle", # "subtle" | "high_contrast" | "hidden"

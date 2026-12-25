@@ -181,7 +181,7 @@ func _fill_walks() -> void:
 		_body.add_child(ChartText.new(far, KitType.LABEL, "brass"))
 		_body.add_child(ChartText.new(str(route["description"]), KitType.READING, "quiet"))
 		_body.add_child(_gap(10))
-	_pointer_item()
+	_path_item()
 	_back_item()
 
 
@@ -254,11 +254,11 @@ func _long_item(box: Control, words: String, action: Callable) -> KitItem:
 	return item
 
 
-func _pointer_item() -> void:
-	var on := func() -> bool: return bool(GameState.get_setting("guide_pointer", true))
-	var item := _item("Pointer while walking", KitSound.tick, "On" if on.call() else "Off")
+func _path_item() -> void:
+	var on := func() -> bool: return bool(GameState.get_setting("guide_path", true))
+	var item := _item("Path on the floor", KitSound.tick, "On" if on.call() else "Off")
 	item.pressed.connect(func() -> void:
-		GameState.set_setting("guide_pointer", not on.call())
+		GameState.set_setting("guide_path", not on.call())
 		item.note = "On" if on.call() else "Off")
 
 

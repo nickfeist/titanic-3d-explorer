@@ -61,7 +61,7 @@ Room sizes, colours and furniture that are estimates are listed in the [Mileston
 - **Sound:** nobody has listened to any sound in the game, old or new. Levels and loop joins were only measured. The voices are the least certain. There is a [listening list](M3_BENCHMARK.md#for-the-owners-ears).
 - **Movement:** nobody has felt the walk, the camera flights or the ship's slow motion by hand.
 - **Controller:** the buttons were tested with made-up input only, never with a real controller.
-- **Playing by hand:** no full playthrough of the release build has been recorded, the guide pointer has not been tried with a mouse, and no new visitor has been watched on the short tour.
+- **Playing by hand:** no full playthrough of the release build has been recorded, the path on the floor has not been followed with a mouse, and no new visitor has been watched on the short tour.
 - **Quality levels:** only `HIGH` was timed in the release build. The others were timed in the editor build.
 - **Skylights:** the two lit skylights of the source model were never judged by eye.
 - **Other computers:** speed was measured on one Mac (Apple M6, 1920 × 1080).

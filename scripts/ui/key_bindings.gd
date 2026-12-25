@@ -11,7 +11,7 @@ const GROUPS := [
 	["Moving", [["move_forward", "Walk forward"], ["move_back", "Walk back"], ["move_left", "Step left"], ["move_right", "Step right"],
 		["sprint", "Walk faster"], ["look_up", "Look up"], ["look_down", "Look down"], ["look_left", "Look left"], ["look_right", "Look right"]]],
 	["On board", [["interact", "Use"], ["toggle_map", "Chart"], ["toggle_log", "Captain’s Log"], ["toggle_orbit", "Whole ship"],
-		["toggle_night", "Day or night"], ["pointer", "Pointer"], ["where_am_i", "Where you are"], ["pause_cancel", "Menu"]]],
+		["toggle_night", "Day or night"], ["pointer", "Path on the floor"], ["where_am_i", "Where you are"], ["pause_cancel", "Menu"]]],
 	["Chart and pictures", [["chart_in", "Nearer"], ["chart_out", "Farther"], ["chart_up", "Move up"], ["chart_down", "Move down"],
 		["chart_left", "Move left"], ["chart_right", "Move right"]]],
 ]
