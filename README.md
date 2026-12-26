@@ -102,9 +102,9 @@ godot --script res://tests/capture_m2b.gd
 godot --script res://tests/capture_m2c.gd
 godot --script res://tests/capture_m3.gd
 
-# 6. Export standalone macOS .app (requires Godot 4.8.stable export templates installed)
-#    With Xcode and its Metal toolchain, shaders are baked in (needs a window, so no --headless)
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer godot --export-release "macOS" build/RMS_Titanic_3D_Explorer.app
+# 6. Build the standalone macOS .app into build/ (add --open to start it)
+#    Requires the Godot 4.8.stable export templates, and Xcode with its Metal toolchain
+sh tools/build_app.sh
 ```
 
 ## Credits
