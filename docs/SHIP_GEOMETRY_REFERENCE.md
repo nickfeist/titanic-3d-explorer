@@ -101,6 +101,8 @@ The stair direction and step counts come from later published accounts, not a pr
 - **Aft Well Deck hatches:** `Z ∈ [91.41, 95.53]` and `[97.41, 100.53]`, `X ∈ [-2.48, +2.48]`
 - **Foremast base:** `X ∈ [-0.51, +0.51]`, `Z ∈ [-91.03, -89.92]` (access gangway & ladder portal at starboard side, `Z = -90.5`)
 - **Mainmast base:** `X ∈ [-0.51, +0.51]`, `Z ∈ [94.97, 96.08]`
+- **Mast gear:** the source's derricks, yards, masthead lights and nest box are replaced by `tools/blender/mast_fittings.py` (`MastGearFore`, `MastGearMain`). `build_ship_detail.py` takes the ends of the shrouds and aerial from it, and `cloth_wind.gdshader` repeats the aerial's curve.
+- **Docking Bridge:** the source's own rails, which crossed the stair heads, are removed in `align_exterior_model.py`. The closed shelter (`X ±1.32`) and both telegraphs (`X = ±6.445`) are solid, so the two halves of the bridge are reached by their own stairs.
 - **Crane pedestals:** centred at `X = ±5.2`, `Z = -94.03, -82.03` (fwd) and `Z = 88.47, 100.97` (aft), measured on the visible model. Diameters are 1.0 to 1.4 m
 
 ## All 6 Exterior Companionway Stair Runs (Port & Starboard)

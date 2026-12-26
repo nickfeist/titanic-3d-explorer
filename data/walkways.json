@@ -262,7 +262,6 @@
     ["fwell_mid_s", "fwell_mid_p"],
     ["fc_fwd_s", "fc_fwd_p"],
     ["poop_fwd_s", "poop_fwd_p"],
-    ["dock_head_s", "dock_head_p"],
     ["awell_mid_s", "awell_cross_s"],
     ["awell_cross_s", "awell_cross_p"],
     ["awell_cross_p", "awell_mid_p"],

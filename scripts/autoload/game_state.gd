@@ -5,10 +5,12 @@ extends Node
 ## corrupt save recovery, retired ID filtering, discovery deduplication, and settings.
 
 const SAVE_VERSION: int = 1
+## Games the visitor saves by hand. Continue uses `save_path`, which is written all the time.
+const SLOTS: int = 5
 const DEFAULT_SAVE_PATH: String = "user://titanic_explorer_save.json"
 
 signal discovery_added(fact_id: String)
-signal progress_reset()
+signal progress_reset() ## Also when a saved game takes the place of the present one.
 signal lighting_changed(is_night: bool)
 signal zone_changed(zone_id: String)
 signal route_changed(route_id: String, stop_index: int)
@@ -226,6 +228,54 @@ func reset_progress() -> void:
 	save_state()
 
 
+## Back to the first afternoon on the Boat Deck. Settings and saved games are kept.
+func start_new_game() -> void:
+	has_completed_welcome = false
+	set_night(false, false)
+	reset_progress()
+
+
+# --- Saved games ---
+
+func slot_path(slot: int) -> String:
+	return save_path.trim_suffix(".json") + "_slot_%d.json" % slot
+
+
+func is_slot_used(slot: int) -> bool:
+	return FileAccess.file_exists(slot_path(slot)) or FileAccess.file_exists(slot_path(slot) + ".bak")
+
+
+## What the slot holds, or empty if there is nothing in it that can be read.
+func read_slot(slot: int) -> Dictionary:
+	return _read_save(slot_path(slot))
+
+
+func has_saved_games() -> bool:
+	return range(1, SLOTS + 1).any(is_slot_used)
+
+
+## `spot` is where the visitor stands, from InteriorManager.current_spot(). Settings belong to
+## the visitor and not to one game, so they stay out of the slot.
+func save_to_slot(slot: int, spot: Dictionary) -> bool:
+	var data := to_save_dict()
+	data.erase("settings")
+	data["saved_at"] = int(Time.get_unix_time_from_system())
+	data["spot"] = spot
+	return _write_save(slot_path(slot), data)
+
+
+## Puts the slot's progress in place of the present one. False, with nothing changed, if it
+## cannot be read. The caller takes the visitor there.
+func load_from_slot(slot: int) -> bool:
+	var data := read_slot(slot)
+	if data.is_empty():
+		return false
+	data["settings"] = settings.duplicate(true)
+	_apply_loaded_dict(data)
+	progress_reset.emit()
+	return save_state()
+
+
 func to_save_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
@@ -241,10 +291,13 @@ func to_save_dict() -> Dictionary:
 
 
 func save_state(target_path: String = "") -> bool:
-	var path := save_path if target_path.is_empty() else target_path
+	return _write_save(save_path if target_path.is_empty() else target_path, to_save_dict())
+
+
+func _write_save(path: String, data: Dictionary) -> bool:
 	var tmp_path := path + ".tmp"
 	var bak_path := path + ".bak"
-	var payload := JSON.stringify(to_save_dict(), "\t")
+	var payload := JSON.stringify(data, "\t")
 
 	# 1. Write temporary file
 	var f := FileAccess.open(tmp_path, FileAccess.WRITE)
@@ -290,14 +343,7 @@ func save_state(target_path: String = "") -> bool:
 
 
 func load_state(target_path: String = "") -> bool:
-	var path := save_path if target_path.is_empty() else target_path
-	var bak_path := path + ".bak"
-
-	var data := _try_read_save_dict(path)
-	if data.is_empty() and FileAccess.file_exists(bak_path):
-		push_warning("GameState: Primary save unreadable, falling back to backup %s" % bak_path)
-		data = _try_read_save_dict(bak_path)
-
+	var data := _read_save(save_path if target_path.is_empty() else target_path)
 	if data.is_empty():
 		# Fresh start or corrupt file with no usable backup
 		settings = _default_settings()
@@ -312,6 +358,16 @@ func load_state(target_path: String = "") -> bool:
 
 	_apply_loaded_dict(data)
 	return true
+
+
+## The save at `path`, its backup if that is damaged, or empty.
+func _read_save(path: String) -> Dictionary:
+	var bak_path := path + ".bak"
+	var data := _try_read_save_dict(path)
+	if data.is_empty() and FileAccess.file_exists(bak_path):
+		push_warning("GameState: Primary save unreadable, falling back to backup %s" % bak_path)
+		data = _try_read_save_dict(bak_path)
+	return data
 
 
 func _try_read_save_dict(path: String) -> Dictionary:

@@ -57,11 +57,11 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/interactions/fact_hotspot.gd` | Diegetic brass fact beacon with `ApproachMarker`, `FocusTarget`, and `CameraPose` child markers |
 | `scripts/ui/input_router.gd` | Input ownership & panel stack (`Esc` closes top panel before pause menu). `key_bindings.gd` holds keys that the visitor changed |
 | `scenes/boot.tscn` + `scripts/ui/boot.gd` | What the game starts with: a picture and a line while `main.tscn` loads. Let the engine change the scene, never `add_child()` |
-| `scripts/ui/title_screen.gd`, `ship_menu.gd` | Title over the live ship, and the menu behind `Esc` |
+| `scripts/ui/title_screen.gd`, `ship_menu.gd`, `save_list.gd` | Title over the live ship, the menu behind `Esc`, and the list of saved games in both. `main.gd` `_change_game()` starts or loads one |
 | `scripts/ui/kit/`, `display/`, `folio/`, `chart/` | Shared interface parts ([UI kit](docs/milestone-4/UI_KIT.md)), HUD lines and place names, stories and album, the ship's chart |
 | `scripts/ui/deck_map_overlay.gd` | Fast-Travel Deck Map (`M`) with interactive 269 m ship side-profile schematic |
 | `scripts/autoload/fact_database.gd` | Loads & validates `data/{locations,routes}.json` and the per-set `data/{facts,sources}/` |
-| `scripts/autoload/game_state.gd` | Versioned atomic saves (`user://titanic_explorer_save.json`), settings, night state, active route |
+| `scripts/autoload/game_state.gd` | Versioned atomic saves (`user://titanic_explorer_save.json` for Continue, `…_slot_1` to `_5` for saved games), settings, night state, active route |
 | `scripts/autoload/audio_manager.gd` | Buses, indoor low-pass filtering on `OceanWind`, room tone crossfades, surface footsteps |
 | `scripts/interactions/core/` + `mini_interactions/` | Base class and panel for the seven activities |
 | `scripts/world/people/` + `scenes/{people,life}/` | `Person`, the figures, and one life scene per place |
@@ -159,7 +159,8 @@ blender --background --factory-startup --python-exit-code 1 --python tools/blend
 - `ship_light.gd`, `windows.gd` and `deck_lamps.gd` change only what the renderer draws: `get_active_material()` still gives the imported material. Use `worn_for()`.
 - Rebake `bake_ship_light.py` after changing `LAMPS`, the sun or the paint colours.
 - `ship_motion.gd` and the title are off in anything started with `--script`.
-- `cloth_wind.gdshader` repeats the boat positions in `build_ship_detail.py`. Change both.
+- `cloth_wind.gdshader` repeats the boat positions in `build_ship_detail.py` and the aerial in `mast_fittings.py`. Change both.
+- `tests/m3/deck_edges.gd` walks every open deck and fails if a visitor can fall off. Run it after changing `deck_collider_builder.gd`.
 
 ## Large Work
 

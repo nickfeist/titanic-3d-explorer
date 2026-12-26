@@ -475,7 +475,7 @@ func _test_walk(main_inst: Node) -> void:
 		["Poop Deck Stair", Vector3(9.6, 11.40, 100.3)],
 		["Poop Deck", Vector3(4.5, 13.18, 113.5)],
 		["Docking Bridge Stair", Vector3(5.2, 15.00, 121.0)],
-		["Docking Bridge", Vector3(0.0, 16.58, 123.97)],
+		["Docking Bridge", Vector3(3.2, 16.58, 123.97)],
 		["Stern Tip", Vector3(0.0, 13.98, 132.5)],
 	]
 	for entry in waypoints:

@@ -7,7 +7,7 @@ render_mode cull_disabled;
 //   from the Grand Staircase they are one mesh in ship space, placed by BOATS.
 // - "lines": the wireless aerial and its downleads, in a surface that also holds the taut
 //   stays. Only places on the aerial's own curves move. They are from rigging() in
-//   tools/blender/build_ship_detail.py.
+//   tools/blender/build_ship_detail.py, and AERIALS() in mast_fittings.py.
 // The stern ensign has its own shader, ensign.gdshader.
 // Every speed below has at most two decimals, so nothing jumps when "phase" wraps.
 
@@ -50,14 +50,14 @@ vec2 aerial_swing(float x, float t) {
 
 vec2 line_swing(vec3 at) {
 	float x = abs(at.x);
-	float t = (at.z + 89.18) / 185.93;
-	float y = mix(50.1, 47.42, t) - 7.76 * t * (1.0 - t);
+	float t = (at.z + 88.93) / 184.69;
+	float y = mix(50.08, 47.41, t) - 7.76 * t * (1.0 - t);
 	if (t > 0.0 && t < 1.0 && abs(at.y - y) < 0.12 && min(abs(x - 2.9), abs(x - 0.96)) < 0.06) {
 		return aerial_swing(at.x, t);
 	}
 	// A downlead follows the wire at its head and is still at its foot.
 	float u = (at.z + 56.0) / 4.0;
-	y = mix(48.2, 20.9, u) - 0.96 * u * (1.0 - u);
+	y = mix(48.47, 20.9, u) - 0.96 * u * (1.0 - u);
 	if (u > -0.02 && u < 1.02 && abs(at.y - y) < 0.3) {
 		float head = x > 1.3 ? mix(x, 1.3, -u / (1.0 - min(u, 0.99))) : x;
 		head = abs(head - 2.9) < abs(head - 0.96) ? 2.9 : 0.96;

@@ -22,8 +22,8 @@
     52.923,
     134.543
   ],
-  "total_triangles": 1679624,
-  "node_count": 290,
+  "total_triangles": 1827824,
+  "node_count": 292,
   "nodes": [
     "AnchorCables",
     "Anchors",
@@ -312,6 +312,8 @@
     "Lifeboat_14",
     "Lifeboat_15",
     "Lifeboat_16",
+    "MastGearFore",
+    "MastGearMain",
     "Masts",
     "SternGear",
     "Superstructure"
@@ -2510,7 +2512,7 @@
       ]
     },
     "Deckhouses": {
-      "triangles": 24880,
+      "triangles": 24524,
       "materials": [
         "house_white",
         "nightglow_house_window",
@@ -2805,8 +2807,30 @@
         "rope"
       ]
     },
+    "MastGearFore": {
+      "triangles": 86876,
+      "materials": [
+        "mast_buff",
+        "deck_iron",
+        "teak",
+        "nest_white",
+        "brass",
+        "nightglow_masthead"
+      ]
+    },
+    "MastGearMain": {
+      "triangles": 62556,
+      "materials": [
+        "mast_buff",
+        "deck_iron",
+        "teak",
+        "nest_white",
+        "brass",
+        "nightglow_masthead"
+      ]
+    },
     "Masts": {
-      "triangles": 6268,
+      "triangles": 5392,
       "materials": [
         "nest_white",
         "brass.009",
@@ -2901,5 +2925,5 @@
     "133": 13.9127
   },
   "crows_nest_floor_y": 27.604,
-  "output_glb_bytes": 27556236
+  "output_glb_bytes": 31775432
 }

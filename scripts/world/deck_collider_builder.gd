@@ -111,6 +111,13 @@ const STERN_HALF_BEAM: Array[Vector2] = [
 	Vector2(134.38, 0.55),
 ]
 
+## Where the rail of the Boat Deck stands: 11.5 cm inside DECK_EDGE of tools/blender/lifeboats.py.
+const BOAT_DECK_EDGE: Array[Vector2] = [
+	Vector2(-76.5, 11.345), Vector2(-71.65, 11.845), Vector2(-65.67, 12.395), Vector2(-59.7, 12.855),
+	Vector2(-53.72, 13.245), Vector2(-47.74, 13.545), Vector2(-41.77, 13.775), Vector2(-39.5, 13.83),
+	Vector2(28.0, 13.955), Vector2(53.0, 13.955), Vector2(64.5, 13.93),
+]
+
 ## The cowl vents: X, Z, 1 for a mouth that looks aft or -1 for one that looks forward, and 1 for
 ## the large size or 0 for the small one, as align_exterior_model.py places them.
 const COWL_VENTS: Array[Vector4] = [
@@ -192,6 +199,13 @@ func _build_boat_deck() -> void:
 	# Forward lifeboat rails (inboard of boats #3-#8, keeping davit sightlines clear)
 	_add_blocker("BoatDeckRail_Stbd_Fwd", Vector3(9.1, 18.4, -56.15), Vector3(0.35, 1.8, 32.1), "teak")
 	_add_blocker("BoatDeckRail_Port_Fwd", Vector3(-9.1, 18.4, -56.15), Vector3(0.35, 1.8, 32.1), "teak")
+	for s in [-1, 1]:
+		# From the forward end of that rail to the wing's, behind the wing's screen. Without it
+		# a visitor can pass outboard of the raft and walk off the edge beside the boats.
+		_add_blocker("BoatDeckRail_WingEnd_%d" % s, Vector3(s * 10.1, 19.2, -72.05), Vector3(2.35, 2.0, 0.35), "teak")
+		# The rail that can be seen, at the edge itself, wherever the one above keeps visitors inboard.
+		_add_polyline_rail("BoatDeckEdgeFwd_%d" % s, BOAT_DECK_EDGE.slice(1, 8), s, sample_boat_deck_y, 2.0)
+		_add_polyline_rail("BoatDeckEdgeAft_%d" % s, BOAT_DECK_EDGE.slice(8), s, sample_boat_deck_y, 2.0)
 	# Small transverse step-out stops at Z = -40.1 closing the gap behind boats #7/#8
 	for s in [-1, 1]:
 		_add_blocker("BoatDeckStepOut_%d" % s, Vector3(s * 11.4, 18.5, -40.1), Vector3(4.9, 1.6, 0.35), "teak")
@@ -391,6 +405,9 @@ func _build_aft_well_and_poop_deck() -> void:
 	_add_blocker("DockingBridgeAftRail", Vector3(0.0, DOCKING_BRIDGE_Y + 0.95, 124.96), Vector3(14.9, 1.9, 0.25), "teak")
 	for s in [-1, 1]:
 		_add_blocker("DockingBridgeSideRail_%d" % s, Vector3(s * 7.42, DOCKING_BRIDGE_Y + 0.95, 123.97), Vector3(0.25, 1.9, 2.1), "teak")
+		_add_blocker("DockingBridgeTelegraph_%d" % s, Vector3(s * 6.445, DOCKING_BRIDGE_Y + 0.8, 123.97), Vector3(0.42, 1.6, 0.42), "steel")
+	# The closed shelter in the middle, with its telegraph inside, is as wide as the platform.
+	_add_blocker("DockingBridgeShelter", Vector3(0.0, DOCKING_BRIDGE_Y + 0.95, 123.97), Vector3(2.64, 1.9, 1.84), "steel")
 
 
 # --- Crow's Nest & Foremast Access Gangway ---

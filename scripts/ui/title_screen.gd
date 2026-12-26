@@ -12,10 +12,12 @@ extends Control
 ## The picture that fades out in a cross-fade comes from a SubViewport, which has its own.
 
 signal entered(route_id: String)  ## Into the ship, with a guided walk or "".
+signal new_game_requested(route_id: String)  ## The same, with all progress begun afresh.
+signal load_requested(slot: int)
 signal settings_requested()
 signal quit_requested()
 
-enum Step { HOME, BEGIN, WALKS, CREDITS }
+enum Step { HOME, BEGIN, WALKS, CREDITS, LOAD }
 
 ## The camera goes from `from` to `to` while it looks at `at`. The type is on the left, so
 ## each keeps the ship to the right of it.
@@ -37,8 +39,8 @@ const HURRY := 14.0      ## How much faster the opening runs once a key is press
 const WARM_FRAMES := 3   ## Each framing is drawn this often behind the black, so its shaders are ready.
 const WARM_LIMIT := 2.5  ## The black never waits longer than this for a steady picture.
 ## How wide the type of a step is, for the shade behind it, and how many lines its hint may take.
-const TYPE_WIDTH := {Step.HOME: 600.0, Step.BEGIN: 780.0, Step.WALKS: 780.0, Step.CREDITS: 600.0}
-const HINT_LINES := {Step.HOME: 1, Step.BEGIN: 3, Step.WALKS: 3, Step.CREDITS: 1}
+const TYPE_WIDTH := {Step.HOME: 600.0, Step.BEGIN: 780.0, Step.WALKS: 780.0, Step.CREDITS: 600.0, Step.LOAD: 780.0}
+const HINT_LINES := {Step.HOME: 1, Step.BEGIN: 3, Step.WALKS: 3, Step.CREDITS: 1, Step.LOAD: 2}
 
 const INTRO := "Begin on the Boat Deck. Explore all 269 meters of the ship, from the Crow's Nest to Boiler Room 6 and from first class to third.\n\nTake a guided walk, or go where you like. The map (M) can guide you to any place or story."
 
@@ -63,10 +65,12 @@ var _dissolve_left := 0.0
 var _dissolve_long := CROSS
 var _lockup := VBoxContainer.new()
 var _steps: Dictionary = {}  ## Step -> its column.
-var _home := KitMenu.new()
+var _home := HBoxContainer.new() ## Two short menus side by side: one of seven lines would not fit under the title.
 var _items: Dictionary = {}  ## Name -> KitItem.
 var _walks := WalkList.new()
 var _begin_walks := WalkList.new()
+var _saves := SaveList.new()
+var _is_new_game := false    ## The welcome was opened by New game, so choosing there begins afresh.
 var _hint := KitText.new("", KitType.READING, "quiet")
 var _credits: ScrollContainer:  ## What scrolls on the credits page.
 	get:
@@ -138,12 +142,22 @@ func _build_page() -> void:
 
 	_steps[Step.HOME] = _home
 	column.add_child(_home)
-	_items["continue"] = _home.add("Continue", "", func() -> void: entered.emit(""))
-	_items["begin"] = _home.add("Begin", "Step aboard for the first time.", show_step.bind(Step.BEGIN))
-	_items["walks"] = _home.add("Guided walks", "Follow a story from place to place.", show_step.bind(Step.WALKS))
-	_items["settings"] = _home.add("Settings", "Looking, sound, reading and picture.", func() -> void: settings_requested.emit())
-	_items["credits"] = _home.add("Credits", "Whose work this ship is built on.", show_step.bind(Step.CREDITS))
-	_items["quit"] = _home.add("Quit", "Close the game. Your progress is saved.", func() -> void: quit_requested.emit())
+	_home.add_theme_constant_override("separation", 90)
+	var play := KitMenu.new()
+	var rest := KitMenu.new()
+	_home.add_child(play)
+	_home.add_child(rest)
+	_items["continue"] = play.add("Continue", "", func() -> void: entered.emit(""))
+	_items["begin"] = play.add("Begin", "Step aboard for the first time.", show_step.bind(Step.BEGIN))
+	_items["load"] = play.add("Load game", "Go back to a game you saved.", show_step.bind(Step.LOAD))
+	_items["new"] = play.add("New game", "Begin again on the Boat Deck, with an empty Log.", _ask_new_game)
+	_items["walks"] = play.add("Guided walks", "Follow a story from place to place.", show_step.bind(Step.WALKS))
+	_items["settings"] = rest.add("Settings", "Looking, sound, reading and picture.", func() -> void: settings_requested.emit())
+	_items["credits"] = rest.add("Credits", "Whose work this ship is built on.", show_step.bind(Step.CREDITS))
+	_items["quit"] = rest.add("Quit", "Close the game. Your progress is saved.", func() -> void: quit_requested.emit())
+	# Up and down go through both, as if they were one.
+	_items["walks"].focus_neighbor_bottom = _items["walks"].get_path_to(_items["settings"])
+	_items["settings"].focus_neighbor_top = _items["settings"].get_path_to(_items["walks"])
 
 	var begin := _add_step(column, Step.BEGIN, "Welcome aboard")
 	begin.add_child(KitText.new(INTRO, KitType.READING, "text"))
@@ -152,7 +166,7 @@ func _build_page() -> void:
 	var more := KitMenu.new()
 	begin.add_child(_space(4))
 	begin.add_child(more)
-	_items["free"] = more.add("Explore freely", "Start on the Boat Deck and go where you like.", func() -> void: entered.emit(""))
+	_items["free"] = more.add("Explore freely", "Start on the Boat Deck and go where you like.", _board.bind(""))
 	_items["begin_back"] = more.add("Back", "Return to the title.", step_back)
 
 	var walks := _add_step(column, Step.WALKS, "Guided walks")
@@ -161,11 +175,38 @@ func _build_page() -> void:
 	walks.add_child(_space(20))
 	walks.add_child(end)
 	_items["walks_back"] = end.add("Back", "Return to the title.", step_back)
-	for list: WalkList in [_walks, _begin_walks]:
-		list.chosen.connect(func(id: String) -> void: entered.emit(id))
+	_walks.chosen.connect(func(id: String) -> void: entered.emit(id))
+	_begin_walks.chosen.connect(_board)
+
+	var saves := _add_step(column, Step.LOAD, "Load game")
+	saves.add_child(_saves)
+	_saves.chosen.connect(_ask_load)
+	var last := KitMenu.new()
+	saves.add_child(_space(20))
+	saves.add_child(last)
+	_items["load_back"] = last.add("Back", "Return to the title.", step_back)
 
 	column.add_child(_space(24))
 	column.add_child(_hint)
+
+
+## Nothing is lost yet: the old progress goes when the visitor steps aboard.
+func _ask_new_game() -> void:
+	_page.ask("Begin a new game?", "The game that Continue goes back to will be replaced once you step aboard. Your saved games and settings are kept.",
+		"New game", "Cancel", func() -> void:
+			_is_new_game = true
+			show_step(Step.BEGIN))
+
+
+func _board(route_id: String) -> void:
+	(new_game_requested if _is_new_game else entered).emit(route_id)
+
+
+func _ask_load(slot: int) -> void:
+	if not has_save():
+		load_requested.emit(slot)
+		return
+	_page.ask("Load this game?", "It will replace the game that Continue goes back to.", "Load game", "Cancel", func() -> void: load_requested.emit(slot))
 
 
 func _add_step(column: Control, which: Step, heading: String) -> VBoxContainer:
@@ -214,6 +255,7 @@ func open(rig: Node, first: Step = Step.HOME, opening := false) -> void:
 	_rig = rig
 	is_open = true
 	_is_leaving = false
+	_is_new_game = false
 	_camera = _rig.begin_title_view()
 	_end_dissolve()
 	framing = 0
@@ -258,7 +300,10 @@ func step_back() -> void:
 		Step.HOME:
 			_page.ask("Leave the ship?", "Your progress is saved.", "Quit", "Stay", func() -> void: quit_requested.emit())
 		_:
-			var from := {Step.BEGIN: "begin", Step.WALKS: "walks", Step.CREDITS: "credits"}[step] as String
+			var from := {Step.BEGIN: "begin", Step.WALKS: "walks", Step.CREDITS: "credits", Step.LOAD: "load"}[step] as String
+			if _is_new_game:
+				from = "new"
+				_is_new_game = false
 			show_step(Step.HOME)
 			(_items[from] if _items[from].visible else _items["continue"]).grab_focus()
 
@@ -289,13 +334,19 @@ func _show_only(which: Step) -> void:
 	if which == Step.WALKS:
 		_walks.refresh()
 	elif which == Step.BEGIN:
-		_begin_walks.refresh()
+		_begin_walks.refresh(_is_new_game)
+	elif which == Step.LOAD:
+		_first_save = _saves.refresh(false)
+
+
+var _first_save: KitItem
 
 
 func _first_item(which: Step) -> KitItem:
 	match which:
 		Step.BEGIN: return _begin_walks.get_child(0)
 		Step.WALKS: return _walks.get_child(0)
+		Step.LOAD: return _first_save
 		_: return _items["continue"] if _items["continue"].visible else _items["begin"]
 
 
@@ -313,6 +364,8 @@ static func has_save() -> bool:
 func _refresh_home() -> void:
 	_items["continue"].visible = has_save()
 	_items["begin"].visible = not has_save()
+	_items["new"].visible = has_save()
+	_items["load"].visible = GameState.has_saved_games()
 	var place := FactDatabase.get_location(place_id if place_id != "" else GameState.current_zone_id)
 	_items["continue"].hint = "%s. %d of %d stories found." % [place.get("name", "Boat Deck"), GameState.get_discovery_count(), FactDatabase.get_all_facts().size()]
 

@@ -348,10 +348,15 @@ def watertight_door(opening, passage, wall):
             board(k, STEEL, Frame(g.at(u - .028, 0, 0), g.n, g.u), teeth, 0, .056)
     # Cross shaft with a pinion on each rack.
     d, v = SHAFT_D, SHAFT_V
-    k.tube(STEEL, [f.at(-.66, v, d), f.at(-.2, v, d), f.at(.2, v, d), f.at(.66, v, d)], .019, 12)
-    for u in (-.42, .42):
-        gear(STEEL, f, u - .032, u + .032, v, d, .083, 13)
-        k.lathe(STEEL, f.at(u - .055, v, d), [(.036, 0), (.036, .11)], 14, f.u)
+    with k.moving("WatertightDoorShaft", f.at(0, v, d)):
+        k.tube(STEEL, [f.at(-.66, v, d), f.at(-.2, v, d), f.at(.2, v, d), f.at(.66, v, d)], .019, 16)
+        for u in (-.42, .42):
+            gear(STEEL, f, u - .032, u + .032, v, d, .083, 13)
+            k.lathe(STEEL, f.at(u - .055, v, d), [(.036, 0), (.036, .11)], 18, f.u)
+            for i in range(5):      # bolts on both faces, which show that it turns
+                a = (i + .5) * math.tau / 5
+                for s in (-1, 1):
+                    stud(IRON, f.at(u + s * .032, v + .052 * math.cos(a), d + .052 * math.sin(a)), f.u * s, .009)
     block(k, D_PLATE, f, (.615, side - .001), (v - .075, v + .075), (.095, d + .055), .012)
     block(k, D_PLATE, f, (-side + .001, -.525), (v - .13, v + .13), (.118, .372), .016)     # gear case
     for dv in (-.09, .09):
@@ -361,10 +366,11 @@ def watertight_door(opening, passage, wall):
     w = Frame(f.at(-side, 0, 0), f.n, f.u)      # u is now the distance from the bulkhead, d from the wall
     c, along = .092, .640
     k.tube(IRON, [w.at(.36, v, c), w.at(.60, v, c), w.at(1.0, v, c)], .017, 12)
-    k.lathe(IRON, w.at(.490, v, c), [(.030, 0), (.062, .002), (.062, .040), (.050, .042), (.050, .062)], 20, w.u)
-    for i in range(4):
-        a = i * math.tau / 4
-        k.box(IRON, w.at(.560, v + .042 * math.cos(a), c + .042 * math.sin(a)), (.022, .022, .022), .002)
+    with k.moving("WatertightDoorCoupling", w.at(.521, v, c)):      # the door's half of the clutch
+        k.lathe(IRON, w.at(.490, v, c), [(.030, 0), (.062, .002), (.062, .040), (.050, .042), (.050, .062)], 28, w.u)
+        for i in range(4):
+            a = i * math.tau / 4
+            k.box(IRON, w.at(.560, v + .042 * math.cos(a), c + .042 * math.sin(a)), (.022, .022, .022), .002)
     with k.moving("WatertightDoorClutch", w.at(along, v, c)):
         k.lathe(STEEL, w.at(.578, v, c), [(.022, 0), (.060, .001), (.060, .040), (.044, .042), (.044, .078), (.060, .080), (.060, .118), (.022, .120)], 24, w.u)
         for i in range(4):
@@ -394,7 +400,13 @@ def watertight_door(opening, passage, wall):
         k.tube(BRASS, [w.at(lz + .022, lv + .350, .068), w.at(lz + .028, lv + .450, .070), tip], [.017, .019, .016], 10)
         k.ball(BRASS, tip, .021, 10)
         k.tube(STEEL, [w.at(lz, lv, .064), w.at(lz - .085, lv + .032, .064)], .013, 8)
-    k.tube(STEEL, [w.at(lz - .085, lv + .035, .040), w.at(lz - .085, 1.95, .040), w.at(along, 2.115, .080)], .009, 8)
+    # The rod slides in a guide, and what is above the guide stays put.
+    with k.moving("WatertightDoorLink", w.at(lz - .085, lv + .035, .040)):
+        k.tube(STEEL, [w.at(lz - .085, lv + .035, .040), w.at(lz - .085, 1.66, .040), w.at(lz - .085, 1.97, .040)], .009, 12)
+        k.lathe(STEEL, w.at(lz - .085, lv + .015, .040), [(.016, 0), (.016, .040), (.009, .046)], 14)
+    k.lathe(IRON, w.at(lz - .085, 1.87, .040), [(.011, 0), (.019, .002), (.019, .018), (.015, .022), (.015, .128), (.019, .132), (.019, .148), (.011, .150)], 18)
+    block(k, D_PLATE, w, (lz - .115, lz - .055), (1.925, 1.965), (.001, .030), .003)
+    k.tube(STEEL, [w.at(lz - .085, 1.99, .040), w.at(lz - .085, 2.03, .040), w.at(along, 2.115, .080)], .009, 12)
     # Float below the plates: its guide pipe and rod.
     k.lathe(D_PLATE, w.at(.44, .0005, .10), [(.085, 0), (.085, .008), (.030, .009)], 20)
     k.tube(IRON, [w.at(.44, .005, .055), w.at(.44, 1.0, .055), w.at(.44, 2.09, .055)], .011, 8)

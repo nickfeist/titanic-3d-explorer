@@ -132,6 +132,47 @@ func _enter_ship(route_id: String) -> void:
 	_is_entering = false
 
 
+func _start_new_game(route_id: String) -> void:
+	var begin := func() -> bool:
+		GameState.start_new_game()
+		return true
+	await _change_game(begin, {}, route_id)
+	if route_id == "follow_a_message":
+		hud.notify("Follow a Message begins. Walk forward to the bridge.")
+
+
+func _load_game(slot: int) -> void:
+	var spot: Variant = GameState.read_slot(slot).get("spot", {})
+	await _change_game(GameState.load_from_slot.bind(slot), spot if spot is Dictionary else {})
+
+
+## Another game takes the place of this one, behind black. From the title or the ship's menu.
+## `change` puts the new progress in place, and returns false if it could not.
+func _change_game(change: Callable, spot: Dictionary, route_id := "") -> void:
+	if _is_entering:
+		return
+	_is_entering = true
+	await title_screen.darken()
+	if camera_rig.get_mode_name() == "orbit":
+		await camera_rig.exit_orbit(true)
+	await interior_manager.exit_exterior_orbit_preview(true)
+	_resume_zone = ""
+	_place_sound = ""
+	if change.call():
+		await interior_manager.travel_to_location(GameState.last_safe_waypoint, false, true)
+		interior_manager.return_to_spot(spot)
+		GameState.has_completed_welcome = true
+		if route_id != "":
+			WalkList.start(route_id, hud.guide)
+		GameState.save_state()
+	else:
+		hud.notify("That saved game could not be read.")
+	_close_all_panels()
+	title_screen.lighten()
+	input_router.capture_mouse_for_walk()
+	_is_entering = false
+
+
 ## From the ship's menu. The visitor stays where they are, and Continue goes back there.
 func _go_to_title() -> void:
 	if _is_entering:
@@ -181,6 +222,8 @@ func _connect_signals() -> void:
 
 	GameState.zone_changed.connect(_keep_saved_place)
 	title_screen.entered.connect(_enter_ship)
+	title_screen.new_game_requested.connect(_start_new_game)
+	title_screen.load_requested.connect(_load_game)
 	title_screen.settings_requested.connect(_open_settings)
 	title_screen.quit_requested.connect(_quit)
 
@@ -189,6 +232,9 @@ func _connect_signals() -> void:
 	ship_menu.log_requested.connect(_open_log_panel)
 	ship_menu.settings_requested.connect(_open_settings)
 	ship_menu.walk_requested.connect(func(id: String) -> void: WalkList.start(id, hud.guide))
+	ship_menu.save_requested.connect(func(slot: int) -> void:
+		ship_menu.show_saved(slot, GameState.save_to_slot(slot, interior_manager.current_spot())))
+	ship_menu.load_requested.connect(_load_game)
 	ship_menu.safe_spot_requested.connect(_on_return_safe_spot)
 	ship_menu.title_requested.connect(_go_to_title)
 	ship_menu.quit_requested.connect(_quit)

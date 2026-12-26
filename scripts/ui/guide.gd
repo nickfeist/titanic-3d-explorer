@@ -18,7 +18,15 @@ const REACHED := 0.9
 const AT_DOOR := 0.6
 ## Used at stairs, which have posts at their ends, and at corners.
 const REACHED_EXACTLY := 0.35
+## Off the way by this much, on stairs and elsewhere, and it is planned again from the feet.
 const STRAYED := 3.0
+const BESIDE := 0.5
+## How far ahead the path meets a walk that the visitor is beside. People walk along a wide deck
+## next to the line of a walk and never on it, so a path to the nearest point of it, abreast of
+## them, would at their next step lie behind.
+const JOIN_AHEAD := 8.0
+## A path across open deck, where no one drew a walk, keeps this far from posts and rails.
+const ROOM := 0.45
 const LEVEL := 1.2
 ## A walk shorter than this is part of the step before or after it.
 const SHORT := 2.5
@@ -211,7 +219,7 @@ func _has_strayed() -> bool:
 	var nearest := Geometry3D.get_closest_point_to_segment(here, _origin, _path[0]["at"])
 	var aside := _flat(nearest, here)
 	# At a stair's post, the straight way on runs into its handrail.
-	return absf(nearest.y - here.y) > 2.0 or aside > STRAYED \
+	return absf(nearest.y - here.y) > 2.0 or aside > (BESIDE if _path[0]["stair"] == "" else STRAYED) \
 		or (_path[0]["stair"] != "" and aside > REACHED_EXACTLY and not _is_clear(here, _path[0]["at"]))
 
 
@@ -404,6 +412,7 @@ func _plan() -> void:
 		_origin = start["at"]
 	if start["straight"]:
 		_finish(ends)
+		_join_ahead()
 		return
 	var id: String = start["to"]
 	_path.append(_point(_here(), _nodes[id]["at"], _nodes[id]["name"], start["walk"]["stair"]))
@@ -412,6 +421,45 @@ func _plan() -> void:
 		id = step["next"]
 		_path.append(_point(_nodes[id]["place"], _nodes[id]["at"], _nodes[id]["name"], step["stair"], step["door"], step["say"]))
 	_finish(ends)
+	_join_ahead()
+
+
+## Turns the first point, on the walk beside the visitor, into one as far along it as they can
+## go to in a straight line. Stairs and doors need their own points, so it stops before those.
+func _join_ahead() -> void:
+	if _path.size() < 2 or _flat(_path[0]["at"], _origin) <= REACHED_EXACTLY:
+		return
+	# Every metre along the way: [point, the first of `_path` after it]
+	var spots: Array = []
+	var gone := 0.0
+	for i in range(1, _path.size()):
+		if _path[i]["stair"] + _path[i]["door"] != "" or gone >= JOIN_AHEAD:
+			break
+		var a: Vector3 = _path[i - 1]["at"]
+		var b: Vector3 = _path[i]["at"]
+		var long := a.distance_to(b)
+		var count := maxi(ceili(long), 1)
+		for k in range(1, count + 1):
+			if gone + long * k / count <= JOIN_AHEAD:
+				spots.append([a.lerp(b, float(k) / count), i])
+		gone += long
+	spots.reverse()
+	for spot: Array in spots:
+		var at: Vector3 = spot[0]
+		if absf(at.y - _origin.y) > LEVEL or _clear_share(_origin, at, ROOM, [0.55, 1.0, 1.4]) < 1.0 or not _is_floored(_origin, at):
+			continue
+		var next: int = spot[1]
+		var name_: String = _path[next]["name"]
+		var place: String = _path[next]["place"]
+		_path = _path.slice(next)
+		if at.distance_to(_path[0]["at"]) > 0.05:
+			_path.push_front(_point(place, at, name_, ""))
+		return
+
+
+func _is_floored(from: Vector3, to: Vector3) -> bool:
+	var count := maxi(ceili(from.distance_to(to)), 1)
+	return range(1, count + 1).all(func(k: int) -> bool: return _has_floor(from.lerp(to, float(k) / count)))
 
 
 func _finish(ends: Dictionary) -> void:
@@ -587,20 +635,20 @@ func _is_clear(from: Vector3, to: Vector3) -> bool:
 
 
 ## How much of the way such a visitor can go, from 0 to 1.
-func _clear_share(from: Vector3, to: Vector3) -> float:
+func _clear_share(from: Vector3, to: Vector3, radius := 0.3, heights: Array[float] = [0.75, 1.4]) -> float:
 	var share := 1.0
 	var space := _space()
 	if space != null:
 		from = space.to_global(from)
 		to = space.to_global(to)
 	var ball := SphereShape3D.new()
-	ball.radius = 0.3
+	ball.radius = radius
 	var move := PhysicsShapeQueryParameters3D.new()
 	move.shape = ball
 	move.motion = to - from
 	move.collision_mask = 1 if space == null else 2
 	move.exclude = [main.player.get_rid()]
-	for height: float in [0.75, 1.4]:
+	for height in heights:
 		move.transform.origin = from + Vector3.UP * height
 		share = minf(share, main.player.get_world_3d().direct_space_state.cast_motion(move)[0])
 	return share

@@ -28,6 +28,7 @@ import deck_fittings
 import deck_machinery
 import deck_seats
 import lifeboats
+import mast_fittings
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_GLB = os.path.join(REPO_ROOT, "assets", "models", "exterior", "titanic_exterior.glb")
@@ -36,6 +37,7 @@ OUT_REPORT = os.path.join(REPO_ROOT, "assets", "models", "exterior", "exterior_a
 KANTLEX_DIR = os.path.join(REPO_ROOT, "third_party_sources", "3D-Titanic-Model", "public", "models")
 TITANIC4D_GLB = os.path.join(REPO_ROOT, "third_party_sources", "Titanic-4D", "public", "models", "ship-lod1.glb")
 
+MAST_PIECES = 23
 KANTLEX_DRAFT = 10.54  # Load draught (34 ft 7 in) in KantLex dims.js
 TITANIC4D_DRAFT = 10.54
 
@@ -561,6 +563,52 @@ def fit_deck_gear(groups):
             shift(poop, (0, -.042, -1.12), ids)
 
 
+def drop_dock_rails(groups):
+    """The docking bridge's own rails cross the heads of its stairs. build_ship_detail.py makes
+    the rails, with openings there."""
+    count = 0
+    for obj in groups["Deckhouses"]:
+        wanted = lambda low, high: 16.4 < low.y and high.y < 17.7 and (122.98 < low.z and high.z < 123.06 or 124.88 < low.z and high.z < 124.96)
+        found = sum(wanted(p[1], p[2]) for p in loose_pieces(obj)) if any(122 < ship(obj.matrix_world @ v.co).z < 126 for v in obj.data.vertices) else 0
+        if found:
+            drop_pieces(obj, wanted, found)
+            count += found
+    if count != 30:
+        raise AssertionError(f"Found {count} pieces of the docking bridge's rails, not 30; the source model has changed.")
+
+
+def take_mast_gear(groups):
+    """Remove the masts' plain derricks, yards, lights and the dark box on the nest. Returns the
+    finishes for what mast_fittings.py puts there."""
+    found = {}
+    for obj in groups["Masts"]:
+        for mat in obj.data.materials:
+            found.setdefault(mat.name.split(".")[0], mat)
+        def wanted(low, high):
+            middle, size = (low + high) / 2, high - low
+            derrick = low.y > 13.5 and high.y < 21 and abs(middle.x) < 1.2 and low.x * high.x > -.3 and (size.x < 1.2 and .2 < abs(middle.x))
+            light = size.x < .45 and size.y < .55 and abs(middle.x) < .02 and (48.3 < low.y < 48.9 and low.z < 0 or 45.6 < low.y < 46.2 and low.z > 0)
+            yard = size.x > 6 and size.y < .5 and low.y > 47
+            box = .9 < low.x and high.x < 1.1 and 28.3 < low.y and high.y < 29 and size.z > .5
+            return derrick or light or yard or box
+        pieces = [p for p in loose_pieces(obj) if wanted(p[1], p[2])]
+        for p in pieces:
+            print("[mast]", obj.name, [round(c, 2) for c in p[1]], [round(c, 2) for c in p[2]], p[3])
+        if pieces:
+            drop_pieces(obj, wanted, len(pieces))
+        found["count"] = found.get("count", 0) + len(pieces)
+    if found["count"] != MAST_PIECES:
+        raise AssertionError(f"Found {found['count']} pieces of mast gear to replace, not {MAST_PIECES}; the source model has changed.")
+    return found
+
+
+def put_mast_gear(found):
+    named = lambda name: next(m for m in bpy.data.materials if m.name.split(".")[0] == name)
+    for name in ("Fore", "Main"):
+        mesh = mast_fittings.gear(name, found["mast_buff"], named("deck_iron"), named("brass"), found["nest_white"], found["nightglow_masthead"], named("teak"))
+        deck_seats.place("MastGear" + name, mesh, (0, 0, 0))
+
+
 def deck_heights(groups):
     """A function that gives the height of the planks near a height y."""
     verts, faces = [], []
@@ -1000,6 +1048,9 @@ def build_kantlex():
     seats = take_seats(group_objs)
     fittings = take_fittings(group_objs)
 
+    drop_dock_rails(group_objs)
+    masts = take_mast_gear(group_objs)
+
     # Join each semantic group into one clean Godot MeshInstance3D
     final_nodes = {}
     for gname, objs in group_objs.items():
@@ -1026,6 +1077,7 @@ def build_kantlex():
     put_fittings(*fittings)
     put_machinery(*machinery)
     put_boats(*boats)
+    put_mast_gear(masts)
     clean_materials_for_godot()
     return "kantlex"
 

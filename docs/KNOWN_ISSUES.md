@@ -20,7 +20,6 @@ When you fix one, delete its row. Add new ones with the place, the time of day a
 | Swimming bath | Its six portholes are 1.83 m apart. The ports on the hull outside are about 2.2 m apart and a little lower. |
 | Swimming bath | It has not been timed in a release build. |
 | Boiler Room 6 | A faint blue tint may show on the boilers for a moment on arrival. It was much stronger before Milestone 3's final checks. |
-| Boiler Room 6 | While the watertight door moves, its racks slide past pinions that do not turn. |
 | Fourth funnel | The ship's guy wires cross in front of the open section. They do not hide its labels. |
 | Aft well-deck stairs | A visitor passes very close to the end of the visible handrail. |
 | Rooms with loose props | A prop on a sharp edge of light can look slightly too bright or too dark. |
@@ -30,7 +29,7 @@ When you fix one, delete its row. Add new ones with the place, the time of day a
 | Title | One of the three cross-fades runs below 60 FPS (see the [benchmark](M4_BENCHMARK.md)). The picture that fades out is drawn at half resolution, so it looks a little soft. |
 | Title to ship | One frame of up to 53 ms as the title gives way to the ship. |
 | Second-Class Stateroom | The mirror is dark, tinted glass, but shows no reflection of the room. |
-| Hull | Two spots at the ship's ends where black and red plates overlap by up to 3 mm may flicker. `find_clipping.py` counts 70 against a limit of 68; the saved `clipping.json` still says 68. Needs the exterior rebuilt. |
+| Hull | Two spots at the ship's ends where black and red plates overlap by up to 3 mm may flicker. `find_clipping.py` counts 70 against a limit of 68; the saved `clipping.json` still says 68. Rebuilding the exterior does not cure it. |
 | Hull, starboard bow | A thin white bar hangs over the gilt line near z -95. Needs the exterior rebuilt. |
 | Ship view from high abeam, day | The far end of the smoke breaks into faint upright streaks. |
 | Staircase windows | Fittings on the deck outside do not take the baked bounced light. Lamp fittings and glass do not take it anywhere. |

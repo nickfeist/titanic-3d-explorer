@@ -9,6 +9,8 @@ signal chart_requested()
 signal log_requested()
 signal settings_requested()
 signal walk_requested(route_id: String)
+signal save_requested(slot: int)  ## Answer with show_saved().
+signal load_requested(slot: int)
 signal safe_spot_requested()
 signal title_requested()
 signal quit_requested()
@@ -20,6 +22,10 @@ var _page := KitPage.new()
 var _menu := KitMenu.new()
 var _walks := VBoxContainer.new()
 var _list := WalkList.new()
+var _games := VBoxContainer.new()  ## Saves or loads, as `_step` says.
+var _games_heading := KitText.new("", KitType.HEADING)
+var _saves := SaveList.new()
+var _step := ""              ## "walks", "save", "load", or "" for the menu itself.
 var _hint := KitText.new("", KitType.READING, "quiet")
 var _place := KitText.new("", KitType.DISPLAY)
 var _date := KitText.new("", KitType.STRAP, "brass")
@@ -58,6 +64,8 @@ func _build_menu() -> Control:
 	_items["chart"] = _menu.add("Chart", "See the whole ship, travel, or ask the way.", _go.bind(chart_requested))
 	_items["log"] = _menu.add("Captain’s Log", "Read again the stories you have found.", _go.bind(log_requested))
 	_items["walks"] = _menu.add("Guided walks", "Follow a story from place to place.", _show_walks)
+	_items["save"] = _menu.add("Save game", "Keep this moment, to come back to later.", _show_games.bind("save"))
+	_items["load"] = _menu.add("Load game", "Go back to a game you saved.", _show_games.bind("load"))
 	_items["settings"] = _menu.add("Settings", "Looking, sound, reading and picture.", _go.bind(settings_requested))
 	_items["safe"] = _menu.add("Return to safe spot", "If you are stuck, go back to the last place you arrived at.", func() -> void:
 		close()
@@ -77,6 +85,17 @@ func _build_menu() -> Control:
 	end.add("Back", "Return to the ship’s menu.", step_back)
 	_walks.add_child(end)
 	column.add_child(_walks)
+
+	_games.add_theme_constant_override("separation", 0)
+	_games.add_child(_games_heading)
+	_games.add_child(_space(30))
+	_games.add_child(_saves)
+	_saves.chosen.connect(_on_slot_chosen)
+	_games.add_child(_space(30))
+	var last := KitMenu.new()
+	last.add("Back", "Return to the ship’s menu.", step_back)
+	_games.add_child(last)
+	column.add_child(_games)
 	column.add_child(_space(22))
 	column.add_child(_hint)
 	_hint.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -119,7 +138,7 @@ func _explain(item: Control) -> void:
 func open(settled: bool = false) -> void:
 	if not settled:
 		_last = null
-		_show_step(false)
+		_show_step("")
 	var place := FactDatabase.get_location(GameState.current_zone_id)
 	_place.text = str(place.get("name", "RMS Titanic"))
 	_date.text = "14 April 1912, %s" % ("night" if GameState.is_night else "late afternoon")
@@ -145,30 +164,58 @@ func step_aside() -> void:
 	visible = false
 
 
-## Out of the guided walks. False if the menu itself is showing.
+## Out of the guided walks or the saved games. False if the menu itself is showing.
 func step_back() -> bool:
 	if _page.step_back():
 		return true
-	if not _walks.visible:
+	if _step == "":
 		return false
-	_show_step(false)
+	var from := _items[_step] as Control
+	_show_step("")
 	KitSound.paper()
-	(_items["walks"] as Control).grab_focus()
+	from.grab_focus()
 	return true
 
 
 func _show_walks() -> void:
 	var first := _list.refresh()
-	_show_step(true)
+	_show_step("walks")
 	KitSound.paper()
 	first.grab_focus()
 
 
-func _show_step(walks: bool) -> void:
-	_menu.visible = not walks
-	_walks.visible = walks
+func _show_games(step: String) -> void:
+	_games_heading.text = "Save game" if step == "save" else "Load game"
+	var first := _saves.refresh(step == "save")
+	_show_step(step)
+	KitSound.paper()
+	first.grab_focus()
+
+
+func _on_slot_chosen(slot: int) -> void:
+	if _step == "load":
+		_page.ask("Load this game?", "You will leave this moment. To keep it, save it first.", "Load game", "Cancel", func() -> void: load_requested.emit(slot))
+	elif GameState.is_slot_used(slot):
+		_page.ask("Save over this game?", "The game saved here before will be lost.", "Save game", "Cancel", func() -> void: save_requested.emit(slot))
+	else:
+		save_requested.emit(slot)
+
+
+func show_saved(slot: int, ok: bool) -> void:
+	_saves.refresh(true)
+	var item := _saves.get_child(slot - 1) as KitItem
+	item.hint = "Your game is saved." if ok else "The game could not be saved. Is the disk full?"
+	item.grab_focus()
+	_explain(item)
+
+
+func _show_step(step: String) -> void:
+	_step = step
+	_menu.visible = step == ""
+	_walks.visible = step == "walks"
+	_games.visible = step in ["save", "load"]
 	_fit()
-	KitMotion.arrive(_walks if walks else _menu)
+	KitMotion.arrive(_menu if step == "" else _walks if step == "walks" else _games)
 
 
 ## Keeps the lines under the menu inside its column, and room for all of them, so that the
@@ -177,7 +224,7 @@ func _fit() -> void:
 	# A long name in large text climbs into the window of light, so the window makes room.
 	var large := Kit.text_scale() > 1.0
 	_page.set_window(Vector2(0.76, 0.05 if large else 0.12), Vector2(0.50, 0.36 if large else 0.50))
-	var lines := 1 if not _walks.visible else 4 if large else 3
+	var lines := 1 if _step == "" else 4 if large else 3
 	_hint.custom_minimum_size = Vector2(minf(KitType.measure(), LEFT_WIDTH), lines * (KitType.height(KitType.READING) + 6.0))
 
 

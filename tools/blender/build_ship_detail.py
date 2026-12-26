@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import deck_fittings
 import deck_seats
 import lifeboats
+import mast_fittings
 import railings
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -87,14 +88,18 @@ def tube(mat, a, b, radius, n=8):
          faces + [tuple(reversed(range(n))), tuple(range(n, 2*n))])
 
 
-def stay(a, b, sag, radius=0.029, mat=dark, steps=12):
-    prev = Vector(a)
-    for i in range(1, steps + 1):
-        t = i/steps
-        cur = Vector(a).lerp(Vector(b), t)
-        cur.y -= 4*t*(1-t)*sag
-        tube(mat, prev, cur, radius, 6)
-        prev = cur
+def stay(a, b, sag, radius=0.029, mat=dark, steps=12, n=10):
+    """A wire in one piece, whose rings share their corners so that it can be shaded round."""
+    a, b = Vector(a), Vector(b)
+    line = [a.lerp(b, i / steps) - Vector((0, 4 * (i / steps) * (1 - i / steps) * sag, 0)) for i in range(steps + 1)]
+    verts = []
+    for i, p in enumerate(line):
+        way = (line[min(i + 1, steps)] - line[max(i - 1, 0)]).normalized()
+        u = way.cross(Vector((0, 0, 1)) if abs(way.z) < .9 else Vector((1, 0, 0))).normalized()
+        v = way.cross(u)
+        verts += [p + (u * cos(k * tau / n) + v * sin(k * tau / n)) * radius for k in range(n)]
+    faces = [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for i in range(steps) for k in range(n)]
+    emit(mat, verts, faces + [tuple(reversed(range(n))), tuple(range(steps * n, (steps + 1) * n))])
 
 
 # Deck-edge stations (Z, half beam, height) sampled on the aligned deck plates.
@@ -228,14 +233,17 @@ def rigging(s):
         tube(dark, (0, y - .02, z), (0, y + .018, z), .085, 24)
         tube(dark, (0, y - .02, z), (0, y + .11, z + .085), .042, 20)
     stay((0,52.6,-89), (0,deck_height(z),z), .39)
-    for top, base, x, y in [(-89,-91,8.5,10.48),(97,94,12,9.8)]:
-        for j in range(4):
-            stay((s*.15, 44-j*1.4, top-.31), (s*x,y-.14,base+j*1.38), .12, .025)
-        stay((s*.12,49,top), (s*6.36,20.92,-71) if top < 0 else (s*8,17.85,74.55), .38)
+    # These end in the bands, shackles and screws of mast_fittings.py.
+    for mast in ("Fore", "Main"):
+        for top, foot, sag, radius in mast_fittings.SHROUDS(mast, s):
+            stay(top, foot, sag, radius)
     stay((0,50,97), (s*2,13.94,133), .48)
-    for x in (s*2.9,s*.96):
-        stay((x,50.1,-89.18), (x,47.42,96.75), 1.94, .025, steps=30)
-        stay((x,48.2,-56), (s*1.3,20.9,-52), .24, .018)
+    for ahead, astern in mast_fittings.AERIALS(s):
+        stay(ahead, astern, 1.94, .012, steps=30)
+        # Its downlead is joined on where the wire passes over the officers' quarters.
+        k = (-56 - ahead.z) / (astern.z - ahead.z)
+        joined = ahead.lerp(astern, k) - Vector((0, 4 * k * (1 - k) * 1.94, 0))
+        stay(joined, (s*1.3,20.9,-52), .24, .010)
     # Guys anchored at the black/buff bands.
     for z in (-58.6,-23.86,11.8,47.0):
         for dz in (-1,1):
@@ -561,20 +569,6 @@ def foremast_and_crows_nest():
     for dy in (-0.36, 0.36):
         tube(brass, (0.62, y_well + 1.72 + dy, -90.28), (0.68, y_well + 1.72 + dy, -90.28), 0.016, 8)
         tube(brass, (0.68, y_well + 1.72 + dy, -90.28), (0.68, y_well + 1.72 + dy, -90.38), 0.014, 8)
-    # Exterior ladder rails & rungs along aft side of foremast up to Crow's Nest
-    for sx in (-0.19, 0.19):
-        tube(dark, (sx, y_well + 1.1, -89.98), (sx, 27.60, -89.45), 0.022, 6)
-    for step_y in np.arange(y_well + 1.4, 27.5, 0.36):
-        t = (step_y - (y_well + 1.1)) / (27.60 - (y_well + 1.1))
-        rz = -89.98 + t * (-89.45 - (-89.98))
-        tube(dark, (-0.19, step_y, rz), (0.19, step_y, rz), 0.014, 6)
-    # Brackets hold it to the mast
-    for step_y in np.linspace(y_well + 2.0, 27.0, 8):
-        rz = -89.98 + (step_y - (y_well + 1.1)) / (27.60 - (y_well + 1.1)) * 0.53
-        for sx in (-0.19, 0.19):
-            mast = -90.032 + (step_y - 12.0) * 0.0264        # Its aft side, measured
-            box(dark, (sx, step_y, (rz + mast) / 2), (0.05, 0.03, rz - mast + 0.03))
-
     # Crow's Nest elevated lookout duckboard (Y=28.45 so eyes at 30.05m look 45cm over the 29.60m parapet!)
     y_cn = 28.45
     # Boards are cut to the round wall, which is nest_r inside, and round the mast.
@@ -720,10 +714,15 @@ boat_covers()
 deck_lamps()
 
 guardrails()
-for side in (-1,1):
-    rigging(side)
 exterior_stairs_and_decks()
 flush('RailingsAndStays')
+for side in (-1,1):
+    rigging(side)
+flush('RailingsAndStays_Wires')
+for obj in bpy.data.objects:
+    if obj.name.startswith('RailingsAndStays_Wires'):
+        obj.data.shade_smooth()
+        obj.data.set_sharp_from_angle(angle=.9)
 rails.finish()
 for side in (-1,1):
     officers(side)

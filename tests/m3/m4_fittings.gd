@@ -46,7 +46,7 @@ func check(suite: SceneTree, main: Node, _space: Node3D) -> void:
 			if finish == "cowl_red" or (part_name.begins_with("DeckhouseJoinery") and finish == "Hemp") \
 					or (part_name.begins_with("BoatGear") and finish.begins_with("Nightglow")):
 				old.append("%s: %s" % [part_name, finish])
-		if part_name.begins_with("RailingsAndStays_Graphite"):
+		if part_name.begins_with("RailingsAndStays_") and part_name.contains("Graphite"):
 			wires.append(part.global_transform * part.mesh.get_faces())
 	suite._assert(old.is_empty(), "The old vents, hawsers and lamps are gone %s" % [old])
 

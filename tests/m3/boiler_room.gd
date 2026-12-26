@@ -63,8 +63,11 @@ func check(tests: SceneTree, main_scene: Node, room: Node3D) -> void:
 	state.set_setting("reduced_motion", true, false)
 	await _open()
 	await _tap(KEY_L)
+	await _seconds(3.0)
+	suite._assert(door.state == Door.State.FALLING and door.lowered > 0.05 and door.lowered < 0.3, "Door: with reduced motion it still comes down slowly (%.2f m after 3 seconds)" % door.lowered)
+	door._fall_time = Door.FALL_SECONDS - 0.1
 	await suite._until(func() -> bool: return door.state == Door.State.SHUT)
-	suite._assert(is_equal_approx(door.lowered, Door.DROP) and door._fall_time == Door.FALL_SECONDS, "Door: with reduced motion it shuts without a slow fall")
+	suite._assert(is_equal_approx(door.lowered, Door.DROP) and door._shaken == null, "Door: with reduced motion the view does not shake")
 	await _tap(KEY_ESCAPE)
 	await _check_closed("with reduced motion")
 	state.set_setting("reduced_motion", was, false)
@@ -109,7 +112,7 @@ func _check_parts() -> void:
 	var still := PackedVector3Array()
 	var zone := AABB(Vector3(3.1, 1.2, 7.3), Vector3(0.31, 1.3, 0.7))
 	for mi: MeshInstance3D in space.find_children("*", "MeshInstance3D", true, false):
-		if mi in [door._lever, door._clutch] or door.is_ancestor_of(mi):
+		if mi in [door._lever, door._link, door._clutch] or door.is_ancestor_of(mi):
 			continue
 		var at := space.global_transform.affine_inverse() * mi.global_transform
 		var faces := mi.mesh.get_faces()
@@ -199,8 +202,16 @@ func _check_bridge() -> void:
 		frames += 1
 	suite._assert(frames > 270 and frames < 370, "Door: five times faster, the rest takes %.1f seconds" % (frames / 60.0))
 	# Replay raises it, and keeps the chosen speed.
+	var camera := main.get_viewport().get_camera_3d() as Camera3D
+	await _seconds(0.1)
+	var shook: bool = absf(camera.v_offset) + absf(camera.h_offset) > 0.0 and door._dust.visible
 	door.replay()
+	await _seconds(Door.RAISE_SECONDS * 0.5)
+	var half: float = door.lowered
+	suite._assert(door.state == Door.State.RAISING and half > 0.6 and half < 1.4 and is_equal_approx(door._shaft.rotation.x, half / Door.PINION_RADIUS), "Door: Replay winds it up, and its pinions turn with the racks (%.2f m)" % half)
+	await suite._until(func() -> bool: return door.state != Door.State.RAISING)
 	suite._assert(door.lowered == 0.0 and door.state == Door.State.RAISED and door.faster and door.is_active, "Door: Replay raises it again")
+	suite._assert(shook and camera.v_offset == 0.0 and camera.h_offset == 0.0 and not door._dust.visible, "Door: it lands with a jolt and dust, and both are gone")
 	await _tap(KEY_F)
 	await _tap(KEY_ESCAPE)
 	await _check_closed("after the bridge closed it")
@@ -307,6 +318,20 @@ func _close_at_every_stage() -> void:
 		"during the bell": func() -> void:
 			door.close_from_bridge()
 			await _seconds(3.0),
+		"as it is wound up": func() -> void:
+			door.faster = true
+			door.pull_lever()
+			await _seconds(4.0)
+			door.pull_lever()
+			await _seconds(0.5)
+			suite._assert(door.state == Door.State.RAISING, "Door: a second pull winds it up first")
+			door.faster = false,
+		"just after it lands": func() -> void:
+			door.pull_lever()
+			await _seconds(1.0)
+			door._fall_time = Door.FALL_SECONDS - 0.02
+			await suite._until(func() -> bool: return door.state == Door.State.SHUT)
+			await suite._physics(4),
 		"in the free fall": func() -> void:
 			door.pull_lever()
 			await _seconds(1.0)

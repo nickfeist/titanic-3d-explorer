@@ -438,6 +438,36 @@ func _place_player(pos: Vector3, yaw_deg: float, indoor_mode: bool) -> void:
 	_player.velocity = Vector3.ZERO
 
 
+## Where the visitor stands, for a saved game.
+func current_spot() -> Dictionary:
+	var at := _player.global_position
+	return {
+		"room": active_interior_id,
+		"space": String(active_space.name) if active_space != null else "",
+		"position": [at.x, at.y, at.z],
+		"yaw_deg": rad_to_deg(_player.rotation.y),
+	}
+
+
+## After arriving in the same room, or on deck: back to the very spot. False, and the visitor
+## stays at the arrival point, if it is elsewhere or something stands there now.
+func return_to_spot(spot: Dictionary) -> bool:
+	var at: Variant = spot.get("position")
+	if not at is Array or at.size() != 3 or str(spot.get("room", "")) != active_interior_id:
+		return false
+	var yaw_deg := float(spot.get("yaw_deg", 0.0))
+	var pose := _find_clear_pose(FactDatabase.vec3_from_array(at), yaw_deg, 2 if is_indoors else 1)
+	if pose == Vector3.INF:
+		return false
+	if is_indoors:
+		for space in RoomLighting.spaces_in(active_interior_instance):
+			if space.name == str(spot.get("space", "")):
+				_show_space(space)
+	_place_player(pose, yaw_deg, is_indoors)
+	active_anchors_changed.emit()
+	return true
+
+
 func enter_exterior_orbit_preview(instant: bool = false) -> void:
 	## Shared render/sun-layer handoff when toggling exterior 360° orbit from inside a room.
 	if not is_indoors or _orbit_preview_active:

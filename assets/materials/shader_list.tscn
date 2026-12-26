@@ -1,71 +1,72 @@
 [gd_scene format=4]
 
-[ext_resource type="Shader" path="res://assets/materials/air_puff.gdshader" id="1_vky3j"]
-[ext_resource type="Shader" path="res://assets/materials/atlantic_sky.gdshader" id="2_kjsqw"]
-[ext_resource type="Shader" path="res://assets/materials/cloth_wind.gdshader" id="3_gufq1"]
-[ext_resource type="Shader" path="res://assets/materials/deck.gdshader" id="4_e4uh8"]
-[ext_resource type="Shader" path="res://assets/materials/ensign.gdshader" id="5_pgnxt"]
-[ext_resource type="Shader" path="res://assets/materials/funnel_lift.gdshader" id="6_yw47d"]
-[ext_resource type="Shader" path="res://assets/materials/funnel_mark.gdshader" id="7_v3x3o"]
-[ext_resource type="Shader" path="res://assets/materials/funnel_smoke.gdshader" id="8_ujmtd"]
-[ext_resource type="Shader" path="res://assets/materials/guide_path.gdshader" id="9_v1kh7"]
-[ext_resource type="Shader" path="res://assets/materials/gull.gdshader" id="10_02sb2"]
-[ext_resource type="Shader" path="res://assets/materials/lamp_fitting.gdshader" id="11_7ql0c"]
-[ext_resource type="Shader" path="res://assets/materials/lamp_glare.gdshader" id="12_vhsq4"]
-[ext_resource type="Shader" path="res://assets/materials/lamp_glass.gdshader" id="13_2cxlb"]
-[ext_resource type="Shader" path="res://assets/materials/marconi_shell.gdshader" id="14_3r0bx"]
-[ext_resource type="Shader" path="res://assets/materials/ocean_fallback.gdshader" id="15_oa76h"]
-[ext_resource type="Shader" path="res://assets/materials/ocean_room.gdshader" id="16_k6t13"]
-[ext_resource type="Shader" path="res://assets/materials/ocean_shader.gdshader" id="17_455ga"]
-[ext_resource type="Shader" path="res://assets/materials/pool_water.gdshader" id="18_fnfgf"]
-[ext_resource type="Shader" path="res://assets/materials/room_coals.gdshader" id="19_euua6"]
-[ext_resource type="Shader" path="res://assets/materials/room_embers.gdshader" id="20_m2lif"]
-[ext_resource type="Shader" path="res://assets/materials/room_motes.gdshader" id="21_nplpm"]
-[ext_resource type="Shader" path="res://assets/materials/room_shaft.gdshader" id="22_8mema"]
-[ext_resource type="Shader" path="res://assets/materials/room_shimmer.gdshader" id="23_rfg34"]
-[ext_resource type="Shader" path="res://assets/materials/room_spark.gdshader" id="24_5carm"]
-[ext_resource type="Shader" path="res://assets/materials/room_steam.gdshader" id="25_tqjlp"]
-[ext_resource type="Shader" path="res://assets/materials/room_surface.gdshader" id="26_5ne54"]
-[ext_resource type="Shader" path="res://assets/materials/room_surface_two_sided.gdshader" id="27_ui55y"]
-[ext_resource type="Shader" path="res://assets/materials/ship_bow_wave.gdshader" id="28_0eik4"]
-[ext_resource type="Shader" path="res://assets/materials/ship_paint.gdshader" id="29_6hd33"]
-[ext_resource type="Shader" path="res://assets/materials/ship_window.gdshader" id="30_7sdqc"]
-[ext_resource type="Shader" path="res://assets/materials/watertight_door_shade.gdshader" id="31_pjmo1"]
-[ext_resource type="Shader" path="res://assets/models/people/person.gdshader" id="32_fi10i"]
-[ext_resource type="Shader" path="res://assets/models/props/life/life_contact.gdshader" id="33_du2ox"]
-[ext_resource type="Shader" path="res://assets/models/props/life/life_prop.gdshader" id="34_3qajg"]
-[ext_resource type="Shader" path="res://scripts/ui/chart/chart_drawing.gdshader" id="35_otdbl"]
-[ext_resource type="Shader" path="res://scripts/ui/display/passage.gdshader" id="36_1guqi"]
-[ext_resource type="Shader" path="res://scripts/ui/display/soft_shade.gdshader" id="37_irrxn"]
-[ext_resource type="Shader" path="res://scripts/ui/kit/kit_clear.gdshader" id="38_g3jxa"]
-[ext_resource type="Shader" path="res://scripts/ui/kit/kit_paper.gdshader" id="39_xtvyy"]
-[ext_resource type="Shader" path="res://scripts/ui/kit/kit_picture.gdshader" id="40_uo3ro"]
-[ext_resource type="Shader" path="res://scripts/world/sky/horizon_haze.gdshader" id="41_a0qr7"]
-[ext_resource type="Shader" path="res://scripts/world/sky/night_stars.gdshader" id="42_d21jq"]
+[ext_resource type="Shader" path="res://assets/materials/air_puff.gdshader" id="1_kjsqw"]
+[ext_resource type="Shader" path="res://assets/materials/atlantic_sky.gdshader" id="2_gufq1"]
+[ext_resource type="Shader" path="res://assets/materials/cloth_wind.gdshader" id="3_e4uh8"]
+[ext_resource type="Shader" path="res://assets/materials/deck.gdshader" id="4_pgnxt"]
+[ext_resource type="Shader" path="res://assets/materials/door_dust.gdshader" id="5_yw47d"]
+[ext_resource type="Shader" path="res://assets/materials/ensign.gdshader" id="6_v3x3o"]
+[ext_resource type="Shader" path="res://assets/materials/funnel_lift.gdshader" id="7_ujmtd"]
+[ext_resource type="Shader" path="res://assets/materials/funnel_mark.gdshader" id="8_v1kh7"]
+[ext_resource type="Shader" path="res://assets/materials/funnel_smoke.gdshader" id="9_02sb2"]
+[ext_resource type="Shader" path="res://assets/materials/guide_path.gdshader" id="10_7ql0c"]
+[ext_resource type="Shader" path="res://assets/materials/gull.gdshader" id="11_vhsq4"]
+[ext_resource type="Shader" path="res://assets/materials/lamp_fitting.gdshader" id="12_2cxlb"]
+[ext_resource type="Shader" path="res://assets/materials/lamp_glare.gdshader" id="13_3r0bx"]
+[ext_resource type="Shader" path="res://assets/materials/lamp_glass.gdshader" id="14_oa76h"]
+[ext_resource type="Shader" path="res://assets/materials/marconi_shell.gdshader" id="15_k6t13"]
+[ext_resource type="Shader" path="res://assets/materials/ocean_fallback.gdshader" id="16_455ga"]
+[ext_resource type="Shader" path="res://assets/materials/ocean_room.gdshader" id="17_fnfgf"]
+[ext_resource type="Shader" path="res://assets/materials/ocean_shader.gdshader" id="18_euua6"]
+[ext_resource type="Shader" path="res://assets/materials/pool_water.gdshader" id="19_m2lif"]
+[ext_resource type="Shader" path="res://assets/materials/room_coals.gdshader" id="20_nplpm"]
+[ext_resource type="Shader" path="res://assets/materials/room_embers.gdshader" id="21_8mema"]
+[ext_resource type="Shader" path="res://assets/materials/room_motes.gdshader" id="22_rfg34"]
+[ext_resource type="Shader" path="res://assets/materials/room_shaft.gdshader" id="23_5carm"]
+[ext_resource type="Shader" path="res://assets/materials/room_shimmer.gdshader" id="24_tqjlp"]
+[ext_resource type="Shader" path="res://assets/materials/room_spark.gdshader" id="25_5ne54"]
+[ext_resource type="Shader" path="res://assets/materials/room_steam.gdshader" id="26_ui55y"]
+[ext_resource type="Shader" path="res://assets/materials/room_surface.gdshader" id="27_0eik4"]
+[ext_resource type="Shader" path="res://assets/materials/room_surface_two_sided.gdshader" id="28_6hd33"]
+[ext_resource type="Shader" path="res://assets/materials/ship_bow_wave.gdshader" id="29_7sdqc"]
+[ext_resource type="Shader" path="res://assets/materials/ship_paint.gdshader" id="30_pjmo1"]
+[ext_resource type="Shader" path="res://assets/materials/ship_window.gdshader" id="31_fi10i"]
+[ext_resource type="Shader" path="res://assets/materials/watertight_door_shade.gdshader" id="32_du2ox"]
+[ext_resource type="Shader" path="res://assets/models/people/person.gdshader" id="33_3qajg"]
+[ext_resource type="Shader" path="res://assets/models/props/life/life_contact.gdshader" id="34_otdbl"]
+[ext_resource type="Shader" path="res://assets/models/props/life/life_prop.gdshader" id="35_1guqi"]
+[ext_resource type="Shader" path="res://scripts/ui/chart/chart_drawing.gdshader" id="36_irrxn"]
+[ext_resource type="Shader" path="res://scripts/ui/display/passage.gdshader" id="37_g3jxa"]
+[ext_resource type="Shader" path="res://scripts/ui/display/soft_shade.gdshader" id="38_xtvyy"]
+[ext_resource type="Shader" path="res://scripts/ui/kit/kit_clear.gdshader" id="39_uo3ro"]
+[ext_resource type="Shader" path="res://scripts/ui/kit/kit_paper.gdshader" id="40_a0qr7"]
+[ext_resource type="Shader" path="res://scripts/ui/kit/kit_picture.gdshader" id="41_d21jq"]
+[ext_resource type="Shader" path="res://scripts/world/sky/horizon_haze.gdshader" id="42_d4cd5"]
+[ext_resource type="Shader" path="res://scripts/world/sky/night_stars.gdshader" id="43_b57ov"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_d4cd5"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gnsyp"]
 render_priority = 0
-shader = ExtResource("1_vky3j")
+shader = ExtResource("1_kjsqw")
 shader_parameter/now = 0.0
 shader_parameter/skylight = Vector3(0.5, 0.5, 0.5)
 shader_parameter/wind = 2.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_b57ov"]
-shader = ExtResource("2_kjsqw")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pvb2i"]
+shader = ExtResource("2_gufq1")
 shader_parameter/night_mix = 0.0
 shader_parameter/to_sun = Vector3(0.668, 0.407, 0.623)
 shader_parameter/clouds_ready = false
 shader_parameter/radiance_turn = 0.0
 
-[sub_resource type="Sky" id="Sky_gnsyp"]
-sky_material = SubResource("ShaderMaterial_b57ov")
+[sub_resource type="Sky" id="Sky_6f0h8"]
+sky_material = SubResource("ShaderMaterial_pvb2i")
 
-[sub_resource type="Environment" id="Environment_pvb2i"]
-sky = SubResource("Sky_gnsyp")
+[sub_resource type="Environment" id="Environment_oq418"]
+sky = SubResource("Sky_6f0h8")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_6f0h8"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xmy5e"]
 render_priority = 0
-shader = ExtResource("3_gufq1")
+shader = ExtResource("3_e4uh8")
 shader_parameter/lines = false
 shader_parameter/furled = false
 shader_parameter/wind = 1.0
@@ -75,78 +76,84 @@ shader_parameter/relief_depth = 1.0
 shader_parameter/roughness = 0.85
 shader_parameter/metallic = 0.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_oq418"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oe4pb"]
 render_priority = 0
-shader = ExtResource("4_e4uh8")
+shader = ExtResource("4_pgnxt")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xmy5e"]
-render_priority = 0
-shader = ExtResource("5_pgnxt")
-shader_parameter/wind = 1.0
-shader_parameter/phase = 0.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_oe4pb"]
-render_priority = 0
-shader = ExtResource("6_yw47d")
-shader_parameter/paint = Color(0.8, 0.8, 0.8, 1)
-shader_parameter/lowest = 19.6
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_1tt4s"]
 render_priority = 0
-shader = ExtResource("7_v3x3o")
-shader_parameter/fill = Color(1, 1, 1, 1)
-shader_parameter/strength = 1.0
+shader = ExtResource("5_yw47d")
+shader_parameter/age = 9.0
+shader_parameter/tint = Color(0.3, 0.25, 0.21, 1)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sywqa"]
 render_priority = 0
-shader = ExtResource("8_ujmtd")
-shader_parameter/sunlight = Vector3(1, 1, 1)
-shader_parameter/skylight = Vector3(1, 1, 1)
+shader = ExtResource("6_v3x3o")
+shader_parameter/wind = 1.0
+shader_parameter/phase = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_up8ui"]
 render_priority = 0
-shader = ExtResource("9_v1kh7")
+shader = ExtResource("7_ujmtd")
+shader_parameter/paint = Color(0.8, 0.8, 0.8, 1)
+shader_parameter/lowest = 19.6
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rinis"]
+render_priority = 0
+shader = ExtResource("8_v1kh7")
+shader_parameter/fill = Color(1, 1, 1, 1)
+shader_parameter/strength = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_j0uw6"]
+render_priority = 0
+shader = ExtResource("9_02sb2")
+shader_parameter/sunlight = Vector3(1, 1, 1)
+shader_parameter/skylight = Vector3(1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rilfj"]
+render_priority = 0
+shader = ExtResource("10_7ql0c")
 shader_parameter/left = 0.0
 shader_parameter/shown = 0.0
 shader_parameter/night = 0.0
 shader_parameter/drift = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rinis"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_73x3i"]
 render_priority = 0
-shader = ExtResource("10_02sb2")
+shader = ExtResource("11_vhsq4")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_j0uw6"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_urcgu"]
 render_priority = 0
-shader = ExtResource("11_7ql0c")
+shader = ExtResource("12_2cxlb")
 shader_parameter/albedo = Color(0.8, 0.8, 0.8, 1)
 shader_parameter/metallic = 0.0
 shader_parameter/roughness = 0.5
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_rilfj"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ds312"]
 render_priority = 0
-shader = ExtResource("12_vhsq4")
+shader = ExtResource("13_3r0bx")
 shader_parameter/lit = 0.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_73x3i"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wbxiw"]
 render_priority = 0
-shader = ExtResource("13_2cxlb")
+shader = ExtResource("14_oa76h")
 shader_parameter/lit = 0.0
 shader_parameter/centre = Vector3(0, 0, 0)
 shader_parameter/kind = 0
 shader_parameter/tint = Vector3(0, 0, 0)
 shader_parameter/arc = Vector4(0, 0, 4, 0.1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_urcgu"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_quf3a"]
 render_priority = 0
-shader = ExtResource("14_3r0bx")
+shader = ExtResource("15_k6t13")
 shader_parameter/night_mix = 0.0
 shader_parameter/linoleum = false
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ds312"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2swy4"]
 render_priority = 0
-shader = ExtResource("15_oa76h")
+shader = ExtResource("16_455ga")
 shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
 shader_parameter/ocean_drift = 0.0
 shader_parameter/waves = PackedVector4Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
@@ -154,9 +161,9 @@ shader_parameter/night_mix = 0.0
 shader_parameter/wake_enabled = true
 shader_parameter/hollow = Vector4(0, 0, 0, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wbxiw"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_oliro"]
 render_priority = 0
-shader = ExtResource("16_k6t13")
+shader = ExtResource("17_fnfgf")
 shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
 shader_parameter/ocean_drift = 0.0
 shader_parameter/night_mix = 0.0
@@ -166,9 +173,9 @@ shader_parameter/ring_step = 0.02
 shader_parameter/star_gain = 0.35
 shader_parameter/reach = 2250.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_quf3a"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_484xr"]
 render_priority = 0
-shader = ExtResource("17_455ga")
+shader = ExtResource("18_euua6")
 shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
 shader_parameter/ocean_drift = 0.0
 shader_parameter/night_mix = 0.0
@@ -177,9 +184,9 @@ shader_parameter/ring_step = 0.02
 shader_parameter/star_gain = 0.35
 shader_parameter/reach = 2250.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2swy4"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2dg60"]
 render_priority = 0
-shader = ExtResource("18_fnfgf")
+shader = ExtResource("19_m2lif")
 shader_parameter/clock = 0.0
 shader_parameter/loss = Vector3(0.34, 0.075, 0.095)
 shader_parameter/haze = Vector3(0.23, 0.52, 0.5)
@@ -187,74 +194,54 @@ shader_parameter/murk = 0.13
 shader_parameter/swell = 0.62
 shader_parameter/net = 0.55
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_oliro"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ldqkp"]
 render_priority = 0
-shader = ExtResource("19_euua6")
+shader = ExtResource("20_nplpm")
 shader_parameter/fire = 1.0
 shader_parameter/clock = 0.0
 shader_parameter/energy = 5.0
 shader_parameter/coals = true
 shader_parameter/hue = Vector3(1, 0.42, 0.12)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_484xr"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7mrhk"]
 render_priority = 0
-shader = ExtResource("20_m2lif")
+shader = ExtResource("21_8mema")
 shader_parameter/ages = PackedFloat32Array(0, 0, 0, 0, 0, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2dg60"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_x4820"]
 render_priority = 0
-shader = ExtResource("21_nplpm")
+shader = ExtResource("22_rfg34")
 shader_parameter/day = 1.0
 shader_parameter/clock = 0.0
 shader_parameter/gain = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ldqkp"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_peea3"]
 render_priority = 0
-shader = ExtResource("22_8mema")
+shader = ExtResource("23_5carm")
 shader_parameter/floor_y = 0.0
 shader_parameter/day = 1.0
 shader_parameter/clock = 0.0
 shader_parameter/sun_way = Vector3(-0.61, -0.41, 0.68)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_7mrhk"]
-render_priority = 0
-shader = ExtResource("23_rfg34")
-shader_parameter/clock = 0.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_x4820"]
-render_priority = 0
-shader = ExtResource("24_5carm")
-shader_parameter/level = 0.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_peea3"]
-render_priority = 0
-shader = ExtResource("25_tqjlp")
-shader_parameter/clock = 0.0
-shader_parameter/light = Vector3(0.85, 0.66, 0.46)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_xjx7y"]
 render_priority = 0
-shader = ExtResource("26_5ne54")
-shader_parameter/from_vertices = false
-shader_parameter/tint = Vector3(1, 1, 1)
-shader_parameter/grain_mean = 0.0
-shader_parameter/repeat_uv = Vector2(1, 1)
-shader_parameter/relief_depth = 0.0
-shader_parameter/finish_channel = Vector4(0, 0, 0, 0)
-shader_parameter/roughness = 0.5
-shader_parameter/metallic = 0.0
-shader_parameter/sheen = 0.0
-shader_parameter/wear = 0.0
-shader_parameter/night_mix = 0.0
-shader_parameter/day_light = Vector3(0.93, 0.97, 1)
-shader_parameter/lamp_light = Vector3(1, 0.74, 0.47)
-shader_parameter/day_gain = 1.2
-shader_parameter/lamp_gain = 1.75
-shader_parameter/day_lamp_share = 0.42
+shader = ExtResource("24_tqjlp")
+shader_parameter/clock = 0.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_5ys5b"]
 render_priority = 0
-shader = ExtResource("27_ui55y")
+shader = ExtResource("25_5ne54")
+shader_parameter/level = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5fl0r"]
+render_priority = 0
+shader = ExtResource("26_ui55y")
+shader_parameter/clock = 0.0
+shader_parameter/light = Vector3(0.85, 0.66, 0.46)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y0y7u"]
+render_priority = 0
+shader = ExtResource("27_0eik4")
 shader_parameter/from_vertices = false
 shader_parameter/tint = Vector3(1, 1, 1)
 shader_parameter/grain_mean = 0.0
@@ -272,16 +259,36 @@ shader_parameter/day_gain = 1.2
 shader_parameter/lamp_gain = 1.75
 shader_parameter/day_lamp_share = 0.42
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5fl0r"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_i5uuy"]
 render_priority = 0
-shader = ExtResource("28_0eik4")
+shader = ExtResource("28_6hd33")
+shader_parameter/from_vertices = false
+shader_parameter/tint = Vector3(1, 1, 1)
+shader_parameter/grain_mean = 0.0
+shader_parameter/repeat_uv = Vector2(1, 1)
+shader_parameter/relief_depth = 0.0
+shader_parameter/finish_channel = Vector4(0, 0, 0, 0)
+shader_parameter/roughness = 0.5
+shader_parameter/metallic = 0.0
+shader_parameter/sheen = 0.0
+shader_parameter/wear = 0.0
+shader_parameter/night_mix = 0.0
+shader_parameter/day_light = Vector3(0.93, 0.97, 1)
+shader_parameter/lamp_light = Vector3(1, 0.74, 0.47)
+shader_parameter/day_gain = 1.2
+shader_parameter/lamp_gain = 1.75
+shader_parameter/day_lamp_share = 0.42
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hs2le"]
+render_priority = 0
+shader = ExtResource("29_7sdqc")
 shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
 shader_parameter/ocean_drift = 0.0
 shader_parameter/night_mix = 0.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_y0y7u"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg68p"]
 render_priority = 0
-shader = ExtResource("29_6hd33")
+shader = ExtResource("30_pjmo1")
 shader_parameter/ocean_lengths = Vector4(521, 137, 37, 9.7)
 shader_parameter/ocean_drift = 0.0
 shader_parameter/ship_light_on = 0.0
@@ -293,26 +300,26 @@ shader_parameter/sheen = 0.5
 shader_parameter/salt = 0.0
 shader_parameter/soot = 0.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_i5uuy"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lu4c0"]
 render_priority = 0
-shader = ExtResource("30_7sdqc")
+shader = ExtResource("31_fi10i")
 shader_parameter/glass = 0
 shader_parameter/simple = false
 shader_parameter/lamps = 0.0
 shader_parameter/daylight = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hs2le"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bwg2i"]
 render_priority = 0
-shader = ExtResource("31_pjmo1")
+shader = ExtResource("32_du2ox")
 shader_parameter/drop = 0.0
 shader_parameter/raised_foot = 2.06
 shader_parameter/lamp_height = 2.5
 shader_parameter/lamp_distance = 1.41
 shader_parameter/fill = 0.07
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg68p"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_d6d8b"]
 render_priority = 0
-shader = ExtResource("32_fi10i")
+shader = ExtResource("33_3qajg")
 shader_parameter/tint = Vector3(1, 1, 1)
 shader_parameter/baked = false
 shader_parameter/room_from_world = Projection(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)
@@ -342,14 +349,14 @@ shader_parameter/iris_color = Color(0.33, 0.4, 0.4, 1)
 shader_parameter/lid_color = Color(0.8, 0.65, 0.55, 1)
 shader_parameter/hair_color = Color(0.2, 0.13, 0.08, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lu4c0"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ddy3c"]
 render_priority = 0
-shader = ExtResource("33_du2ox")
+shader = ExtResource("34_otdbl")
 shader_parameter/strength = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_bwg2i"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eqhcm"]
 render_priority = 0
-shader = ExtResource("34_3qajg")
+shader = ExtResource("35_1guqi")
 shader_parameter/tint = Vector3(1, 1, 1)
 shader_parameter/grain_mean = 0.0
 shader_parameter/repeat_uv = Vector2(1, 1)
@@ -374,68 +381,68 @@ shader_parameter/day_gain = 1.2
 shader_parameter/lamp_gain = 1.75
 shader_parameter/day_lamp_share = 0.42
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_d6d8b"]
-shader = ExtResource("35_otdbl")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ejj6y"]
+shader = ExtResource("36_irrxn")
 shader_parameter/window = Vector4(0, 0, 0, 0)
 shader_parameter/profile_box = Vector4(0, 0, 0, 0)
 shader_parameter/plan_box = Vector4(0, 0, 0, 0)
 shader_parameter/per_metre = 4.0
 shader_parameter/ink = Vector3(0.1, 0.125, 0.205)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ddy3c"]
-shader = ExtResource("36_1guqi")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o6d7f"]
+shader = ExtResource("37_g3jxa")
 shader_parameter/night = 0.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_eqhcm"]
-shader = ExtResource("37_irrxn")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dckoq"]
+shader = ExtResource("38_xtvyy")
 shader_parameter/form = 0
 shader_parameter/size = Vector2(100, 100)
 shader_parameter/reach = Vector2(90, 90)
 shader_parameter/strength = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ejj6y"]
-shader = ExtResource("38_g3jxa")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2q7fn"]
+shader = ExtResource("39_uo3ro")
 shader_parameter/amount = 1.0
 shader_parameter/reach = 0.4
 shader_parameter/soft = 0.3
 shader_parameter/ceiling = 0.28
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_o6d7f"]
-shader = ExtResource("39_xtvyy")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yyubu"]
+shader = ExtResource("40_a0qr7")
 shader_parameter/size = Vector2(1600, 900)
 shader_parameter/room = 60.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_dckoq"]
-shader = ExtResource("40_uo3ro")
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_022as"]
+shader = ExtResource("41_d21jq")
 shader_parameter/amount = 1.0
 shader_parameter/ceiling = 0.34
 shader_parameter/window_at = Vector2(0.5, 0.5)
 shader_parameter/window_size = Vector2(0, 0)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_2q7fn"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yn6x7"]
 render_priority = 0
-shader = ExtResource("41_a0qr7")
+shader = ExtResource("42_d4cd5")
 shader_parameter/to_sun = Vector3(0.668, 0.407, 0.623)
 shader_parameter/amount = 1.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yyubu"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kpd12"]
 render_priority = 0
-shader = ExtResource("42_d21jq")
+shader = ExtResource("43_b57ov")
 shader_parameter/amount = 1.0
 shader_parameter/twinkle = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_022as"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bi6yx"]
 albedo_color = Color(0.02, 0.02, 0.03, 1)
 metallic = 0.4
 roughness = 0.35
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yn6x7"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ylxtd"]
 albedo_color = Color(0.9333334, 0.92156863, 0.8901961, 1)
 roughness = 0.55
 normal_enabled = true
 metadata/_gltf_primary_texture_coord = 0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kpd12"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_74lg8"]
 albedo_color = Color(0.65882355, 0.47843137, 0.27058822, 1)
 metallic = 1.0
 normal_enabled = true
@@ -444,32 +451,7 @@ uv1_scale = Vector3(2, 2, 2)
 uv1_triplanar = true
 texture_filter = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bi6yx"]
-albedo_color = Color(0.8352941, 0.85490197, 0.8392157, 1)
-roughness_texture_channel = 3
-clearcoat_enabled = true
-clearcoat = 0.24
-clearcoat_roughness = 0.31
-uv1_scale = Vector3(0.46, 0.64, 0.46)
-uv1_triplanar = true
-uv1_world_triplanar = true
-texture_filter = 5
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ylxtd"]
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.654902, 0.48235294, 0.29803923, 1)
-roughness = 0.6
-normal_enabled = true
-metadata/_gltf_primary_texture_coord = 0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_74lg8"]
-vertex_color_use_as_albedo = true
-albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
-roughness = 0.5
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ry6sv"]
-vertex_color_use_as_albedo = true
 albedo_color = Color(0.8352941, 0.85490197, 0.8392157, 1)
 roughness_texture_channel = 3
 clearcoat_enabled = true
@@ -483,6 +465,31 @@ metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c6oew"]
 vertex_color_use_as_albedo = true
+albedo_color = Color(0.654902, 0.48235294, 0.29803923, 1)
+roughness = 0.6
+normal_enabled = true
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vwjat"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rvigy"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.8352941, 0.85490197, 0.8392157, 1)
+roughness_texture_channel = 3
+clearcoat_enabled = true
+clearcoat = 0.24
+clearcoat_roughness = 0.31
+uv1_scale = Vector3(0.46, 0.64, 0.46)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+metadata/_gltf_primary_texture_coord = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_att70"]
+vertex_color_use_as_albedo = true
 albedo_color = Color(0.16862746, 0.16470589, 0.15686275, 1)
 metallic = 0.6
 roughness = 0.85
@@ -493,7 +500,7 @@ uv1_triplanar = true
 uv1_world_triplanar = true
 texture_filter = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vwjat"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c4uo5"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.9309246, 0.83228356, 0.5370987, 1)
@@ -504,12 +511,12 @@ uv1_scale = Vector3(2, 2, 2)
 uv1_triplanar = true
 texture_filter = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rvigy"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wk0hd"]
 cull_mode = 2
 albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
 roughness = 0.5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_att70"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yevpv"]
 transparency = 1
 cull_mode = 2
 specular_mode = 2
@@ -520,13 +527,13 @@ uv1_scale = Vector3(1.7, 1.7, 1.7)
 uv1_triplanar = true
 texture_filter = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c4uo5"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s8g86"]
 cull_mode = 2
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.9063318, 0.9063318, 0.9063318, 1)
 roughness = 0.5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wk0hd"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2d150"]
 vertex_color_use_as_albedo = true
 albedo_color = Color(0.90588236, 0.89411765, 0.85490197, 1)
 roughness = 0.85
@@ -538,7 +545,7 @@ uv1_world_triplanar = true
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yevpv"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tgh7g"]
 cull_mode = 2
 albedo_color = Color(0.87058824, 0.8, 0.7176471, 1)
 metallic = 0.04
@@ -549,7 +556,7 @@ clearcoat = 0.24
 clearcoat_roughness = 0.31
 texture_filter = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s8g86"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tc04q"]
 cull_mode = 2
 albedo_color = Color(0.86504203, 0.6872172, 0.38109186, 1)
 metallic = 0.84
@@ -559,7 +566,7 @@ uv1_scale = Vector3(2, 2, 2)
 uv1_triplanar = true
 texture_filter = 5
 
-[sub_resource type="Shader" id="Shader_2d150"]
+[sub_resource type="Shader" id="Shader_ob2b2"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -571,7 +578,7 @@ render_mode cull_disabled;
 //   from the Grand Staircase they are one mesh in ship space, placed by BOATS.
 // - \"lines\": the wireless aerial and its downleads, in a surface that also holds the taut
 //   stays. Only places on the aerial's own curves move. They are from rigging() in
-//   tools/blender/build_ship_detail.py.
+//   tools/blender/build_ship_detail.py, and AERIALS() in mast_fittings.py.
 // The stern ensign has its own shader, ensign.gdshader.
 // Every speed below has at most two decimals, so nothing jumps when \"phase\" wraps.
 
@@ -614,14 +621,14 @@ vec2 aerial_swing(float x, float t) {
 
 vec2 line_swing(vec3 at) {
 	float x = abs(at.x);
-	float t = (at.z + 89.18) / 185.93;
-	float y = mix(50.1, 47.42, t) - 7.76 * t * (1.0 - t);
+	float t = (at.z + 88.93) / 184.69;
+	float y = mix(50.08, 47.41, t) - 7.76 * t * (1.0 - t);
 	if (t > 0.0 && t < 1.0 && abs(at.y - y) < 0.12 && min(abs(x - 2.9), abs(x - 0.96)) < 0.06) {
 		return aerial_swing(at.x, t);
 	}
 	// A downlead follows the wire at its head and is still at its foot.
 	float u = (at.z + 56.0) / 4.0;
-	y = mix(48.2, 20.9, u) - 0.96 * u * (1.0 - u);
+	y = mix(48.47, 20.9, u) - 0.96 * u * (1.0 - u);
 	if (u > -0.02 && u < 1.02 && abs(at.y - y) < 0.3) {
 		float head = x > 1.3 ? mix(x, 1.3, -u / (1.0 - min(u, 0.99))) : x;
 		head = abs(head - 2.9) < abs(head - 0.96) ? 2.9 : 0.96;
@@ -705,9 +712,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tgh7g"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b335n"]
 render_priority = 0
-shader = SubResource("Shader_2d150")
+shader = SubResource("Shader_ob2b2")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/lines = false
@@ -719,12 +726,12 @@ shader_parameter/relief_depth = 1.0
 shader_parameter/roughness = 0.85
 shader_parameter/metallic = 0.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tc04q"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yohe4"]
 transparency = 4
 albedo_color = Color(0.91764706, 0.95686275, 1, 0.55)
 roughness = 0.25
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ob2b2"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4lvru"]
 albedo_color = Color(0.35686275, 0.37254906, 0.38039216, 1)
 metallic = 0.6
 roughness = 0.85
@@ -736,7 +743,7 @@ uv1_world_triplanar = true
 texture_filter = 5
 metadata/_gltf_primary_texture_coord = 0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b335n"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q7dj6"]
 cull_mode = 2
 albedo_color = Color(0.95686275, 0.77254903, 0.41568628, 1)
 metallic = 0.23
@@ -745,7 +752,7 @@ texture_filter = 5
 grow = true
 grow_amount = 0.045
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yohe4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a7rt4"]
 cull_mode = 2
 albedo_color = Color(0.08235294, 0.17254902, 0.21176471, 1)
 metallic = 0.19
@@ -754,7 +761,7 @@ uv1_scale = Vector3(1.7, 1.7, 1.7)
 uv1_triplanar = true
 texture_filter = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4lvru"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tvoy2"]
 cull_mode = 2
 albedo_color = Color(1, 0.9685766, 0.886004, 1)
 roughness = 0.12
@@ -762,7 +769,7 @@ emission_enabled = true
 emission = Color(1, 0.92607486, 0.7611122, 1)
 emission_energy_multiplier = 3.6
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q7dj6"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0bxh6"]
 transparency = 1
 cull_mode = 2
 albedo_color = Color(0.935741, 0.9593466, 0.9639762, 0.04)
@@ -772,7 +779,7 @@ uv1_scale = Vector3(1.7, 1.7, 1.7)
 uv1_triplanar = true
 texture_filter = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a7rt4"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wtlvg"]
 cull_mode = 2
 albedo_color = Color(0.8352941, 0.85490197, 0.8392157, 1)
 roughness_texture_channel = 3
@@ -784,7 +791,7 @@ uv1_triplanar = true
 uv1_world_triplanar = true
 texture_filter = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tvoy2"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aueah"]
 transparency = 1
 albedo_color = Color(0.88, 0.7, 0.3, 0.95)
 metallic = 0.8
@@ -793,12 +800,12 @@ emission_enabled = true
 emission = Color(0.98, 0.78, 0.34, 1)
 emission_energy_multiplier = 0.95
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0bxh6"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cafft"]
 transparency = 1
 shading_mode = 0
 albedo_color = Color(0.98, 0.86, 0.5, 0.3)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wtlvg"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jgrv0"]
 albedo_color = Color(0.84, 0.66, 0.28, 1)
 metallic = 0.66
 roughness = 0.46
@@ -806,11 +813,11 @@ emission_enabled = true
 emission = Color(0.95, 0.78, 0.38, 1)
 emission_energy_multiplier = 0.07
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_aueah"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nlm6k"]
 shading_mode = 0
 albedo_color = Color(0.97, 0.95, 0.88, 1)
 
-[sub_resource type="Shader" id="Shader_cafft"]
+[sub_resource type="Shader" id="Shader_np11b"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1174,9 +1181,9 @@ void light() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_jgrv0"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vg224"]
 render_priority = 0
-shader = SubResource("Shader_cafft")
+shader = SubResource("Shader_np11b")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/tint = Vector3(1, 1, 1)
@@ -1208,7 +1215,7 @@ shader_parameter/iris_color = Color(0.33, 0.4, 0.4, 1)
 shader_parameter/lid_color = Color(0.8, 0.65, 0.55, 1)
 shader_parameter/hair_color = Color(0.2, 0.13, 0.08, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nlm6k"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_13wew"]
 transparency = 1
 shading_mode = 0
 vertex_color_use_as_albedo = true
@@ -1216,7 +1223,7 @@ albedo_color = Color(0.00999999, 0.012000024, 0.014999986, 0.05)
 billboard_mode = 3
 billboard_keep_scale = true
 
-[sub_resource type="Shader" id="Shader_np11b"]
+[sub_resource type="Shader" id="Shader_xpm47"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1258,9 +1265,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_vg224"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q1hqi"]
 render_priority = 0
-shader = SubResource("Shader_np11b")
+shader = SubResource("Shader_xpm47")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1277,7 +1284,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_13wew"]
+[sub_resource type="Shader" id="Shader_eg5ws"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1324,9 +1331,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_xpm47"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c513f"]
 render_priority = 0
-shader = SubResource("Shader_13wew")
+shader = SubResource("Shader_eg5ws")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1343,7 +1350,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_q1hqi"]
+[sub_resource type="Shader" id="Shader_yxfye"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1403,9 +1410,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_eg5ws"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mau57"]
 render_priority = 0
-shader = SubResource("Shader_q1hqi")
+shader = SubResource("Shader_yxfye")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1422,7 +1429,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_c513f"]
+[sub_resource type="Shader" id="Shader_iiuqk"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1481,9 +1488,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yxfye"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dqdkk"]
 render_priority = 0
-shader = SubResource("Shader_c513f")
+shader = SubResource("Shader_iiuqk")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1500,7 +1507,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_mau57"]
+[sub_resource type="Shader" id="Shader_hk1u8"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1560,9 +1567,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_iiuqk"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ddm6x"]
 render_priority = 0
-shader = SubResource("Shader_mau57")
+shader = SubResource("Shader_hk1u8")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1579,7 +1586,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_dqdkk"]
+[sub_resource type="Shader" id="Shader_v7fct"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1638,9 +1645,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hk1u8"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bwhbt"]
 render_priority = 0
-shader = SubResource("Shader_dqdkk")
+shader = SubResource("Shader_v7fct")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1657,7 +1664,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_ddm6x"]
+[sub_resource type="Shader" id="Shader_lypgf"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1717,9 +1724,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_v7fct"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1sm0w"]
 render_priority = 0
-shader = SubResource("Shader_ddm6x")
+shader = SubResource("Shader_lypgf")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1736,7 +1743,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_bwhbt"]
+[sub_resource type="Shader" id="Shader_1xrt3"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1794,9 +1801,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_lypgf"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ffybk"]
 render_priority = 0
-shader = SubResource("Shader_bwhbt")
+shader = SubResource("Shader_1xrt3")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1813,7 +1820,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_1sm0w"]
+[sub_resource type="Shader" id="Shader_ft7a4"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1874,9 +1881,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1xrt3"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dh1kr"]
 render_priority = 0
-shader = SubResource("Shader_1sm0w")
+shader = SubResource("Shader_ft7a4")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1893,7 +1900,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_ffybk"]
+[sub_resource type="Shader" id="Shader_cjfmr"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -1937,9 +1944,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ft7a4"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o573e"]
 render_priority = 0
-shader = SubResource("Shader_ffybk")
+shader = SubResource("Shader_cjfmr")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -1956,7 +1963,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_dh1kr"]
+[sub_resource type="Shader" id="Shader_ftcmq"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -2003,9 +2010,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cjfmr"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4vcwe"]
 render_priority = 0
-shader = SubResource("Shader_dh1kr")
+shader = SubResource("Shader_ftcmq")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -2022,7 +2029,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_o573e"]
+[sub_resource type="Shader" id="Shader_sau2j"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -2082,9 +2089,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_ftcmq"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8pi2q"]
 render_priority = 0
-shader = SubResource("Shader_o573e")
+shader = SubResource("Shader_sau2j")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -2101,7 +2108,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_4vcwe"]
+[sub_resource type="Shader" id="Shader_mq6id"]
 code = "shader_type spatial;
 render_mode cull_back;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -2161,9 +2168,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sau2j"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_qsmyj"]
 render_priority = 0
-shader = SubResource("Shader_4vcwe")
+shader = SubResource("Shader_mq6id")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -2180,7 +2187,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_8pi2q"]
+[sub_resource type="Shader" id="Shader_cd58r"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -2222,9 +2229,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_mq6id"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7t415"]
 render_priority = 0
-shader = SubResource("Shader_8pi2q")
+shader = SubResource("Shader_cd58r")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -2241,7 +2248,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_qsmyj"]
+[sub_resource type="Shader" id="Shader_554mx"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -2296,9 +2303,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cd58r"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rral1"]
 render_priority = 0
-shader = SubResource("Shader_qsmyj")
+shader = SubResource("Shader_554mx")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -2315,7 +2322,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_7t415"]
+[sub_resource type="Shader" id="Shader_qa64b"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -2374,9 +2381,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_554mx"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bunin"]
 render_priority = 0
-shader = SubResource("Shader_7t415")
+shader = SubResource("Shader_qa64b")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -2393,7 +2400,7 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[sub_resource type="Shader" id="Shader_rral1"]
+[sub_resource type="Shader" id="Shader_osen4"]
 code = "shader_type spatial;
 render_mode cull_disabled;
 #include \"res://assets/materials/ship_light.gdshaderinc\"
@@ -2452,9 +2459,9 @@ void fragment() {
 }
 "
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_qa64b"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_htx4r"]
 render_priority = 0
-shader = SubResource("Shader_rral1")
+shader = SubResource("Shader_osen4")
 shader_parameter/ship_light_on = 0.0
 shader_parameter/ship_light_night = 0.0
 shader_parameter/albedo = Color(1, 1, 1, 1)
@@ -2471,269 +2478,272 @@ shader_parameter/uv_offset = Vector3(0, 0, 0)
 shader_parameter/roughness_channel = Vector4(0, 0, 0, 0)
 shader_parameter/metallic_channel = Vector4(0, 0, 0, 0)
 
-[node name="ShaderList" type="Node3D" unique_id=398264193]
+[node name="ShaderList" type="Node3D" unique_id=1201121325]
 visible = false
 
-[node name="AirPuff" type="MeshInstance3D" parent="." unique_id=1712174003]
-material_override = SubResource("ShaderMaterial_d4cd5")
+[node name="AirPuff" type="MeshInstance3D" parent="." unique_id=1355990]
+material_override = SubResource("ShaderMaterial_gnsyp")
 
-[node name="AtlanticSky" type="WorldEnvironment" parent="." unique_id=1658854230]
-environment = SubResource("Environment_pvb2i")
+[node name="AtlanticSky" type="WorldEnvironment" parent="." unique_id=311581414]
+environment = SubResource("Environment_oq418")
 
-[node name="ClothWind" type="MeshInstance3D" parent="." unique_id=1516991087]
-material_override = SubResource("ShaderMaterial_6f0h8")
-
-[node name="Deck" type="MeshInstance3D" parent="." unique_id=1416187238]
-material_override = SubResource("ShaderMaterial_oq418")
-
-[node name="Ensign" type="MeshInstance3D" parent="." unique_id=448928672]
+[node name="ClothWind" type="MeshInstance3D" parent="." unique_id=2066125008]
 material_override = SubResource("ShaderMaterial_xmy5e")
 
-[node name="FunnelLift" type="MeshInstance3D" parent="." unique_id=1634235704]
+[node name="Deck" type="MeshInstance3D" parent="." unique_id=101657209]
 material_override = SubResource("ShaderMaterial_oe4pb")
 
-[node name="FunnelMark" type="MeshInstance3D" parent="." unique_id=1915919402]
+[node name="DoorDust" type="MeshInstance3D" parent="." unique_id=1271391128]
 material_override = SubResource("ShaderMaterial_1tt4s")
 
-[node name="FunnelSmoke" type="MeshInstance3D" parent="." unique_id=530176654]
+[node name="Ensign" type="MeshInstance3D" parent="." unique_id=952890235]
 material_override = SubResource("ShaderMaterial_sywqa")
 
-[node name="GuidePath" type="MeshInstance3D" parent="." unique_id=1005663689]
+[node name="FunnelLift" type="MeshInstance3D" parent="." unique_id=1808414661]
 material_override = SubResource("ShaderMaterial_up8ui")
 
-[node name="Gull" type="MeshInstance3D" parent="." unique_id=1785188172]
+[node name="FunnelMark" type="MeshInstance3D" parent="." unique_id=848738710]
 material_override = SubResource("ShaderMaterial_rinis")
 
-[node name="LampFitting" type="MeshInstance3D" parent="." unique_id=1042592212]
+[node name="FunnelSmoke" type="MeshInstance3D" parent="." unique_id=842537111]
 material_override = SubResource("ShaderMaterial_j0uw6")
 
-[node name="LampGlare" type="MeshInstance3D" parent="." unique_id=81960156]
+[node name="GuidePath" type="MeshInstance3D" parent="." unique_id=858741874]
 material_override = SubResource("ShaderMaterial_rilfj")
 
-[node name="LampGlass" type="MeshInstance3D" parent="." unique_id=747947843]
+[node name="Gull" type="MeshInstance3D" parent="." unique_id=1481539069]
 material_override = SubResource("ShaderMaterial_73x3i")
 
-[node name="MarconiShell" type="MeshInstance3D" parent="." unique_id=2117988791]
+[node name="LampFitting" type="MeshInstance3D" parent="." unique_id=1976029798]
 material_override = SubResource("ShaderMaterial_urcgu")
 
-[node name="OceanFallback" type="MeshInstance3D" parent="." unique_id=1389476717]
+[node name="LampGlare" type="MeshInstance3D" parent="." unique_id=1869049302]
 material_override = SubResource("ShaderMaterial_ds312")
 
-[node name="OceanRoom" type="MeshInstance3D" parent="." unique_id=1824137121]
+[node name="LampGlass" type="MeshInstance3D" parent="." unique_id=586494129]
 material_override = SubResource("ShaderMaterial_wbxiw")
 
-[node name="OceanShader" type="MeshInstance3D" parent="." unique_id=1085366833]
+[node name="MarconiShell" type="MeshInstance3D" parent="." unique_id=1661676947]
 material_override = SubResource("ShaderMaterial_quf3a")
 
-[node name="PoolWater" type="MeshInstance3D" parent="." unique_id=931418518]
+[node name="OceanFallback" type="MeshInstance3D" parent="." unique_id=2084980541]
 material_override = SubResource("ShaderMaterial_2swy4")
 
-[node name="RoomCoals" type="MeshInstance3D" parent="." unique_id=2129073549]
+[node name="OceanRoom" type="MeshInstance3D" parent="." unique_id=1584895335]
 material_override = SubResource("ShaderMaterial_oliro")
 
-[node name="RoomEmbers" type="MeshInstance3D" parent="." unique_id=1487999652]
+[node name="OceanShader" type="MeshInstance3D" parent="." unique_id=1111621078]
 material_override = SubResource("ShaderMaterial_484xr")
 
-[node name="RoomMotes" type="MeshInstance3D" parent="." unique_id=1913884470]
+[node name="PoolWater" type="MeshInstance3D" parent="." unique_id=1717417589]
 material_override = SubResource("ShaderMaterial_2dg60")
 
-[node name="RoomShaft" type="MeshInstance3D" parent="." unique_id=418172122]
+[node name="RoomCoals" type="MeshInstance3D" parent="." unique_id=1111380804]
 material_override = SubResource("ShaderMaterial_ldqkp")
 
-[node name="RoomShimmer" type="MeshInstance3D" parent="." unique_id=1177068224]
+[node name="RoomEmbers" type="MeshInstance3D" parent="." unique_id=1653466664]
 material_override = SubResource("ShaderMaterial_7mrhk")
 
-[node name="RoomSpark" type="MeshInstance3D" parent="." unique_id=17910729]
+[node name="RoomMotes" type="MeshInstance3D" parent="." unique_id=283720661]
 material_override = SubResource("ShaderMaterial_x4820")
 
-[node name="RoomSteam" type="MeshInstance3D" parent="." unique_id=820599765]
+[node name="RoomShaft" type="MeshInstance3D" parent="." unique_id=1759409173]
 material_override = SubResource("ShaderMaterial_peea3")
 
-[node name="RoomSurface" type="MeshInstance3D" parent="." unique_id=617441411]
+[node name="RoomShimmer" type="MeshInstance3D" parent="." unique_id=940462068]
 material_override = SubResource("ShaderMaterial_xjx7y")
 
-[node name="RoomSurfaceTwoSided" type="MeshInstance3D" parent="." unique_id=1687829012]
+[node name="RoomSpark" type="MeshInstance3D" parent="." unique_id=137291679]
 material_override = SubResource("ShaderMaterial_5ys5b")
 
-[node name="ShipBowWave" type="MeshInstance3D" parent="." unique_id=1388682354]
+[node name="RoomSteam" type="MeshInstance3D" parent="." unique_id=1052307722]
 material_override = SubResource("ShaderMaterial_5fl0r")
 
-[node name="ShipPaint" type="MeshInstance3D" parent="." unique_id=681431230]
+[node name="RoomSurface" type="MeshInstance3D" parent="." unique_id=1982465113]
 material_override = SubResource("ShaderMaterial_y0y7u")
 
-[node name="ShipWindow" type="MeshInstance3D" parent="." unique_id=909803405]
+[node name="RoomSurfaceTwoSided" type="MeshInstance3D" parent="." unique_id=112904111]
 material_override = SubResource("ShaderMaterial_i5uuy")
 
-[node name="WatertightDoorShade" type="MeshInstance3D" parent="." unique_id=1556023252]
+[node name="ShipBowWave" type="MeshInstance3D" parent="." unique_id=1928762327]
 material_override = SubResource("ShaderMaterial_hs2le")
 
-[node name="Person" type="MeshInstance3D" parent="." unique_id=2033460401]
+[node name="ShipPaint" type="MeshInstance3D" parent="." unique_id=202036303]
 material_override = SubResource("ShaderMaterial_bg68p")
 
-[node name="LifeContact" type="MeshInstance3D" parent="." unique_id=2103422709]
+[node name="ShipWindow" type="MeshInstance3D" parent="." unique_id=1758643100]
 material_override = SubResource("ShaderMaterial_lu4c0")
 
-[node name="LifeProp" type="MeshInstance3D" parent="." unique_id=1723513667]
+[node name="WatertightDoorShade" type="MeshInstance3D" parent="." unique_id=1248645596]
 material_override = SubResource("ShaderMaterial_bwg2i")
 
-[node name="ChartDrawing" type="ColorRect" parent="." unique_id=550290458]
-material = SubResource("ShaderMaterial_d6d8b")
+[node name="Person" type="MeshInstance3D" parent="." unique_id=842802010]
+material_override = SubResource("ShaderMaterial_d6d8b")
 
-[node name="Passage" type="ColorRect" parent="." unique_id=1639287876]
-material = SubResource("ShaderMaterial_ddy3c")
+[node name="LifeContact" type="MeshInstance3D" parent="." unique_id=1993163417]
+material_override = SubResource("ShaderMaterial_ddy3c")
 
-[node name="SoftShade" type="ColorRect" parent="." unique_id=88312660]
-material = SubResource("ShaderMaterial_eqhcm")
+[node name="LifeProp" type="MeshInstance3D" parent="." unique_id=1323001620]
+material_override = SubResource("ShaderMaterial_eqhcm")
 
-[node name="KitClear" type="ColorRect" parent="." unique_id=363353213]
+[node name="ChartDrawing" type="ColorRect" parent="." unique_id=2117139709]
 material = SubResource("ShaderMaterial_ejj6y")
 
-[node name="KitPaper" type="ColorRect" parent="." unique_id=1728778154]
+[node name="Passage" type="ColorRect" parent="." unique_id=1883783604]
 material = SubResource("ShaderMaterial_o6d7f")
 
-[node name="KitPicture" type="ColorRect" parent="." unique_id=1456095176]
+[node name="SoftShade" type="ColorRect" parent="." unique_id=391504368]
 material = SubResource("ShaderMaterial_dckoq")
 
-[node name="HorizonHaze" type="MeshInstance3D" parent="." unique_id=498381759]
-material_override = SubResource("ShaderMaterial_2q7fn")
+[node name="KitClear" type="ColorRect" parent="." unique_id=1221407760]
+material = SubResource("ShaderMaterial_2q7fn")
 
-[node name="NightStars" type="MeshInstance3D" parent="." unique_id=132145946]
-material_override = SubResource("ShaderMaterial_yyubu")
+[node name="KitPaper" type="ColorRect" parent="." unique_id=639082877]
+material = SubResource("ShaderMaterial_yyubu")
 
-[node name="Made42" type="MeshInstance3D" parent="." unique_id=1760474070]
-material_override = SubResource("StandardMaterial3D_022as")
+[node name="KitPicture" type="ColorRect" parent="." unique_id=833128114]
+material = SubResource("ShaderMaterial_022as")
 
-[node name="Made43" type="MeshInstance3D" parent="." unique_id=1036346194]
-material_override = SubResource("StandardMaterial3D_yn6x7")
+[node name="HorizonHaze" type="MeshInstance3D" parent="." unique_id=1110835203]
+material_override = SubResource("ShaderMaterial_yn6x7")
 
-[node name="Made44" type="MeshInstance3D" parent="." unique_id=1861912285]
-material_override = SubResource("StandardMaterial3D_kpd12")
+[node name="NightStars" type="MeshInstance3D" parent="." unique_id=1082577079]
+material_override = SubResource("ShaderMaterial_kpd12")
 
-[node name="Made45" type="MeshInstance3D" parent="." unique_id=1092012833]
+[node name="Made43" type="MeshInstance3D" parent="." unique_id=1890680727]
 material_override = SubResource("StandardMaterial3D_bi6yx")
 
-[node name="Made46" type="MeshInstance3D" parent="." unique_id=1157705935]
+[node name="Made44" type="MeshInstance3D" parent="." unique_id=1768693966]
 material_override = SubResource("StandardMaterial3D_ylxtd")
 
-[node name="Made47" type="MeshInstance3D" parent="." unique_id=1717173897]
+[node name="Made45" type="MeshInstance3D" parent="." unique_id=1529623191]
 material_override = SubResource("StandardMaterial3D_74lg8")
 
-[node name="Made48" type="MeshInstance3D" parent="." unique_id=932505054]
+[node name="Made46" type="MeshInstance3D" parent="." unique_id=36541757]
 material_override = SubResource("StandardMaterial3D_ry6sv")
 
-[node name="Made49" type="MeshInstance3D" parent="." unique_id=1701300801]
+[node name="Made47" type="MeshInstance3D" parent="." unique_id=1971151650]
 material_override = SubResource("StandardMaterial3D_c6oew")
 
-[node name="Made50" type="MeshInstance3D" parent="." unique_id=1136803739]
+[node name="Made48" type="MeshInstance3D" parent="." unique_id=1089590048]
 material_override = SubResource("StandardMaterial3D_vwjat")
 
-[node name="Made51" type="MeshInstance3D" parent="." unique_id=445514872]
+[node name="Made49" type="MeshInstance3D" parent="." unique_id=679756894]
 material_override = SubResource("StandardMaterial3D_rvigy")
 
-[node name="Made52" type="MeshInstance3D" parent="." unique_id=961548095]
+[node name="Made50" type="MeshInstance3D" parent="." unique_id=1284468127]
 material_override = SubResource("StandardMaterial3D_att70")
 
-[node name="Made53" type="MeshInstance3D" parent="." unique_id=2022753326]
+[node name="Made51" type="MeshInstance3D" parent="." unique_id=987811255]
 material_override = SubResource("StandardMaterial3D_c4uo5")
 
-[node name="Made54" type="MeshInstance3D" parent="." unique_id=1166729959]
+[node name="Made52" type="MeshInstance3D" parent="." unique_id=681542325]
 material_override = SubResource("StandardMaterial3D_wk0hd")
 
-[node name="Made55" type="MeshInstance3D" parent="." unique_id=656219867]
+[node name="Made53" type="MeshInstance3D" parent="." unique_id=249442489]
 material_override = SubResource("StandardMaterial3D_yevpv")
 
-[node name="Made56" type="MeshInstance3D" parent="." unique_id=1510616705]
+[node name="Made54" type="MeshInstance3D" parent="." unique_id=1491139034]
 material_override = SubResource("StandardMaterial3D_s8g86")
 
-[node name="Made57" type="MeshInstance3D" parent="." unique_id=2039280660]
-material_override = SubResource("ShaderMaterial_tgh7g")
+[node name="Made55" type="MeshInstance3D" parent="." unique_id=1248798880]
+material_override = SubResource("StandardMaterial3D_2d150")
 
-[node name="Made58" type="MeshInstance3D" parent="." unique_id=1390902163]
+[node name="Made56" type="MeshInstance3D" parent="." unique_id=1284447062]
+material_override = SubResource("StandardMaterial3D_tgh7g")
+
+[node name="Made57" type="MeshInstance3D" parent="." unique_id=658412079]
 material_override = SubResource("StandardMaterial3D_tc04q")
 
-[node name="Made59" type="MeshInstance3D" parent="." unique_id=327237312]
-material_override = SubResource("StandardMaterial3D_ob2b2")
+[node name="Made58" type="MeshInstance3D" parent="." unique_id=1226821632]
+material_override = SubResource("ShaderMaterial_b335n")
 
-[node name="Made60" type="MeshInstance3D" parent="." unique_id=90484501]
-material_override = SubResource("StandardMaterial3D_b335n")
-
-[node name="Made61" type="MeshInstance3D" parent="." unique_id=1326886928]
+[node name="Made59" type="MeshInstance3D" parent="." unique_id=1320216991]
 material_override = SubResource("StandardMaterial3D_yohe4")
 
-[node name="Made62" type="MeshInstance3D" parent="." unique_id=551433582]
+[node name="Made60" type="MeshInstance3D" parent="." unique_id=1426511996]
 material_override = SubResource("StandardMaterial3D_4lvru")
 
-[node name="Made63" type="MeshInstance3D" parent="." unique_id=523445972]
+[node name="Made61" type="MeshInstance3D" parent="." unique_id=291347613]
 material_override = SubResource("StandardMaterial3D_q7dj6")
 
-[node name="Made64" type="MeshInstance3D" parent="." unique_id=395680521]
+[node name="Made62" type="MeshInstance3D" parent="." unique_id=2061124758]
 material_override = SubResource("StandardMaterial3D_a7rt4")
 
-[node name="Made65" type="MeshInstance3D" parent="." unique_id=1676128452]
+[node name="Made63" type="MeshInstance3D" parent="." unique_id=1353873725]
 material_override = SubResource("StandardMaterial3D_tvoy2")
 
-[node name="Made66" type="MeshInstance3D" parent="." unique_id=688053670]
+[node name="Made64" type="MeshInstance3D" parent="." unique_id=1605328163]
 material_override = SubResource("StandardMaterial3D_0bxh6")
 
-[node name="Made67" type="MeshInstance3D" parent="." unique_id=516469745]
+[node name="Made65" type="MeshInstance3D" parent="." unique_id=128649506]
 material_override = SubResource("StandardMaterial3D_wtlvg")
 
-[node name="Made68" type="MeshInstance3D" parent="." unique_id=2089574188]
+[node name="Made66" type="MeshInstance3D" parent="." unique_id=515746210]
 material_override = SubResource("StandardMaterial3D_aueah")
 
-[node name="Made69" type="MeshInstance3D" parent="." unique_id=1490376475]
-material_override = SubResource("ShaderMaterial_jgrv0")
+[node name="Made67" type="MeshInstance3D" parent="." unique_id=1534023992]
+material_override = SubResource("StandardMaterial3D_cafft")
 
-[node name="Made70" type="MeshInstance3D" parent="." unique_id=1649550510]
+[node name="Made68" type="MeshInstance3D" parent="." unique_id=567959308]
+material_override = SubResource("StandardMaterial3D_jgrv0")
+
+[node name="Made69" type="MeshInstance3D" parent="." unique_id=699879312]
 material_override = SubResource("StandardMaterial3D_nlm6k")
 
-[node name="Made71" type="MeshInstance3D" parent="." unique_id=1201149605]
+[node name="Made70" type="MeshInstance3D" parent="." unique_id=1662902986]
 material_override = SubResource("ShaderMaterial_vg224")
 
-[node name="Made72" type="MeshInstance3D" parent="." unique_id=1676215886]
-material_override = SubResource("ShaderMaterial_xpm47")
+[node name="Made71" type="MeshInstance3D" parent="." unique_id=1196141362]
+material_override = SubResource("StandardMaterial3D_13wew")
 
-[node name="Made73" type="MeshInstance3D" parent="." unique_id=703504460]
-material_override = SubResource("ShaderMaterial_eg5ws")
+[node name="Made72" type="MeshInstance3D" parent="." unique_id=669377671]
+material_override = SubResource("ShaderMaterial_q1hqi")
 
-[node name="Made74" type="MeshInstance3D" parent="." unique_id=713727775]
-material_override = SubResource("ShaderMaterial_yxfye")
+[node name="Made73" type="MeshInstance3D" parent="." unique_id=2022708741]
+material_override = SubResource("ShaderMaterial_c513f")
 
-[node name="Made75" type="MeshInstance3D" parent="." unique_id=2051838931]
-material_override = SubResource("ShaderMaterial_iiuqk")
+[node name="Made74" type="MeshInstance3D" parent="." unique_id=907988731]
+material_override = SubResource("ShaderMaterial_mau57")
 
-[node name="Made76" type="MeshInstance3D" parent="." unique_id=1978497362]
-material_override = SubResource("ShaderMaterial_hk1u8")
+[node name="Made75" type="MeshInstance3D" parent="." unique_id=856243236]
+material_override = SubResource("ShaderMaterial_dqdkk")
 
-[node name="Made77" type="MeshInstance3D" parent="." unique_id=1380772712]
-material_override = SubResource("ShaderMaterial_v7fct")
+[node name="Made76" type="MeshInstance3D" parent="." unique_id=467561877]
+material_override = SubResource("ShaderMaterial_ddm6x")
 
-[node name="Made78" type="MeshInstance3D" parent="." unique_id=1718314559]
-material_override = SubResource("ShaderMaterial_lypgf")
+[node name="Made77" type="MeshInstance3D" parent="." unique_id=700231954]
+material_override = SubResource("ShaderMaterial_bwhbt")
 
-[node name="Made79" type="MeshInstance3D" parent="." unique_id=263666864]
-material_override = SubResource("ShaderMaterial_1xrt3")
+[node name="Made78" type="MeshInstance3D" parent="." unique_id=1584654925]
+material_override = SubResource("ShaderMaterial_1sm0w")
 
-[node name="Made80" type="MeshInstance3D" parent="." unique_id=1022039067]
-material_override = SubResource("ShaderMaterial_ft7a4")
+[node name="Made79" type="MeshInstance3D" parent="." unique_id=553331748]
+material_override = SubResource("ShaderMaterial_ffybk")
 
-[node name="Made81" type="MeshInstance3D" parent="." unique_id=508555424]
-material_override = SubResource("ShaderMaterial_cjfmr")
+[node name="Made80" type="MeshInstance3D" parent="." unique_id=245778459]
+material_override = SubResource("ShaderMaterial_dh1kr")
 
-[node name="Made82" type="MeshInstance3D" parent="." unique_id=504714181]
-material_override = SubResource("ShaderMaterial_ftcmq")
+[node name="Made81" type="MeshInstance3D" parent="." unique_id=803056513]
+material_override = SubResource("ShaderMaterial_o573e")
 
-[node name="Made83" type="MeshInstance3D" parent="." unique_id=1811072595]
-material_override = SubResource("ShaderMaterial_sau2j")
+[node name="Made82" type="MeshInstance3D" parent="." unique_id=2087968300]
+material_override = SubResource("ShaderMaterial_4vcwe")
 
-[node name="Made84" type="MeshInstance3D" parent="." unique_id=187820280]
-material_override = SubResource("ShaderMaterial_mq6id")
+[node name="Made83" type="MeshInstance3D" parent="." unique_id=731323417]
+material_override = SubResource("ShaderMaterial_8pi2q")
 
-[node name="Made85" type="MeshInstance3D" parent="." unique_id=1258485585]
-material_override = SubResource("ShaderMaterial_cd58r")
+[node name="Made84" type="MeshInstance3D" parent="." unique_id=1278927028]
+material_override = SubResource("ShaderMaterial_qsmyj")
 
-[node name="Made86" type="MeshInstance3D" parent="." unique_id=1100599822]
-material_override = SubResource("ShaderMaterial_554mx")
+[node name="Made85" type="MeshInstance3D" parent="." unique_id=1800237207]
+material_override = SubResource("ShaderMaterial_7t415")
 
-[node name="Made87" type="MeshInstance3D" parent="." unique_id=155374398]
-material_override = SubResource("ShaderMaterial_qa64b")
+[node name="Made86" type="MeshInstance3D" parent="." unique_id=185923634]
+material_override = SubResource("ShaderMaterial_rral1")
+
+[node name="Made87" type="MeshInstance3D" parent="." unique_id=1464273773]
+material_override = SubResource("ShaderMaterial_bunin")
+
+[node name="Made88" type="MeshInstance3D" parent="." unique_id=831282353]
+material_override = SubResource("ShaderMaterial_htx4r")

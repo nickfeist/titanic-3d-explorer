@@ -60,6 +60,11 @@ var _glide := 1.0
 var _glide_time := 0.42
 var _glide_held := false
 var ship_motion := ShipMotion.new()
+## Falling this fast, a visitor has dropped over 5 m, which no deck or stair allows.
+const LOST_SPEED := 14.0
+## Where they stood a moment ago, or INF. A fall ends there and not in the sea.
+var _footing := Vector3.INF
+var _footing_age := 0.0
 ## Within 2.5 degrees of the middle of the view.
 const LOOKING_STRAIGHT_AT := 0.99905
 
@@ -78,6 +83,7 @@ func _ready() -> void:
 
 
 func set_physics_layer_mode(indoor: bool) -> void:
+	_footing = Vector3.INF
 	# Door transfers and fast travel start a new stretch of movement.
 	_rest_eye()
 	_pace = Vector3.ZERO
@@ -248,6 +254,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = 0.0
 
 		move_and_slide()
+		_keep_aboard(delta)
 		_take_steps(delta, moving, brisk)
 	else:
 		velocity = Vector3.ZERO
@@ -262,6 +269,18 @@ func _physics_process(delta: float) -> void:
 	if _target_scan_accum >= 0.05:
 		_target_scan_accum = 0.0
 		_scan_interactables()
+
+
+func _keep_aboard(delta: float) -> void:
+	_footing_age += delta
+	if is_on_floor():
+		if _footing_age > 0.5 or _footing == Vector3.INF:
+			_footing_age = 0.0
+			_footing = global_position
+	elif velocity.y < -LOST_SPEED and _footing != Vector3.INF:
+		global_position = _footing
+		velocity = Vector3.ZERO
+		_pace = Vector3.ZERO
 
 
 ## Footfalls, their sounds, and the dip and sway that go with them.

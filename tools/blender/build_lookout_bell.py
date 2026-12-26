@@ -228,6 +228,8 @@ def bell():
 
 def telephone():
     at, inward = on_wall(PHONE_BEARING, 29.33)
+    # A flat board 25 cm wide touches the round wall with its two edges.
+    at += Vector((inward[0], 0, inward[1])) * (WALL - (WALL**2 - .127**2) ** .5 + .014)
     root = mount("TelephoneMount", at, inward)
     case = Part()
     case.box(teak, (0, 0, .002), (.250, .350, .036), .006)

@@ -202,5 +202,9 @@ A person is an instance of `scenes/people/<figure>.tscn` (`scripts/world/people/
 ## Persistent Save State (`scripts/autoload/game_state.gd`)
 
 - Path: `user://titanic_explorer_save.json` (backup `.bak`, atomic `.tmp` → validate → rename).
+- That file is written all the time, and Continue uses it. Games saved by hand are in `titanic_explorer_save_slot_1.json` to `_5.json`, with the same fields and:
+  - `saved_at` (Unix time) and `spot` (room, space, position, heading), so loading returns to the very spot. If nobody can stand there now, the visitor arrives at the place's usual point.
+  - no `settings`: loading a game or starting a new one never changes them.
+- New game and Load game replace the Continue file, after a question. New game never touches the slots.
 - Versioned (`SAVE_VERSION = 1`); migrates v0 `"facts"` → `"discovered_facts"` and filters unknown/retired IDs against `FactDatabase`.
 - Comfort/audio settings (`mouse_sensitivity`, `invert_y`, `head_bob`, `reduced_motion`, `captions`, `marker_mode`, `text_scale`, `*_volume`) are preserved across progress resets.

@@ -314,7 +314,7 @@ KINDS = [
     ["source", "DavitFrame_.*|DavitArm_.*", ".*", "davit"],
     ["source", "Lifeboat_.*|Collapsible_.*", ".*", "lifeboat"],
     ["source", "Funnels|Funnel4", ".*", "funnel"],
-    ["source", "Masts", ".*", "mast"],
+    ["source", "Masts|MastGear.*", ".*", "mast"],
     ["source", "Anchors", ".*", "anchor gear"],
     ["source", "SternGear", ".*", "stern gear"],
     ["source", "Bridge", ".*", "bridge"],

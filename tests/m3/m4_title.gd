@@ -340,13 +340,19 @@ func _check_fit() -> void:
 	var names: Array = db.get_all_locations().map(func(l: Dictionary) -> Array: return [str(l["name"]).length(), l["id"]])
 	names.sort()
 	state.current_zone_id = names[-1][1]
+	var waypoint: String = state.last_safe_waypoint
+	state.last_safe_waypoint = names[-1][1]
+	state.save_to_slot(1, {}) # So that the title has every item it can have.
+	state.last_safe_waypoint = waypoint
 	var pages := {
 		"home": [title._page, func() -> void: title.show_step(TitleScreen.Step.HOME)],
 		"begin": [title._page, func() -> void: title.show_step(TitleScreen.Step.BEGIN)],
 		"walks": [title._page, func() -> void: title.show_step(TitleScreen.Step.WALKS)],
+		"load": [title._page, func() -> void: title.show_step(TitleScreen.Step.LOAD)],
 		"ask": [title._page, func() -> void: title.show_step(TitleScreen.Step.HOME); title.step_back()],
 		"hub": [hub._page, func() -> void: main._close_all_panels(); main._on_toggle_pause()],
 		"hub walks": [hub._page, func() -> void: hub._show_walks()],
+		"hub save": [hub._page, func() -> void: hub._show_games("save")],
 	}
 	for shape: Vector2i in KitTest.SHAPES:
 		suite.root.size = shape
@@ -396,6 +402,7 @@ func _check_fit() -> void:
 	suite._assert(wrong.is_empty(), "Title and ship's menu: nothing is cut off or overlaps %s" % [wrong.slice(0, 10)])
 	suite._assert(faint.is_empty(), "Title and ship's menu: contrast of 4.5 or more against a white sky (least %.2f) %s" % [least, faint.slice(0, 8)])
 	state.current_zone_id = zone
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(state.slot_path(1)))
 	state.set_setting("text_scale", 1.0, false)
 	suite.root.size = KitTest.SHAPES[0]
 
