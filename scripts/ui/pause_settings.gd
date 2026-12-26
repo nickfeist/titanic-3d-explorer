@@ -33,6 +33,10 @@ var _ambient_slider: KitSlider
 var _sfx_slider: KitSlider
 var _ui_slider: KitSlider
 var _res_slider: KitSlider
+var _output_opt: KitChoice
+var _shape_opt: KitChoice
+var _upscale_opt: KitChoice
+var _res_row: KitRow
 var _full_cb: KitSwitch
 var _quality_row: KitRow
 var _controls := ControlsPage.new()
@@ -99,10 +103,14 @@ func _build_settings() -> Control:
 	_sens_slider = KitSlider.new(0.0008, 0.006, 0.0002, 0.0024)
 	_key_look_slider = KitSlider.new(30.0, 180.0, 10.0, 90.0)
 	_invert_cb = KitSwitch.new()
+	_bob_cb = KitSwitch.new()
+	_reduced_cb = KitSwitch.new()
 	_add_group(column, [
 		KitRow.new("Mouse sensitivity", "How far the view turns when you move the mouse.", _sens_slider, func(v: float) -> String: return "%d%%" % roundi(v / 0.0024 * 100.0)),
 		KitRow.new("Arrow key turning speed", "How many degrees the arrow keys turn you in a second.", _key_look_slider, func(v: float) -> String: return "%d°" % roundi(v)),
 		KitRow.new("Invert vertical look", "Move the mouse forward to look down, as in an aeroplane.", _invert_cb),
+		KitRow.new("Walking motion", "The view rises and falls a little with each step.", _bob_cb),
+		KitRow.new("Reduced motion", "Stills camera flights, the walking motion and moving menus.", _reduced_cb),
 	])
 	_master_slider = KitSlider.new(0.0, 1.0, 0.05, 0.85)
 	_ambient_slider = KitSlider.new(0.0, 1.0, 0.05, 0.75)
@@ -125,17 +133,20 @@ func _build_settings() -> Control:
 		KitRow.new("Keys on screen", "Keep the keys in view as you walk, not just once.", _keys_cb),
 	])
 	_quality_opt = KitChoice.new([[GraphicsQuality.LOW, "Low"], [GraphicsQuality.MEDIUM, "Medium"], [GraphicsQuality.HIGH, "High"], [GraphicsQuality.ULTRA, "Ultra"]])
-	_bob_cb = KitSwitch.new()
-	_reduced_cb = KitSwitch.new()
+	_output_opt = KitChoice.new([[0, ""]])
+	_shape_opt = KitChoice.new([["", ""]])
+	_upscale_opt = KitChoice.new([["plain", "Plain"]])
 	_res_slider = KitSlider.new(0.5, 1.0, 0.05, 1.0)
 	_full_cb = KitSwitch.new()
 	_quality_row = KitRow.new("Picture quality", "", _quality_opt)
+	_res_row = KitRow.new("Drawing resolution", "", _res_slider, percent)
 	_add_group(column, [
 		_quality_row,
-		KitRow.new("Drawing resolution", "Lower is softer and runs more smoothly. A new quality sets it afresh.", _res_slider, percent),
 		KitRow.new("Full screen", "Fill the whole screen, or stay in a window.", _full_cb),
-		KitRow.new("Walking motion", "The view rises and falls a little with each step.", _bob_cb),
-		KitRow.new("Reduced motion", "Stills camera flights, the walking motion and moving menus.", _reduced_cb),
+		KitRow.new("Screen shape", "A narrower picture has black at the sides, and runs more smoothly.", _shape_opt),
+		KitRow.new("Resolution", "How finely the ship is drawn. The words on the pages stay sharp.", _output_opt),
+		_res_row,
+		KitRow.new("Upscaling", "MetalFX keeps edges crisp when the ship is drawn below full size.", _upscale_opt),
 	])
 
 	_sens_slider.value_changed.connect(_save.bind("mouse_sensitivity"))
@@ -149,6 +160,10 @@ func _build_settings() -> Control:
 	_text_opt.changed.connect(_save.bind("text_scale"))
 	_quality_opt.changed.connect(_on_quality)
 	_res_slider.value_changed.connect(_save.bind(GraphicsQuality.RESOLUTION))
+	_output_opt.changed.connect(_save.bind(GraphicsQuality.OUTPUT))
+	_shape_opt.changed.connect(_save.bind(GraphicsQuality.SHAPE))
+	_upscale_opt.changed.connect(_save.bind(GraphicsQuality.UPSCALING))
+	get_tree().root.size_changed.connect(_sync_screen)
 	_full_cb.toggled.connect(_save.bind(GraphicsQuality.FULL_SCREEN))
 	_master_slider.value_changed.connect(_save.bind("master_volume"))
 	_ambient_slider.value_changed.connect(_save.bind("ambient_volume"))
@@ -273,10 +288,33 @@ func _sync_from_state() -> void:
 	_quality_row.hint = QUALITY_SAYS[_quality_opt.options[_quality_opt.selected][0]]
 	_res_slider.set_value_no_signal(GraphicsQuality.resolution())
 	_full_cb.set_pressed_no_signal(GraphicsQuality.is_full_screen())
+	_sync_screen()
 	var size_now := float(GameState.get_setting("text_scale", 1.0))
 	var sizes := _text_opt.options.map(func(o: Array) -> float: return o[0])
 	sizes.sort_custom(func(a: float, b: float) -> bool: return absf(a - size_now) < absf(b - size_now))
 	_text_opt.set_value(sizes[0])
+
+
+## The sizes and shapes to choose from are those of the window as it is now.
+func _sync_screen() -> void:
+	var sizes := GraphicsQuality.outputs()
+	var named := sizes.map(func(at: Vector2i) -> Array: return [at.y, "%d × %d" % [at.x, at.y]])
+	named[0][0] = 0
+	var high := int(GameState.get_setting(GraphicsQuality.OUTPUT, 0))
+	_output_opt.set_options(named, high if high < sizes[0].y else 0)
+	var shapes := [["", "Whole window" if not GraphicsQuality.is_full_screen() else "Whole screen"]]
+	for key: String in GraphicsQuality.shapes():
+		shapes.append([key, key])
+	var shape := str(GameState.get_setting(GraphicsQuality.SHAPE, ""))
+	_shape_opt.set_options(shapes, shape if shape in GraphicsQuality.shapes() else "")
+	var ways := [["plain", "Plain"]]
+	if GraphicsQuality.has_metalfx():
+		ways.append(["metalfx", "MetalFX"])
+	_upscale_opt.set_options(ways, str(GameState.get_setting(GraphicsQuality.UPSCALING, "plain")) if ways.size() > 1 else "plain")
+	var drawn := GraphicsQuality.drawn_size()
+	_res_row.hint = "Lower is softer and runs more smoothly. Now drawing %d × %d." % [drawn.x, drawn.y]
+	if _res_slider.has_focus():
+		_explained.text = _res_row.hint
 
 
 func _on_reset_pressed() -> void:

@@ -25,7 +25,7 @@ page.open(first)                                    # page.close() hides at once
 | Main action | `KitAction.new(words, hint)` | The brass plate. One to a page |
 | Tabs | `KitTabs.new(names)`, `changed(index)`, `select(i)` | `Q` and `E` anywhere, or left and right |
 | Setting | `KitRow.new(name, hint, control, figure)` | `figure` turns a slider's value into words |
-| Controls | `KitSlider.new(low, high, step, default)`, `KitSwitch.new()`, `KitChoice.new([[value, "Name"], …])` | HSlider, BaseButton, and `changed(value)` |
+| Controls | `KitSlider.new(low, high, step, default)`, `KitSwitch.new()`, `KitChoice.new([[value, "Name"], …])` | HSlider, BaseButton, and `changed(value)`. `set_options(list, value)` gives a choice a new list |
 | Keys | `KitKey.for_action("ui_accept")`, `for_key(KEY_Q)`, `KitFooter` | Follow the last device. Hidden if it has no such button |
 | Marks | `KitRule.new()`, `KitRule.new(true)` | Double rule, tailpiece |
 | Motion | `KitMotion.arrive(item, from)`, `fade(item, alpha)`, `approach(…)` | Reduced motion is built in |

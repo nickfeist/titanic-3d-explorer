@@ -455,11 +455,12 @@ func _start_dissolve(seconds: float) -> void:
 	_end_dissolve()
 	var screen := get_viewport()
 	_dissolve_view = SubViewport.new()
-	_dissolve_view.size = get_tree().root.size
+	_dissolve_view.size = GraphicsQuality.picture_size()
 	_dissolve_view.world_3d = screen.find_world_3d()
 	# Two whole pictures are drawn in each frame, so the one on its way out is a little plainer.
 	# Its antialiasing must be the screen's, or some 200 shaders would be compiled for it.
 	_dissolve_view.msaa_3d = screen.msaa_3d
+	_dissolve_view.scaling_3d_mode = screen.scaling_3d_mode
 	_dissolve_view.scaling_3d_scale = screen.scaling_3d_scale * LEAVING_SCALE
 	_dissolve_view.positional_shadow_atlas_size = screen.positional_shadow_atlas_size
 	_dissolve_view.mesh_lod_threshold = screen.mesh_lod_threshold

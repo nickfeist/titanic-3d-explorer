@@ -47,7 +47,7 @@ Concise guide for AI coding agents working in this repository (Codex, Claude Cod
 | `scripts/world/room_air/room_air.gd` | Sun shafts, dust, embers and polish in rooms |
 | `scripts/world/{ship_motion,sound_places,warm_up}.gd` | Slow pitch and roll, sound placed in space, shaders made behind the title's black |
 | `scripts/world/look/ship_look.gd` | Colour grading by place and light (`assets/looks/`, made by `tools/look/build_looks.gd`) |
-| `scripts/autoload/graphics_quality.gd` | `LOW`, `MEDIUM`, `HIGH` (default) and `ULTRA` |
+| `scripts/autoload/graphics_quality.gd` | `LOW`, `MEDIUM`, `HIGH` (default) and `ULTRA`, and the resolution, screen shape and upscaling. Change the window's 3D size only through it, or memory can double |
 | `scripts/world/material_enhancer.gd` | Runtime material overrides (never mutates imported GLBs). Only `deck_planks` uses `assets/materials/deck.gdshader` |
 | `scripts/world/zone_tracker.gd` | `Area3D` zone triggers updating `GameState` zone and `AudioManager` acoustic profile |
 | `scripts/player/player_controller.gd` | First-person `CharacterBody3D` (`floor_max_angle = 48°`, `floor_snap_length = 0.28`), footsteps, and single-target Notice raycast |

@@ -117,8 +117,10 @@ func _check_settings_save() -> void:
 		"mouse_sensitivity": [0, menu._sens_slider], "keyboard_look_speed": [0, menu._key_look_slider], "invert_y": [0, menu._invert_cb],
 		"master_volume": [1, menu._master_slider], "ambient_volume": [1, menu._ambient_slider], "sfx_volume": [1, menu._sfx_slider], "ui_volume": [1, menu._ui_slider],
 		"text_scale": [2, menu._text_opt], "captions": [2, menu._captions_cb], "marker_mode": [2, menu._marker_opt],
-		"graphics_quality": [3, menu._quality_opt], "head_bob": [3, menu._bob_cb], "reduced_motion": [3, menu._reduced_cb],
+		"graphics_quality": [3, menu._quality_opt], "output_height": [3, menu._output_opt], "resolution": [3, menu._res_slider],
+		"head_bob": [0, menu._bob_cb], "reduced_motion": [0, menu._reduced_cb],
 	}
+	suite.root.size = SHAPES[0]  # Large enough to offer lower resolutions.
 	_open()
 	var wrong := []
 	for key: String in fields:
@@ -143,7 +145,7 @@ func _check_settings_save() -> void:
 	state.set_setting("reduced_motion", false)
 
 	# By mouse: point at a row, click along it.
-	menu._tabs.select(3, true)
+	menu._tabs.select(0, true)
 	await suite.process_frame
 	await suite.process_frame
 	var row: Control = menu._bob_cb.get_parent()
@@ -153,6 +155,9 @@ func _check_settings_save() -> void:
 	suite._assert(_focus() == menu._bob_cb, "Pointing at a setting chooses it")
 	await _click(at)
 	suite._assert(state.get_setting("head_bob") != before, "A click anywhere on its line works a switch")
+	menu._tabs.select(3, true)
+	await suite.process_frame
+	await suite.process_frame
 	var level: int = state.get_setting("graphics_quality")
 	await _click(menu._quality_opt.get_global_rect().position + Vector2(14, 30))
 	suite._assert(state.get_setting("graphics_quality") == level - 1, "A click on the left arrow steps a choice back")
@@ -425,7 +430,7 @@ func capture(tool: SceneTree, main_: Node, _space: Node3D, time: String) -> void
 		if using != KitDevice.KEYS and time == "day":
 			await tool._settle(10)
 			await _shoot(tool, "ui_mouse" if using == KitDevice.MOUSE else "ui_controller")
-	menu._tabs.select(3)
+	menu._tabs.select(0)
 	menu._bob_cb.grab_focus()
 	await tool._settle(40)
 	await _shoot(tool, "ui_switch_" + time)

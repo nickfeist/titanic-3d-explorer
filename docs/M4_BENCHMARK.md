@@ -32,6 +32,27 @@ Builds hold baked shaders. That needs Xcode with its Metal toolchain (`xcodebuil
 - Peak memory of the process: 3.3 to 3.8 GB. Video memory: 2.3 to 2.6 GB.
 - `benchmark_contents.gd` passed: all data, 28 stories, 26 photographs, every room and its sound. The sea, clouds and smoke were seen working in pictures from the build.
 
+## Very large screens
+
+A 57-inch Samsung G9 (7680 × 2160) has eight times the pixels of the table below, and native full screen is far over the limit. No single effect is to blame: with the main effects and antialiasing off it still ran at 36 FPS. Settings, Picture has **Resolution**, **Screen shape** and **Upscaling** for this. All start as before: whole window, all its pixels, plain.
+
+`ULTRA`, editor build, 27 December 2026. One full turn of two seconds on the Boat Deck by day.
+
+| Picture | Drawn | Upscaling | FPS | GPU ms | Video memory |
+| --- | --- | --- | ---: | ---: | ---: |
+| 7680 × 2160 | 7680 × 2160 | none needed | 13 | 72.7 | 6.1 GB |
+| 7680 × 2160 | 6400 × 1800 | MetalFX | 17 | 56.2 | 5.2 GB |
+| 7680 × 2160 | 5120 × 1440 | MetalFX | 24 | 39.6 | 4.6 GB |
+| 7680 × 2160 | 3840 × 1080 | MetalFX | 34 | 28.0 | 3.2 GB |
+| 7680 × 2160 | 3840 × 1080 | plain | 38 | 25.1 | 3.5 GB |
+| 21:9, 5120 × 2160 | 2560 × 1080 | MetalFX | 49 | 19.3 | 3.2 GB |
+| 16:9, 3840 × 2160 | 3840 × 2160 | none needed | 26 | 37.3 | 4.2 GB |
+| 16:9, 3840 × 2160 | 2560 × 1440 | MetalFX | 43 | 21.9 | 3.2 GB |
+| 16:9, 3840 × 2160 | 1920 × 1080 | MetalFX | 60 | 15.5 | 2.9 GB |
+
+- MetalFX is close to native, not equal: ropes have slightly rougher edges and thin seams can break into dots. Its temporal form cost 5 ms more, so it is not offered.
+- Every change of size makes the renderer's buffers afresh. Quick steps through the list once passed 10 GB, so `graphics_quality.gd` spaces them out and empties large buffers first. The same steps now peak at 6.3 GB.
+
 ## Steady speed
 
 A full turn or circle in each view, and brisk walks from the prow to the A-Deck screen and from the Bridge to the stern rail.

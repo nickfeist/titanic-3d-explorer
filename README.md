@@ -14,7 +14,7 @@ For coding agents, start with [AGENTS.md](AGENTS.md), [docs/SHIP_GEOMETRY_REFERE
 - Meet passengers and crew going about an ordinary day and evening. They are unnamed and stand for no real person.
 - Follow one of two guided walks, or choose **Guide Me** on the chart for any place or story.
 - Watch a simulated sea, drifting clouds, funnel smoke and the true stars of that night. Reduced motion stills what you did not cause.
-- Choose a picture quality and change the keys in Settings. Game controllers are supported, but no real one has been tried yet.
+- Choose a picture quality, resolution, screen shape and upscaling, and change the keys, in Settings. Game controllers are supported, but no real one has been tried yet.
 - Filter the Captain's Log and compare the three classes.
 
 See the [Milestone 4 benchmark](docs/M4_BENCHMARK.md) for performance, [pictures before and after](docs/milestone-4/after/), and the [Milestone 3 benchmark](docs/M3_BENCHMARK.md) for what still needs a person to judge.

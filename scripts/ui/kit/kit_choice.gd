@@ -31,6 +31,15 @@ func _refit() -> void:
 	queue_redraw()
 
 
+## Another list, with `value` shown, without a signal.
+func set_options(choices: Array, value: Variant) -> void:
+	if choices != options:
+		options = choices
+		selected = clampi(selected, 0, options.size() - 1)
+		_refit()
+	set_value(value)
+
+
 ## Shows the option whose value is `value`, without a signal.
 func set_value(value: Variant) -> void:
 	for i in options.size():

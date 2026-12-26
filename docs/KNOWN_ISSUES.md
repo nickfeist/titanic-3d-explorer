@@ -27,6 +27,7 @@ When you fix one, delete its row. Add new ones with the place, the time of day a
 | Photograph viewer | The Southampton picture is only 500 × 333, so it is soft in full screen. |
 | First start | On a new computer, or after an update of the game or macOS, the title takes about 12 seconds, and the progress line stands still for 5 of them. Some doors take 1 to 2 seconds the first time. A copy run from source, or built without Apple's Metal toolchain, takes about 55 seconds. |
 | Title | One of the three cross-fades runs below 60 FPS (see the [benchmark](M4_BENCHMARK.md)). The picture that fades out is drawn at half resolution, so it looks a little soft. |
+| Very large screens | Full screen at 7680 × 2160 runs at about 13 FPS at `ULTRA` unless a lower resolution or a narrower shape is chosen (see the [benchmark](M4_BENCHMARK.md#very-large-screens)). |
 | Title to ship | One frame of up to 53 ms as the title gives way to the ship. |
 | Second-Class Stateroom | The mirror is dark, tinted glass, but shows no reflection of the room. |
 | Hull | Two spots at the ship's ends where black and red plates overlap by up to 3 mm may flicker. `find_clipping.py` counts 70 against a limit of 68; the saved `clipping.json` still says 68. Rebuilding the exterior does not cure it. |

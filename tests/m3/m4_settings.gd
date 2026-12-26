@@ -17,6 +17,7 @@ func check(tests: SceneTree, main_scene: Node, _space: Node3D) -> void:
 	await _check_captions()
 	await _check_controller()
 	await _check_picture()
+	await _check_screen()
 	state.settings = kept
 	KeyBindings.apply()
 	state.settings_changed.emit()
@@ -195,6 +196,48 @@ func _check_picture() -> void:
 	var drawn := view.scaling_3d_scale
 	settings._on_quality(level)
 	suite._assert(is_equal_approx(drawn, 0.6) and is_equal_approx(view.scaling_3d_scale, quality.current()["scale"]), "The drawing resolution applies, and a new quality sets it afresh")
+
+
+## Resolution and shape, in a window as large as a 57-inch ultrawide screen.
+func _check_screen() -> void:
+	var quality: Node = suite.root.get_node("GraphicsQuality")
+	var settings: PanelContainer = main.pause_menu
+	var view: Window = suite.root
+	var window := view.size
+	settings._on_quality(quality.HIGH)
+	state.set_setting("output_height", 0, false)
+	state.set_setting("screen_shape", "", false)
+	suite._assert(view.scaling_3d_scale == 1.0 and view.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR and view.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND and view.content_scale_size == Vector2i(1920, 1080),
+		"Until the visitor chooses, the whole window is drawn in full")
+	view.size = Vector2i(7680, 2160)
+	await suite.process_frame
+	suite._assert(quality.outputs() == [Vector2i(7680, 2160), Vector2i(6400, 1800), Vector2i(5120, 1440), Vector2i(3840, 1080)] and quality.shapes() == ["16:9", "21:9"],
+		"An ultrawide screen offers its own sizes and the shapes that fit in it %s %s" % [quality.outputs(), quality.shapes()])
+	suite._assert(settings._output_opt.options.size() == 4 and settings._shape_opt.options.size() == 3, "The page follows the size of the window")
+	settings._output_opt.go_to(3)
+	suite._assert(is_equal_approx(view.scaling_3d_scale, 0.5) and quality.drawn_size() == Vector2i(3840, 1080), "A lower resolution draws fewer pixels")
+	state.set_setting("resolution", 0.5, false)
+	suite._assert(is_equal_approx(view.scaling_3d_scale, 0.25), "The drawing resolution is a share of it")
+	settings._on_quality(quality.HIGH)
+	suite._assert(is_equal_approx(view.scaling_3d_scale, 0.5), "A new quality keeps the resolution")
+	settings._shape_opt.go_to(1)
+	await suite.process_frame
+	suite._assert(quality.picture_size() == Vector2i(3840, 2160) and view.get_visible_rect().size.is_equal_approx(Vector2(1920, 1080)) and settings._output_opt.options[3][1] == "1920 × 1080" and quality.drawn_size() == Vector2i(1920, 1080),
+		"A 16:9 picture stands in the middle, and its sizes are its own %s" % [settings._output_opt.options])
+	settings._shape_opt.go_to(2)
+	suite._assert(quality.picture_size() == Vector2i(5120, 2160), "So does a 21:9 one")
+	view.size = Vector2i(1920, 1080)
+	await suite.process_frame
+	suite._assert(is_equal_approx(view.scaling_3d_scale, 1.0) and quality.picture_size() == Vector2i(1920, 1080) and settings._output_opt.selected == 0 and settings._shape_opt.selected == 0,
+		"A size and a shape that do not fit a smaller window are left out there")
+	state.set_setting("output_height", "tall", false)
+	state.set_setting("screen_shape", 7.0, false)
+	state.set_setting("upscaling", null, false)
+	suite._assert(view.scaling_3d_scale == 1.0 and view.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR, "Spoilt values in a save do no harm")
+	state.set_setting("output_height", 720, false)
+	state.set_setting("upscaling", "metalfx", false)
+	suite._assert(view.scaling_3d_mode == (Viewport.SCALING_3D_MODE_METALFX_SPATIAL if quality.has_metalfx() else Viewport.SCALING_3D_MODE_BILINEAR), "MetalFX is used only where the computer has it")
+	view.size = window
 
 
 func capture(tool: SceneTree, main_: Node, _space: Node3D, time: String) -> void:
