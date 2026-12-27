@@ -58,7 +58,7 @@ All third-party 3D models, historical source texts, archival media, and audio as
 
 ## Audio Assets
 
-- All Milestone 1 audio files in `assets/audio/` (`ocean_wind_loop.wav`, `marconi_room_tone.wav`, `bridge_room_tone.wav`, `footstep_teak_*.wav`, `footstep_steel_*.wav`, `footstep_carpet_*.wav`, `telegraph_bell.wav`, `telegraph_reply.wav`, `door_wood_open.wav`, `ui_chime.wav`, `ui_click.wav`) are deterministically synthesized via `tools/audio/generate_sfx.py` (original project work, zero external licensing restrictions).
+All 85 WAVs in `assets/audio/` are original procedural audio built by `python3 tools/audio/generate_sfx.py` with the Python standard library. No external recordings are bundled. The sea, wind and room ambiences use stereo layers. Machinery, rigging, footsteps and other close sounds use mono sources. The sounds approximate the materials and spaces on board. They are not archival reconstructions of individual instruments or machines.
 
 ## Sky, timber and surface detail
 

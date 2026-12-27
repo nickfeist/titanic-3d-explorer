@@ -11,7 +11,7 @@ const BUS_UI := "UI"
 const BUS_ROOM := "Room"
 const PEAK_CEILING_DB := -3.0
 const SoundPlaces := preload("res://scripts/world/sound_places.gd")
-const STEP_DB := -11.0
+const STEP_DB := -14.0
 const STEP_VARIANTS := 5
 const LOOPS: Array[String] = [
 	"ocean_wind", "bridge_tone", "marconi_tone", "staircase_tone", "cafe_tone",
@@ -37,7 +37,7 @@ var _ui_player: AudioStreamPlayer
 var _ocean_lpf: AudioEffectLowPassFilter
 var _target_cutoff_hz: float = 18000.0
 var _target_ocean_db: float = -8.0
-var _target_room_db: float = -40.0
+var _target_room_db: float = SILENT_DB
 var _current_room_profile: String = "exterior"
 var _last_step: int = 0
 var _places: SoundPlaces
@@ -180,10 +180,12 @@ func _process(delta: float) -> void:
 		_ocean_lpf.cutoff_hz = lerpf(_ocean_lpf.cutoff_hz, _target_cutoff_hz, rate)
 	if _ocean_player != null:
 		_ocean_player.volume_db = lerpf(_ocean_player.volume_db, _target_ocean_db + _places.sea_lift, rate)
-	if _room_tone_player != null:
-		_room_tone_player.volume_db = lerpf(_room_tone_player.volume_db, _target_room_db, rate)
+	if _room_tone_player != null and _room_tone_player.playing:
+		_room_tone_player.volume_linear = lerpf(_room_tone_player.volume_linear, db_to_linear(_target_room_db), rate)
+		if _target_room_db == SILENT_DB and _room_tone_player.volume_db < SILENT_DB + 1.0:
+			_room_tone_player.stop()
 	if _room_tone_fading != null and _room_tone_fading.playing:
-		_room_tone_fading.volume_db = lerpf(_room_tone_fading.volume_db, SILENT_DB, rate)
+		_room_tone_fading.volume_linear = lerpf(_room_tone_fading.volume_linear, 0.0, rate)
 		if _room_tone_fading.volume_db < SILENT_DB + 1.0:
 			_room_tone_fading.stop()
 
@@ -257,11 +259,11 @@ func set_environment_profile(profile: String, immediate: bool = false) -> void:
 		"crows_nest_exposed":
 			_target_cutoff_hz = 19500.0
 			_target_ocean_db = -5.5
-			_target_room_db = -42.0
+			_target_room_db = SILENT_DB
 		_:
 			_target_cutoff_hz = 18000.0
 			_target_ocean_db = -8.0
-			_target_room_db = -42.0
+			_target_room_db = SILENT_DB
 	if immediate:
 		if _ocean_lpf != null:
 			_ocean_lpf.cutoff_hz = _target_cutoff_hz
@@ -269,6 +271,8 @@ func set_environment_profile(profile: String, immediate: bool = false) -> void:
 			_ocean_player.volume_db = _target_ocean_db
 		if _room_tone_player != null:
 			_room_tone_player.volume_db = _target_room_db
+			if _target_room_db == SILENT_DB:
+				_room_tone_player.stop()
 		if _room_tone_fading != null:
 			_room_tone_fading.stop()
 
@@ -289,9 +293,8 @@ func _switch_room_tone(stream_key: String) -> void:
 			return
 		_room_tone_player.volume_db = SILENT_DB
 		_room_tone_player.stream = _streams[stream_key]
-		_room_tone_player.play()
-	elif not _room_tone_player.playing:
-		_room_tone_player.play()
+	if not _room_tone_player.playing:
+		_room_tone_player.play(randf() * (_room_tone_player.stream.get_length() - 0.01))
 
 
 ## A step is never the same recording twice running, and is softer when walking slowly.
@@ -302,7 +305,7 @@ func play_footstep(surface: String = "teak") -> void:
 	var key := "footstep_%s_%d" % [surface, _last_step + 1]
 	if _streams.has(key):
 		_footstep_player.stream = _streams[key]
-		_footstep_player.pitch_scale = randf_range(0.94, 1.06)
+		_footstep_player.pitch_scale = randf_range(0.965, 1.035)
 		_footstep_player.volume_db = STEP_DB + _places.step_offset_db() + randf_range(-1.5, 1.0)
 		_footstep_player.play()
 

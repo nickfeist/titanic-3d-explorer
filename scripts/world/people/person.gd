@@ -541,6 +541,13 @@ func _live(delta: float) -> void:
 		_face_on = -1
 
 
+## The body can skip frames out of view. Sound still follows its work cycle.
+func work_time() -> float:
+	if player.current_animation != &"work":
+		return -1.0
+	return fposmod(player.current_animation_position + _owed * _own_rate, player.current_animation_length)
+
+
 func _step(delta: float) -> void:
 	# Steps are as slow as the walk, so that feet do not slide.
 	var rate := 0.4 if _still else 1.0

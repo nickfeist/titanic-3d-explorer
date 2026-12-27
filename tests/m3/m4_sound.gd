@@ -8,6 +8,7 @@ const Places := preload("res://scripts/world/sound_places.gd")
 const LOOPS: Array[String] = [
 	"ocean_wind_loop", "bridge_room_tone", "marconi_room_tone", "grand_staircase_tone", "cafe_parisien_tone",
 	"wash_bow", "wash_hull", "wake_stern", "deck_wind", "steam_hiss", "engine_hum", "halyard_tap", "funnel_roar",
+	"boiler_room_tone", "swimming_bath_tone", "third_class_tone", "second_class_tone",
 ]
 const SURFACES: Array[String] = ["teak", "carpet", "linoleum", "steel", "marble"]
 ## Place -> [sound profile, where the visitor stands].
@@ -23,7 +24,7 @@ var places: Node
 var _capture := AudioEffectCapture.new()
 
 
-func check(tests: SceneTree, _main: Node, _space: Node3D) -> void:
+func check(tests: SceneTree, main: Node, _space: Node3D) -> void:
 	suite = tests
 	audio = suite.root.get_node("AudioManager")
 	places = audio._places
@@ -51,6 +52,7 @@ func check(tests: SceneTree, _main: Node, _space: Node3D) -> void:
 		state.set_setting(slider, state._default_settings()[slider], false)
 	places.listener = null
 	places.night_override = -1.0
+	await _check_activity(main.get_node("InteriorManager"))
 	audio.set_environment_profile(was, true)
 
 
@@ -61,22 +63,30 @@ func _check_files() -> void:
 		var stream: AudioStreamWAV = load("res://assets/audio/%s.wav" % key)
 		# The import may compress, so the join is read from the file that was generated.
 		var data := _samples("res://assets/audio/%s.wav" % key)
-		var begin := 32
-		var end := data.size() - 32
+		var channels := 2 if stream.stereo else 1
+		var begin := 32 * channels
+		var end := data.size() - begin
+		var width := 0.0
 		var peak := 0.0
 		var steepest := 0.0
 		var square := 0.0
 		for i in range(begin, end):
 			peak = maxf(peak, absf(data[i]))
 			square += data[i] * data[i]
-			if i > begin:
-				steepest = maxf(steepest, absf(data[i] - data[i - 1]))
+			if i >= begin + channels:
+				steepest = maxf(steepest, absf(data[i] - data[i - channels]))
+			if stream.stereo and i % 2 == 0:
+				width += pow(data[i] - data[i + 1], 2)
+		if key.ends_with("_tone") or key in ["ocean_wind_loop", "wash_bow", "wash_hull", "wake_stern", "deck_wind"]:
+			suite._assert(stream.stereo and width > 0.01 * square, "%s has distinct left and right channels" % key)
 		print("  %s: peak %.1f dB, rms %.1f dB, %.1f s" % [key, linear_to_db(peak),
 			linear_to_db(sqrt(square / (end - begin))), stream.get_length()])
 		if peak > db_to_linear(-3.0):
 			loud.append(key)
 		if stream.loop_mode != AudioStreamWAV.LOOP_FORWARD or stream.get_length() < 10.0 \
-				or absf(data[begin] - data[end - 1]) > steepest:
+				or stream.loop_begin != 32 or stream.loop_end * channels != end \
+				or data.slice(0, begin) != data.slice(end - begin, end) or data.slice(end) != data.slice(begin, 2 * begin) \
+				or absf(data[begin] - data[end - channels]) > steepest or absf(data[begin + channels - 1] - data[end - 1]) > steepest:
 			rough.append(key)
 	suite._assert(loud.is_empty(), "Every loop peaks under -3 dBFS %s" % [loud])
 	suite._assert(rough.is_empty(), "Every loop lasts 10 s or more and joins without a step %s" % [rough])
@@ -113,6 +123,14 @@ func _check_places() -> void:
 	suite._assert(funnel.funnel_roar > 0.8 and bow.funnel_roar == 0.0, "The funnels roar close by")
 	suite._assert(Places.levels(AirPuffs.STEAM[0] + Vector3(2, -18, 0), "exterior", 0.0).steam_hiss > 0.5 and stern.steam_hiss == 0.0,
 		"Steam hisses near the exhaust pipes")
+	suite._assert(stern.flag_flap > 0.5 and _at("stern", 1.0).flag_flap == 0.0 and bow.flag_flap == 0.0,
+		"The flag is audible by the stern staff only while flying")
+	for key in Places.POINT_SOURCES:
+		suite._assert(places.players[key] is AudioStreamPlayer3D and places.players[key].bus == "OceanWind",
+			"%s follows the listener's heading and the outdoor filter" % key)
+	var room := Places.levels(Vector3.ZERO, "third_class", 0.0, "General Room")
+	var cabin := Places.levels(Vector3.ZERO, "third_class", 0.0, "Cabin")
+	suite._assert(room.crowd_murmur > 0.0 and cabin.crowd_murmur == 0.0, "Conversation stays in the general room")
 	var inside := _at("grand_staircase")
 	suite._assert(inside.keys().all(func(key: String) -> bool: return key == "engine_hum" or inside[key] == 0.0),
 		"Indoors only the engines come through the placed sounds")
@@ -207,3 +225,26 @@ func _check_loudest() -> void:
 	suite._assert(heard[0] <= -2.9, "With everything sounding at once the peak stays at -3 dBFS (%.1f)" % heard[0])
 	for voice: AudioStreamPlayer in audio._sfx_voices:
 		voice.stop()
+
+
+func _check_activity(manager: Node) -> void:
+	var state := suite.root.get_node("GameState")
+	var still: bool = state.is_reduced_motion()
+	for room in ["cafe_parisien", "boiler_room"]:
+		state.set_setting("reduced_motion", room != "boiler_room", false)
+		var arrived: bool = await manager.travel_to_location(room, false, true)
+		await suite._until(func() -> bool: return places._activity_place == room)
+		places._activity_in = 0.0
+		await suite._until(func() -> bool: return places._activity.playing)
+		var key := "crockery" if room == "cafe_parisien" else "shovel_coal"
+		suite._assert(arrived and places._activity.playing and places._activity.stream == audio._streams[key]
+			and places._activity.bus == "Ambient", "%s plays at a person in %s" % [key, room])
+		if room == "cafe_parisien":
+			suite._assert(places.players.crowd_murmur.playing, "Café patrons are audible")
+		await manager.exit_current_interior(false, true)
+		await suite._until(func() -> bool: return places._activity_place.is_empty())
+		suite._assert(not places._activity.playing, "%s stops when going on deck" % key)
+	state.set_setting("reduced_motion", still, false)
+	await suite.create_timer(2.0).timeout
+	suite._assert(not audio._room_tone_player.playing and not audio._room_tone_fading.playing,
+		"Indoor ambience fades out completely on deck")

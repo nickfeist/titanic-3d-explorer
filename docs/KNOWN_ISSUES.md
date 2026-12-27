@@ -61,7 +61,7 @@ Room sizes, colours and furniture that are estimates are listed in the [Mileston
 
 ## Not checked
 
-- **Sound:** nobody has listened to any sound in the game, old or new. Levels and loop joins were only measured. The voices are the least certain. There is a [listening list](M3_BENCHMARK.md#for-the-owners-ears).
+- **Sound:** the revised mix has been sampled from Godot’s headless mixer. A listening pass on speakers and headphones in the packaged game remains, especially for the synthetic crowd in the café and third-class General Room. There is a [listening list](M3_BENCHMARK.md#for-the-owners-ears).
 - **Movement:** nobody has felt the walk, the camera flights or the ship's slow motion by hand.
 - **Controller:** the buttons were tested with made-up input only, never with a real controller.
 - **Playing by hand:** no full playthrough of the release build has been recorded, the path on the floor has not been followed with a mouse, and no new visitor has been watched on the short tour.

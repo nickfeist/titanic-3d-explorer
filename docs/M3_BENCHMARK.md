@@ -91,7 +91,7 @@ Pictures go to `build/visual-review/m3/`. Add `--only=<file name in tests/m3/>` 
 
 ## For the owner's ears
 
-Nobody has listened to the new sounds. Judge each, on laptop speakers too.
+Check the current mix on headphones and laptop speakers. Walk from the bow to the bridge and listen for the shelter, then compare the café with the third-class General Room and cabin. Try the boiler room with movement on to hear coal being thrown.
 
 | Sound | Question |
 |---|---|
