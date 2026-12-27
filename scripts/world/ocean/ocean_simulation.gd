@@ -34,7 +34,8 @@ var discs := {}
 
 var _device: RenderingDevice
 var _frame := -1
-var _waiting := 0.0
+var _waiting: Array[float] = [0.0, 0.0]
+var _half := 0
 var _rids: Array[RID] = []
 var _pipelines := {}
 var _sets := {}
@@ -71,7 +72,8 @@ static func _free_all(device: RenderingDevice, rids: Array[RID]) -> void:
 
 
 ## Called by every surface that can be seen. Only the first call in a frame counts.
-## `every` works the maps out in one frame of so many. The sea still moves aft in each frame.
+## When `every` is 2, two of the four cascades run each frame so GPU time stays even
+## instead of alternating heavy and empty frames. The sea still moves aft in each frame.
 func advance(delta: float, every: int = 1) -> void:
 	var frame := Engine.get_process_frames()
 	if frame == _frame:
@@ -80,12 +82,23 @@ func advance(delta: float, every: int = 1) -> void:
 	delta = minf(delta, 0.1) * (CALM_SPEED if GameState.is_reduced_motion() else 1.0)
 	clock += delta
 	drift += delta * OceanWaves.AFT_SPEED
-	_waiting += delta
-	if frame % every == 0 or steps == 0:
+	_waiting[0] += delta
+	_waiting[1] += delta
+	if every <= 1 or steps == 0:
 		steps += 1
 		if ready:
-			RenderingServer.call_on_render_thread(_step.bind(fmod(clock, OceanWaves.PERIOD), _waiting, OceanWaves.gains(night)))
-		_waiting = 0.0
+			RenderingServer.call_on_render_thread(_step.bind(fmod(clock, OceanWaves.PERIOD), _waiting[0], OceanWaves.gains(night), 0, LAYERS))
+		_waiting[0] = 0.0
+		_waiting[1] = 0.0
+		_half = 0
+	else:
+		var part := _half
+		_half = 1 - _half
+		if part == 1:
+			steps += 1
+		if ready:
+			RenderingServer.call_on_render_thread(_step.bind(fmod(clock, OceanWaves.PERIOD), _waiting[part], OceanWaves.gains(night), part * 2, 2))
+		_waiting[part] = 0.0
 
 
 func _keep(rid: RID) -> RID:
@@ -164,18 +177,20 @@ func _run(list: int, id: String, uniforms: RID, push: PackedByteArray, groups: V
 	_device.compute_list_add_barrier(list)
 
 
-func _step(time: float, delta: float, gain: Vector3) -> void:
+func _step(time: float, delta: float, gain: Vector3, first: int = 0, count: int = LAYERS) -> void:
 	_device.capture_timestamp("ocean_start")
 	var list := _device.compute_list_begin()
-	var push := PackedFloat32Array(OceanWaves.LENGTHS + [time, gain.x, gain.z, OceanWaves.PERIOD, OceanWaves.CHOP, gain.y, 0.0, 0.0]).to_byte_array()
-	_run(list, "evolve", _sets["evolve"], push, Vector3i(N / 8, N / 8, LAYERS))
-	_run(list, "fft", _sets["fft"], PackedInt32Array([0, 0, 0, 0]).to_byte_array(), Vector3i(N, LAYERS * 2, 1))
-	_run(list, "fft", _sets["fft"], PackedInt32Array([1, 0, 0, 0]).to_byte_array(), Vector3i(N, LAYERS * 2, 1))
+	var push := PackedFloat32Array(OceanWaves.LENGTHS + [time, gain.x, gain.z, OceanWaves.PERIOD, OceanWaves.CHOP, gain.y]).to_byte_array()
+	push.append_array(PackedInt32Array([first, 0]).to_byte_array())
+	_run(list, "evolve", _sets["evolve"], push, Vector3i(N / 8, N / 8, count))
+	_run(list, "fft", _sets["fft"], PackedInt32Array([0, first, 0, 0]).to_byte_array(), Vector3i(N, count * 2, 1))
+	_run(list, "fft", _sets["fft"], PackedInt32Array([1, first, 0, 0]).to_byte_array(), Vector3i(N, count * 2, 1))
 	# Foam: the Jacobian under which each cascade breaks, seconds, how fast it fades, and gain.
-	push = PackedFloat32Array([0.0, 0.81, 0.72, -9.0, delta, 0.38, 3.0, 0.0]).to_byte_array()
-	_run(list, "assemble", _sets["assemble"], push, Vector3i(N / 8, N / 8, LAYERS))
+	push = PackedFloat32Array([0.0, 0.81, 0.72, -9.0, delta, 0.38, 3.0]).to_byte_array()
+	push.append_array(PackedInt32Array([first]).to_byte_array())
+	_run(list, "assemble", _sets["assemble"], push, Vector3i(N / 8, N / 8, count))
 	for mip in range(1, MIPS):
 		var size := N >> mip
-		_run(list, "mips", _mip_sets[mip - 1], PackedInt32Array([size, 0, 0, 0]).to_byte_array(), Vector3i(ceili(size / 8.0), ceili(size / 8.0), LAYERS))
+		_run(list, "mips", _mip_sets[mip - 1], PackedInt32Array([size, first, 0, 0]).to_byte_array(), Vector3i(ceili(size / 8.0), ceili(size / 8.0), count))
 	_device.compute_list_end()
 	_device.capture_timestamp("ocean_end")

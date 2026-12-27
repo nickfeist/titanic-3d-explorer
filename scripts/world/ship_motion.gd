@@ -17,6 +17,7 @@ var _share := 0.0
 
 
 func tilt(delta: float, wanted: bool, indoors: bool) -> Basis:
+	delta = minf(delta, 0.1)
 	var goal := (INDOORS if indoors else 1.0) if wanted and enabled else 0.0
 	_share = move_toward(_share, goal, delta / (COME if goal > _share else GO))
 	if _share == 0.0:

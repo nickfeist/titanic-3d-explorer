@@ -15,10 +15,10 @@ extends MeshInstance3D
 
 ## For each GraphicsQuality level: rings and spokes, and frames for each step of the waves.
 const DETAIL: Array[Dictionary] = [
-	{"rings": 130, "spokes": 160, "every": 2},
-	{"rings": 220, "spokes": 256, "every": 2},
-	{"rings": 340, "spokes": 400, "every": 1},
-	{"rings": 520, "spokes": 640, "every": 1},
+	{"rings": 110, "spokes": 140, "every": 2},
+	{"rings": 170, "spokes": 200, "every": 2},
+	{"rings": 240, "spokes": 288, "every": 1},
+	{"rings": 360, "spokes": 432, "every": 1},
 ]
 const FALLBACK_WAVES := 24
 

@@ -22,8 +22,9 @@ const WIND := Vector2(3.4, 9.5)       ## m/s over the ship, x and z
 const HIGH_WIND := Vector2(-9.0, 21.0)
 const CALM_SPEED := 0.2               ## With reduced motion the clouds nearly stand.
 const SHADE_SIZE := 256
+const SHADE_BAND := SHADE_SIZE / 4    ## Rows of the shade map drawn each frame, avoiding a 4th-frame spike
 const SHADE_WIDTH := 18000.0          ## m of sea under the shade map. ocean_sea.gdshaderinc has it too.
-const RADIANCE_EVERY := 12.0          ## s between new radiance maps
+const RADIANCE_EVERY := 30.0          ## s between new radiance maps
 const START := 300.0
 
 var material: ShaderMaterial
@@ -140,20 +141,22 @@ func _process(delta: float) -> void:
 	var period: float = _level["period"]
 	var bands: Array[Vector3i] = []  # layer, first row, rows
 	var due := (clock - _begun) / period
+	var shade_row := (_frame % 4) * SHADE_BAND
 	if due >= 1.0:
-		bands.append(Vector3i(_layers[2], _rows, size - _rows))
-		RenderingServer.call_on_render_thread(_draw.bind(bands.duplicate(), _begun + 2.0 * period, false))
-		bands.clear()
+		if _rows < size:
+			bands.append(Vector3i(_layers[2], _rows, size - _rows))
+			rows_drawn += size - _rows
+		RenderingServer.call_on_render_thread(_draw.bind(bands, _begun + 2.0 * period, SHADE_BAND, shade_row))
 		_layers = [_layers[1], _layers[2], _layers[0]]
 		_begun += period
 		_rows = 0
-		due -= 1.0
-	var wanted := mini(ceili(due * size / 8.0) * 8, size)
-	if wanted > _rows:
-		bands.append(Vector3i(_layers[2], _rows, wanted - _rows))
-		rows_drawn += wanted - _rows
-		_rows = wanted
-	RenderingServer.call_on_render_thread(_draw.bind(bands, _begun + 2.0 * period, _frame % 4 == 0))
+	else:
+		var wanted := mini(ceili(due * size / 8.0) * 8, size)
+		if wanted > _rows:
+			bands.append(Vector3i(_layers[2], _rows, wanted - _rows))
+			rows_drawn += wanted - _rows
+			_rows = wanted
+		RenderingServer.call_on_render_thread(_draw.bind(bands, _begun + 2.0 * period, SHADE_BAND, shade_row))
 	RenderingServer.call_on_render_thread(_tell.bind(_state_now()))
 	_radiance_age += delta
 	if _radiance_age > RADIANCE_EVERY:
@@ -195,8 +198,8 @@ func _show_maps() -> void:
 	_layers = [0, 1, 2]
 	_begun = clock
 	_rows = 0
-	RenderingServer.call_on_render_thread(_draw.bind([Vector3i(0, 0, size)] as Array[Vector3i], clock, true))
-	RenderingServer.call_on_render_thread(_draw.bind([Vector3i(1, 0, size)] as Array[Vector3i], clock + _level["period"], false))
+	RenderingServer.call_on_render_thread(_draw.bind([Vector3i(0, 0, size)] as Array[Vector3i], clock, SHADE_SIZE, 0))
+	RenderingServer.call_on_render_thread(_draw.bind([Vector3i(1, 0, size)] as Array[Vector3i], clock + _level["period"], 0, 0))
 	RenderingServer.call_on_render_thread(_tell.bind(_state_now()))
 	_maps.texture_rd_rid = _sized[0]
 	_state.texture_rd_rid = _state_rid
@@ -281,7 +284,7 @@ func _create_maps(level: Dictionary) -> void:
 	_sized.append(_set)
 
 
-func _draw(bands: Array[Vector3i], at: float, with_shade: bool) -> void:
+func _draw(bands: Array[Vector3i], at: float, shade_rows: int, shade_first: int) -> void:
 	if not _set.is_valid():
 		return
 	_device.capture_timestamp("day_sky_start")
@@ -292,9 +295,9 @@ func _draw(bands: Array[Vector3i], at: float, with_shade: bool) -> void:
 		if band.z > 0:
 			_push(list, at, 0, band.y, band.x)
 			_device.compute_list_dispatch(list, _level["size"] / 8, ceili(band.z / 8.0), 1)
-	if with_shade:
-		_push(list, clock, 1, 0, 0)
-		_device.compute_list_dispatch(list, SHADE_SIZE / 8, SHADE_SIZE / 8, 1)
+	if shade_rows > 0:
+		_push(list, clock, 1, shade_first, 0)
+		_device.compute_list_dispatch(list, SHADE_SIZE / 8, ceili(shade_rows / 8.0), 1)
 	_device.compute_list_end()
 	_device.capture_timestamp("day_sky_end")
 

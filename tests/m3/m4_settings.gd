@@ -207,14 +207,19 @@ func _check_screen() -> void:
 	settings._on_quality(quality.HIGH)
 	state.set_setting("output_height", 0, false)
 	state.set_setting("screen_shape", "", false)
-	suite._assert(view.scaling_3d_scale == 1.0 and view.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR and view.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND and view.content_scale_size == Vector2i(1920, 1080),
-		"Until the visitor chooses, the whole window is drawn in full")
+	var default_upscale := Viewport.SCALING_3D_MODE_METALFX_SPATIAL if quality.has_metalfx() else Viewport.SCALING_3D_MODE_BILINEAR
+	suite._assert(view.scaling_3d_scale == 1.0 and view.scaling_3d_mode == default_upscale and view.content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND and view.content_scale_size == Vector2i(1920, 1080),
+		"At 1080p the whole window is drawn in full with default upscaling")
 	view.size = Vector2i(7680, 2160)
 	await suite.process_frame
 	suite._assert(quality.outputs() == [Vector2i(7680, 2160), Vector2i(6400, 1800), Vector2i(5120, 1440), Vector2i(3840, 1080)] and quality.shapes() == ["16:9", "21:9"],
 		"An ultrawide screen offers its own sizes and the shapes that fit in it %s %s" % [quality.outputs(), quality.shapes()])
-	suite._assert(settings._output_opt.options.size() == 4 and settings._shape_opt.options.size() == 3, "The page follows the size of the window")
-	settings._output_opt.go_to(3)
+	suite._assert(is_equal_approx(view.scaling_3d_scale, 0.5) and quality.drawn_size() == Vector2i(3840, 1080),
+		"Auto scales a very large screen down to its pixel budget")
+	suite._assert(settings._output_opt.options.size() == 5 and settings._shape_opt.options.size() == 3, "The page follows the size of the window, with Auto first")
+	settings._output_opt.go_to(1)
+	suite._assert(is_equal_approx(view.scaling_3d_scale, 1.0) and quality.drawn_size() == Vector2i(7680, 2160), "Native full size can still be chosen by hand")
+	settings._output_opt.go_to(4)
 	suite._assert(is_equal_approx(view.scaling_3d_scale, 0.5) and quality.drawn_size() == Vector2i(3840, 1080), "A lower resolution draws fewer pixels")
 	state.set_setting("resolution", 0.5, false)
 	suite._assert(is_equal_approx(view.scaling_3d_scale, 0.25), "The drawing resolution is a share of it")
@@ -222,7 +227,7 @@ func _check_screen() -> void:
 	suite._assert(is_equal_approx(view.scaling_3d_scale, 0.5), "A new quality keeps the resolution")
 	settings._shape_opt.go_to(1)
 	await suite.process_frame
-	suite._assert(quality.picture_size() == Vector2i(3840, 2160) and view.get_visible_rect().size.is_equal_approx(Vector2(1920, 1080)) and settings._output_opt.options[3][1] == "1920 × 1080" and quality.drawn_size() == Vector2i(1920, 1080),
+	suite._assert(quality.picture_size() == Vector2i(3840, 2160) and view.get_visible_rect().size.is_equal_approx(Vector2(1920, 1080)) and settings._output_opt.options[4][1] == "1920 × 1080" and quality.drawn_size() == Vector2i(1920, 1080),
 		"A 16:9 picture stands in the middle, and its sizes are its own %s" % [settings._output_opt.options])
 	settings._shape_opt.go_to(2)
 	suite._assert(quality.picture_size() == Vector2i(5120, 2160), "So does a 21:9 one")
@@ -233,10 +238,12 @@ func _check_screen() -> void:
 	state.set_setting("output_height", "tall", false)
 	state.set_setting("screen_shape", 7.0, false)
 	state.set_setting("upscaling", null, false)
-	suite._assert(view.scaling_3d_scale == 1.0 and view.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR, "Spoilt values in a save do no harm")
+	suite._assert(view.scaling_3d_scale == 1.0 and view.scaling_3d_mode == default_upscale, "Spoilt values in a save do no harm")
 	state.set_setting("output_height", 720, false)
+	state.set_setting("upscaling", "plain", false)
+	suite._assert(view.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR, "Plain upscaling disables MetalFX")
 	state.set_setting("upscaling", "metalfx", false)
-	suite._assert(view.scaling_3d_mode == (Viewport.SCALING_3D_MODE_METALFX_SPATIAL if quality.has_metalfx() else Viewport.SCALING_3D_MODE_BILINEAR), "MetalFX is used only where the computer has it")
+	suite._assert(view.scaling_3d_mode == default_upscale, "MetalFX is used only where the computer has it")
 	view.size = window
 
 

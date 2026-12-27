@@ -295,6 +295,7 @@ func _move_cloth(delta: float) -> void:
 
 
 func _apply_room_light(t: float) -> void:
+	GraphicsQuality.set_indoors(_indoors)
 	if day_sky:
 		day_sky.indoors = _indoors
 		day_sky.watched = t < 1.0 and not (_indoors and _room and _room.fixed_blend >= 0.0)

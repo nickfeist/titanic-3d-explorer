@@ -36,7 +36,7 @@ directional_shadow_max_distance = 360.0
 directional_shadow_split_1 = 0.027
 directional_shadow_split_2 = 0.095
 directional_shadow_split_3 = 0.31
-directional_shadow_blend_splits = true
+directional_shadow_blend_splits = false
 shadow_bias = 0.045
 shadow_normal_bias = 1.0
 

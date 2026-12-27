@@ -168,6 +168,6 @@ void main() {
 	if (params.mode == 0) {
 		draw_sky(cell + ivec2(0, params.first_row));
 	} else {
-		draw_shade(cell);
+		draw_shade(cell + ivec2(0, params.first_row));
 	}
 }

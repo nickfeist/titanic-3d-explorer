@@ -87,7 +87,7 @@ func _check_levels() -> void:
 		quality.set_level(level, false)
 		seen.append([screen.scaling_3d_scale, screen.msaa_3d])
 	quality.set_level(quality.HIGH, false)
-	var wanted := [[0.7, Viewport.MSAA_2X], [0.85, Viewport.MSAA_4X], [1.0, Viewport.MSAA_8X], [1.0, Viewport.MSAA_8X]]
+	var wanted := [[0.7, Viewport.MSAA_2X], [0.85, Viewport.MSAA_4X], [1.0, Viewport.MSAA_4X], [1.0, Viewport.MSAA_8X]]
 	suite._assert(range(4).all(func(i: int) -> bool: return is_equal_approx(seen[i][0], wanted[i][0]) and seen[i][1] == wanted[i][1]),
 		"Each level draws its own share of the picture %s" % [seen])
 	suite._assert(quality.LEVELS.values().all(func(set_up: Dictionary) -> bool: return set_up["shadow_filter"] > RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW),

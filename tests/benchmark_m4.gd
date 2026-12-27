@@ -127,7 +127,7 @@ func _title(first: bool) -> void:
 	_end("title to ship")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_check(OS.has_feature("release") and get_window().size == Vector2i(1920, 1080)
-		and get_viewport().msaa_3d == Viewport.MSAA_8X, "Expected a 1080p release build at HIGH")
+		and get_viewport().msaa_3d == Viewport.MSAA_4X, "Expected a 1080p release build at HIGH")
 
 
 func _first_sights() -> void:

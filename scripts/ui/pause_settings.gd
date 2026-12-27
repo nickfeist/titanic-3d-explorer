@@ -298,10 +298,20 @@ func _sync_from_state() -> void:
 ## The sizes and shapes to choose from are those of the window as it is now.
 func _sync_screen() -> void:
 	var sizes := GraphicsQuality.outputs()
-	var named := sizes.map(func(at: Vector2i) -> Array: return [at.y, "%d × %d" % [at.x, at.y]])
-	named[0][0] = 0
+	var own: Vector2i = sizes[0]
+	var auto_capped: bool = float(own.x) * float(own.y) > GraphicsQuality.AUTO_PIXELS
+	var named: Array = []
+	if auto_capped:
+		var auto_sz: Vector2i = GraphicsQuality.auto_drawn_size()
+		named.append([0, "Auto (%d × %d)" % [auto_sz.x, auto_sz.y]])
+		for at: Vector2i in sizes:
+			named.append([at.y, "%d × %d" % [at.x, at.y]])
+	else:
+		named = sizes.map(func(at: Vector2i) -> Array: return [at.y, "%d × %d" % [at.x, at.y]])
+		named[0][0] = 0
 	var high := int(GameState.get_setting(GraphicsQuality.OUTPUT, 0))
-	_output_opt.set_options(named, high if high < sizes[0].y else 0)
+	var valid := high if (high > 0 and (high < own.y or (auto_capped and high == own.y))) else 0
+	_output_opt.set_options(named, valid)
 	var shapes := [["", "Whole window" if not GraphicsQuality.is_full_screen() else "Whole screen"]]
 	for key: String in GraphicsQuality.shapes():
 		shapes.append([key, key])
@@ -310,7 +320,8 @@ func _sync_screen() -> void:
 	var ways := [["plain", "Plain"]]
 	if GraphicsQuality.has_metalfx():
 		ways.append(["metalfx", "MetalFX"])
-	_upscale_opt.set_options(ways, str(GameState.get_setting(GraphicsQuality.UPSCALING, "plain")) if ways.size() > 1 else "plain")
+	var upscale := str(GameState.get_setting(GraphicsQuality.UPSCALING, "metalfx"))
+	_upscale_opt.set_options(ways, upscale if ways.size() > 1 and upscale in ["plain", "metalfx"] else "plain")
 	var drawn := GraphicsQuality.drawn_size()
 	_res_row.hint = "Lower is softer and runs more smoothly. Now drawing %d × %d." % [drawn.x, drawn.y]
 	if _res_slider.has_focus():

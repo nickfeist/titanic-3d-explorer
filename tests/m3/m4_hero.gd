@@ -59,8 +59,8 @@ func _picture_settings() -> Array:
 func _check_quality() -> void:
 	var quality: Node = suite.root.get_node("GraphicsQuality")
 	var shipped := _picture_settings()
-	suite._assert(quality.level == quality.HIGH and shipped == [Viewport.MSAA_8X, 1.0, true, 48, true] and quality.current()["shadow_size"] == 4096,
-		"HIGH is the default and keeps the shipping picture %s" % [shipped])
+	suite._assert(quality.level == quality.HIGH and shipped == [Viewport.MSAA_4X, 1.0, false, 48, false] and quality.current()["shadow_size"] == 4096,
+		"HIGH is the default and keeps the shipping picture outdoors %s" % [shipped])
 	var heard: Array[int] = []
 	var listen := func(level: int) -> void: heard.append(level)
 	quality.level_changed.connect(listen)
@@ -74,6 +74,11 @@ func _check_quality() -> void:
 	quality.level_changed.disconnect(listen)
 	suite._assert(seen.size() == 4 and heard == [quality.LOW, quality.MEDIUM, quality.ULTRA, quality.HIGH] and _picture_settings() == shipped,
 		"Every quality level differs, is announced once, and HIGH restores the picture %s" % [heard])
+	quality.set_indoors(true)
+	var inside := _picture_settings()
+	quality.set_indoors(false)
+	suite._assert(inside == [Viewport.MSAA_4X, 1.0, true, 48, true] and _picture_settings() == shipped,
+		"SSR and SSIL turn on indoors and stay off outdoors %s" % [inside])
 
 
 func _check_saves() -> void:

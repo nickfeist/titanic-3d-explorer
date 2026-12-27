@@ -91,7 +91,14 @@ void vertex() {
 	if (furled) {
 		VERTEX = vec3(0.0);
 	} else if (lines) {
-		VERTEX.xy += line_swing((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+		vec3 world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		VERTEX.xy += line_swing(world_pos);
+		if (!IN_SHADOW_PASS) {
+			// Keep thin aerials and stays ~1 px wide so 4x MSAA and MetalFX never break them into dashes.
+			float eye_dist = length(CAMERA_POSITION_WORLD - (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz);
+			float pixel_world = eye_dist * 2.0 / max(VIEWPORT_SIZE.y * PROJECTION_MATRIX[1][1], 1.0);
+			VERTEX += NORMAL * min(pixel_world * 0.45, 0.04);
+		}
 	} else {
 		// Godot's own triplanar frame, as on the still canvas.
 		TANGENT = normalize(vec3(axis_weight.y + axis_weight.z, 0.0, -axis_weight.x));

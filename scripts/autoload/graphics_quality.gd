@@ -20,6 +20,9 @@ const HEIGHTS: Array[int] = [720, 900, 1080, 1440, 1800, 2160]
 const SHAPES := {"16:9": 16.0 / 9.0, "21:9": 64.0 / 27.0, "32:9": 32.0 / 9.0}
 const REST := 5  ## Frames between two changes of the renderer's buffers.
 const LARGE := 8.0e6  ## Pixels.
+## Pixel budget for automatic full-screen scaling (~2560 x 1440). Larger screens scale down
+## to stay smooth with MetalFX unless the visitor picks a higher resolution by hand.
+const AUTO_PIXELS := 3.7e6
 const SHADOWS := "rendering/lights_and_shadows/"
 ## Each level but HIGH, which is read from the project as it starts.
 const LEVELS := {
@@ -40,6 +43,7 @@ var _full: Variant = null
 var _designed_page: Vector2i
 var _changed_at := -REST
 var _emptied := false
+var _indoors := false
 var _high: Dictionary
 ## Held weakly, because it belongs to the scene.
 var _environment: WeakRef
@@ -78,8 +82,16 @@ func use_environment(environment: Environment) -> void:
 	_high["ssr"] = environment.ssr_enabled
 	_high["ssr_steps"] = environment.ssr_max_steps
 	_high["ssil"] = environment.ssil_enabled
-	if _level != HIGH:
-		_apply_environment()
+	_apply_environment()
+
+
+## SSR and SSIL are kept for enclosed interiors. Outdoors, baked 3D ship light, probes and
+## the ocean's own reflections already cover them without the full-screen raymarch cost.
+func set_indoors(indoors: bool) -> void:
+	if _indoors == indoors:
+		return
+	_indoors = indoors
+	_apply_environment()
 
 
 ## The share of the output that is drawn now, at most 1.
@@ -139,8 +151,30 @@ func _shape() -> float:
 ## Share of the picture's own pixels in each direction.
 func _share() -> float:
 	var share: float = resolution() if _resolution > 0.0 else current()["scale"]
+	var own := picture_size()
 	var high := _saved_height()
-	return share * minf(1.0, float(high) / picture_size().y) if high > 0 else share
+	if high > 0:
+		return share * minf(1.0, float(high) / own.y)
+	var pixels := float(own.x) * float(own.y)
+	if pixels > AUTO_PIXELS:
+		return share * clampf(sqrt(AUTO_PIXELS / pixels), 0.5, 1.0)
+	return share
+
+
+## Effective 3D resolution when Resolution is set to Auto (output_height = 0).
+func auto_drawn_size() -> Vector2i:
+	var own := picture_size()
+	var pixels := float(own.x) * float(own.y)
+	if pixels <= AUTO_PIXELS:
+		return own
+	var scale := clampf(sqrt(AUTO_PIXELS / pixels), 0.5, 1.0)
+	return Vector2i(roundi(own.x * scale), roundi(own.y * scale))
+
+
+func _upscaling_mode() -> Viewport.Scaling3DMode:
+	var saved: Variant = GameState.get_setting(UPSCALING, "metalfx")
+	var wanted := str(saved) if saved is String and saved in ["plain", "metalfx"] else "metalfx"
+	return Viewport.SCALING_3D_MODE_METALFX_SPATIAL if has_metalfx() and wanted == "metalfx" else Viewport.SCALING_3D_MODE_BILINEAR
 
 
 ## Fits the live viewport to the settings and the window. Each change here makes the renderer's
@@ -156,13 +190,18 @@ func _follow_window() -> void:
 	var window := get_tree().root
 	var now := current()
 	var wide := _shape()
+	var share := _share()
+	var drawn := Vector2(picture_size()) * share
+	var msaa: int = now["msaa"]
+	if msaa > Viewport.MSAA_4X and drawn.x * drawn.y > AUTO_PIXELS:
+		msaa = Viewport.MSAA_4X
 	# The pages are laid out for a height of 1080, whatever the shape.
 	var wanted := {
-		"msaa_3d": now["msaa"],
+		"msaa_3d": msaa,
 		"screen_space_aa": Viewport.SCREEN_SPACE_AA_SMAA if now["smaa"] else Viewport.SCREEN_SPACE_AA_DISABLED,
 		# The engine leaves the upscaler out by itself where nothing needs it.
-		"scaling_3d_mode": Viewport.SCALING_3D_MODE_METALFX_SPATIAL if has_metalfx() and str(GameState.get_setting(UPSCALING, "plain")) == "metalfx" else Viewport.SCALING_3D_MODE_BILINEAR,
-		"scaling_3d_scale": _share(),
+		"scaling_3d_mode": _upscaling_mode(),
+		"scaling_3d_scale": share,
 		"content_scale_size": _designed_page if wide <= 0.0 else Vector2i(roundi(_designed_page.y * wide), _designed_page.y),
 		"content_scale_aspect": Window.CONTENT_SCALE_ASPECT_EXPAND if wide <= 0.0 else Window.CONTENT_SCALE_ASPECT_KEEP,
 	}
@@ -227,6 +266,6 @@ func _apply_environment() -> void:
 	if environment == null:
 		return
 	var now := current()
-	environment.ssr_enabled = now["ssr"]
+	environment.ssr_enabled = now["ssr"] and _indoors
 	environment.ssr_max_steps = now["ssr_steps"]
-	environment.ssil_enabled = now["ssil"]
+	environment.ssil_enabled = now["ssil"] and _indoors

@@ -50,7 +50,15 @@ void vertex() {
 	if (keep.z > 0.0) d += keep.z * textureLod(ocean_displacement, vec3(p / ocean_lengths.z, 2.0), 0.0).xyz;
 	flat_offset = d.xz;
 #ifndef ROOM
-	if (wake_enabled) d.y += ship_height(rest + d.xz, spacing, night_mix);
+	if (wake_enabled) {
+		d.y += ship_height(rest + d.xz, spacing, night_mix);
+		// Push vertices strictly inside the hull below the waterline instead of using fragment discard,
+		// so Early-Z / TBDR hidden-surface removal stays active for the entire ocean pass.
+		float hull_margin = max(spacing * 1.5, 1.2);
+		if (abs(rest.y) < 130.0 && abs(rest.x) < ocean_hull_beam(rest.y) - hull_margin) {
+			d.y -= 6.0;
+		}
+	}
 #endif
 #ifdef ROOM
 	// A room that reaches below the sea keeps dry: the sheet is pushed down out of its sight.
@@ -78,11 +86,6 @@ vec3 mirrored_night(vec3 dir, float lost) {
 
 void fragment() {
 	vec2 at = rest + flat_offset;
-#ifndef ROOM
-	if (wake_enabled && abs(at.y) < 134.0 && abs(at.x) < ocean_hull_beam(at.y) - 0.45) {
-		discard;
-	}
-#endif
 	vec2 p = rest - vec2(0.0, ocean_drift);
 	vec3 to_eye = mat3(INV_VIEW_MATRIX) * VIEW;
 	float dist = length(rest - CAMERA_POSITION_WORLD.xz);
